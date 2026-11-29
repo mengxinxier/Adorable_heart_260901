@@ -191,3 +191,267 @@ GXC_kill_wang_clique_characters = {
 		ROC_Li_Shiqun = { character_dead = yes }
 	}
 }
+
+# 接入 ROC 共享军事树动态修正（移除旧军阀腐败精神，挂载国民革命军动态修正）
+GXC_init_roc_military_modifiers = {
+	if = {
+		limit = { has_idea = CHI_Corrupt_and_incompetent_army_1 }
+		remove_ideas = CHI_Corrupt_and_incompetent_army_1
+	}
+	if = {
+		limit = { has_idea = CHI_Corrupt_and_incompetent_army_2 }
+		remove_ideas = CHI_Corrupt_and_incompetent_army_2
+	}
+	if = {
+		limit = { has_idea = CHI_Corrupt_and_incompetent_army_3 }
+		remove_ideas = CHI_Corrupt_and_incompetent_army_3
+	}
+	if = {
+		limit = {
+			NOT = {
+				has_dynamic_modifier = { modifier = ROC_NRA_modifier }
+			}
+		}
+		add_dynamic_modifier = { modifier = ROC_NRA_modifier }
+	}
+}
+
+# 汪兆铭正式出任中立（三民主义）国家领袖
+GXC_promote_wang_neutrality = {
+	if = {
+		limit = { has_idea = ROC_Wang_Jingwei_idea }
+		remove_ideas = ROC_Wang_Jingwei_idea
+	}
+	if = {
+		limit = { has_idea = ROC_Wang_Jingwei_idea2 }
+		remove_ideas = ROC_Wang_Jingwei_idea2
+	}
+	if = {
+		limit = { has_idea = ROC_Wang_Jingwei_idea3 }
+		remove_ideas = ROC_Wang_Jingwei_idea3
+	}
+	if = {
+		limit = { check_variable = { deputy_country_leader_var = token:ROC_Wang_Jingwei } }
+		clear_variable = deputy_country_leader_var
+	}
+	if = {
+		limit = { has_character = ROC_Wang_Jingwei }
+		promote_character = {
+			character = ROC_Wang_Jingwei
+			ideology = Three_Principles_of_the_People_n
+		}
+	}
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+}
+
+# 汪兆铭切换军国主义（法西斯）国家领袖并更换领袖特质为共荣大总统
+GXC_promote_wang_fascism = {
+	if = {
+		limit = { has_idea = ROC_Wang_Jingwei_idea }
+		remove_ideas = ROC_Wang_Jingwei_idea
+	}
+	if = {
+		limit = { has_idea = ROC_Wang_Jingwei_idea2 }
+		remove_ideas = ROC_Wang_Jingwei_idea2
+	}
+	if = {
+		limit = { has_idea = ROC_Wang_Jingwei_idea3 }
+		remove_ideas = ROC_Wang_Jingwei_idea3
+	}
+	if = {
+		limit = { check_variable = { deputy_country_leader_var = token:ROC_Wang_Jingwei } }
+		clear_variable = deputy_country_leader_var
+	}
+	if = {
+		limit = { has_character = ROC_Wang_Jingwei }
+		promote_character = {
+			character = ROC_Wang_Jingwei
+			ideology = militarism_subtype
+		}
+	}
+	set_politics = {
+		ruling_party = fascism
+		elections_allowed = no
+	}
+	if = {
+		limit = { has_country_leader_with_trait = GXC_leader_reorg_chief }
+		swap_ruler_traits = {
+			remove = GXC_leader_reorg_chief
+			add = GXC_leader_coprosperity_president
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_country_leader_with_trait = GXC_leader_coprosperity_president } }
+		add_country_leader_trait = GXC_leader_coprosperity_president
+	}
+}
+
+# 初始化分支 A 东亚附庸条约与宗主统制动态修正
+GXC_init_vassal_tribute = {
+	set_variable = { GXC_vt_cg = 0.15 }
+	set_variable = { GXC_vt_arms_speed = 0.10 }
+	set_variable = { GXC_vt_factory_output = 0.05 }
+	set_variable = { GXC_vt_stability = -0.10 }
+	set_variable = { GXC_vt_min_export = 0.20 }
+	if = {
+		limit = {
+			NOT = {
+				has_dynamic_modifier = { modifier = GXC_vassal_tribute_modifier }
+			}
+		}
+		add_dynamic_modifier = { modifier = GXC_vassal_tribute_modifier }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# 大东亚会议后缓解宗主吸血惩罚并提高工业产出
+GXC_upgrade_vassal_tribute_conference = {
+	set_variable = { GXC_vt_cg = 0.05 }
+	set_variable = { GXC_vt_stability = -0.05 }
+	set_variable = { GXC_vt_factory_output = 0.15 }
+	force_update_dynamic_modifier = yes
+}
+
+# 解除东亚附庸条约与宗主统制动态修正
+GXC_clear_vassal_tribute = {
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = GXC_vassal_tribute_modifier }
+		}
+		remove_dynamic_modifier = { modifier = GXC_vassal_tribute_modifier }
+	}
+}
+
+# 重举第四军老旗：创建第四军铁军师编制并在南宁（594）刷出 3 支精锐步炮师
+GXC_spawn_fourth_army_divisions = {
+	if = {
+		limit = { NOT = { has_template = "第四军铁军师" } }
+		division_template = {
+			name = "第四军铁军师"
+			division_names_group = GXC_INF_01
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_brigade = { x = 2 y = 0 }
+				artillery_brigade = { x = 2 y = 1 }
+			}
+			support = {
+				artillery = { x = 0 y = 0 }
+			}
+		}
+	}
+	if = {
+		limit = { controls_state = 594 }
+		594 = {
+			create_unit = {
+				division = "name = \"第四军第10铁军师\" division_template = \"第四军铁军师\" start_experience_factor = 0.45 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+			create_unit = {
+				division = "name = \"第四军第12铁军师\" division_template = \"第四军铁军师\" start_experience_factor = 0.45 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+			create_unit = {
+				division = "name = \"第四军教导铁军师\" division_template = \"第四军铁军师\" start_experience_factor = 0.45 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+		}
+	}
+	else = {
+		capital_scope = {
+			create_unit = {
+				division = "name = \"第四军第10铁军师\" division_template = \"第四军铁军师\" start_experience_factor = 0.45 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+			create_unit = {
+				division = "name = \"第四军第12铁军师\" division_template = \"第四军铁军师\" start_experience_factor = 0.45 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+			create_unit = {
+				division = "name = \"第四军教导铁军师\" division_template = \"第四军铁军师\" start_experience_factor = 0.45 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+		}
+	}
+}
+
+# 樱花国渗透率变动共享效果（范围 0~100，步长均为 5%）
+GXC_sakura_infiltration_add_5 = {
+	add_to_variable = {
+		var = GXC_sakura_infiltration_var
+		value = 5
+		tooltip = GXC_sakura_infiltration_add_5_tt
+	}
+	clamp_variable = {
+		var = GXC_sakura_infiltration_var
+		min = 0
+		max = 100
+	}
+}
+
+GXC_sakura_infiltration_add_10 = {
+	add_to_variable = {
+		var = GXC_sakura_infiltration_var
+		value = 10
+		tooltip = GXC_sakura_infiltration_add_10_tt
+	}
+	clamp_variable = {
+		var = GXC_sakura_infiltration_var
+		min = 0
+		max = 100
+	}
+}
+
+GXC_sakura_infiltration_add_15 = {
+	add_to_variable = {
+		var = GXC_sakura_infiltration_var
+		value = 15
+		tooltip = GXC_sakura_infiltration_add_15_tt
+	}
+	clamp_variable = {
+		var = GXC_sakura_infiltration_var
+		min = 0
+		max = 100
+	}
+}
+
+GXC_sakura_infiltration_sub_5 = {
+	add_to_variable = {
+		var = GXC_sakura_infiltration_var
+		value = -5
+		tooltip = GXC_sakura_infiltration_sub_5_tt
+	}
+	clamp_variable = {
+		var = GXC_sakura_infiltration_var
+		min = 0
+		max = 100
+	}
+}
+
+GXC_sakura_infiltration_sub_10 = {
+	add_to_variable = {
+		var = GXC_sakura_infiltration_var
+		value = -10
+		tooltip = GXC_sakura_infiltration_sub_10_tt
+	}
+	clamp_variable = {
+		var = GXC_sakura_infiltration_var
+		min = 0
+		max = 100
+	}
+}
+
+GXC_sakura_infiltration_clear = {
+	set_variable = {
+		var = GXC_sakura_infiltration_var
+		value = 0
+	}
+	custom_effect_tooltip = GXC_sakura_infiltration_clear_tt
+}

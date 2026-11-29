@@ -1,0 +1,66 @@
+on_actions = {
+	# 开局决定 GXC AI 走线倾向（仅用于内部 ai_will_do / ai_chance，不向玩家暴露）
+	on_startup = {
+		effect = {
+			GXC = {
+				if = {
+					limit = {
+						has_game_rule = {
+							rule = AH_GXC_ai_behavior_SELECTION
+							option = GXC_GAME_RULE_1
+						}
+					}
+					set_country_flag = GXC_ai_route_A
+				}
+				else_if = {
+					limit = {
+						has_game_rule = {
+							rule = AH_GXC_ai_behavior_SELECTION
+							option = GXC_GAME_RULE_2
+						}
+					}
+					set_country_flag = GXC_ai_route_B
+				}
+				else_if = {
+					limit = {
+						JAP = { is_ai = no }
+					}
+					set_country_flag = GXC_ai_route_A
+				}
+				else = {
+					random_list = {
+						50 = { set_country_flag = GXC_ai_route_A }
+						50 = { set_country_flag = GXC_ai_route_B }
+					}
+				}
+			}
+		}
+	}
+
+	# 民国纪年：与 ROC 同制，统一后次年 1 月 1 日归元为民国元年并开启纪年 UI
+	on_monthly_GXC = {
+		effect = {
+			GXC = {
+				if = {
+					limit = { has_variable = ROC_lunar_months }
+					add_to_variable = { ROC_lunar_months = 1 }
+					if = {
+						limit = { check_variable = { ROC_lunar_months > 12 } }
+						set_variable = { ROC_lunar_months = 1 }
+						add_to_variable = { ROC_lunar_era = 1 }
+						if = {
+							limit = { has_variable = ROC_reunit_years }
+							add_to_variable = { ROC_reunit_years = 1 }
+							if = {
+								limit = { NOT = { check_variable = { ROC_reunit_years < 1 } } }
+								set_variable = { ROC_lunar_era = 1 }
+								clear_variable = ROC_reunit_years
+								set_country_flag = use_era_name_ROC
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
