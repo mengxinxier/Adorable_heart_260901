@@ -340,6 +340,14 @@ PAW_jsz_ktz_up_jia = {
 PAW_msze_up_yes = {
 	every_other_country = {
 		limit = {
+			exists = yes
+			NOT = {
+				OR = {
+					tag = AHM
+					tag = ATA
+					tag = XXA
+				}
+			}
 			not = { is_in_array = { global.paw_msze_dysz_modifier = PREV } }
 		}	
 		set_country_flag = paw_blue_and_red_tag
@@ -348,6 +356,10 @@ PAW_msze_up_yes = {
 			var = global.paw_mszesz_dysz_modifier
 			value = 1
 		}
+	}
+	if = {
+		limit = { check_variable = { global.paw_mszesz_dysz_modifier < 1 } }
+		set_variable = { global.paw_mszesz_dysz_modifier = 1 }
 	}
 	custom_effect_tooltip = PAW_msze_tt_tips
 	set_variable = { paw_msze_industrial_capacity_dockyard = 2 }
@@ -673,6 +685,14 @@ PAW_zfz_ktz_up_yes = {
 PAW_msze_ktz_up_yes = {
 	every_other_country = {
 		limit = {
+			exists = yes
+			NOT = {
+				OR = {
+					tag = AHM
+					tag = ATA
+					tag = XXA
+				}
+			}
 			not = { is_in_array = { global.paw_msze_dysz_modifier = PREV } }
 		}	
 		set_country_flag = paw_blue_and_red_tag
@@ -681,6 +701,10 @@ PAW_msze_ktz_up_yes = {
 			var = global.paw_mszesz_dysz_modifier
 			value = 1
 		}
+	}
+	if = {
+		limit = { check_variable = { global.paw_mszesz_dysz_modifier < 1 } }
+		set_variable = { global.paw_mszesz_dysz_modifier = 1 }
 	}
 	custom_effect_tooltip = PAW_msze_tt_tips
 	set_variable = { paw_msze_industrial_capacity_dockyard = 1 }
@@ -1057,14 +1081,35 @@ PAW_rwss_up_yes = {
 }
 
 PAW_sjshz_refresh = {
+	PAW = {
+		set_variable = { paw_sjshz_cnt_enemy = 0 }
+		set_variable = { paw_sjshz_cnt_ally = 0 }
+		set_variable = { paw_sjshz_cnt_neutral = 0 }
+		set_variable = { paw_sjshz_cnt_remain_countries = 0 }
+		every_other_country = {
+			limit = {
+				exists = yes
+				has_capitulated = no
+				NOT = {
+					OR = {
+						tag = AHM
+						tag = ATA
+						tag = XXA
+					}
+				}
+			}
+			PAW = { add_to_variable = { paw_sjshz_cnt_remain_countries = 1 } }
+		}
+	}
 	every_state = {
 		if = {
-			limit = { owner = { has_war_with = PAW } }
+			limit = { controller = { has_war_with = PAW } }
 			set_variable = { paw_sjshz_ideo = 1 }
+			PAW = { add_to_variable = { paw_sjshz_cnt_enemy = 1 } }
 		}
 		else_if = {
 			limit = {
-				owner = {
+				controller = {
 					OR = {
 						tag = PAW
 						is_in_faction_with = PAW
@@ -1073,34 +1118,81 @@ PAW_sjshz_refresh = {
 				}
 			}
 			set_variable = { paw_sjshz_ideo = 2 }
+			PAW = { add_to_variable = { paw_sjshz_cnt_ally = 1 } }
 		}
 		else = {
 			set_variable = { paw_sjshz_ideo = 3 }
+			PAW = { add_to_variable = { paw_sjshz_cnt_neutral = 1 } }
 		}
 	}
 }
 
-#世界之外 · 刷新 12 个州地块颜色（2=非PAW控制 3=黑潮 1=常态；红优先）
-
+#当前局势 · 刷新单个翁法罗斯州地块颜色并累计统计（1=正常核心 2=失守核心 3=黑潮侵蚀 4=控制非核 5=域外未控）
 PAW_wfrs_one = {
-	#5 档：核心(红>黄>粉紫) / 非核心(PAW控制紫，否则灰)
 	if = {
 		limit = { is_core_of = PAW  NOT = { is_controlled_by = PAW } }
 		set_variable = { paw_wfrs_color = 2 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_lost = 1 } }
 	}
 	else_if = {
 		limit = { is_core_of = PAW  has_dynamic_modifier = { modifier = PAW_heichao_state } }
 		set_variable = { paw_wfrs_color = 3 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_tide = 1 } }
 	}
 	else_if = {
 		limit = { is_core_of = PAW }
 		set_variable = { paw_wfrs_color = 1 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_ok = 1 } }
 	}
 	else_if = {
 		limit = { is_controlled_by = PAW }
 		set_variable = { paw_wfrs_color = 4 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_ctrl = 1 } }
 	}
 	else = {
 		set_variable = { paw_wfrs_color = 5 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_none = 1 } }
 	}
+}
+
+#当前局势 · 一键刷新全部 31 个翁法罗斯州地块颜色与状态统计
+PAW_wfrs_refresh_all = {
+	PAW = {
+		set_variable = { paw_wfrs_cnt_ok = 0 }
+		set_variable = { paw_wfrs_cnt_lost = 0 }
+		set_variable = { paw_wfrs_cnt_tide = 0 }
+		set_variable = { paw_wfrs_cnt_ctrl = 0 }
+		set_variable = { paw_wfrs_cnt_none = 0 }
+	}
+	72 = { PAW_wfrs_one = yes }
+	286 = { PAW_wfrs_one = yes }
+	288 = { PAW_wfrs_one = yes }
+	289 = { PAW_wfrs_one = yes }
+	640 = { PAW_wfrs_one = yes }
+	670 = { PAW_wfrs_one = yes }
+	671 = { PAW_wfrs_one = yes }
+	701 = { PAW_wfrs_one = yes }
+	724 = { PAW_wfrs_one = yes }
+	749 = { PAW_wfrs_one = yes }
+	750 = { PAW_wfrs_one = yes }
+	756 = { PAW_wfrs_one = yes }
+	790 = { PAW_wfrs_one = yes }
+	822 = { PAW_wfrs_one = yes }
+	823 = { PAW_wfrs_one = yes }
+	824 = { PAW_wfrs_one = yes }
+	825 = { PAW_wfrs_one = yes }
+	826 = { PAW_wfrs_one = yes }
+	827 = { PAW_wfrs_one = yes }
+	830 = { PAW_wfrs_one = yes }
+	831 = { PAW_wfrs_one = yes }
+	856 = { PAW_wfrs_one = yes }
+	857 = { PAW_wfrs_one = yes }
+	882 = { PAW_wfrs_one = yes }
+	999 = { PAW_wfrs_one = yes }
+	1292 = { PAW_wfrs_one = yes }
+	1293 = { PAW_wfrs_one = yes }
+	1294 = { PAW_wfrs_one = yes }
+	1295 = { PAW_wfrs_one = yes }
+	1296 = { PAW_wfrs_one = yes }
+	1297 = { PAW_wfrs_one = yes }
 }
