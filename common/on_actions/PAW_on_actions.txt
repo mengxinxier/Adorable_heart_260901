@@ -69,11 +69,8 @@ on_actions = {
 					PAW_wflszx_up_yes = yes
 				}
 			}
-			if = {	#遐蝶线效果，其他国家被击败，小于10个国家
+			if = {	#遐蝶线效果，任意国家被击败，小于10个国家（同步累积冥花）
 				limit = {
-					FROM = {
-						not = { tag = PAW }
-					}
 					PAW = { 
 						has_completed_focus = PAW_160 
 						check_variable = {
@@ -81,15 +78,22 @@ on_actions = {
       					}
 					}
 				}
-				PAW = {
-					PAW_yjzb_up_yes = yes
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						PAW_yjzb_up_yes = yes
+						PAW_xd_add_soul_major = yes
+					}
+				}
+				else = {
+					PAW = {
+						PAW_yjzb_up_yes = yes
+						PAW_xd_add_soul_small = yes
+					}
 				}
 			}
-			if = {	#遐蝶线效果，其他国家被击败，大于10个国家
+			else_if = {	#遐蝶线效果，任意国家被击败，大于等于10个国家（同步累积冥花）
 				limit = {
-					FROM = {
-						not = { tag = PAW }
-					}
 					PAW = { 
 						has_completed_focus = PAW_160 
 						check_variable = {
@@ -97,8 +101,62 @@ on_actions = {
       					}
 					}
 				}
-				PAW = {
-					PAW_yjzb_upup_yes = yes
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						PAW_yjzb_upup_yes = yes
+						PAW_xd_add_soul_major = yes
+					}
+				}
+				else = {
+					PAW = {
+						PAW_yjzb_upup_yes = yes
+						PAW_xd_add_soul_small = yes
+					}
+				}
+			}
+			if = {	#蓝线白厄：击败法西斯国家累积黎明之火
+				limit = {
+					ROOT = { has_government = fascism }
+					FROM = {
+						OR = {
+							tag = PAW
+							is_in_faction_with = PAW
+						}
+					}
+					PAW = {
+						has_country_flag = dapolunhui_yes
+						has_completed_focus = PAW_78
+					}
+				}
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = { PAW_be_add_dawn_35 = yes }
+				}
+				else = {
+					PAW = { PAW_be_add_dawn_20 = yes }
+				}
+			}
+			if = {	#黑线白厄：击败敌国推进铁墓演算进度
+				limit = {
+					FROM = { tag = PAW }
+					PAW = {
+						has_country_flag = baiemieshi_yes
+						has_completed_focus = PAW_78
+					}
+				}
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						add_to_variable = { paw_tiemu_progress = 3 }
+						PAW_tiemu_check_milestones = yes
+					}
+				}
+				else = {
+					PAW = {
+						add_to_variable = { paw_tiemu_progress = 1 }
+						PAW_tiemu_check_milestones = yes
+					}
 				}
 			}
 			if = { #脚本和平，镇压叛乱
@@ -484,6 +542,37 @@ on_actions = {
 		effect = {
 			PAW_wfrs_refresh_all = yes
 			PAW_sjshz_refresh = yes
+			# 遐蝶线：战时每两月结算 +5 冥花
+			if = {
+				limit = {
+					has_completed_focus = PAW_160
+					has_war = yes
+				}
+				if = {
+					limit = { has_country_flag = paw_xd_soul_tick }
+					clr_country_flag = paw_xd_soul_tick
+					add_to_variable = { paw_xd_soul = 5 }
+					clamp_variable = { var = paw_xd_soul min = 0 max = 100 }
+				}
+				else = {
+					set_country_flag = paw_xd_soul_tick
+				}
+			}
+			# 蓝线白厄：战时每三月结算 +8 黎明之火
+			if = {
+				limit = {
+					has_country_flag = dapolunhui_yes
+					has_completed_focus = PAW_78
+					has_war = yes
+				}
+				add_to_variable = { paw_be_dawn_tick = 1 }
+				if = {
+					limit = { check_variable = { paw_be_dawn_tick > 2 } }
+					set_variable = { paw_be_dawn_tick = 0 }
+					add_to_variable = { paw_be_dawn = 8 }
+					clamp_variable = { var = paw_be_dawn min = 0 max = 100 }
+				}
+			}
 		}
 	}
 	#战时/占领控制权变动时实时刷新翁法罗斯地块颜色与统计
