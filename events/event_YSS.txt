@@ -4,6 +4,7 @@ add_namespace = YSS_GUARD
 add_namespace = YSS.news
 add_namespace = YSS_sannianjihua
 add_namespace = YSS_purge_aftermath
+add_namespace = YSS_cw
 
 # ==================== YSS 主事件与后门柯思图事件 ====================
 country_event = {
@@ -2287,14 +2288,49 @@ country_event = {
 		load_focus_tree = YSS_focus_tree
 		mark_focus_tree_layout_dirty = yes
 		hidden_effect = {
-		    remove_ideas = YSS_war_mobilization_2_idea
-		    remove_ideas = YSS_war_mobilization_4_idea
+			remove_ideas = {
+				YSS_war_mobilization_0_idea
+				YSS_war_mobilization_1_idea
+				YSS_war_mobilization_2_idea
+				YSS_war_mobilization_3_idea
+				YSS_war_mobilization_4_idea
+				YSS_cw_surprise_window_idea
+				YSS_cw_unified_hq_idea
+				YSS_cw_north_mountain_idea
+				YSS_cw_east_blockade_idea
+				YSS_cw_front_logistics_idea
+				YSS_cw_grain_requisition_idea
+				YSS_cw_field_promotion_idea
+				YSS_cw_final_push_idea
+				YSS_unsettled_regime_idea
+			}
+			# 进入二阶段后正式挂出被延后的海空军、经济统筹委、不纯洁党组织与中央政治局动态修正
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = YSS_red_navy_modifier } } }
+				add_dynamic_modifier = { modifier = YSS_red_navy_modifier }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = YSS_red_airforce_modifier } } }
+				add_dynamic_modifier = { modifier = YSS_red_airforce_modifier }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = YSS_economic_committee_modifier } } }
+				add_dynamic_modifier = { modifier = YSS_economic_committee_modifier }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = YSS_impure_party_modifier } } }
+				add_dynamic_modifier = { modifier = YSS_impure_party_modifier }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = YSS_politburo_modifier } } }
+				add_dynamic_modifier = { modifier = YSS_politburo_modifier }
+			}
 		}
 		custom_effect_tooltip = YSS_tootip_49
 		add_popularity = {
-                ideology = neutrality
-                popularity = 0.5
-        }
+			ideology = neutrality
+			popularity = 0.5
+		}
 		add_stability = -0.4
 		add_war_support = -0.5
 		custom_effect_tooltip = YSS_tootip_51
@@ -2303,9 +2339,13 @@ country_event = {
 			set_country_flag = YSS_win_neizhan
 			scoped_play_song = "内战胜利"
 			country_event = {
-			id = YSS.17
-			days = 30
-		}
+				id = YSS.17
+				days = 30
+			}
+			country_event = {
+				id = YSS_cw.35
+				days = 10
+			}
 		}
 		ai_chance = {
 			base = 50
@@ -2484,22 +2524,21 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 
+	immediate = {
+		hidden_effect = {
+			# 方案 B：大萧条爆发 3 天后（列强自顾不暇时）再触发东非洋行清算事件
+			country_event = {
+				id = YSS_cw.2
+				days = 3
+			}
+		}
+	}
+
 	option = {
 		name = YSS.9998.a
-		# 完成奖励与 YSS_launch_liberation_war 保持一致
+		# 完成奖励与 YSS_launch_liberation_war 保持一致，统一走 YSS_launch_civil_war_effect
 		custom_effect_tooltip = YSS.9998.a_tt
-		hidden_effect = {
-			declare_war_on = {
-				target = ETH
-				type = annex_everything
-			}
-			declare_war_on = {
-				target = AOI
-				type = annex_everything
-			}
-			news_event = { id = YSS.news.1 days = 1 }
-			set_country_flag = YSS_the_civil_war_of_YSS_launched
-		}
+		YSS_launch_civil_war_effect = yes
 	}
 
 	option = {
@@ -3020,28 +3059,37 @@ country_event = {
 	}
 }
 
-# ==================== YSS 首都近卫军事件（原 events/event_YSS_guard.txt，1 个事件） ====================
-# 首都近卫军 —— 开局一个月后，是否把近卫军送上前线
+# ==================== YSS 首都近卫军事件（原 events/event_YSS_guard.txt，改为开战后事件驱动触发） ====================
+# 首都近卫军的请战 —— 开战满 15 天或伤亡达到 1 万 / 丢失任意核心时触发
 country_event = {
 	id = YSS_GUARD.8001
 	title = YSS_GUARD.8001.t
 	desc = YSS_GUARD.8001.d
 	picture = GFX_YSS4_event
+	is_triggered_only = yes
 	fire_only_once = yes
-
-	trigger = {
-		tag = YSS
-		date > 1936.2.1
-	}
-
-	mean_time_to_happen = {
-		days = 1
-	}
 
 	option = {
 		name = YSS_GUARD.8001.a
 		custom_effect_tooltip = YSS_GUARD.8001.a.tt
-		add_political_power = -25
+		add_stability = -0.05
+		set_country_flag = YSS_dihua_went_to_front
+		# 动态授予荻花 4 级陆军元帅职务（2/5/4/4，总和 15；保留原 5 特质）
+		add_field_marshal_role = {
+			character = YSS_dihua
+			skill = 4
+			attack_skill = 2
+			defense_skill = 5
+			planning_skill = 4
+			logistics_skill = 4
+			traits = {
+				infantry_leader
+				urban_assault_specialist
+				harsh_leader
+				inflexible_strategist
+				war_hero
+			}
+		}
 		# 联盟没有支援装备科技，按「外购」逻辑直接拿苏联产的支援装备
 		add_equipment_to_stockpile = {
 			type = support_equipment
@@ -3074,40 +3122,52 @@ country_event = {
 		}
 		capital_scope = {
 			create_unit = {
-				division = "name = \"首都近卫军第1师\" division_template = \"首都近卫军\" start_experience_factor = 0.1 start_equipment_factor = 1"
+				division = "name = \"首都近卫军第1师\" division_template = \"首都近卫军\" start_experience_factor = 0.15 start_equipment_factor = 1"
 				owner = ROOT
 			}
 			create_unit = {
-				division = "name = \"首都近卫军第2师\" division_template = \"首都近卫军\" start_experience_factor = 0.1 start_equipment_factor = 1"
+				division = "name = \"首都近卫军第2师\" division_template = \"首都近卫军\" start_experience_factor = 0.15 start_equipment_factor = 1"
 				owner = ROOT
 			}
 			create_unit = {
-				division = "name = \"首都近卫军第3师\" division_template = \"首都近卫军\" start_experience_factor = 0.1 start_equipment_factor = 1"
+				division = "name = \"首都近卫军第3师\" division_template = \"首都近卫军\" start_experience_factor = 0.15 start_equipment_factor = 1"
 				owner = ROOT
 			}
+		}
+		ai_chance = {
+			base = 70
 		}
 	}
 
 	option = {
 		name = YSS_GUARD.8001.b
-		add_stability = 0.05
-		add_political_power = 25
+		add_war_support = 0.05
+		add_equipment_to_stockpile = {
+			type = infantry_equipment_0
+			amount = 1200
+			producer = YSS
+		}
+		add_equipment_to_stockpile = {
+			type = artillery_equipment_1
+			amount = 60
+			producer = YSS
+		}
+		add_equipment_to_stockpile = {
+			type = support_equipment
+			amount = 60
+			producer = SOV
+		}
+		ai_chance = {
+			base = 20
+		}
 	}
 
 	option = {
 		name = YSS_GUARD.8001.c
-		add_equipment_to_stockpile = {
-			type = infantry_equipment
-			amount = 1500
-		}
-		add_equipment_to_stockpile = {
-			type = artillery_equipment
-			amount = 30
-		}
-		add_equipment_to_stockpile = {
-			type = support_equipment
-			amount = 100
-			producer = SOV
+		add_political_power = 75
+		add_stability = 0.05
+		ai_chance = {
+			base = 10
 		}
 	}
 }
@@ -6764,6 +6824,623 @@ country_event = {
 			add_extra_state_shared_building_slots = 15
 			add_building_construction = { type = arms_factory level = 10 instant_build = yes }
 			add_building_construction = { type = dockyard level = 5 instant_build = yes }
+		}
+	}
+}
+
+# ==================== 第一部分内战新增事件群（YSS_cw） ====================
+
+# 特货查禁与摘牌特税局（完成战前第 1 国策 2 天后触发：纯内政清理，大萧条前暂不动外商洋行）
+country_event = {
+	id = YSS_cw.1
+	title = YSS_cw.1.t
+	desc = YSS_cw.1.d
+	picture = GFX_YSS6_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		# A：严厉查抄旧特税局官僚与本国买办，暂不对外国洋行下手
+		name = YSS_cw.1.a
+		if = {
+			limit = { has_idea = YSS_tehuo_monopoly_idea }
+			swap_ideas = {
+				remove_idea = YSS_tehuo_monopoly_idea
+				add_idea = YSS_tehuo_ban_domestic_idea
+			}
+		}
+		add_to_variable = {
+			ubs_save = 50
+			tooltip = YSS_cw_1_a_ubs_tt
+		}
+		add_stability = -0.05
+		ai_chance = {
+			base = 55
+		}
+	}
+
+	option = {
+		# B：当众焚毁官仓黑膏、摘牌特税局，对旧契约暂作冷处理
+		name = YSS_cw.1.b
+		if = {
+			limit = { has_idea = YSS_tehuo_monopoly_idea }
+			swap_ideas = {
+				remove_idea = YSS_tehuo_monopoly_idea
+				add_idea = YSS_tehuo_ban_domestic_idea
+			}
+		}
+		add_political_power = 25
+		add_stability = 0.05
+		ai_chance = {
+			base = 45
+		}
+	}
+}
+
+# 大萧条下的东非洋行（第 52 天大萧条爆发后第 3 天触发：圣杯自顾不暇时趁势清算洋行）
+country_event = {
+	id = YSS_cw.2
+	title = YSS_cw.2.t
+	desc = YSS_cw.2.d
+	picture = GFX_YSS6_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		# A：趁火打劫，查封在境涉案洋行并收归国有
+		name = YSS_cw.2.a
+		if = {
+			limit = { has_idea = YSS_tehuo_ban_domestic_idea }
+			swap_ideas = {
+				remove_idea = YSS_tehuo_ban_domestic_idea
+				add_idea = YSS_tehuo_ban_strict_idea
+			}
+		}
+		else_if = {
+			limit = { has_idea = YSS_tehuo_monopoly_idea }
+			swap_ideas = {
+				remove_idea = YSS_tehuo_monopoly_idea
+				add_idea = YSS_tehuo_ban_strict_idea
+			}
+		}
+		else = {
+			add_ideas = YSS_tehuo_ban_strict_idea
+		}
+		add_to_variable = {
+			ubs_save = 100
+			tooltip = YSS_cw_2_a_ubs_tt
+		}
+		add_war_support = 0.05
+		ENG = {
+			add_opinion_modifier = {
+				target = YSS
+				modifier = YSS_seized_tehuo_firms_op
+			}
+		}
+		YEM = {
+			add_opinion_modifier = {
+				target = YSS
+				modifier = YSS_seized_tehuo_firms_op
+			}
+		}
+		set_country_flag = YSS_seized_foreign_tehuo_firms
+		ai_chance = {
+			base = 55
+		}
+	}
+
+	option = {
+		# B：封存账册，限期勒令洋行撤离出境
+		name = YSS_cw.2.b
+		if = {
+			limit = { has_idea = YSS_tehuo_ban_domestic_idea }
+			swap_ideas = {
+				remove_idea = YSS_tehuo_ban_domestic_idea
+				add_idea = YSS_tehuo_ban_moderate_idea
+			}
+		}
+		else_if = {
+			limit = { has_idea = YSS_tehuo_monopoly_idea }
+			swap_ideas = {
+				remove_idea = YSS_tehuo_monopoly_idea
+				add_idea = YSS_tehuo_ban_moderate_idea
+			}
+		}
+		else = {
+			add_ideas = YSS_tehuo_ban_moderate_idea
+		}
+		add_political_power = 50
+		add_stability = 0.05
+		ENG = {
+			add_opinion_modifier = {
+				target = YSS
+				modifier = YSS_expelled_tehuo_firms_op
+			}
+		}
+		YEM = {
+			add_opinion_modifier = {
+				target = YSS
+				modifier = YSS_expelled_tehuo_firms_op
+			}
+		}
+		set_country_flag = YSS_expelled_foreign_tehuo_firms
+		ai_chance = {
+			base = 45
+		}
+	}
+}
+
+# 战前敌情简报（完成第 3 国策「渗透敌境」1 天后触发）
+country_event = {
+	id = YSS_cw.3
+	title = YSS_cw.3.t
+	desc = YSS_cw.3.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = YSS_cw.3.a
+		army_experience = 5
+		add_command_power = 5
+	}
+}
+
+# 连队大车上的麻袋（完成第 2 国策「分发物资」1 天后触发）
+country_event = {
+	id = YSS_cw.4
+	title = YSS_cw.4.t
+	desc = YSS_cw.4.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = YSS_cw.4.a
+		add_command_power = 5
+	}
+}
+
+# 首都近卫军请战：开战 30 天保底触发器
+country_event = {
+	id = YSS_cw.11
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_guard_8001_fired }
+				NOT = { has_country_flag = YSS_win_war }
+				OR = {
+					has_war_with = ETH
+					has_war_with = AOI
+				}
+			}
+			set_country_flag = YSS_guard_8001_fired
+			country_event = { id = YSS_GUARD.8001 }
+		}
+	}
+}
+
+# 首都近卫军请战：开战后每 5 天检查伤亡超 1 万或丢失任意核心，提前救场
+country_event = {
+	id = YSS_cw.12
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_guard_8001_fired }
+				NOT = { has_country_flag = YSS_win_war }
+				OR = {
+					has_war_with = ETH
+					has_war_with = AOI
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						casualties > 9999
+						any_owned_state = {
+							is_core_of = YSS
+							NOT = { is_controlled_by = YSS }
+						}
+					}
+				}
+				set_country_flag = YSS_guard_8001_fired
+				country_event = { id = YSS_GUARD.8001 }
+			}
+			else = {
+				country_event = { id = YSS_cw.12 days = 5 }
+			}
+		}
+	}
+}
+
+# 敌军崩溃事件链 · 节点 1（开战第 90 天）：东非殖民军的逃兵
+country_event = {
+	id = YSS_cw.20
+	title = YSS_cw.20.t
+	desc = YSS_cw.20.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		NOT = { has_country_flag = YSS_win_war }
+	}
+
+	immediate = {
+		hidden_effect = {
+			country_event = { id = YSS_cw.21 days = 15 }
+		}
+	}
+
+	option = {
+		name = YSS_cw.20.a
+		if = {
+			limit = { has_war_with = AOI }
+			AOI = {
+				add_stability = -0.10
+				add_war_support = -0.10
+				add_manpower = -5000
+				add_ideas = YSS_aoi_war_weariness_idea
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 500
+				producer = ITA
+			}
+		}
+		else = {
+			add_war_support = 0.05
+		}
+	}
+}
+
+# 敌军崩溃事件链 · 节点 2（开战第 105 天）：北方封君的动摇
+country_event = {
+	id = YSS_cw.21
+	title = YSS_cw.21.t
+	desc = YSS_cw.21.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		NOT = { has_country_flag = YSS_win_war }
+	}
+
+	immediate = {
+		hidden_effect = {
+			country_event = { id = YSS_cw.22 days = 15 }
+		}
+	}
+
+	option = {
+		name = YSS_cw.21.a
+		if = {
+			limit = { has_war_with = ETH }
+			ETH = {
+				add_stability = -0.10
+				add_war_support = -0.10
+				add_manpower = -6000
+				add_ideas = YSS_eth_feudal_wavering_idea
+			}
+			add_manpower = 4000
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 400
+				producer = YSS
+			}
+		}
+		else = {
+			add_war_support = 0.05
+		}
+	}
+}
+
+# 敌军崩溃事件链 · 节点 3（开战第 120 天）：摩加迪沙断粮与兵变
+country_event = {
+	id = YSS_cw.22
+	title = YSS_cw.22.t
+	desc = YSS_cw.22.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		NOT = { has_country_flag = YSS_win_war }
+	}
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						has_war_with = AOI
+						has_war_with = ETH
+					}
+				}
+				country_event = { id = YSS_cw.25 days = 15 }
+			}
+		}
+	}
+
+	option = {
+		name = YSS_cw.22.a
+		if = {
+			limit = { has_war_with = AOI }
+			AOI = {
+				add_stability = -0.15
+				add_war_support = -0.15
+				add_manpower = -8000
+				if = {
+					limit = { has_idea = YSS_aoi_war_weariness_idea }
+					swap_ideas = {
+						remove_idea = YSS_aoi_war_weariness_idea
+						add_idea = YSS_aoi_total_collapse_idea
+					}
+				}
+				else = {
+					add_ideas = YSS_aoi_total_collapse_idea
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 800
+				producer = ITA
+			}
+			add_equipment_to_stockpile = {
+				type = artillery_equipment_1
+				amount = 40
+				producer = ITA
+			}
+		}
+		else_if = {
+			limit = { has_war_with = ETH }
+			ETH = {
+				add_stability = -0.10
+				add_war_support = -0.10
+				add_manpower = -5000
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 500
+				producer = YSS
+			}
+		}
+	}
+}
+
+# 敌军崩溃循环调度器（第 120 天后每 15 天自动自续，直至内战结束）
+country_event = {
+	id = YSS_cw.25
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_win_war }
+				OR = {
+					has_war_with = AOI
+					has_war_with = ETH
+				}
+			}
+			random_list = {
+				50 = { country_event = { id = YSS_cw.26 } }
+				50 = { country_event = { id = YSS_cw.27 } }
+			}
+			country_event = { id = YSS_cw.25 days = 15 }
+		}
+	}
+}
+
+# 循环事件 A：敌军士兵逃亡
+country_event = {
+	id = YSS_cw.26
+	title = YSS_cw.26.t
+	desc = YSS_cw.26.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+
+	option = {
+		name = YSS_cw.26.a
+		if = {
+			limit = { has_war_with = AOI }
+			AOI = {
+				add_stability = -0.05
+				add_war_support = -0.05
+				add_manpower = -2000
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -150
+				}
+			}
+			add_manpower = 1500
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 150
+				producer = ITA
+			}
+		}
+		else_if = {
+			limit = { has_war_with = ETH }
+			ETH = {
+				add_stability = -0.05
+				add_war_support = -0.05
+				add_manpower = -2000
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -150
+				}
+			}
+			add_manpower = 1500
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 150
+				producer = YSS
+			}
+		}
+	}
+}
+
+# 循环事件 B：敌军前线投诚
+country_event = {
+	id = YSS_cw.27
+	title = YSS_cw.27.t
+	desc = YSS_cw.27.d
+	picture = GFX_YSS3_event
+	is_triggered_only = yes
+
+	option = {
+		name = YSS_cw.27.a
+		if = {
+			limit = { has_war_with = ETH }
+			ETH = {
+				add_stability = -0.05
+				add_war_support = -0.05
+				add_manpower = -2000
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -150
+				}
+			}
+			add_manpower = 1500
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 150
+				producer = YSS
+			}
+		}
+		else_if = {
+			limit = { has_war_with = AOI }
+			AOI = {
+				add_stability = -0.05
+				add_war_support = -0.05
+				add_manpower = -2000
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -150
+				}
+			}
+			add_manpower = 1500
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 150
+				producer = ITA
+			}
+		}
+	}
+}
+
+# 击败意属东非后的战后处置：摩加迪沙军械厂遗址
+country_event = {
+	id = YSS_cw.30
+	title = YSS_cw.30.t
+	desc = YSS_cw.30.d
+	picture = GFX_YSS8_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		# A：拨款抢修全部生产线（-40 萌心资金，-50 PP -> 559 +2 军工）
+		name = YSS_cw.30.a
+		add_to_variable = {
+			ubs_save = -40
+			tooltip = YSS_cw_30_a_ubs_tt
+		}
+		add_political_power = -50
+		559 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = {
+				type = arms_factory
+				level = 2
+				instant_build = yes
+			}
+		}
+		ai_chance = {
+			base = 50
+		}
+	}
+
+	option = {
+		# B：优先修复基础车间（-20 萌心资金，-25 PP -> 559 +1 军工）
+		name = YSS_cw.30.b
+		add_to_variable = {
+			ubs_save = -20
+			tooltip = YSS_cw_30_b_ubs_tt
+		}
+		add_political_power = -25
+		559 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+		}
+		ai_chance = {
+			base = 35
+		}
+	}
+
+	option = {
+		# C：拆解可用机床就地补充前线（步枪 +500、火炮 +30）
+		name = YSS_cw.30.c
+		add_equipment_to_stockpile = {
+			type = infantry_equipment_1
+			amount = 500
+			producer = ITA
+		}
+		add_equipment_to_stockpile = {
+			type = artillery_equipment_1
+			amount = 30
+			producer = ITA
+		}
+		ai_chance = {
+			base = 15
+		}
+	}
+}
+
+# 战后第 10 天：咖啡分配路线抉择（维持前线配给 vs 转向阿拉比卡专营出口）
+country_event = {
+	id = YSS_cw.35
+	title = YSS_cw.35.t
+	desc = YSS_cw.35.d
+	picture = GFX_YSS2_event
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		has_idea = YSS_coffee_front_idea
+	}
+
+	option = {
+		name = YSS_cw.35.a
+		army_experience = 5
+		set_country_flag = YSS_coffee_keep_front_flag
+		custom_effect_tooltip = YSS_cw_35_a_tt
+		ai_chance = {
+			base = 40
+		}
+	}
+
+	option = {
+		name = YSS_cw.35.b
+		swap_ideas = {
+			remove_idea = YSS_coffee_front_idea
+			add_idea = YSS_coffee_export_1_idea
+		}
+		set_country_flag = YSS_coffee_export_flag
+		custom_effect_tooltip = YSS_cw_35_b_tt
+		ai_chance = {
+			base = 60
 		}
 	}
 }
