@@ -366,10 +366,11 @@ on_actions = {
 					}
 					country_event = { id = gxc.425 days = 1 }
 				}
-				# 兜底：若已与 JAP 交战则撤回教官团与结川悠娜
+				# 兜底：若已与 JAP 交战且尚未发生结川政变，则撤回教官团与结川悠娜
 				if = {
 					limit = {
 						has_war_with = JAP
+						NOT = { has_country_flag = GXC_yuikawa_coup_flag }
 						OR = {
 							has_idea = GXC_yuikawa_military_mission_idea
 							has_character = JAP_Yuikawa_Yuina
@@ -380,9 +381,24 @@ on_actions = {
 						remove_ideas = GXC_yuikawa_military_mission_idea
 					}
 					if = {
-						limit = { has_character = JAP_Yuikawa_Yuina }
+						limit = {
+							has_character = JAP_Yuikawa_Yuina
+							NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						}
 						JAP_Yuikawa_Yuina = { set_nationality = JAP }
 					}
+				}
+				# 兜底：渗透率达到 80% 时自动触发结川悠娜军部政变（Branch C）
+				if = {
+					limit = {
+						has_completed_focus = GXC_choice_in_east_asian_storm
+						NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						NOT = { has_completed_focus = GXC_B_draw_the_blade }
+						NOT = { has_war_with = JAP }
+						JAP = { exists = yes }
+						NOT = { check_variable = { GXC_sakura_infiltration_var < 80 } }
+					}
+					country_event = { id = gxc.601 days = 1 }
 				}
 				GXC_sync_jap_infiltration_buff = yes
 			}
@@ -567,7 +583,10 @@ on_actions = {
 						remove_ideas = GXC_yuikawa_military_mission_idea
 					}
 					if = {
-						limit = { has_character = JAP_Yuikawa_Yuina }
+						limit = {
+							has_character = JAP_Yuikawa_Yuina
+							NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						}
 						JAP_Yuikawa_Yuina = { set_nationality = JAP }
 					}
 					every_enemy_country = {
