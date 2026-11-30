@@ -33,6 +33,111 @@ on_actions = {
 						50 = { set_country_flag = GXC_ai_route_B }
 					}
 				}
+				if = {
+					limit = {
+						GXC = { is_ai = no }
+					}
+					division_template = {
+						name = "桂军步炮混成旅"
+						division_names_group = GXC_INF_01
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							artillery_brigade = { x = 2 y = 0 }
+							artillery_brigade = { x = 2 y = 1 }
+						}
+						support = {
+							artillery = { x = 0 y = 0 }
+						}
+					}
+					594 = {
+						create_unit = {
+							division = "name = \"桂军第一炮兵混成旅\" division_template = \"桂军步炮混成旅\" start_experience_factor = 0.25 start_equipment_factor = 1.0"
+							owner = GXC
+						}
+						create_unit = {
+							division = "name = \"桂军第二炮兵混成旅\" division_template = \"桂军步炮混成旅\" start_experience_factor = 0.25 start_equipment_factor = 1.0"
+							owner = GXC
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# 实际攻占并控制广州（592）/ 南京（613）/ 北平（608）时的实时触发
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					ROOT = {
+						original_tag = GXC
+						has_completed_focus = GXC_establish_nanning_government
+						NOT = { has_country_flag = GXC_captured_guangzhou_flag }
+					}
+					ROC = { exists = no }
+					FROM.FROM = { state = 592 }
+				}
+				ROOT = {
+					set_country_flag = GXC_captured_guangzhou_flag
+					country_event = { id = gxc.06 days = 1 }
+				}
+			}
+			if = {
+				limit = {
+					ROOT = {
+						original_tag = GXC
+						has_completed_focus = GXC_reclaim_nanjing
+						NOT = { has_country_flag = GXC_reclaimed_nanjing }
+					}
+					FROM.FROM = { state = 613 }
+				}
+				ROOT = {
+					set_country_flag = GXC_reclaimed_nanjing
+					country_event = { id = gxc.15 days = 1 }
+				}
+			}
+			if = {
+				limit = {
+					ROOT = { original_tag = GXC }
+					FROM.FROM = {
+						state = 608
+						NOT = { has_state_flag = has_change_name_to_beiping }
+					}
+				}
+				608 = {
+					set_state_name = "北平"
+					set_state_flag = has_change_name_to_beiping
+				}
+				set_province_name = {
+					id = 9843
+					name = "GXC_PROV_Beiping"
+				}
+			}
+			if = {
+				limit = {
+					GXC = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+					}
+					FROM.FROM = { state = 282 }
+					ROOT = {
+						OR = {
+							original_tag = GXC
+							is_in_faction_with = GXC
+							is_subject_of = GXC
+						}
+					}
+				}
+				GXC = {
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_homeland_conquered_flag
+					country_event = { id = gxc.212 days = 1 }
+				}
 			}
 		}
 	}
@@ -57,6 +162,520 @@ on_actions = {
 								clear_variable = ROC_reunit_years
 								set_country_flag = use_era_name_ROC
 							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						has_completed_focus = GXC_establish_nanning_government
+						controls_state = 592
+						ROC = { exists = no }
+						NOT = { has_country_flag = GXC_captured_guangzhou_flag }
+					}
+					set_country_flag = GXC_captured_guangzhou_flag
+					country_event = { id = gxc.06 days = 1 }
+				}
+				if = {
+					limit = {
+						has_completed_focus = GXC_reclaim_nanjing
+						controls_state = 613
+						NOT = { has_country_flag = GXC_reclaimed_nanjing }
+					}
+					set_country_flag = GXC_reclaimed_nanjing
+					country_event = { id = gxc.15 days = 1 }
+				}
+				if = {
+					limit = {
+						controls_state = 608
+						608 = { NOT = { has_state_flag = has_change_name_to_beiping } }
+					}
+					608 = {
+						set_state_name = "北平"
+						set_state_flag = has_change_name_to_beiping
+					}
+					set_province_name = {
+						id = 9843
+						name = "GXC_PROV_Beiping"
+					}
+				}
+				if = {
+					limit = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+						has_global_flag = JAP_Fading_Sun
+						JAP = {
+							exists = yes
+							is_subject = no
+							has_capitulated = no
+						}
+						NOT = {
+							282 = {
+								controller = {
+									OR = {
+										original_tag = GXC
+										is_in_faction_with = GXC
+										is_subject_of = GXC
+									}
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_korea_peace_victory_flag
+					country_event = { id = gxc.217 days = 1 }
+				}
+				else_if = {
+					limit = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+						OR = {
+							JAP = { exists = no }
+							JAP = { is_subject_of = GXC }
+							JAP = { has_capitulated = yes }
+							282 = {
+								controller = {
+									OR = {
+										original_tag = GXC
+										is_in_faction_with = GXC
+										is_subject_of = GXC
+									}
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_homeland_conquered_flag
+					country_event = { id = gxc.212 days = 1 }
+				}
+				# 玩家游玩 GXC 且满洲国规则默认时，确保满洲国 AI 在刺杀汉奸后不被猜疑度卡死，顺利完成唐可可继任
+				if = {
+					limit = {
+						is_ai = no
+						has_game_rule = {
+							rule = AH_manchukuo_ai_behavior_SELECTION
+							option = DEFAULT
+						}
+						MAN = {
+							is_ai = yes
+							has_completed_focus = MAN_Assassination_of_traitors
+							NOT = { has_completed_focus = MAN_Tang_Keke_succeeded }
+						}
+					}
+					MAN = {
+						set_variable = { JAP_attitude_towards_us_VAR = 5 }
+						set_country_flag = JAP_attitude_towards_us_VAR_max
+					}
+				}
+				# 曲线救国 ↔ 满洲国（火羽 / 唐可可）联动月度幂等触发钩子
+				# Act 1：满铁货单背面发现火羽密注
+				if = {
+					limit = {
+						NOT = { has_country_flag = GXC_MAN_act1_done }
+						OR = {
+							has_completed_focus = GXC_B_underground_allied_channels
+							has_completed_focus = GXC_B_siphon_sakura_equipment
+						}
+						MAN = {
+							exists = yes
+							NOT = { has_war_with = GXC }
+							OR = {
+								has_country_flag = MAN_Hinome_Governor_select
+								has_completed_focus = MAN_Hinome_Governor
+								has_completed_focus = MAN_Tang_Keke_succeeded
+							}
+						}
+					}
+					set_country_flag = GXC_MAN_act1_done
+					country_event = { id = gxc.501 days = 1 }
+				}
+				# Act 2：火羽退场前送来密电匣，由唐可可接掌关外火种
+				if = {
+					limit = {
+						NOT = { has_country_flag = GXC_MAN_act2_done }
+						has_country_flag = GXC_branch_B_chosen
+						MAN = {
+							exists = yes
+							NOT = { has_war_with = GXC }
+							OR = {
+								has_completed_focus = MAN_Assassination_of_traitors
+								has_completed_focus = MAN_Tang_Keke_succeeded
+							}
+						}
+					}
+					set_country_flag = GXC_MAN_act2_done
+					country_event = { id = gxc.502 days = 1 }
+				}
+				# Act 4：抗樱胜利后与唐可可商议东北归统
+				if = {
+					limit = {
+						NOT = { has_country_flag = GXC_MAN_act4_done }
+						has_country_flag = GXC_anti_sakura_won
+						MAN = {
+							exists = yes
+							NOT = { has_war_with = GXC }
+							NOT = { is_subject_of = JAP }
+							OR = {
+								has_country_flag = GXC_MAN_uprising_allied
+								has_completed_focus = MAN_Tang_Keke_succeeded
+							}
+						}
+					}
+					set_country_flag = GXC_MAN_act4_done
+					country_event = { id = gxc.506 days = 1 }
+				}
+				# 兜底：若樱花已发动侵华且 GXC 尚未统一中国与选线，直接进入奴隶线加入共荣圈
+				if = {
+					limit = {
+						exists = yes
+						is_subject = no
+						has_completed_focus = GXC_establish_nanning_government
+						NOT = { has_global_flag = CHI_REUNIT }
+						NOT = { has_country_flag = GXC_branch_A_chosen }
+						NOT = { has_country_flag = GXC_branch_B_chosen }
+						NOT = { has_country_flag = GXC_early_vassal_invasion_flag }
+						NOT = { has_country_flag = GXC_sakura_severed }
+						NOT = { has_war_with = JAP }
+						JAP = {
+							exists = yes
+							OR = {
+								has_government = fascism
+								has_government = neutrality
+							}
+							OR = {
+								has_completed_focus = JAP_new79
+								has_completed_focus = JAP_new107
+								any_enemy_country = {
+									is_chinese_country = yes
+									NOT = { original_tag = GXC }
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_early_vassal_invasion_flag
+					country_event = { id = gxc.424 days = 1 }
+				}
+				# 兜底：统一两广后结川悠娜教官团抵达
+				if = {
+					limit = {
+						has_country_flag = GXC_captured_guangzhou_flag
+						owns_state = 592
+						NOT = { has_country_flag = GXC_yuikawa_mission_arrived }
+						JAP = {
+							exists = yes
+							has_character = JAP_Yuikawa_Yuina
+						}
+						NOT = { has_war_with = JAP }
+					}
+					country_event = { id = gxc.425 days = 1 }
+				}
+				# 兜底：若已与 JAP 交战且尚未发生结川政变，则撤回教官团与结川悠娜
+				if = {
+					limit = {
+						has_war_with = JAP
+						NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						OR = {
+							has_idea = GXC_yuikawa_military_mission_idea
+							has_character = JAP_Yuikawa_Yuina
+						}
+					}
+					if = {
+						limit = { has_idea = GXC_yuikawa_military_mission_idea }
+						remove_ideas = GXC_yuikawa_military_mission_idea
+					}
+					if = {
+						limit = {
+							has_character = JAP_Yuikawa_Yuina
+							NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						}
+						JAP_Yuikawa_Yuina = { set_nationality = JAP }
+					}
+				}
+				# 兜底：渗透率达到 80% 时自动触发结川悠娜军部政变（Branch C）
+				if = {
+					limit = {
+						has_completed_focus = GXC_choice_in_east_asian_storm
+						NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						NOT = { has_completed_focus = GXC_B_draw_the_blade }
+						NOT = { has_war_with = JAP }
+						JAP = { exists = yes }
+						NOT = { check_variable = { GXC_sakura_infiltration_var < 80 } }
+					}
+					country_event = { id = gxc.601 days = 1 }
+				}
+				GXC_sync_jap_infiltration_buff = yes
+			}
+		}
+	}
+
+	# 隔海和谈（JAP_Fading_Sun 白和停战）或和平会议结束时即时判定抗樱胜利分支
+	on_peace = {
+		effect = {
+			GXC = {
+				if = {
+					limit = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+						has_global_flag = JAP_Fading_Sun
+						JAP = {
+							exists = yes
+							is_subject = no
+							has_capitulated = no
+						}
+						NOT = {
+							282 = {
+								controller = {
+									OR = {
+										original_tag = GXC
+										is_in_faction_with = GXC
+										is_subject_of = GXC
+									}
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_korea_peace_victory_flag
+					country_event = { id = gxc.217 days = 1 }
+				}
+				else_if = {
+					limit = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+						OR = {
+							JAP = { exists = no }
+							JAP = { is_subject_of = GXC }
+							JAP = { has_capitulated = yes }
+							282 = {
+								controller = {
+									OR = {
+										original_tag = GXC
+										is_in_faction_with = GXC
+										is_subject_of = GXC
+									}
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_homeland_conquered_flag
+					country_event = { id = gxc.212 days = 1 }
+				}
+			}
+		}
+	}
+
+	on_peaceconference_ended = {
+		effect = {
+			GXC = {
+				if = {
+					limit = {
+						exists = yes
+						has_completed_focus = GXC_establish_nanning_government
+						controls_state = 592
+						ROC = { exists = no }
+						NOT = { has_country_flag = GXC_captured_guangzhou_flag }
+					}
+					set_country_flag = GXC_captured_guangzhou_flag
+					country_event = { id = gxc.06 days = 1 }
+				}
+				if = {
+					limit = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+						has_global_flag = JAP_Fading_Sun
+						JAP = {
+							exists = yes
+							is_subject = no
+							has_capitulated = no
+						}
+						NOT = {
+							282 = {
+								controller = {
+									OR = {
+										original_tag = GXC
+										is_in_faction_with = GXC
+										is_subject_of = GXC
+									}
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_korea_peace_victory_flag
+					country_event = { id = gxc.217 days = 1 }
+				}
+				else_if = {
+					limit = {
+						has_country_flag = GXC_anti_sakura_war_begun
+						NOT = { has_country_flag = GXC_anti_sakura_won }
+						OR = {
+							JAP = { exists = no }
+							JAP = { is_subject_of = GXC }
+							JAP = { has_capitulated = yes }
+							282 = {
+								controller = {
+									OR = {
+										original_tag = GXC
+										is_in_faction_with = GXC
+										is_subject_of = GXC
+									}
+								}
+							}
+						}
+					}
+					set_country_flag = GXC_anti_sakura_won
+					set_country_flag = GXC_homeland_conquered_flag
+					country_event = { id = gxc.212 days = 1 }
+				}
+			}
+		}
+	}
+
+	# 南京国民政府（ROC）灭亡后，若两广政府已控制广州（592），立即触发建立广州国民政府事件
+	on_annex = {
+		effect = {
+			if = {
+				limit = {
+					FROM = { original_tag = ROC }
+					GXC = {
+						exists = yes
+						has_completed_focus = GXC_establish_nanning_government
+						controls_state = 592
+						NOT = { has_country_flag = GXC_captured_guangzhou_flag }
+					}
+				}
+				GXC = {
+					set_country_flag = GXC_captured_guangzhou_flag
+					country_event = { id = gxc.06 days = 1 }
+				}
+			}
+		}
+	}
+
+	# 樱花侵华之际，若 GXC 尚未统一中国且尚未选线，直接进入奴隶线加入共荣圈
+	on_declare_war = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { original_tag = JAP }
+							FROM = {
+								is_chinese_country = yes
+								NOT = { original_tag = GXC }
+							}
+						}
+						AND = {
+							FROM = { original_tag = JAP }
+							ROOT = {
+								is_chinese_country = yes
+								NOT = { original_tag = GXC }
+							}
+						}
+					}
+					GXC = {
+						exists = yes
+						is_subject = no
+						has_completed_focus = GXC_establish_nanning_government
+						NOT = { has_global_flag = CHI_REUNIT }
+						NOT = { has_country_flag = GXC_branch_A_chosen }
+						NOT = { has_country_flag = GXC_branch_B_chosen }
+						NOT = { has_country_flag = GXC_early_vassal_invasion_flag }
+						NOT = { has_country_flag = GXC_sakura_severed }
+						NOT = { has_war_with = JAP }
+					}
+					JAP = {
+						exists = yes
+						OR = {
+							has_government = fascism
+							has_government = neutrality
+						}
+					}
+				}
+				GXC = {
+					set_country_flag = GXC_early_vassal_invasion_flag
+					country_event = { id = gxc.424 days = 1 }
+				}
+			}
+			# GXC 与 JAP 开战时立刻撤回结川悠娜与樱花教官团，并自动与 JAP 的敌人白和
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { original_tag = GXC }
+							FROM = { original_tag = JAP }
+						}
+						AND = {
+							ROOT = { original_tag = JAP }
+							FROM = { original_tag = GXC }
+						}
+					}
+				}
+				GXC = {
+					if = {
+						limit = { has_idea = GXC_yuikawa_military_mission_idea }
+						remove_ideas = GXC_yuikawa_military_mission_idea
+					}
+					if = {
+						limit = {
+							has_character = JAP_Yuikawa_Yuina
+							NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+						}
+						JAP_Yuikawa_Yuina = { set_nationality = JAP }
+					}
+					every_enemy_country = {
+						limit = {
+							NOT = { tag = JAP }
+							NOT = { is_in_faction_with = JAP }
+							NOT = { is_subject_of = JAP }
+							OR = {
+								has_war_with = JAP
+								any_allied_country = { has_war_with = JAP }
+							}
+						}
+						GXC = {
+							white_peace = PREV
+						}
+					}
+				}
+			}
+			# MAN（唐可可线）与 JAP 开战时自动与 JAP 的敌人白和
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { original_tag = MAN }
+							FROM = { original_tag = JAP }
+						}
+						AND = {
+							ROOT = { original_tag = JAP }
+							FROM = { original_tag = MAN }
+						}
+					}
+					MAN = {
+						OR = {
+							has_completed_focus = MAN_Tang_Keke_succeeded
+							has_country_leader = {
+								ruling_only = yes
+								character = MAN_Tang_Keke
+							}
+							has_country_flag = GXC_MAN_uprising_allied
+						}
+					}
+				}
+				MAN = {
+					every_enemy_country = {
+						limit = {
+							NOT = { tag = JAP }
+							NOT = { is_in_faction_with = JAP }
+							NOT = { is_subject_of = JAP }
+							OR = {
+								has_war_with = JAP
+								any_allied_country = { has_war_with = JAP }
+							}
+						}
+						MAN = {
+							white_peace = PREV
 						}
 					}
 				}
