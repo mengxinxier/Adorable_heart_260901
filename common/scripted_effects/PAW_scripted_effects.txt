@@ -250,6 +250,10 @@ PAW_jsz_up_yes = {
 	set_variable = { paw_jsz_industrial_capacity_factory = 0 }
 	set_variable = { paw_jsz_production_factory_max_efficiency_factor = 0 }
 	set_variable = { paw_production_factory_efficiency_gain_factor = 0 }
+	set_variable = { paw_jsz_burden_attack_major = 0 }
+	set_variable = { paw_jsz_burden_defence_major = 0 }
+	set_variable = { paw_jsz_burden_breakthrough_major = 0 }
+	set_variable = { paw_jsz_burden_mobilization = 0 }
 	every_country = {
 		limit = {
 			OR = {
@@ -303,6 +307,47 @@ PAW_jsz_up_yes = {
 			}
 		}
 	}
+	# 负世之重（军事轨）：黑线主要强敌 + 已沦陷民主/社主国家转化为对主要国家战力与动员速度
+	every_other_country = {
+		limit = {
+			exists = yes
+			has_capitulated = no
+			is_major = yes
+			has_government = fascism
+		}
+		PAW = {
+			hidden_effect = {
+				add_to_variable = { paw_jsz_burden_attack_major = 0.02 }
+				add_to_variable = { paw_jsz_burden_defence_major = 0.02 }
+				add_to_variable = { paw_jsz_burden_breakthrough_major = 0.02 }
+				add_to_variable = { paw_jsz_burden_mobilization = 0.03 }
+			}
+		}
+	}
+	every_other_country = {
+		limit = {
+			exists = yes
+			has_capitulated = yes
+			OR = {
+				has_government = democratic
+				has_government = communism
+			}
+		}
+		PAW = {
+			hidden_effect = {
+				add_to_variable = { paw_jsz_burden_attack_major = 0.015 }
+				add_to_variable = { paw_jsz_burden_defence_major = 0.015 }
+				add_to_variable = { paw_jsz_burden_breakthrough_major = 0.015 }
+				add_to_variable = { paw_jsz_burden_mobilization = 0.02 }
+			}
+		}
+	}
+	hidden_effect = {
+		clamp_variable = { var = paw_jsz_burden_attack_major min = 0 max = 0.25 }
+		clamp_variable = { var = paw_jsz_burden_defence_major min = 0 max = 0.25 }
+		clamp_variable = { var = paw_jsz_burden_breakthrough_major min = 0 max = 0.25 }
+		clamp_variable = { var = paw_jsz_burden_mobilization min = 0 max = 0.35 }
+	}
 }
 
 PAW_jsz_up_jia = {
@@ -340,6 +385,14 @@ PAW_jsz_ktz_up_jia = {
 PAW_msze_up_yes = {
 	every_other_country = {
 		limit = {
+			exists = yes
+			NOT = {
+				OR = {
+					tag = AHM
+					tag = ATA
+					tag = XXA
+				}
+			}
 			not = { is_in_array = { global.paw_msze_dysz_modifier = PREV } }
 		}	
 		set_country_flag = paw_blue_and_red_tag
@@ -348,6 +401,10 @@ PAW_msze_up_yes = {
 			var = global.paw_mszesz_dysz_modifier
 			value = 1
 		}
+	}
+	if = {
+		limit = { check_variable = { global.paw_mszesz_dysz_modifier < 1 } }
+		set_variable = { global.paw_mszesz_dysz_modifier = 1 }
 	}
 	custom_effect_tooltip = PAW_msze_tt_tips
 	set_variable = { paw_msze_industrial_capacity_dockyard = 2 }
@@ -673,6 +730,14 @@ PAW_zfz_ktz_up_yes = {
 PAW_msze_ktz_up_yes = {
 	every_other_country = {
 		limit = {
+			exists = yes
+			NOT = {
+				OR = {
+					tag = AHM
+					tag = ATA
+					tag = XXA
+				}
+			}
 			not = { is_in_array = { global.paw_msze_dysz_modifier = PREV } }
 		}	
 		set_country_flag = paw_blue_and_red_tag
@@ -681,6 +746,10 @@ PAW_msze_ktz_up_yes = {
 			var = global.paw_mszesz_dysz_modifier
 			value = 1
 		}
+	}
+	if = {
+		limit = { check_variable = { global.paw_mszesz_dysz_modifier < 1 } }
+		set_variable = { global.paw_mszesz_dysz_modifier = 1 }
 	}
 	custom_effect_tooltip = PAW_msze_tt_tips
 	set_variable = { paw_msze_industrial_capacity_dockyard = 1 }
@@ -852,53 +921,51 @@ PAW_zfz_ktz_upup_yes = {
 	}
 }
 
+PAW_yjzb_recalc = {
+	set_variable = { paw_yjzb_army_strength_factor = paw_yjzb_base_strength }
+	add_to_variable = { paw_yjzb_army_strength_factor = paw_yjzb_zg_strength }
+	set_variable = { paw_yjzb_army_attack_factor = paw_yjzb_base_attack }
+	set_variable = { paw_yjzb_army_defence_factor = paw_yjzb_base_defence }
+	set_variable = { paw_yjzb_army_core_attack_factor = paw_yjzb_base_core_attack }
+	set_variable = { paw_yjzb_army_core_defence_factor = paw_yjzb_base_core_defence }
+	set_variable = { paw_yjzb_army_attack_against_major_factor = paw_yjzb_base_attack_major }
+	add_to_variable = { paw_yjzb_army_attack_against_major_factor = paw_yjzb_zg_attack_major }
+	set_variable = { paw_yjzb_army_defence_against_major_factor = paw_yjzb_base_defence_major }
+	set_variable = { paw_yjzb_army_attack_against_minor_factor = paw_yjzb_zg_attack_minor }
+	set_variable = { paw_yjzb_army_breakthrough_against_minor_factor = paw_yjzb_zg_breakthrough_minor }
+	set_variable = { paw_yjzb_army_breakthrough_against_major_factor = paw_yjzb_zg_breakthrough_major }
+	set_variable = { paw_yjzb_army_org_factor = paw_yjzb_zg_org }
+	set_variable = { paw_yjzb_army_morale_factor = paw_yjzb_zg_morale }
+}
+
 PAW_yjzb_upup_onlyone_yes = {
 	custom_effect_tooltip = PAW_yjzb_tt
 	add_to_variable = {
-		paw_yjzb_army_strength_factor = 0.05
+		paw_yjzb_base_strength = 0.05
 		tooltip = army_strength_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_core_attack_factor = 0.05
+		paw_yjzb_base_core_attack = 0.05
 		tooltip = army_core_attack_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_core_defence_factor = 0.05
+		paw_yjzb_base_core_defence = 0.05
 		tooltip = army_core_defence_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_defence_factor = 0.05
+		paw_yjzb_base_defence = 0.05
 		tooltip = army_defence_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_defence_against_major_factor = 0.05
+		paw_yjzb_base_defence_major = 0.05
 		tooltip = army_defence_against_major_factor_tt
 	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_strength_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_defence_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_core_attack_factor
-		min = 0
-		max = 0.8
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_core_defence_factor
-		min = 0
-		max = 0.8
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_defence_against_major_factor
-		min = 0
-		max = 0.5
-	}
+	clamp_variable = { var = paw_yjzb_base_strength min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_defence min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_core_attack min = 0 max = 0.8 }
+	clamp_variable = { var = paw_yjzb_base_core_defence min = 0 max = 0.8 }
+	clamp_variable = { var = paw_yjzb_base_defence_major min = 0 max = 0.5 }
+	PAW_yjzb_recalc = yes
 }
 
 PAW_yjzb_up_yes = {
@@ -908,41 +975,26 @@ PAW_yjzb_up_yes = {
 	}
 	custom_effect_tooltip = PAW_yjzb_tt
 	add_to_variable = {
-		paw_yjzb_army_strength_factor = 0.005
+		paw_yjzb_base_strength = 0.005
 		tooltip = army_strength_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_defence_factor = 0.005
+		paw_yjzb_base_defence = 0.005
 		tooltip = army_defence_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_core_defence_factor = 0.01
+		paw_yjzb_base_core_defence = 0.01
 		tooltip = army_core_defence_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_defence_against_major_factor = 0.005
+		paw_yjzb_base_defence_major = 0.005
 		tooltip = army_defence_against_major_factor_tt
 	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_defence_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_strength_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_core_defence_factor
-		min = 0
-		max = 0.8
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_defence_against_major_factor
-		min = 0
-		max = 0.5
-	}
+	clamp_variable = { var = paw_yjzb_base_defence min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_strength min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_core_defence min = 0 max = 0.8 }
+	clamp_variable = { var = paw_yjzb_base_defence_major min = 0 max = 0.5 }
+	PAW_yjzb_recalc = yes
 }
 
 PAW_yjzb_upup_yes = {
@@ -952,68 +1004,41 @@ PAW_yjzb_upup_yes = {
 	}
 	custom_effect_tooltip = PAW_yjzb_tt
 	add_to_variable = {
-		paw_yjzb_army_strength_factor = 0.005
+		paw_yjzb_base_strength = 0.005
 		tooltip = army_strength_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_attack_factor = 0.005
+		paw_yjzb_base_attack = 0.005
 		tooltip = army_attack_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_defence_factor = 0.005
+		paw_yjzb_base_defence = 0.005
 		tooltip = army_defence_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_core_attack_factor = 0.01
+		paw_yjzb_base_core_attack = 0.01
 		tooltip = army_core_attack_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_core_defence_factor = 0.01
+		paw_yjzb_base_core_defence = 0.01
 		tooltip = army_core_defence_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_attack_against_major_factor = 0.005
+		paw_yjzb_base_attack_major = 0.005
 		tooltip = army_attack_against_major_factor_tt
 	}
 	add_to_variable = {
-		paw_yjzb_army_defence_against_major_factor = 0.005
+		paw_yjzb_base_defence_major = 0.005
 		tooltip = army_defence_against_major_factor_tt
 	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_strength_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_attack_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_defence_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_core_attack_factor
-		min = 0
-		max = 0.8
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_core_defence_factor
-		min = 0
-		max = 0.8
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_attack_against_major_factor
-		min = 0
-		max = 0.5
-	}
-	clamp_variable = {  ##限定最大/最小值（单次效果，非永久）
-		var = paw_yjzb_army_defence_against_major_factor
-		min = 0
-		max = 0.5
-	}
+	clamp_variable = { var = paw_yjzb_base_strength min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_attack min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_defence min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_core_attack min = 0 max = 0.8 }
+	clamp_variable = { var = paw_yjzb_base_core_defence min = 0 max = 0.8 }
+	clamp_variable = { var = paw_yjzb_base_attack_major min = 0 max = 0.5 }
+	clamp_variable = { var = paw_yjzb_base_defence_major min = 0 max = 0.5 }
+	PAW_yjzb_recalc = yes
 }
 
 PAW_rwss_up_yes = {
@@ -1057,14 +1082,35 @@ PAW_rwss_up_yes = {
 }
 
 PAW_sjshz_refresh = {
+	PAW = {
+		set_variable = { paw_sjshz_cnt_enemy = 0 }
+		set_variable = { paw_sjshz_cnt_ally = 0 }
+		set_variable = { paw_sjshz_cnt_neutral = 0 }
+		set_variable = { paw_sjshz_cnt_remain_countries = 0 }
+		every_other_country = {
+			limit = {
+				exists = yes
+				has_capitulated = no
+				NOT = {
+					OR = {
+						tag = AHM
+						tag = ATA
+						tag = XXA
+					}
+				}
+			}
+			PAW = { add_to_variable = { paw_sjshz_cnt_remain_countries = 1 } }
+		}
+	}
 	every_state = {
 		if = {
-			limit = { owner = { has_war_with = PAW } }
+			limit = { controller = { has_war_with = PAW } }
 			set_variable = { paw_sjshz_ideo = 1 }
+			PAW = { add_to_variable = { paw_sjshz_cnt_enemy = 1 } }
 		}
 		else_if = {
 			limit = {
-				owner = {
+				controller = {
 					OR = {
 						tag = PAW
 						is_in_faction_with = PAW
@@ -1073,34 +1119,788 @@ PAW_sjshz_refresh = {
 				}
 			}
 			set_variable = { paw_sjshz_ideo = 2 }
+			PAW = { add_to_variable = { paw_sjshz_cnt_ally = 1 } }
 		}
 		else = {
 			set_variable = { paw_sjshz_ideo = 3 }
+			PAW = { add_to_variable = { paw_sjshz_cnt_neutral = 1 } }
 		}
 	}
 }
 
-#世界之外 · 刷新 12 个州地块颜色（2=非PAW控制 3=黑潮 1=常态；红优先）
-
+#当前局势 · 刷新单个翁法罗斯州地块颜色并累计统计（1=正常核心 2=失守核心 3=黑潮侵蚀 4=控制非核 5=域外未控）
 PAW_wfrs_one = {
-	#5 档：核心(红>黄>粉紫) / 非核心(PAW控制紫，否则灰)
 	if = {
 		limit = { is_core_of = PAW  NOT = { is_controlled_by = PAW } }
 		set_variable = { paw_wfrs_color = 2 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_lost = 1 } }
 	}
 	else_if = {
 		limit = { is_core_of = PAW  has_dynamic_modifier = { modifier = PAW_heichao_state } }
 		set_variable = { paw_wfrs_color = 3 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_tide = 1 } }
 	}
 	else_if = {
 		limit = { is_core_of = PAW }
 		set_variable = { paw_wfrs_color = 1 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_ok = 1 } }
 	}
 	else_if = {
 		limit = { is_controlled_by = PAW }
 		set_variable = { paw_wfrs_color = 4 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_ctrl = 1 } }
 	}
 	else = {
 		set_variable = { paw_wfrs_color = 5 }
+		PAW = { add_to_variable = { paw_wfrs_cnt_none = 1 } }
+	}
+}
+
+#当前局势 · 一键刷新全部 31 个翁法罗斯州地块颜色与状态统计
+PAW_wfrs_refresh_all = {
+	PAW = {
+		set_variable = { paw_wfrs_cnt_ok = 0 }
+		set_variable = { paw_wfrs_cnt_lost = 0 }
+		set_variable = { paw_wfrs_cnt_tide = 0 }
+		set_variable = { paw_wfrs_cnt_ctrl = 0 }
+		set_variable = { paw_wfrs_cnt_none = 0 }
+	}
+	72 = { PAW_wfrs_one = yes }
+	286 = { PAW_wfrs_one = yes }
+	288 = { PAW_wfrs_one = yes }
+	289 = { PAW_wfrs_one = yes }
+	640 = { PAW_wfrs_one = yes }
+	670 = { PAW_wfrs_one = yes }
+	671 = { PAW_wfrs_one = yes }
+	701 = { PAW_wfrs_one = yes }
+	724 = { PAW_wfrs_one = yes }
+	749 = { PAW_wfrs_one = yes }
+	750 = { PAW_wfrs_one = yes }
+	756 = { PAW_wfrs_one = yes }
+	790 = { PAW_wfrs_one = yes }
+	822 = { PAW_wfrs_one = yes }
+	823 = { PAW_wfrs_one = yes }
+	824 = { PAW_wfrs_one = yes }
+	825 = { PAW_wfrs_one = yes }
+	826 = { PAW_wfrs_one = yes }
+	827 = { PAW_wfrs_one = yes }
+	830 = { PAW_wfrs_one = yes }
+	831 = { PAW_wfrs_one = yes }
+	856 = { PAW_wfrs_one = yes }
+	857 = { PAW_wfrs_one = yes }
+	882 = { PAW_wfrs_one = yes }
+	999 = { PAW_wfrs_one = yes }
+	1292 = { PAW_wfrs_one = yes }
+	1293 = { PAW_wfrs_one = yes }
+	1294 = { PAW_wfrs_one = yes }
+	1295 = { PAW_wfrs_one = yes }
+	1296 = { PAW_wfrs_one = yes }
+	1297 = { PAW_wfrs_one = yes }
+}
+
+# === 遐蝶线：冥花增减辅助 ===
+PAW_xd_add_soul_small = {
+	add_to_variable = { paw_xd_soul = 8 }
+	clamp_variable = { var = paw_xd_soul min = 0 max = 100 }
+}
+
+PAW_xd_add_soul_major = {
+	add_to_variable = { paw_xd_soul = 15 }
+	clamp_variable = { var = paw_xd_soul min = 0 max = 100 }
+}
+
+# === 风堇线：小伊卡 1~5 阶成长与 PAW 双向反哺检查 ===
+PAW_xyk_care_check = {
+	add_to_variable = { paw_xyk_care_cnt = 1 }
+	if = {
+		limit = {
+			NOT = { has_dynamic_modifier = { modifier = PAW_xyk_bond_dynamic_modifier } }
+		}
+		add_dynamic_modifier = { modifier = PAW_xyk_bond_dynamic_modifier }
+	}
+	# 2阶（累计照料 > 3 次）
+	if = {
+		limit = {
+			check_variable = { paw_xyk_care_cnt > 3 }
+			NOT = { has_country_flag = PAW_xyk_stage_2 }
+		}
+		set_country_flag = PAW_xyk_stage_2
+		set_variable = { paw_xyk_stage = 2 }
+		if = {
+			limit = { has_country_flag = PAW_xyk_released }
+			XYK = {
+				swap_ruler_traits = {
+					remove = trait_paw_daweidai
+					add = trait_paw_daweidai2
+				}
+			}
+		}
+		set_variable = { paw_xyk_bond_war_support = 0.05 }
+		set_variable = { paw_xyk_bond_consumer_goods = -0.02 }
+		country_event = paw.181
+	}
+	# 3阶（累计照料 > 8 次）
+	if = {
+		limit = {
+			check_variable = { paw_xyk_care_cnt > 8 }
+			NOT = { has_country_flag = PAW_xyk_stage_3 }
+		}
+		set_country_flag = PAW_xyk_stage_3
+		set_variable = { paw_xyk_stage = 3 }
+		if = {
+			limit = { has_country_flag = PAW_xyk_released }
+			XYK = {
+				swap_ruler_traits = {
+					remove = trait_paw_daweidai2
+					add = trait_paw_daweidai3
+				}
+			}
+		}
+		set_variable = { paw_xyk_bond_attrition = -0.08 }
+		set_variable = { paw_xyk_bond_exp_loss = -0.15 }
+		country_event = paw.182
+	}
+	# 4阶（累计照料 > 14 次）
+	if = {
+		limit = {
+			check_variable = { paw_xyk_care_cnt > 14 }
+			NOT = { has_country_flag = PAW_xyk_stage_4 }
+		}
+		set_country_flag = PAW_xyk_stage_4
+		set_variable = { paw_xyk_stage = 4 }
+		if = {
+			limit = { has_country_flag = PAW_xyk_released }
+			XYK = {
+				swap_ruler_traits = {
+					remove = trait_paw_daweidai3
+					add = trait_paw_daweidai4
+				}
+			}
+		}
+		set_variable = { paw_xyk_bond_air_efficiency = 0.08 }
+		set_variable = { paw_xyk_bond_morale = 0.1 }
+		country_event = paw.183
+	}
+	# 5阶（累计照料 > 21 次）
+	if = {
+		limit = {
+			check_variable = { paw_xyk_care_cnt > 21 }
+			NOT = { has_country_flag = PAW_xyk_stage_5 }
+		}
+		set_country_flag = PAW_xyk_stage_5
+		set_variable = { paw_xyk_stage = 5 }
+		if = {
+			limit = { has_country_flag = PAW_xyk_released }
+			XYK = {
+				swap_ruler_traits = {
+					remove = trait_paw_daweidai4
+					add = trait_paw_daweidai5
+				}
+			}
+		}
+		set_variable = { paw_xyk_bond_strength = 0.05 }
+		set_variable = { paw_xyk_bond_attack = 0.08 }
+		set_variable = { paw_xyk_bond_defence = 0.08 }
+		set_variable = { paw_xyk_bond_research = 0.08 }
+		country_event = paw.184
+	}
+}
+
+# === 蓝线白厄：黎明之火增减辅助 ===
+PAW_be_add_dawn_20 = {
+	add_to_variable = { paw_be_dawn = 20 }
+	clamp_variable = { var = paw_be_dawn min = 0 max = 100 }
+}
+
+PAW_be_add_dawn_35 = {
+	add_to_variable = { paw_be_dawn = 35 }
+	clamp_variable = { var = paw_be_dawn min = 0 max = 100 }
+}
+
+# === 黑线白厄：铁墓演算进度 99.81% -> 100.00% 里程碑检查 ===
+PAW_tiemu_check_milestones = {
+	clamp_variable = { var = paw_tiemu_progress min = 0 max = 19 }
+	if = {
+		limit = {
+			NOT = { has_dynamic_modifier = { modifier = PAW_tiemu_calc_dynamic_modifier } }
+		}
+		add_dynamic_modifier = { modifier = PAW_tiemu_calc_dynamic_modifier }
+	}
+	# 99.85% (progress > 3)
+	if = {
+		limit = {
+			check_variable = { paw_tiemu_progress > 3 }
+			NOT = { has_country_flag = paw_tm_stage1 }
+		}
+		set_country_flag = paw_tm_stage1
+		add_ideas = PAW_tiemu_cost_idea
+		country_event = paw.185
+	}
+	# 99.90% (progress > 8)
+	if = {
+		limit = {
+			check_variable = { paw_tiemu_progress > 8 }
+			NOT = { has_country_flag = paw_tm_stage2 }
+		}
+		set_country_flag = paw_tm_stage2
+		set_variable = { paw_tm_justify_time = -0.25 }
+		set_variable = { paw_tm_planning_speed = 0.15 }
+		set_variable = { paw_tm_supply_consumption = -0.1 }
+		country_event = paw.186
+	}
+	# 99.95% (progress > 13)
+	if = {
+		limit = {
+			check_variable = { paw_tiemu_progress > 13 }
+			NOT = { has_country_flag = paw_tm_stage3 }
+		}
+		set_country_flag = paw_tm_stage3
+		country_event = paw.187
+	}
+	# 100.00% (progress > 18)：解锁最终国策 PAW_89 变身铁墓
+	if = {
+		limit = {
+			check_variable = { paw_tiemu_progress > 18 }
+			NOT = { has_country_flag = paw_tm_stage4 }
+		}
+		set_country_flag = paw_tm_stage4
+		set_variable = { paw_tm_research_speed = 0.15 }
+		set_variable = { paw_tm_resistance_growth = -0.2 }
+		set_variable = { paw_tm_attrition = -0.1 }
+		country_event = paw.188
+	}
+}
+
+# ==============================================================================
+# === 昔涟线：《如我所书 · 一页永恒》整合 GUI & 追忆 / 诗篇共鸣 核心脚本 ===
+# ==============================================================================
+
+# 通用追忆增减（使用临时变量 paw_xl_rec_delta）
+PAW_xl_add_recollection = {
+	if = {
+		limit = {
+			has_country_flag = xilianjiushi_yes
+			has_completed_focus = PAW_59
+		}
+		add_to_variable = { paw_xl_recollection = paw_xl_rec_delta }
+		clamp_variable = { var = paw_xl_recollection min = 0 max = 24 }
+		PAW_xl_refresh_book_stats = yes
+	}
+}
+
+# 14 首诗篇国策完成后的统一联动奖励（+2 追忆 + 自动推进 1 层如我所书）
+PAW_xl_poem_focus_reward = {
+	custom_effect_tooltip = PAW_xl_poem_focus_reward_tt
+	hidden_effect = {
+		set_temp_variable = { paw_xl_rec_delta = 2 }
+		PAW_xl_add_recollection = yes
+		if = {
+			limit = {
+				has_completed_focus = PAW_61
+				check_variable = { rwssdj_cs < 40 }
+			}
+			add_to_variable = { rwssdj_cs = 1 }
+			PAW_rwss_up_yes = yes
+		}
+		PAW_xl_refresh_book_stats = yes
+	}
+}
+
+# 清除旧的诗篇共鸣限时民族精神
+PAW_xl_clear_resonance_ideas = {
+	hidden_effect = {
+		remove_ideas = PAW_xl_res_default_idea
+		remove_ideas = PAW_xl_res_age_idea
+		remove_ideas = PAW_xl_res_tibao_idea
+		remove_ideas = PAW_xl_res_wandi_idea
+		remove_ideas = PAW_xl_res_xiadie_idea
+		remove_ideas = PAW_xl_res_nakexia_idea
+		remove_ideas = PAW_xl_res_fengjin_idea
+		remove_ideas = PAW_xl_res_saifeier_idea
+		remove_ideas = PAW_xl_res_baie_idea
+		remove_ideas = PAW_xl_res_haiseyin_idea
+		remove_ideas = PAW_xl_res_kelv_idea
+		remove_ideas = PAW_xl_res_cyy_idea
+		remove_ideas = PAW_xl_res_dhth_idea
+		remove_ideas = PAW_xl_res_ktz_idea
+	}
+}
+
+# 刷新《如我所书》全部显示统计变量、进度条帧号、按钮帧号与前线检测
+PAW_xl_refresh_book_stats = {
+	# 确保追忆在 0..24 并同步 25 帧进度条（frame = 1..25）
+	clamp_variable = { var = paw_xl_recollection min = 0 max = 24 }
+	set_variable = { paw_xl_recollection_frame = paw_xl_recollection }
+	add_to_variable = { paw_xl_recollection_frame = 1 }
+
+	# 确保书页帧号有效（page 0 -> frame 1 封面；page 1/2 -> frame 2 双页）
+	if = {
+		limit = { check_variable = { paw_xl_book_page = 0 } }
+		set_variable = { paw_xl_book_frame = 1 }
+	}
+	else = {
+		set_variable = { paw_xl_book_frame = 2 }
+	}
+
+	# 统计 14 首诗篇完成数量
+	set_variable = { paw_xl_poems_done = 0 }
+	if = { limit = { has_completed_focus = PAW_63 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_64 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_65 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_66 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_67 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_68 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_69 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_70 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_71 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_72 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_73 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_74 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_75 } add_to_variable = { paw_xl_poems_done = 1 } }
+	if = { limit = { has_completed_focus = PAW_76 } add_to_variable = { paw_xl_poems_done = 1 } }
+
+	# 检测是否存在可命中的前线接壤州（敌控接壤州 或 己方接壤敌州的交战前线州）
+	if = {
+		limit = {
+			has_war = yes
+			any_state = {
+				OR = {
+					AND = {
+						controller = { has_war_with = ROOT }
+						any_neighbor_state = { is_controlled_by = ROOT }
+					}
+					AND = {
+						is_controlled_by = ROOT
+						any_neighbor_state = { controller = { has_war_with = ROOT } }
+					}
+				}
+			}
+		}
+		set_variable = { paw_xl_has_front_enemy = 1 }
+	}
+	else = {
+		set_variable = { paw_xl_has_front_enemy = 0 }
+	}
+
+	# 主战技按钮 3 帧切换：1=常规就绪，2=满24追忆超频就绪，3=冷却中/不可用
+	if = {
+		limit = {
+			check_variable = { paw_xl_ripple_cd < 1 }
+			check_variable = { paw_xl_has_front_enemy = 1 }
+		}
+		if = {
+			limit = { check_variable = { paw_xl_recollection > 23 } }
+			set_variable = { paw_xl_cast_btn_frame = 2 }
+		}
+		else = {
+			set_variable = { paw_xl_cast_btn_frame = 1 }
+		}
+	}
+	else = {
+		set_variable = { paw_xl_cast_btn_frame = 3 }
+	}
+
+	# 书签激活帧（卷一 / 卷二）
+	if = {
+		limit = { check_variable = { paw_xl_book_page = 1 } }
+		set_variable = { paw_xl_tab1_frame = 2 }
+		set_variable = { paw_xl_tab2_frame = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { paw_xl_book_page = 2 } }
+		set_variable = { paw_xl_tab1_frame = 1 }
+		set_variable = { paw_xl_tab2_frame = 2 }
+	}
+	else = {
+		set_variable = { paw_xl_tab1_frame = 1 }
+		set_variable = { paw_xl_tab2_frame = 1 }
+	}
+
+	# 百分比可读显示变量（供 GUI 文本直接输出）
+	set_variable = { paw_xl_disp_wfls_str = paw_wflszx_army_strength_factor }
+	multiply_variable = { paw_xl_disp_wfls_str = 100 }
+	set_variable = { paw_xl_disp_wfls_org = paw_wflszx_army_org_factor }
+	multiply_variable = { paw_xl_disp_wfls_org = 100 }
+	set_variable = { paw_xl_disp_wfls_maj = paw_wflszx_army_attack_against_major_factor }
+	multiply_variable = { paw_xl_disp_wfls_maj = 100 }
+
+	set_variable = { paw_xl_disp_rwss_maj = paw_rwss_army_attack_against_major_factor }
+	multiply_variable = { paw_xl_disp_rwss_maj = 100 }
+	set_variable = { paw_xl_disp_rwss_min = paw_rwss_army_attack_against_minor_factor }
+	multiply_variable = { paw_xl_disp_rwss_min = 100 }
+}
+
+# 核心主动战技释放：共享 180 天 CD，常规「往昔的涟漪」 / 满 24 追忆超频「献予明日的诗篇」 + 13 位副领袖诗篇共鸣
+PAW_xl_cast_ripple = {
+	# 判定是否为满 24 追忆超频态
+	set_temp_variable = { is_overclock = 0 }
+	if = {
+		limit = { check_variable = { paw_xl_recollection > 23 } }
+		set_temp_variable = { is_overclock = 1 }
+		set_variable = { paw_xl_recollection = 0 }
+		set_variable = { paw_xl_last_cast_ult = 1 }
+		scoped_sound_effect = "PAW_xl_ult_cast"
+		add_timed_idea = {
+			idea = PAW_xl_ult_arrow_idea
+			days = 60
+		}
+	}
+	else = {
+		set_variable = { paw_xl_last_cast_ult = 0 }
+		scoped_sound_effect = "PAW_xl_ripple_cast"
+		add_to_variable = { paw_xl_recollection = 2 }
+		clamp_variable = { var = paw_xl_recollection min = 0 max = 24 }
+	}
+
+	# 共享 180 天冷却
+	set_variable = { paw_xl_ripple_cd = 180 }
+
+	# 统计命中州数 + 去重打击所有接壤敌控州及前线交战我方自控州（严格 limit = { has_war_with = ROOT } 绝不伤己方或友军）
+	set_variable = { paw_xl_last_hit_states = 0 }
+	every_state = {
+		limit = {
+			OR = {
+				AND = {
+					controller = { has_war_with = ROOT }
+					any_neighbor_state = { is_controlled_by = ROOT }
+				}
+				AND = {
+					is_controlled_by = ROOT
+					any_neighbor_state = { controller = { has_war_with = ROOT } }
+				}
+			}
+		}
+		ROOT = { add_to_variable = { paw_xl_last_hit_states = 1 } }
+		if = {
+			limit = { check_variable = { is_overclock = 1 } }
+			damage_units = {
+				state = THIS
+				limit = { has_war_with = ROOT }
+				org_damage = 0.20
+				str_damage = 0.15
+				ratio = yes
+				army = yes
+				navy = no
+			}
+		}
+		else = {
+			damage_units = {
+				state = THIS
+				limit = { has_war_with = ROOT }
+				org_damage = 0.10
+				str_damage = 0.10
+				ratio = yes
+				army = yes
+				navy = no
+			}
+		}
+		# 万敌共鸣额外 -5% HP 穿透
+		if = {
+			limit = { ROOT = { has_idea = PAW_wd_idea } }
+			damage_units = {
+				state = THIS
+				limit = { has_war_with = ROOT }
+				str_damage = 0.05
+				ratio = yes
+				army = yes
+				navy = no
+			}
+		}
+		# 开拓者·记忆共鸣额外加深削减（常规+2%/+2%，超频+3%HP/+5%组织度）
+		if = {
+			limit = { ROOT = { has_idea = PAW_ktz_jy_idea } }
+			if = {
+				limit = { check_variable = { is_overclock = 1 } }
+				damage_units = {
+					state = THIS
+					limit = { has_war_with = ROOT }
+					org_damage = 0.05
+					str_damage = 0.03
+					ratio = yes
+					army = yes
+					navy = no
+				}
+			}
+			else = {
+				damage_units = {
+					state = THIS
+					limit = { has_war_with = ROOT }
+					org_damage = 0.02
+					str_damage = 0.02
+					ratio = yes
+					army = yes
+					navy = no
+				}
+			}
+		}
+		# 白厄共鸣：对主要国家敌控州再追加 -5% 组织度打击
+		if = {
+			limit = {
+				ROOT = { has_idea = PAW_be_idea }
+				controller = {
+					has_war_with = ROOT
+					is_major = yes
+				}
+			}
+			damage_units = {
+				state = THIS
+				limit = { has_war_with = ROOT }
+				org_damage = 0.05
+				ratio = yes
+				army = yes
+				navy = no
+			}
+		}
+		# 海瑟音共鸣：对接壤沿海敌控州的敌方舰艇额外造成 10% 打击
+		if = {
+			limit = {
+				ROOT = { has_idea = PAW_hsy_idea }
+				is_coastal = yes
+				controller = { has_war_with = ROOT }
+			}
+			damage_units = {
+				state = THIS
+				limit = { has_war_with = ROOT }
+				org_damage = 0.10
+				str_damage = 0.10
+				ratio = yes
+				army = no
+				navy = yes
+			}
+		}
+		# 敌控接壤州限时负面州修正（阿格莱雅 / 遐蝶 / 长夜月）
+		if = {
+			limit = { controller = { has_war_with = ROOT } }
+			if = {
+				limit = { ROOT = { has_idea = PAW_aya_idea } }
+				if = {
+					limit = { check_variable = { is_overclock = 1 } }
+					add_dynamic_modifier = { modifier = PAW_xl_state_goldthread days = 90 }
+				}
+				else = {
+					add_dynamic_modifier = { modifier = PAW_xl_state_goldthread days = 60 }
+				}
+			}
+			else_if = {
+				limit = { ROOT = { has_idea = PAW_xd_idea } }
+				if = {
+					limit = { check_variable = { is_overclock = 1 } }
+					add_dynamic_modifier = { modifier = PAW_xl_state_netherfog days = 90 }
+				}
+				else = {
+					add_dynamic_modifier = { modifier = PAW_xl_state_netherfog days = 60 }
+				}
+			}
+			else_if = {
+				limit = { ROOT = { has_idea = PAW_cyy_idea } }
+				if = {
+					limit = { check_variable = { is_overclock = 1 } }
+					add_dynamic_modifier = { modifier = PAW_xl_state_evernight days = 90 }
+				}
+				else = {
+					add_dynamic_modifier = { modifier = PAW_xl_state_evernight days = 60 }
+				}
+			}
+		}
+		# 我方前线自控州限时正面州修正（丹恒·腾荒）
+		if = {
+			limit = {
+				is_controlled_by = ROOT
+				ROOT = { has_idea = PAW_dhth_idea }
+			}
+			if = {
+				limit = { check_variable = { is_overclock = 1 } }
+				add_dynamic_modifier = { modifier = PAW_xl_state_earthwall days = 90 scope = PAW }
+			}
+			else = {
+				add_dynamic_modifier = { modifier = PAW_xl_state_earthwall days = 60 scope = PAW }
+			}
+		}
+	}
+
+	# 清除旧共鸣 idea 并发放当前副领袖专属共鸣（常规 60 天 / 超频 90 天）
+	PAW_xl_clear_resonance_ideas = yes
+	if = {
+		limit = { has_idea = PAW_aya_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_age_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_age_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_tb_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_tibao_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_tibao_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_wd_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_wandi_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_wandi_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_xd_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_xiadie_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_xiadie_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_nkx_idea }
+		if = {
+			limit = { check_variable = { is_overclock = 1 } }
+			army_experience = 60
+			add_timed_idea = { idea = PAW_xl_res_nakexia_idea days = 90 }
+		}
+		else = {
+			army_experience = 40
+			add_timed_idea = { idea = PAW_xl_res_nakexia_idea days = 60 }
+		}
+	}
+	else_if = {
+		limit = { has_idea = PAW_fj_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_fengjin_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_fengjin_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_sfe_idea }
+		# 赛飞儿：纯固定数值装备补给与政指点数
+		if = {
+			limit = { check_variable = { is_overclock = 1 } }
+			add_equipment_to_stockpile = { type = infantry_equipment amount = 4000 producer = PAW }
+			add_equipment_to_stockpile = { type = support_equipment amount = 500 producer = PAW }
+			add_equipment_to_stockpile = { type = artillery_equipment amount = 250 producer = PAW }
+			add_political_power = 80
+			add_command_power = 40
+			add_timed_idea = { idea = PAW_xl_res_saifeier_idea days = 90 }
+		}
+		else = {
+			add_equipment_to_stockpile = { type = infantry_equipment amount = 2500 producer = PAW }
+			add_equipment_to_stockpile = { type = support_equipment amount = 300 producer = PAW }
+			add_equipment_to_stockpile = { type = artillery_equipment amount = 150 producer = PAW }
+			add_political_power = 50
+			add_command_power = 25
+			add_timed_idea = { idea = PAW_xl_res_saifeier_idea days = 60 }
+		}
+	}
+	else_if = {
+		limit = { has_idea = PAW_be_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_baie_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_baie_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_hsy_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_haiseyin_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_haiseyin_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_kelv_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_kelv_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_kelv_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_cyy_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_cyy_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_cyy_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_dhth_idea }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_dhth_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_dhth_idea days = 60 } }
+	}
+	else_if = {
+		limit = { has_idea = PAW_ktz_jy_idea }
+		add_to_variable = { paw_xl_recollection = 4 }
+		clamp_variable = { var = paw_xl_recollection min = 0 max = 24 }
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_ktz_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_ktz_idea days = 60 } }
+	}
+	else = {
+		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_default_idea days = 90 } }
+		else = { add_timed_idea = { idea = PAW_xl_res_default_idea days = 60 } }
+	}
+
+	PAW_xl_refresh_book_stats = yes
+}
+
+# 昔涟线《如我所书》每日冷却与虚拟算力建设结算（由 on_daily_PAW 调用）
+PAW_xl_daily_tick = {
+	if = {
+		limit = {
+			has_country_flag = xilianjiushi_yes
+			has_completed_focus = PAW_59
+		}
+		# 1. 主动战技 180 天共享冷却
+		if = {
+			limit = { check_variable = { paw_xl_ripple_cd > 0 } }
+			add_to_variable = { paw_xl_ripple_cd = -1 }
+		}
+		# 2. 如我所书 30 天续写冷却，到期返还 +15 PP
+		if = {
+			limit = { check_variable = { paw_xl_rwss_cd > 0 } }
+			add_to_variable = { paw_xl_rwss_cd = -1 }
+			if = {
+				limit = { check_variable = { paw_xl_rwss_cd = 0 } }
+				add_political_power = 15
+			}
+		}
+		# 3. 虚拟空间：民用工业 +2（60天）
+		if = {
+			limit = { check_variable = { paw_xl_civ_cd > 0 } }
+			add_to_variable = { paw_xl_civ_cd = -1 }
+			if = {
+				limit = { check_variable = { paw_xl_civ_cd = 0 } }
+				add_offsite_building = { type = industrial_complex level = 2 }
+			}
+		}
+		# 4. 虚拟空间：军事工业 +2（60天）
+		if = {
+			limit = { check_variable = { paw_xl_mil_cd > 0 } }
+			add_to_variable = { paw_xl_mil_cd = -1 }
+			if = {
+				limit = { check_variable = { paw_xl_mil_cd = 0 } }
+				add_offsite_building = { type = arms_factory level = 2 }
+			}
+		}
+		# 5. 虚拟空间：海军船坞 +2（60天）
+		if = {
+			limit = { check_variable = { paw_xl_dock_cd > 0 } }
+			add_to_variable = { paw_xl_dock_cd = -1 }
+			if = {
+				limit = { check_variable = { paw_xl_dock_cd = 0 } }
+				add_offsite_building = { type = dockyard level = 2 }
+			}
+		}
+		# 6. 虚拟空间：扩展核心地区建筑槽 +2（30天）
+		if = {
+			limit = { check_variable = { paw_xl_slot_cd > 0 } }
+			add_to_variable = { paw_xl_slot_cd = -1 }
+			if = {
+				limit = { check_variable = { paw_xl_slot_cd = 0 } }
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						arms_factory < 10
+						industrial_complex < 10
+						dockyard < 10
+					}
+					add_extra_state_shared_building_slots = 2
+				}
+			}
+		}
+		# 7. 虚拟空间：产值转移 4 民工 -> 4 火星民工（120天）
+		if = {
+			limit = { check_variable = { paw_xl_trans_cd > 0 } }
+			add_to_variable = { paw_xl_trans_cd = -1 }
+			if = {
+				limit = { check_variable = { paw_xl_trans_cd = 0 } }
+				add_offsite_building = { type = industrial_complex level = 4 }
+			}
+		}
+		# 窗口打开或倒计时归零时刷新 GUI 显示状态
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = PAW_xl_book_window_visible
+					check_variable = { paw_xl_ripple_cd = 0 }
+				}
+			}
+			PAW_xl_refresh_book_stats = yes
+		}
 	}
 }

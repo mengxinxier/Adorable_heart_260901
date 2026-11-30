@@ -5463,39 +5463,19 @@ focus_tree = {
 			not = { has_war_with = DPR }
 		}
 		bypass = {
-			#OR = {
-			#	AND = {
-			#		608 = {
-			#			NOT = {
-			#				is_controlled_by = CHI
-			#				is_controlled_by = PRC
-			#				is_controlled_by = ROC
-			#			}
-			#		}
-			#		609 = {
-			#			NOT = {
-			#				is_controlled_by = CHI
-			#				is_controlled_by = PRC
-			#				is_controlled_by = ROC
-			#			}
-			#		}
-			#		597 = {
-			#			NOT = {
-			#				is_controlled_by = CHI
-			#				is_controlled_by = PRC
-			#				is_controlled_by = ROC
-			#			}
-			#		}
-			#		614 = {
-			#			NOT = {
-			#				is_controlled_by = CHI
-			#				is_controlled_by = PRC
-			#				is_controlled_by = ROC
-			#			}
-			#		}
-			#	}
-			#	has_war_with = CHI
-			#}
+			GXC = { is_in_faction_with = JAP }
+			OR = {
+				has_global_flag = CHI_REUNIT
+				608 = {
+					controller = {
+						OR = {
+							original_tag = GXC
+							is_subject_of = GXC
+							is_in_faction_with = JAP
+						}
+					}
+				}
+			}
 		}
 		will_lead_to_war_with = CHI
 		will_lead_to_war_with = ROC
@@ -5548,18 +5528,22 @@ focus_tree = {
 				AND = {
 					OR = {
 						CHI = { is_subject_of = JAP }
+						CHI = { is_in_faction_with = JAP }
 						not = { country_exists = CHI }
 					}
 					OR = {
 						PRC = { is_subject_of = JAP }
+						PRC = { is_in_faction_with = JAP }
 						not = { country_exists = PRC }
 					}
 					OR = {
 						ROC = { is_subject_of = JAP }
+						ROC = { is_in_faction_with = JAP }
 						not = { country_exists = ROC }
 					}
 					OR = {
 						MON = { is_subject_of = JAP }
+						MON = { is_in_faction_with = JAP }
 						not = { country_exists = MON }
 					}
 					not = { has_war_with = ENG }
@@ -5636,14 +5620,17 @@ focus_tree = {
 			AND = {
 			or = {
 			CHI = { is_subject_of = JAP }
+			CHI = { is_in_faction_with = JAP }
 			not = { country_exists = CHI }
 			}
 			or = {
 			PRC = { is_subject_of = JAP }
+			PRC = { is_in_faction_with = JAP }
 			not = { country_exists = PRC }
 			}
 			or = {
 			ROC = { is_subject_of = JAP }
+			ROC = { is_in_faction_with = JAP }
 			not = { country_exists = ROC }
 			}
 			not = { has_war_with = SOV }
@@ -6015,8 +6002,16 @@ focus_tree = {
 					is_in_faction_with = JAP 
 				}
 				GXC = {
-					is_puppet = no
-					is_in_faction_with = JAP
+					OR = {
+						is_in_faction_with = JAP
+						is_subject_of = JAP
+					}
+					OR = {
+						is_puppet = no
+						has_country_flag = GXC_branch_A_chosen
+						has_country_flag = GXC_branch_B_chosen
+						has_global_flag = CHI_REUNIT
+					}
 				}
 			}
 		}
@@ -6024,16 +6019,54 @@ focus_tree = {
 			#custom_effect_tooltip = JAP_kuileizgzfjianli
 			if = {
 				limit = {
-					GXC = {
-						is_ai = yes
-						NOT = { has_country_flag = GXC_branch_A_chosen }
+					any_state = {
+						OR = {
+							state = 593
+							state = 592
+							state = 728
+						}
+						owner = {
+							OR = {
+								tag = JAP
+								is_subject_of = JAP
+							}
+						}
 					}
 				}
-				GXC = {
-					add_ideas = GXC_qiyeguodu
-					transfer_state = 593
-					transfer_state = 592
-					transfer_state = 728
+				every_state = {
+					limit = {
+						OR = {
+							state = 593
+							state = 592
+							state = 728
+						}
+						owner = {
+							OR = {
+								tag = JAP
+								is_subject_of = JAP
+							}
+						}
+						NOT = { is_owned_by = GDC }
+					}
+					transfer_state_to = GDC
+				}
+			}
+			if = {
+				limit = {
+					GDC = {
+						exists = yes
+						OR = {
+							is_subject_of = ROOT
+							is_subject = no
+						}
+						NOT = { has_war_with = ROOT }
+					}
+				}
+				GDC = {
+					if = {
+						limit = { NOT = { has_idea = GXC_qiyeguodu } }
+						add_ideas = GXC_qiyeguodu
+					}
 					add_state_core = 593
 					add_state_core = 592
 					add_state_core = 728
@@ -6042,30 +6075,188 @@ focus_tree = {
 						ruling_party = fascism
 						elections_allowed = no
 					}
-					create_country_leader = {
-						name = CHI_Kosaka_kirino   ##
-						desc = ""
-						picture = "gfx/leaders/CHI/CHI_Kosaka_kirino.dds"
-						expire = "1985.1.1"
-						ideology = militarism_subtype
-						traits = {}
+					if = {
+						limit = { has_character = GDC_Kosaka_kirino }
+						promote_character = {
+							character = GDC_Kosaka_kirino
+							ideology = militarism_subtype
+						}
 					}
 					set_cosmetic_tag = GNG
 					set_party_name = { ideology = fascism long_name = "樱花国四大财阀" name = "樱花国四大财阀" }
 				}
-				add_to_faction = GXC
+				if = {
+					limit = { GDC = { NOT = { is_subject_of = ROOT } } }
+					if = {
+						limit = { has_government = fascism }
+						set_autonomy = {
+							target = GDC
+							autonomy_state = autonomy_wtt_imperial_protectorate
+						}
+					}
+					else = {
+						puppet = GDC
+					}
+				}
+				if = {
+					limit = {
+						is_in_faction = yes
+						GDC = { NOT = { is_in_faction_with = ROOT } }
+					}
+					add_to_faction = GDC
+				}
 			}
 			if = {
-			limit = {
-			MON = { is_subject_of = JAP }
+				limit = {
+					MON = { is_subject_of = JAP }
+				}
+				MON = {
+					set_cosmetic_tag = MON_japfuyong
+				}
 			}
-			MON = {
-			set_cosmetic_tag = MON_japfuyong
-			}
-			}
-			hidden_effect = {
+			if = {
+				limit = {
+					ROC = {
+						exists = yes
+						is_subject_of = JAP
+					}
+				}
 				ROC = {
 					set_cosmetic_tag = JAP_gaizuguominzhengfu_1
+					add_popularity = { ideology = fascism popularity = 0.6 }
+					set_politics = {
+						ruling_party = fascism
+						elections_allowed = no
+					}
+					hidden_effect = {
+						if = {
+							limit = { has_idea = ROC_Wang_Jingwei_idea }
+							remove_ideas = ROC_Wang_Jingwei_idea
+						}
+						if = {
+							limit = { has_idea = ROC_Wang_Jingwei_idea2 }
+							remove_ideas = ROC_Wang_Jingwei_idea2
+						}
+						if = {
+							limit = { has_idea = ROC_Wang_Jingwei_idea3 }
+							remove_ideas = ROC_Wang_Jingwei_idea3
+						}
+						if = {
+							limit = { check_variable = { deputy_country_leader_var = token:ROC_Wang_Jingwei } }
+							clear_variable = deputy_country_leader_var
+						}
+					}
+					if = {
+						limit = { has_character = ROC_Wang_Jingwei }
+						promote_character = {
+							character = ROC_Wang_Jingwei
+							ideology = militarism_subtype
+						}
+					}
+					else = {
+						create_country_leader = {
+							name = ROC_JAP_reorg_Wang_Jingwei
+							desc = ""
+							picture = "gfx/leaders/ROC/ROC_Wang_Jingwei.dds"
+							expire = "1985.1.1"
+							ideology = militarism_subtype
+							traits = { political_chameleon the_statist }
+						}
+					}
+					set_party_name = { ideology = communism name = ban_the_party long_name = ban_the_party }
+					set_party_name = { ideology = democratic name = ban_the_party long_name = ban_the_party }
+					set_party_name = { ideology = neutrality name = ban_the_party long_name = ban_the_party }
+					set_party_name = { ideology = fascism name = ROC_RCAK_party long_name = ROC_KMT_RCAK_party_long }
+					if = {
+						limit = { NOT = { has_idea = nuhuasixiang } }
+						add_ideas = nuhuasixiang
+					}
+				}
+			}
+			else = {
+				every_state = {
+					limit = {
+						has_state_flag = chinese_core_area
+						has_state_flag = is_CHI_state_area
+						NOT = { has_state_flag = MAN_state_area }
+						NOT = { is_owned_by = GDC }
+						NOT = { is_owned_by = MAN }
+						NOT = { is_owned_by = RNG }
+						owner = {
+							OR = {
+								tag = JAP
+								is_subject_of = JAP
+							}
+							NOT = {
+								tag = GDC
+								tag = MAN
+								tag = RNG
+							}
+						}
+					}
+					add_core_of = RNG
+					transfer_state_to = RNG
+				}
+				if = {
+					limit = {
+						RNG = {
+							exists = yes
+							NOT = { has_war_with = ROOT }
+						}
+					}
+					RNG = {
+						if = {
+							limit = { owns_state = 613 }
+							set_capital = { state = 613 }
+						}
+						else_if = {
+							limit = { owns_state = 608 }
+							set_capital = { state = 608 }
+						}
+						add_popularity = { ideology = fascism popularity = 0.6 }
+						set_politics = {
+							ruling_party = fascism
+							elections_allowed = no
+						}
+						if = {
+							limit = { has_character = RNG_Wang_Jingwei }
+							promote_character = {
+								character = RNG_Wang_Jingwei
+								ideology = militarism_subtype
+							}
+						}
+						set_cosmetic_tag = JAP_gaizuguominzhengfu_1
+						set_party_name = { ideology = communism name = ban_the_party long_name = ban_the_party }
+						set_party_name = { ideology = democratic name = ban_the_party long_name = ban_the_party }
+						set_party_name = { ideology = neutrality name = ban_the_party long_name = ban_the_party }
+						set_party_name = { ideology = fascism name = ROC_RCAK_party long_name = ROC_KMT_RCAK_party_long }
+					}
+					if = {
+						limit = { RNG = { NOT = { is_subject_of = ROOT } } }
+						if = {
+							limit = { has_government = fascism }
+							set_autonomy = {
+								target = RNG
+								autonomy_state = autonomy_wtt_imperial_protectorate
+							}
+						}
+						else = {
+							puppet = RNG
+						}
+					}
+					if = {
+						limit = {
+							is_in_faction = yes
+							RNG = { NOT = { is_in_faction_with = ROOT } }
+						}
+						add_to_faction = RNG
+					}
+					RNG = {
+						if = {
+							limit = { NOT = { has_idea = nuhuasixiang } }
+							add_ideas = nuhuasixiang
+						}
+					}
 				}
 			}
 			every_other_country = {
@@ -6075,6 +6266,7 @@ focus_tree = {
 						owns_state = 608
 						owns_state = 613
 					}
+					NOT = { has_idea = nuhuasixiang }
 				}
 				add_ideas = nuhuasixiang
 			}
@@ -6486,6 +6678,12 @@ focus_tree = {
 			not = { has_country_flag = JAP_Sakura_out }
 			not = { has_war_with = RJE }
 			not = { has_war_with = DPR }
+			NOT = {
+				GXC = {
+					is_in_faction_with = JAP
+					has_global_flag = CHI_REUNIT
+				}
+			}
 		}
 
 		completion_reward = {
