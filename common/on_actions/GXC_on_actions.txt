@@ -402,6 +402,38 @@ on_actions = {
 					}
 					country_event = { id = gxc.601 days = 1 }
 				}
+				# 兜底：两广战争开局预设（仅在 ROC 与 GXC 均为 AI 且双方交战时生效）
+				if = {
+					limit = {
+						exists = yes
+						is_ai = yes
+						has_war_with = ROC
+						ROC = {
+							exists = yes
+							is_ai = yes
+						}
+					}
+					if = {
+						limit = {
+							has_game_rule = {
+								rule = AH_ROC_GXC_war_ai_behavior_SELECTION
+								option = ROC_GXC_WAR_RULE_1
+							}
+							ROC = { NOT = { has_idea = ROC_GXC_war_buff_ROC } }
+						}
+						ROC = { add_ideas = ROC_GXC_war_buff_ROC }
+					}
+					else_if = {
+						limit = {
+							has_game_rule = {
+								rule = AH_ROC_GXC_war_ai_behavior_SELECTION
+								option = ROC_GXC_WAR_RULE_2
+							}
+							NOT = { has_idea = ROC_GXC_war_buff_GXC }
+						}
+						add_ideas = ROC_GXC_war_buff_GXC
+					}
+				}
 				GXC_sync_jap_infiltration_buff = yes
 			}
 		}
@@ -595,6 +627,49 @@ on_actions = {
 				GXC = {
 					set_country_flag = GXC_early_vassal_invasion_flag
 					country_event = { id = gxc.424 days = 1 }
+				}
+			}
+			# 两广战争开局预设：ROC 与 GXC 互相宣战时即时赋予对应 AI 战时修正
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { original_tag = ROC }
+							FROM = { original_tag = GXC }
+						}
+						AND = {
+							ROOT = { original_tag = GXC }
+							FROM = { original_tag = ROC }
+						}
+					}
+					ROC = {
+						exists = yes
+						is_ai = yes
+					}
+					GXC = {
+						exists = yes
+						is_ai = yes
+					}
+				}
+				if = {
+					limit = {
+						has_game_rule = {
+							rule = AH_ROC_GXC_war_ai_behavior_SELECTION
+							option = ROC_GXC_WAR_RULE_1
+						}
+						ROC = { NOT = { has_idea = ROC_GXC_war_buff_ROC } }
+					}
+					ROC = { add_ideas = ROC_GXC_war_buff_ROC }
+				}
+				else_if = {
+					limit = {
+						has_game_rule = {
+							rule = AH_ROC_GXC_war_ai_behavior_SELECTION
+							option = ROC_GXC_WAR_RULE_2
+						}
+						GXC = { NOT = { has_idea = ROC_GXC_war_buff_GXC } }
+					}
+					GXC = { add_ideas = ROC_GXC_war_buff_GXC }
 				}
 			}
 			# GXC 与 JAP 开战时立刻撤回结川悠娜与樱花教官团，并自动与 JAP 的敌人白和
