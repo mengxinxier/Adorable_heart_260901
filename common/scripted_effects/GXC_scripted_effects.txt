@@ -675,11 +675,15 @@ GXC_warlords_rebel_against_vassalage = {
 				clr_country_flag = GXC_rebel_warlord_temp
 			}
 			country_event = { id = gxc.423 days = 1 }
+			every_country = {
+				limit = { is_ai = no }
+				news_event = { id = guangxi_news.13 days = 2 }
+			}
 		}
 	}
 }
 
-# 曲线救国线对樱宣战时，按反目前渗透率（经济依赖度）对 JAP 施加阶梯式供应链断链反噬 debuff
+# 曲线救国线或 C2 大陆下克上线对樱宣战时，按反目前渗透率（经济依赖度）对 JAP 施加限时阶梯式供应链断链反噬 debuff
 GXC_apply_jap_economic_backlash = {
 	if = {
 		limit = {
@@ -692,6 +696,17 @@ GXC_apply_jap_economic_backlash = {
 				check_variable = { GXC_peak_infiltration_before_rupture > gxc_backlash_inf }
 			}
 			set_temp_variable = { gxc_backlash_inf = GXC_peak_infiltration_before_rupture }
+		}
+		# 政变线（Branch C）中枢长期高度绑定东洋兵站供应链，C2 下克上开战至少造成四档（60%+/365天）供应链反噬
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = GXC_branch_C_chosen
+					has_country_flag = GXC_yuikawa_coup_flag
+				}
+				check_variable = { gxc_backlash_inf < 60 }
+			}
+			set_temp_variable = { gxc_backlash_inf = 60 }
 		}
 		if = {
 			limit = { NOT = { check_variable = { gxc_backlash_inf < 80 } } }
@@ -1794,7 +1809,380 @@ GXC_C_execute_yuikawa_coup = {
 		limit = { NOT = { has_completed_focus = GXC_C_midnight_ultimatum } }
 		complete_national_focus = GXC_C_midnight_ultimatum
 	}
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		JAP = {
+			country_event = { id = gxc.610 days = 1 }
+		}
+	}
 	mark_focus_tree_layout_dirty = yes
+}
+
+# ==============================================================================
+# 樱花军部政变线（Branch C01-C11）：同款同步强化樱花国供奉动态修正与右下角提示（alert 20: 31~41）
+# ==============================================================================
+
+# C01: GXC_C_midnight_ultimatum — 政治点数修正 +5%、稳定度 +5%
+GXC_C_sync_jap_01 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_01_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_pp = 0.05 }
+				add_to_variable = { JAP_gxc_vt_stab = 0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 31 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C02: GXC_C_kempeitai_takeover — 抵抗目标 -5%、顺从度增长 +5%、情报网增长 +5%
+GXC_C_sync_jap_02 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_02_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_res_target = -0.05 }
+				add_to_variable = { JAP_gxc_vt_compliance = 0.05 }
+				add_to_variable = { JAP_gxc_vt_intel = 0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 32 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C03: GXC_C_appoint_chen_gongbo — 政治点数修正 +5%、建造速度 +5%
+GXC_C_sync_jap_03 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_03_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_pp = 0.05 }
+				add_to_variable = { JAP_gxc_vt_build_speed = 0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 33 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C04: GXC_C_sakura_chinese_corps — 可征募人口修正 +5%、陆军经验获取 +5%、陆军经验 +25
+GXC_C_sync_jap_04 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_04_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_conscription = 0.05 }
+				add_to_variable = { JAP_gxc_vt_army_xp_gain = 0.05 }
+				army_experience = 25
+				set_variable = { JAP_gxc_last_sync_id = 34 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C05: GXC_C_directorate_high_command — 计划速度 +5%、指挥点增长 +10%、补给消耗 -5%
+GXC_C_sync_jap_05 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_05_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_planning = 0.05 }
+				add_to_variable = { JAP_gxc_vt_cp_gain = 0.10 }
+				add_to_variable = { JAP_gxc_vt_supply = -0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 35 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C06: GXC_C_armored_instructor_brigade — 特种部队容量上限 +5%、损耗 -5%
+GXC_C_sync_jap_06 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_06_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_sf_cap = 0.05 }
+				add_to_variable = { JAP_gxc_vt_attrition = -0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 36 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C07: GXC_C_east_china_naval_base — 船坞产出 +5%、登陆准备时间 -5%、海军经验 +25
+GXC_C_sync_jap_07 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_07_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_dockyard = 0.05 }
+				add_to_variable = { JAP_gxc_vt_inv_prep = -0.05 }
+				navy_experience = 25
+				set_variable = { JAP_gxc_last_sync_id = 37 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C08: GXC_C_jiangnan_customs_control — 消费品工厂系数 -5%、工厂产出 +5%
+GXC_C_sync_jap_08 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_08_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_cg = -0.05 }
+				add_to_variable = { JAP_gxc_vt_factory = 0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 38 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C09: GXC_C_iron_artery_north_central — 战略资源获取 +10%、军用工厂建造速度 +5%
+GXC_C_sync_jap_09 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_09_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_resources = 0.10 }
+				add_to_variable = { JAP_gxc_vt_mil_build = 0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 39 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C10: GXC_C_reorganized_bureaucracy — 科研速度 +5%、生产效率上限 +5%、生产效率增长 +5%
+GXC_C_sync_jap_10 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_10_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_research = 0.05 }
+				add_to_variable = { JAP_gxc_vt_max_eff = 0.05 }
+				add_to_variable = { JAP_gxc_vt_eff_gain = 0.05 }
+				set_variable = { JAP_gxc_last_sync_id = 40 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
+}
+
+# C11: GXC_C_nanjing_sakura_parade — 战争支持度 +5%、动员速度 +10%、政治点数 +50
+GXC_C_sync_jap_11 = {
+	if = {
+		limit = {
+			JAP = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = GXC_C_sync_jap_11_tt
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			JAP = {
+				GXC_step_JAP_vassal_tribute_modifier = yes
+				add_to_variable = { JAP_gxc_vt_ws = 0.05 }
+				add_to_variable = { JAP_gxc_vt_mob_speed = 0.10 }
+				add_political_power = 50
+				set_variable = { JAP_gxc_last_sync_id = 41 }
+				force_update_dynamic_modifier = yes
+				GXC_notify_JAP_vassal_sync_alert = yes
+			}
+		}
+	}
 }
 
 # C12a: GXC_C1_greater_east_asia_depot — 供奉樱花国（工厂产出 +10%、消费品 -5%、战略资源 +10%、陆军经验 +35）
