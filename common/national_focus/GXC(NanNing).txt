@@ -5551,6 +5551,7 @@ focus_tree = {
 		}
 		available = {
 			OR = {
+				has_country_flag = GXC_C2_peaceful_gekokujo_flag
 				AND = {
 					is_faction_leader = yes
 					JAP = { is_in_faction_with = ROOT }
@@ -5587,11 +5588,30 @@ focus_tree = {
 					}
 					add_core_of = ROOT
 				}
+				# 先吞并日本/朝鲜圈内的相关附庸或同阵营AI附属国，避免先吞并JAP导致其附庸提前独立漏吞
 				every_other_country = {
 					limit = {
-						is_subject_of = ROOT
+						NOT = { original_tag = JAP }
+						is_ai = yes
 						OR = {
-							original_tag = JAP
+							is_subject_of = ROOT
+							AND = {
+								ROOT = {
+									OR = {
+										has_country_flag = GXC_C2_peaceful_gekokujo_flag
+										AND = {
+											is_faction_leader = yes
+											JAP = { is_in_faction_with = ROOT }
+										}
+									}
+								}
+								OR = {
+									is_subject_of = JAP
+									is_in_faction_with = ROOT
+								}
+							}
+						}
+						OR = {
 							original_tag = KOR
 							original_tag = DPR
 							original_tag = RYU
@@ -5606,6 +5626,30 @@ focus_tree = {
 									is_core_of = KOR
 									is_core_of = DPR
 								}
+							}
+						}
+					}
+					ROOT = {
+						annex_country = {
+							target = PREV
+							transfer_troops = yes
+						}
+					}
+				}
+				# 再吞并樱花国本体（兼容战后傀儡与和平下克上两种路径）
+				every_other_country = {
+					limit = {
+						original_tag = JAP
+						is_ai = yes
+						OR = {
+							is_subject_of = ROOT
+							AND = {
+								is_in_faction_with = ROOT
+								ROOT = { is_faction_leader = yes }
+							}
+							AND = {
+								ROOT = { has_country_flag = GXC_C2_peaceful_gekokujo_flag }
+								NOT = { has_war_with = ROOT }
 							}
 						}
 					}
