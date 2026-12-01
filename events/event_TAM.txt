@@ -288,6 +288,25 @@ add_namespace = TAM_daily
                 name = TAM.32.a
                 remove_ideas = TAM_idea_before_Apocalypse
                 hidden_effect = {
+                    # 全局标记先落地：即使后面任何一步在对某个州执行时报错，流程标记也不会丢
+                    set_global_flag = Tresen_flag_civil_war_has_start
+                    # 162区域：去AFG核心（独立成块，后面出问题不会连带吞掉这里）
+                    every_state = {
+                        limit = {
+                            region = 162
+                            NOT = {
+                                state = 267
+                            }
+                        }
+                        remove_core_of = AFG
+                    }
+                    # 162区域：给TAM加宣称（同样独立成块）
+                    every_state = {
+                        limit = {
+                            region = 162
+                        }
+                        add_claim_by_ROOT_if_has_no_core = yes
+                    }
                     puppet = AFG
                     add_opinion_modifier = {
                         target = AFG
@@ -324,15 +343,19 @@ add_namespace = TAM_daily
                             disband = yes
                         }
                     }
+                    # 州整合单独放最后：它依赖 state integration 系统的州变量，最容易在个别州上报错，
+                    # 放在末尾可以保证上面的去核心、加宣称、全局标记都已经执行完毕；
+                    # 已经是TAM核心的州（例如1231瓦罕）不需要再整合，跳过也就避开了那条最容易报错的路径
                     every_state = {
                         limit = {
                             region = 162
+                            NOT = {
+                                is_core_of = ROOT
+                                state = 267
+                            }
                         }
-                        remove_core_of = AFG
-                        add_claim_by_ROOT_if_has_no_core = yes
-            	    	enable_state_integration_50_compliance = yes
+                        enable_state_integration_50_compliance = yes
                     }
-                    set_global_flag = Tresen_flag_civil_war_has_start
                 }
             }
         }
