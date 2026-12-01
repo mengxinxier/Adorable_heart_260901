@@ -33,6 +33,18 @@ country_event = {
 			name = ROC_RCAK_party
 			long_name = ROC_RCAK_party_long
 		}
+		hidden_effect = {
+			set_party_name = {
+				ideology = communism
+				name = GXC_init_comm_party
+				long_name = GXC_init_comm_party_long
+			}
+			set_party_name = {
+				ideology = democratic
+				name = GXC_init_dem_party
+				long_name = GXC_init_dem_party_long
+			}
+		}
 		add_ideas = ROC_Wang_Jingwei_idea
 		set_cosmetic_tag = NanNing_KMT_government
 		set_country_flag = KMT_country
@@ -1832,6 +1844,13 @@ country_event = {
 			character = ROC_Zhang_Fakui
 			ideology = Three_Principles_of_the_People_n
 		}
+		hidden_effect = {
+			set_party_name = {
+				ideology = neutrality
+				name = GXC_B_iron_army_party
+				long_name = GXC_B_iron_army_party_long
+			}
+		}
 		if = {
 			limit = { NOT = { has_government = neutrality } }
 			set_politics = {
@@ -2272,6 +2291,52 @@ news_event = {
 
 	option = {
 		name = guangxi_news.12.a
+	}
+}
+
+## 西南各省通电讨逆，重举中华统一战线（附庸军阀反叛新闻）
+news_event = {
+	id = guangxi_news.13
+	title = guangxi_news.13.title
+	desc = guangxi_news.13.desc
+	picture = GFX_news_GXC_warlords_united_front
+	major = no
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = guangxi_news.13.a
+		trigger = { original_tag = GXC }
+	}
+	option = {
+		name = guangxi_news.13.b
+		trigger = {
+			NOT = { original_tag = GXC }
+			OR = {
+				original_tag = JAP
+				is_in_faction_with = JAP
+				is_subject_of = JAP
+			}
+		}
+	}
+	option = {
+		name = guangxi_news.13.c
+		trigger = {
+			is_chinese_country = yes
+			NOT = { original_tag = GXC }
+			NOT = { is_in_faction_with = JAP }
+			NOT = { is_subject_of = JAP }
+		}
+	}
+	option = {
+		name = guangxi_news.13.d
+		trigger = {
+			NOT = { original_tag = GXC }
+			NOT = { original_tag = JAP }
+			NOT = { is_in_faction_with = JAP }
+			NOT = { is_subject_of = JAP }
+			NOT = { is_chinese_country = yes }
+		}
 	}
 }
 
@@ -2898,7 +2963,12 @@ country_event = {
 		name = gxc.421.a
 		add_political_power = 25
 		if = {
-			limit = { has_country_flag = GXC_branch_A_chosen }
+			limit = {
+				OR = {
+					has_country_flag = GXC_branch_A_chosen
+					has_country_flag = GXC_branch_C_chosen
+				}
+			}
 			GXC_warlords_rebel_against_vassalage = yes
 		}
 		ai_chance = {
@@ -2954,6 +3024,12 @@ country_event = {
 	picture = GFX_event_GXC_A_treaty_signing
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		NOT = { has_country_flag = GXC_branch_A_chosen }
+		NOT = { has_country_flag = GXC_branch_B_chosen }
+		NOT = { has_country_flag = GXC_branch_C_chosen }
+		NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+	}
 
 	option = {
 		name = gxc.424.a
@@ -3013,7 +3089,27 @@ country_event = {
 				relation = military_access
 				active = yes
 			}
+			country_event = { id = gxc.426 days = 1 }
 		}
+		ai_chance = {
+			base = 100
+		}
+	}
+}
+
+## 结川悠娜率驻华教官团抵穗通报（发给 JAP）
+country_event = {
+	id = gxc.426
+	title = gxc.426.title
+	desc = gxc.426.desc
+	picture = GFX_event_GXC_canton_port_trade
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = gxc.426.a
+		add_political_power = 25
+		army_experience = 10
 		ai_chance = {
 			base = 100
 		}
@@ -3665,6 +3761,12 @@ country_event = {
 	picture = GFX_event_GXC_C_sakura_coup
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		NOT = { has_country_flag = GXC_branch_A_chosen }
+		NOT = { has_country_flag = GXC_early_vassal_invasion_flag }
+		NOT = { has_completed_focus = GXC_A_slaves_of_samurai }
+		NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+	}
 
 	option = {
 		name = gxc.601.a
@@ -3931,6 +4033,7 @@ country_event = {
 				idea = GXC_C2_gekokujo_crusade_idea
 				days = 365
 			}
+			GXC_apply_jap_economic_backlash = yes
 			if = {
 				limit = {
 					ROOT = { exists = yes }
@@ -3939,6 +4042,15 @@ country_event = {
 				declare_war_on = {
 					target = ROOT
 					type = annex_everything
+				}
+			}
+			hidden_effect = {
+				GXC_sync_jap_infiltration_buff = yes
+				ROOT = {
+					if = {
+						limit = { has_dynamic_modifier = { modifier = JAP_GXC_vassal_tribute_modifier } }
+						remove_dynamic_modifier = { modifier = JAP_GXC_vassal_tribute_modifier }
+					}
 				}
 			}
 			country_event = { id = gxc.6082 days = 1 }
@@ -4013,6 +4125,25 @@ country_event = {
 				news_event = { id = guangxi_news.12 days = 1 }
 			}
 		}
+		ai_chance = {
+			base = 100
+		}
+	}
+}
+
+## 南京樱色戒严政变急电抵京（发给 JAP）
+country_event = {
+	id = gxc.610
+	title = gxc.610.title
+	desc = gxc.610.desc
+	picture = GFX_event_GXC_C_sakura_coup
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = gxc.610.a
+		add_political_power = 25
+		add_war_support = 0.03
 		ai_chance = {
 			base = 100
 		}
