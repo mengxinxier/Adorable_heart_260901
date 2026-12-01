@@ -343,6 +343,7 @@ Build_chinese_united_font = {
 	##组建统一战线
 	CHI_declare_Build_chinese_united_font = {
 		allowed = {
+			NOT = { original_tag = GXC }
 		}
 		visible = {
 			any_country = {
@@ -425,6 +426,7 @@ Build_chinese_united_font = {
 					is_subject = no
 					is_chinese_country = yes
 					not = { tag = SHH }
+					not = { original_tag = GXC }
 				}
 				country_event = {
 					id = china_generic.001
@@ -445,6 +447,7 @@ Build_chinese_united_font = {
 						is_subject = no
 						is_in_faction = no
 						not = { tag = SHH }
+						not = { original_tag = GXC }
 					}
 					ROOT = {
 						activate_targeted_decision = {
@@ -453,9 +456,12 @@ Build_chinese_united_font = {
 						}
 					}
 				}
-				news_event = {
-					id = china_generic_news.001
-					days = 1
+				every_country = {
+					limit = { is_ai = no }
+					news_event = {
+						id = china_generic_news.001
+						days = 1
+					}
 				}
 			}
 		}
@@ -463,6 +469,7 @@ Build_chinese_united_font = {
 	##解散统一战线
 	CHI_dismate_Build_chinese_united_font = {
 		allowed = {
+			NOT = { original_tag = GXC }
 		}
 		visible = {
 			has_country_flag = CHINA_united_font_leader
@@ -514,6 +521,8 @@ Build_chinese_united_font = {
 	##要求[JAP.Getname]投降
 	CHI_Demand_surrender_of_Japan = {
 		icon = generic_political_discourse
+		allowed = {
+		}
 		visible = {
 			is_subject = no
 			or = {
@@ -615,6 +624,7 @@ Build_chinese_united_font = {
 	China_join_unit_font_foucs = {
 		allowed = {
 			is_chinese_country = yes
+			NOT = { original_tag = GXC }
 		}
 		# target_root_trigger = {
 		# 	or = {
@@ -648,6 +658,9 @@ Build_chinese_united_font = {
 	##征召[FROM.Getname]爱国青年
 	CHI_conscript_patriotic_youth = {
 		icon = GFX_decision_generic_reorganize_irregulars
+		allowed = {
+			NOT = { original_tag = GXC }
+		}
 		visible = {
 			is_subject = no
 			has_country_flag = Participate_in_the_competition_for_China_reunification
@@ -661,7 +674,7 @@ Build_chinese_united_font = {
 		target_trigger = {
 			FROM = {
 				is_core_of = ROOT
-				check_variable = { state_population_k > 2000 }
+				check_variable = { state_population_k > 3000 }
 			}
 		}
 		on_map_mode = map_only
@@ -696,7 +709,7 @@ Build_chinese_united_font = {
 			}
 			set_variable = { num_of_irregular_infantry = 0 }
 			set_variable = { num_of_irregular_infantry_max = FROM.state_population_k }
-			divide_variable = { num_of_irregular_infantry_max = 2000 }
+			divide_variable = { num_of_irregular_infantry_max = 3000 }
 			while_loop_effect = {
 				limit = { check_variable = { num_of_irregular_infantry < num_of_irregular_infantry_max } }
 				add_to_variable = { num_of_irregular_infantry = 1 }
@@ -714,6 +727,7 @@ Build_chinese_united_font = {
 	CHI_generic_attck_FROM_after_war = {
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = {
+			NOT = { original_tag = GXC }
 		}
 		visible = {
 			has_country_flag = Participate_in_the_competition_for_China_reunification
@@ -1842,6 +1856,44 @@ AHM_decision = {
 		}
 		fire_only_once = yes
 	}
+	remove_GDC_core = {
+		available = {
+			GDC = { exists = no }
+			has_global_flag = CHI_REUNIT
+		}
+		complete_effect = {
+			GDC = {
+				every_core_state = { remove_core_of = PREV }
+				every_state = {
+					limit = { is_claimed_by = PREV }
+					remove_claim_by = PREV
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 500
+		}
+		fire_only_once = yes
+	}
+	remove_RNG_core = {
+		available = {
+			RNG = { exists = no }
+			has_global_flag = CHI_REUNIT
+		}
+		complete_effect = {
+			RNG = {
+				every_core_state = { remove_core_of = PREV }
+				every_state = {
+					limit = { is_claimed_by = PREV }
+					remove_claim_by = PREV
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 500
+		}
+		fire_only_once = yes
+	}
 	remove_SHH_core = {
 		available = {
 			SHH = { exists = no }
@@ -2068,6 +2120,150 @@ AHM_decision = {
 			every_country = {
 				set_variable = { adorable_heart_super_event_var = 47 }
 				adorable_heart_fire_super_event = yes
+			}
+		}
+		ai_will_do = {
+			factor = 1000
+		}
+		fire_only_once = yes
+	}
+	# 三方AI两广速决作弊兜底：1936.11.1起若ROC、GXC、JAP均为AI且仍与GXC交战，赋予ROC对GXC专项作战修正、补给10k步枪+100火炮并刷出4个9步3炮精锐师
+	AHM_ROC_ai_crush_gxc_cheat = {
+		visible = {
+			ROC = {
+				exists = yes
+				is_ai = yes
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		available = {
+			date > 1936.10.31
+			ROC = {
+				exists = yes
+				is_ai = yes
+				has_war_with = GXC
+				NOT = { has_idea = ROC_ai_crush_gxc_cheat_idea }
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		cost = 0
+		complete_effect = {
+			ROC = {
+				add_ideas = ROC_ai_crush_gxc_cheat_idea
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 10000
+					producer = ROC
+				}
+				add_equipment_to_stockpile = {
+					type = artillery_equipment
+					amount = 100
+					producer = ROC
+				}
+				if = {
+					limit = {
+						NOT = { has_template = "中央教导精锐师" }
+					}
+					division_template = {
+						name = "中央教导精锐师"
+						division_names_group = ROC_INF_01
+						priority = 2
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+						}
+						support = {
+							artillery = { x = 0 y = 0 }
+						}
+					}
+				}
+				capital_scope = {
+					create_unit = {
+						division = "name = \"中央教导第1师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+					create_unit = {
+						division = "name = \"中央教导第2师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+					create_unit = {
+						division = "name = \"中央教导第3师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+					create_unit = {
+						division = "name = \"中央教导第4师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1000
+		}
+		fire_only_once = yes
+	}
+	# 三方AI两广终极兜底：1937.3.1起若ROC、GXC、JAP均为AI且仍与GXC交战未胜，直接删除GXC全部现役部队（不返还装备与人力）
+	AHM_ROC_ai_delete_gxc_units = {
+		visible = {
+			ROC = {
+				exists = yes
+				is_ai = yes
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		available = {
+			date > 1937.2.28
+			ROC = {
+				exists = yes
+				is_ai = yes
+				has_war_with = GXC
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		cost = 0
+		complete_effect = {
+			GXC = {
+				delete_unit = {
+					disband = no
+				}
 			}
 		}
 		ai_will_do = {

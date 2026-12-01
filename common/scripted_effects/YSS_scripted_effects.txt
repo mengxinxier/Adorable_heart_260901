@@ -53,6 +53,49 @@ YSS_upgrade_state_admin = {
 	}
 }
 
+YSS_promote_state_category_one_tier = {
+	if = {
+		limit = { has_state_category = one }
+		set_state_category = two
+	}
+	else_if = {
+		limit = { has_state_category = two }
+		set_state_category = three
+	}
+	else_if = {
+		limit = { has_state_category = three }
+		set_state_category = four
+	}
+	else_if = {
+		limit = { has_state_category = four }
+		set_state_category = five
+	}
+	else_if = {
+		limit = { has_state_category = five }
+		set_state_category = six
+	}
+	else_if = {
+		limit = { has_state_category = six }
+		set_state_category = seven
+	}
+	else_if = {
+		limit = { has_state_category = seven }
+		set_state_category = eight
+	}
+	else_if = {
+		limit = { has_state_category = eight }
+		set_state_category = nine
+	}
+	else_if = {
+		limit = { has_state_category = nine }
+		set_state_category = ten
+	}
+	else_if = {
+		limit = { has_state_category = ten }
+		set_state_category = eleven
+	}
+}
+
 YSS_upgrade_state_dev = {
 	if = {
 		limit = {
@@ -79,6 +122,7 @@ YSS_upgrade_state_dev = {
 		add_dynamic_modifier = {
 			modifier = YSS_province_kaifa_3
 		}
+		YSS_promote_state_category_one_tier = yes
 	}
 	else_if = {
 		limit = {
@@ -105,6 +149,7 @@ YSS_upgrade_state_dev = {
 		add_dynamic_modifier = {
 			modifier = YSS_province_kaifa_5
 		}
+		YSS_promote_state_category_one_tier = yes
 	}
 }
 
@@ -719,5 +764,68 @@ YSS_kafeiqianxian_init = {
 	}
 	add_dynamic_modifier = {
 		modifier = YSS_kafeiqianxian
+	}
+}
+
+# 统一发动 YSS 解放内战（由第 5 国策或 YSS.9998 共同调用）：宣战、展开战时国策分支、排程近卫军请战与敌军溃逃事件链
+YSS_launch_civil_war_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = YSS_the_civil_war_of_YSS_launched }
+		}
+		declare_war_on = {
+			target = ETH
+			type = annex_everything
+		}
+		declare_war_on = {
+			target = AOI
+			type = annex_everything
+		}
+		set_country_flag = YSS_the_civil_war_of_YSS_launched
+		mark_focus_tree_layout_dirty = yes
+		if = {
+			limit = {
+				has_country_flag = YSS_daxiaotiao
+			}
+			add_timed_idea = {
+				idea = YSS_cw_surprise_window_idea
+				days = 60
+			}
+		}
+		hidden_effect = {
+			news_event = {
+				id = YSS.news.1
+				days = 1
+			}
+			country_event = {
+				id = YSS_cw.11
+				days = 15
+			}
+			country_event = {
+				id = YSS_cw.12
+				days = 5
+			}
+			country_event = {
+				id = YSS_cw.20
+				days = 90
+			}
+		}
+	}
+}
+
+# 检查 YSS 解放内战胜利条件并触发 YSS.90（由投降/停战/吞并/和谈事件钩子调用）
+YSS_check_civil_war_victory = {
+	YSS = {
+		if = {
+			limit = {
+				has_country_flag = YSS_the_civil_war_of_YSS_launched
+				NOT = { has_country_flag = YSS_win_war }
+				NOT = { has_country_flag = YSS_90_triggered }
+				NOT = { has_war_with = ETH }
+				NOT = { has_war_with = AOI }
+			}
+			set_country_flag = YSS_90_triggered
+			country_event = YSS.90
+		}
 	}
 }

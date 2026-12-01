@@ -90,3 +90,113 @@ WUH_unlock_mansui_cabinet = {
 	custom_effect_tooltip = WUH_unlock_mansui_cabinet_tt
 	set_country_flag = WUH_mansui_cabinet_unlocked
 }
+
+# 【洞庭暗流】将五项危机指标钳位在 [0, 100]
+WUH_clamp_dongting_vars = {
+	clamp_variable = {
+		var = WUH_tdm_control
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = WUH_sb_influence
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = WUH_famine_rage
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = WUH_wang_layout
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = WUH_tiexin_doubt
+		min = 0
+		max = 100
+	}
+}
+
+# 关闭【洞庭暗流】危机面板并标记【洞庭之变】已触发
+WUH_close_dongting_undercurrent = {
+	hidden_effect = {
+		clr_country_flag = WUH_dongting_undercurrent_active
+		set_country_flag = WUH_dongting_change_triggered
+	}
+}
+
+# 检查【洞庭暗流】流民怨气是否达到 85 阈值并提前引爆【洞庭之变】
+WUH_check_dongting_eruption = {
+	hidden_effect = {
+		WUH_clamp_dongting_vars = yes
+		if = {
+			limit = {
+				has_country_flag = WUH_dongting_undercurrent_active
+				NOT = { has_country_flag = WUH_dongting_change_triggered }
+				is_ai = no
+				check_variable = { var = WUH_famine_rage value = 85 compare = greater_than_or_equals }
+			}
+			set_country_flag = WUH_dongting_change_triggered
+			country_event = { id = wuhan.100 days = 1 }
+		}
+	}
+}
+
+# 湖广战败撤往神州帝国：转移旧督军府保留人物（孙传芳、何健）及天地盟全部17名人物
+# 注意：东方铁心（WUH_Dongfang_Tiexin）不属于旧军阀派系，严格排除！
+WUH_transfer_warlords_and_tiandimeng_to_ROOT = {
+	custom_effect_tooltip = WUH_transfer_warlords_and_tiandimeng_tt
+	hidden_effect = {
+		if = {
+			limit = { has_idea = WUH_deputy_sunchuanfang }
+			remove_ideas = WUH_deputy_sunchuanfang
+		}
+		if = {
+			limit = { has_idea = WUH_Mystical_heavenly_evil_emperor_idea }
+			remove_ideas = WUH_Mystical_heavenly_evil_emperor_idea
+		}
+		if = { limit = { has_character = CHI_sunchuanfang } CHI_sunchuanfang = { set_nationality = ROOT } }
+		if = { limit = { has_character = CHI_hejian } CHI_hejian = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Mystical_heavenly_evil_emperor } WUH_Mystical_heavenly_evil_emperor = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Mystical_heavenly_empress_princess } WUH_Mystical_heavenly_empress_princess = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Juetianji } WUH_Juetianji = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Mad_King } WUH_Mad_King = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Meng_Hu } WUH_Meng_Hu = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Fierce_yama_king } WUH_Fierce_yama_king = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Raging_Gale } WUH_Raging_Gale = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Subaquatic_Operations } WUH_Subaquatic_Operations = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Gu_Rou } WUH_Gu_Rou = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Hua_Xue } WUH_Hua_Xue = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Mala } WUH_Mala = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Fabricated_Lies } WUH_Fabricated_Lies = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Saccharine_Deception } WUH_Saccharine_Deception = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Graffiti } WUH_Graffiti = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Unpredictable_joy } WUH_Unpredictable_joy = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Scorpion } WUH_Scorpion = { set_nationality = ROOT } }
+		if = { limit = { has_character = WUH_Noise } WUH_Noise = { set_nationality = ROOT } }
+	}
+}
+
+# 驱逐旧督军府保留人物（孙传芳、何健）及天地盟全部17名人物（东方铁心严格豁免）
+# 若神州帝国（CHI）尚存且尚未触发北逃事件，则经由 China.011 整建制北逃投奔神州帝国；否则就地清退
+WUH_expel_warlords_and_tiandimeng = {
+	if = {
+		limit = {
+			CHI = { exists = yes }
+			NOT = { has_global_flag = WUH_warlords_fled_to_CHI }
+		}
+		custom_effect_tooltip = WUH_expel_warlords_to_CHI_tt
+		hidden_effect = {
+			CHI = {
+				country_event = { id = China.011 }
+			}
+		}
+	}
+	else = {
+		WUH_purge_old_warlord_characters = yes
+		WUH_purge_legacy_beiyang_warlords = yes
+	}
+}

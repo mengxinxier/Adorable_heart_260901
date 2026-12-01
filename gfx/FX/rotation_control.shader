@@ -38,7 +38,7 @@ VertexShader =
     [[
         VS_OUTPUT main(const VS_INPUT v )
         {
-            VS_OUTPUT Out;
+            VS_OUTPUT Out = (VS_OUTPUT)0;
             Out.vPosition  = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1 ) );
             Out.vTexCoord = v.vTexCoord;
             
@@ -170,7 +170,7 @@ BlendState BlendState
     BlendEnable = yes
     SourceBlend = "src_alpha"
     DestBlend = "inv_src_alpha"
-    BlendOp = "add"
+    BlendOp = "blend_op_add"
 }
 
 Effect Up
