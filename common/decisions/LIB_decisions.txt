@@ -2,6 +2,15 @@
 # Liberia Decisions by remilia,reduxed by Yersin
 ###########################################
 LIB_debug = {
+	LIB_debug_start_hunger_march = {
+		icon = generic_crisis
+		visible = {
+			is_debug = yes
+		}
+		complete_effect = {
+			country_event = { id = LIB_jjxt.7 }
+		}
+	}
 	LIB_debug_news5 = {
 		complete_effect = {
 			hidden_effect = {
@@ -772,6 +781,11 @@ LIB_ziyuan_category = {
                 instant_build = yes
             }
 }
+		add_resource = {
+			type = oil
+			amount = 50
+			state = 459
+		}
     hidden_effect = {
         if = {
             limit = { NOT = { has_country_flag = LIB_close_flavor_flag } }
@@ -2317,6 +2331,47 @@ division_template = {
 		}
 	}
 	}
+LIB_guancha_category = {
+	LIB_observe_country_conflict = {
+		icon = generic_army_support
+		allowed = { original_tag = LIB }
+		target_root_trigger = {
+			has_country_flag = LIB_open_guancha_flag
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				has_war = yes
+				NOT = { tag = ROOT }
+			}
+		}
+		available = {
+			has_political_power > 4
+		}
+		cost = 5
+		days_remove = 90
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = LIB_hxxfwj_tt
+			add_to_variable = {
+				var = LIB_experience_gain_army
+				value = 0.03
+				tooltip = experience_gain_army_tt
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = LIB_hxxfwj_tt
+			add_to_variable = {
+				var = LIB_experience_gain_army
+				value = -0.03
+				tooltip = experience_gain_army_tt
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
 LIB_junshi_category = {
 LIB_ruqinMOR = {
     icon = generic_political_discourse
@@ -3036,8 +3091,9 @@ LIB_zzwh = {
 			value = 0.05
 			tooltip = conscription_factor_tt
 		}
+	custom_effect_tooltip = LIB_hxxfwj_tt
 		add_to_variable = {
-			var = LIB_supply_consumption_factor
+			var = LIB_army_supply_consumption_factor
 			value = -0.1
 			tooltip = supply_consumption_factor_tt
 		}
@@ -3112,7 +3168,7 @@ LIB_hhzl = {
 			tooltip = land_reinforce_rate_tt
 		}
 		add_to_variable = {
-			var = LIB_supply_consumption_factor
+			var = LIB_army_supply_consumption_factor
 			value = -0.1
 			tooltip = supply_consumption_factor_tt
 		}
@@ -4385,7 +4441,7 @@ LIB_bunker_construction_jinji = {
 }
 }
 
-# 超巨隙间稳定设施（由 DeepSeek 写成）
+# 超巨隙间稳定设施
 LIB_mimi_category = {
 	# 修建超巨隙间稳定设施
 	LIB_mimi_build = {
@@ -4561,5 +4617,894 @@ LIB_mimi_category = {
 		ai_will_do = {
 			factor = 0
 		}
+	}
+}
+
+# 饥饿行军应急救济小游戏
+LIB_hunger_march_category = {
+	# 总倒计时：旱季大迁徙（100天；将失控度压至0可提前平息）
+	LIB_hm_deadline_mission = {
+		icon = generic_crisis
+		allowed = { original_tag = LIB }
+		activation = {
+			has_country_flag = LIB_hunger_march_active
+		}
+		available = {
+			check_variable = { LIB_hm_crisis < 1 }
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		cancel_trigger = {
+			NOT = { has_country_flag = LIB_hunger_march_active }
+		}
+		is_good = no
+		days_mission_timeout = 100
+		complete_effect = {
+			clr_country_flag = LIB_hunger_march_active
+			if = {
+				limit = {
+					NOT = { check_variable = { LIB_hm_okina < 2 } }
+				}
+				custom_effect_tooltip = LIB_hm_end_okina_tt
+				country_event = { id = LIB_jjxt.11 }
+			}
+			else = {
+				custom_effect_tooltip = LIB_hm_end_admin_tt
+				country_event = { id = LIB_jjxt.20 }
+			}
+		}
+		timeout_effect = {
+			clr_country_flag = LIB_hunger_march_active
+			if = {
+				limit = {
+					has_country_flag = LIB_hm_skip_flag
+				}
+				clr_country_flag = LIB_hm_skip_flag
+				custom_effect_tooltip = LIB_hm_end_admin_tt
+				country_event = { id = LIB_jjxt.20 }
+			}
+			else_if = {
+				limit = {
+					NOT = { check_variable = { LIB_hm_crisis > 40 } }
+				}
+				custom_effect_tooltip = LIB_hm_end_partial_tt
+				country_event = { id = LIB_jjxt.21 }
+			}
+			else = {
+				custom_effect_tooltip = LIB_hm_end_fail_tt
+				country_event = { id = LIB_jjxt.22 }
+			}
+		}
+	}
+
+	# 周期恶化：抢米流血与离散（沙漠联络网 >= 70 时自动停止）
+	LIB_hm_riot_mission = {
+		icon = generic_civil_support
+		allowed = { original_tag = LIB }
+		activation = {
+			has_country_flag = LIB_hunger_march_active
+			check_variable = { LIB_hm_network < 70 }
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		available = {
+			OR = {
+				NOT = { has_country_flag = LIB_hunger_march_active }
+				NOT = { check_variable = { LIB_hm_network < 70 } }
+			}
+		}
+		cancel_trigger = {
+			OR = {
+				NOT = { has_country_flag = LIB_hunger_march_active }
+				has_country_flag = LIB_hm_skip_flag
+			}
+		}
+		is_good = no
+		days_mission_timeout = 25
+		complete_effect = {
+			custom_effect_tooltip = LIB_hm_riot_stopped_tt
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					check_variable = { LIB_hm_network < 50 }
+				}
+				custom_effect_tooltip = LIB_hm_riot_heavy_tt
+				hidden_effect = {
+					add_to_variable = { LIB_hm_crisis = 10 }
+					clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				}
+				add_stability = -0.02
+				add_manpower = -1500
+				add_popularity = {
+					ideology = communism
+					popularity = 0.01
+				}
+			}
+			else = {
+				custom_effect_tooltip = LIB_hm_riot_light_tt
+				hidden_effect = {
+					add_to_variable = { LIB_hm_crisis = 5 }
+					clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				}
+				add_stability = -0.01
+				add_manpower = -600
+			}
+		}
+	}
+
+	# 1. 行政安置线：开放北方农庄收容（占2民工，联络网>=50时增效）
+	LIB_hm_farm_resettlement = {
+		icon = generic_construction
+		cost = 10
+		days_remove = 20
+		days_re_enable = 10
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		available = {
+			num_of_available_civilian_factories > 1
+		}
+		modifier = {
+			civilian_factory_use = 2
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { LIB_hm_network < 50 } }
+				}
+				custom_effect_tooltip = LIB_hm_farm_full_tt
+				hidden_effect = {
+					add_to_variable = { LIB_hm_crisis = -18 }
+					clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				}
+			}
+			else = {
+				custom_effect_tooltip = LIB_hm_farm_half_tt
+				hidden_effect = {
+					add_to_variable = { LIB_hm_crisis = -10 }
+					clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				}
+			}
+			add_popularity = {
+				ideology = neutrality
+				popularity = 0.01
+			}
+		}
+		ai_will_do = {
+			base = 5
+		}
+	}
+
+	# 2. 行政运粮线：补贴绿洲运粮车队（耗50卡车+5%临时消费品）
+	LIB_hm_grain_convoy = {
+		icon = generic_motorized
+		cost = 5
+		days_remove = 20
+		days_re_enable = 15
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		available = {
+			has_equipment = { motorized_equipment > 49 }
+		}
+		modifier = {
+			consumer_goods_factor = 0.05
+		}
+		complete_effect = {
+			add_equipment_to_stockpile = {
+				type = motorized_equipment
+				amount = -50
+				producer = LIB
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = LIB_hm_convoy_tt
+			hidden_effect = {
+				add_to_variable = { LIB_hm_crisis = -14 }
+				add_to_variable = { LIB_hm_network = 15 }
+				clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_network min = 0 max = 100 }
+			}
+		}
+		ai_will_do = {
+			base = 4
+		}
+	}
+
+	# 3. 向导情报线：就地聘用兽人向导（PP换大量联络网）
+	LIB_hm_hire_guides = {
+		icon = generic_political_discourse
+		cost = 20
+		days_remove = 15
+		days_re_enable = 10
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+			check_variable = { LIB_hm_network < 100 }
+		}
+		remove_effect = {
+			custom_effect_tooltip = LIB_hm_guides_tt
+			hidden_effect = {
+				add_to_variable = { LIB_hm_network = 25 }
+				add_to_variable = { LIB_hm_crisis = -6 }
+				clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_network min = 0 max = 100 }
+			}
+		}
+		ai_will_do = {
+			base = 8
+			modifier = {
+				factor = 2
+				check_variable = { LIB_hm_network < 50 }
+			}
+		}
+	}
+
+	# 4. 轻装备补给线：配发聚落信标与水囊（步枪+支援装备换联络网）
+	LIB_hm_desert_beacons = {
+		icon = generic_prepare_civil_war
+		cost = 5
+		days_remove = 15
+		days_re_enable = 15
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+			check_variable = { LIB_hm_network < 100 }
+		}
+		available = {
+			has_equipment = { infantry_equipment > 199 }
+			has_equipment = { support_equipment > 19 }
+		}
+		complete_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -200
+				producer = LIB
+			}
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = -20
+				producer = LIB
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = LIB_hm_beacons_tt
+			hidden_effect = {
+				add_to_variable = { LIB_hm_network = 20 }
+				add_to_variable = { LIB_hm_crisis = -8 }
+				clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_network min = 0 max = 100 }
+			}
+		}
+		ai_will_do = {
+			base = 6
+		}
+	}
+
+	# 5. 治安管制线：自卫队护粮与精米配给（花15指挥点，PP紧缺时的止损渠道）
+	LIB_hm_guard_rations = {
+		icon = generic_army_support
+		custom_cost_trigger = {
+			command_power > 14
+		}
+		custom_cost_text = LIB_cost_CP_15
+		days_remove = 15
+		days_re_enable = 15
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -15
+			}
+			add_stability = -0.02
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { LIB_hm_network < 50 } }
+				}
+				custom_effect_tooltip = LIB_hm_guard_full_tt
+				hidden_effect = {
+					add_to_variable = { LIB_hm_crisis = -16 }
+					clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				}
+			}
+			else = {
+				custom_effect_tooltip = LIB_hm_guard_half_tt
+				hidden_effect = {
+					add_to_variable = { LIB_hm_crisis = -12 }
+					clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				}
+			}
+		}
+		ai_will_do = {
+			base = 7
+		}
+	}
+
+	# 6. 后户交易线：放权「被差别民」救济队（低成本高效，抬升后户介入度与支持度）
+	LIB_hm_okina_relief = {
+		icon = generic_political_actions
+		cost = 5
+		days_remove = 12
+		days_re_enable = 10
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		remove_effect = {
+			custom_effect_tooltip = LIB_hm_okina_relief_tt
+			hidden_effect = {
+				add_to_variable = { LIB_hm_crisis = -20 }
+				add_to_variable = { LIB_hm_network = 25 }
+				add_to_variable = { LIB_hm_okina = 1 }
+				clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_network min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_okina min = 0 max = 5 }
+			}
+			add_popularity = {
+				ideology = democratic
+				popularity = 0.03
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.2
+				NOT = { check_variable = { LIB_hm_okina < 2 } }
+			}
+		}
+	}
+
+	# 7. 后户深度交易：默许后户聚落接管中转站（限1次，0成本大救急）
+	LIB_hm_okina_stations = {
+		icon = generic_political_actions
+		cost = 0
+		days_remove = 15
+		fire_only_once = yes
+		visible = {
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+			NOT = { check_variable = { LIB_hm_okina < 1 } }
+		}
+		remove_effect = {
+			custom_effect_tooltip = LIB_hm_okina_stations_tt
+			hidden_effect = {
+				add_to_variable = { LIB_hm_crisis = -25 }
+				add_to_variable = { LIB_hm_network = 20 }
+				add_to_variable = { LIB_hm_okina = 2 }
+				clamp_variable = { var = LIB_hm_crisis min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_network min = 0 max = 100 }
+				clamp_variable = { var = LIB_hm_okina min = 0 max = 5 }
+			}
+			add_stability = 0.03
+			add_popularity = {
+				ideology = democratic
+				popularity = 0.05
+			}
+		}
+		ai_will_do = {
+			base = 8
+		}
+	}
+	# 后门：跳过饥饿行军小游戏，倒计时结束后直接按最佳结局（绿洲秩序重建）结算
+	LIB_hm_skip_minigame = {
+		icon = generic_political_discourse
+		cost = 0
+		fire_only_once = yes
+		visible = {
+			is_ai = no
+			has_country_flag = LIB_hunger_march_active
+			NOT = { has_country_flag = LIB_hm_skip_flag }
+		}
+		complete_effect = {
+			custom_effect_tooltip = LIB_hm_skip_minigame_tt
+			hidden_effect = {
+				set_country_flag = LIB_hm_skip_flag
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+}
+
+# 幻想乡秩序认同度（BoP）相关决议
+LIB_gensokyo_order_bop_category = {
+	# 常规推进 1：兴办南北绿洲商市（人类、兽人、妖怪；365天周期 +0.025）
+	LIB_bop_oasis_trade_fair = {
+		icon = generic_economy
+		allowed = { original_tag = LIB }
+		cost = 15
+		days_remove = 35
+		days_re_enable = 330
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+		}
+		available = {
+			num_of_available_civilian_factories > 1
+			OR = {
+				has_completed_focus = LIB_imminent_calamity
+				power_balance_value = {
+					id = LIB_gensokyo_order_bop
+					value < 0.10
+				}
+			}
+		}
+		modifier = {
+			civilian_factory_use = 2
+		}
+		remove_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = 0.025
+			}
+			add_stability = 0.01
+		}
+		ai_will_do = {
+			base = 5
+		}
+	}
+
+	# 常规推进 2：跨族群文化祭（人类、妖怪、妖精、后户民；365天周期 +0.025）
+	LIB_bop_multicultural_festival = {
+		icon = generic_political_discourse
+		allowed = { original_tag = LIB }
+		cost = 30
+		days_remove = 35
+		days_re_enable = 330
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+		}
+		available = {
+			OR = {
+				has_completed_focus = LIB_imminent_calamity
+				power_balance_value = {
+					id = LIB_gensokyo_order_bop
+					value < 0.10
+				}
+			}
+		}
+		remove_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = 0.025
+			}
+			add_popularity = {
+				ideology = neutrality
+				popularity = 0.01
+			}
+		}
+		ai_will_do = {
+			base = 5
+		}
+	}
+
+	# 常规推进 3：兴办基层夜校与工坊学徒制（兽人、妖精、后户民；365天周期 +0.025）
+	LIB_bop_civic_night_schools = {
+		icon = generic_research
+		allowed = { original_tag = LIB }
+		cost = 20
+		days_remove = 45
+		days_re_enable = 320
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+		}
+		available = {
+			OR = {
+				has_completed_focus = LIB_imminent_calamity
+				power_balance_value = {
+					id = LIB_gensokyo_order_bop
+					value < 0.10
+				}
+			}
+		}
+		modifier = {
+			consumer_goods_factor = 0.02
+		}
+		remove_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = 0.025
+			}
+		}
+		ai_will_do = {
+			base = 5
+		}
+	}
+
+	# 常规推进 4：推广月都净水与民生共济计划（月之民、人类、兽人、妖怪；365天周期 +0.025）
+	LIB_bop_lunar_livelihood_aid = {
+		icon = generic_civil_support
+		allowed = { original_tag = LIB }
+		cost = 25
+		days_remove = 35
+		days_re_enable = 330
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+		}
+		available = {
+			has_completed_focus = LIB_establish_development_investment_bureau
+			OR = {
+				has_completed_focus = LIB_imminent_calamity
+				power_balance_value = {
+					id = LIB_gensokyo_order_bop
+					value < 0.10
+				}
+			}
+		}
+		remove_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = 0.025
+			}
+		}
+		ai_will_do = {
+			base = 5
+		}
+	}
+
+	# 里程碑 1（战时）：敞开多族群军官晋升通道（+0.10）
+	LIB_bop_multiracial_officer_integration = {
+		icon = generic_army_support
+		allowed = { original_tag = LIB }
+		cost = 50
+		days_remove = 30
+		fire_only_once = yes
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+			has_completed_focus = LIB_imminent_calamity
+		}
+		available = {
+			has_completed_focus = LIB_imminent_calamity
+			has_completed_focus = LIB_form_beastman_combat_detachment
+		}
+		remove_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = 0.10
+			}
+			army_experience = 15
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+
+	# 里程碑 2（光复后）：颁布《新人间之里共治宪章》（六群体入宪，+0.25）
+	LIB_bop_gensokyo_coexistence_charter = {
+		icon = generic_constitutional_guarantees
+		allowed = { original_tag = LIB }
+		cost = 75
+		days_remove = 60
+		fire_only_once = yes
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+			has_completed_focus = LIB_reclamation_achieved
+		}
+		available = {
+			has_completed_focus = LIB_reclamation_achieved
+			power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value > 0.0
+			}
+		}
+		remove_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = 0.25
+			}
+			add_stability = 0.05
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+
+	# 战时反向救急：战时紧急摊派与征发（-0.10）
+	LIB_bop_emergency_oasis_levy = {
+		icon = generic_industry
+		allowed = { original_tag = LIB }
+		cost = 0
+		days_remove = 60
+		days_re_enable = 90
+		visible = {
+			has_power_balance = { id = LIB_gensokyo_order_bop }
+			has_war = yes
+		}
+		available = {
+			has_war = yes
+		}
+		complete_effect = {
+			add_power_balance_value = {
+				id = LIB_gensokyo_order_bop
+				value = -0.10
+			}
+			add_political_power = 50
+		}
+		modifier = {
+			consumer_goods_factor = -0.05
+			industrial_capacity_factory = 0.05
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+}
+
+LIB_trans_saharan_highway_category = {
+	# 1. 邀请欧洲工程师参与工程研究
+	LIB_shahai_invite_engineers = {
+		icon = generic_research
+		allowed = { original_tag = LIB }
+		fire_only_once = yes
+		cost = 50
+		days_remove = 120
+		visible = {
+			original_tag = LIB
+			has_country_flag = LIB_open_shahai_flag
+		}
+		available = {
+			has_political_power > 49
+			num_of_available_civilian_factories > 9
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			set_country_flag = LIB_shahai_flag_1
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# 2. 前期准备
+	LIB_shahai_preparation = {
+		icon = generic_construction
+		allowed = { original_tag = LIB }
+		fire_only_once = yes
+		cost = 50
+		days_remove = 120
+		visible = {
+			has_country_flag = LIB_shahai_flag_1
+		}
+		available = {
+			has_political_power > 49
+			num_of_available_civilian_factories > 9
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			set_country_flag = LIB_shahai_flag_2
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# 3. 建设公路线一期工程
+	LIB_shahai_phase_1 = {
+		icon = generic_infrastructure
+		allowed = { original_tag = LIB }
+		fire_only_once = yes
+		cost = 50
+		days_remove = 120
+		visible = {
+			has_country_flag = LIB_shahai_flag_2
+			NOT = { has_country_flag = LIB_shahai_flag_3 }
+			NOT = { has_country_flag = LIB_shahai_flag_7 }
+		}
+		available = {
+			has_political_power > 49
+			num_of_available_civilian_factories > 9
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			set_country_flag = LIB_shahai_flag_3
+			513 = { add_extra_state_shared_building_slots = 2 }
+			custom_effect_tooltip = LIB_gjdd_tt
+			add_to_variable = {
+				var = LIB_economy_committee_local_resources_factor
+				value = 0.05
+				tooltip = local_resources_factor_tt
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# 4. 建设公路线二期工程
+	LIB_shahai_phase_2 = {
+		icon = generic_infrastructure
+		allowed = { original_tag = LIB }
+		fire_only_once = yes
+		cost = 50
+		days_remove = 120
+		visible = {
+			has_country_flag = LIB_shahai_flag_2
+			NOT = { has_country_flag = LIB_shahai_flag_4 }
+			NOT = { has_country_flag = LIB_shahai_flag_8 }
+		}
+		available = {
+			has_political_power > 49
+			num_of_available_civilian_factories > 9
+			custom_trigger_tooltip = {
+				tooltip = LIB_shahai_need_phase_1_tt
+				has_country_flag = LIB_shahai_flag_3
+			}
+			NOT = { has_country_flag = LIB_shahai_flag_6 }
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			set_country_flag = LIB_shahai_flag_4
+			513 = { add_extra_state_shared_building_slots = 2 }
+			custom_effect_tooltip = LIB_gjdd_tt
+			add_to_variable = {
+				var = LIB_economy_committee_local_resources_factor
+				value = 0.05
+				tooltip = local_resources_factor_tt
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# 5. 建设公路线三期工程
+	LIB_shahai_phase_3 = {
+		icon = generic_infrastructure
+		allowed = { original_tag = LIB }
+		fire_only_once = yes
+		cost = 50
+		days_remove = 120
+		visible = {
+			has_country_flag = LIB_shahai_flag_2
+			NOT = { has_country_flag = LIB_shahai_flag_5 }
+			NOT = { has_country_flag = LIB_shahai_flag_9 }
+		}
+		available = {
+			has_political_power > 49
+			num_of_available_civilian_factories > 9
+			custom_trigger_tooltip = {
+				tooltip = LIB_shahai_need_phase_2_tt
+				has_country_flag = LIB_shahai_flag_4
+			}
+			NOT = { has_country_flag = LIB_shahai_flag_6 }
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			set_country_flag = LIB_shahai_flag_5
+			513 = { add_extra_state_shared_building_slots = 2 }
+			custom_effect_tooltip = LIB_gjdd_tt
+			add_to_variable = {
+				var = LIB_economy_committee_local_resources_factor
+				value = 0.05
+				tooltip = local_resources_factor_tt
+			}
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	# 6. 破坏跨沙海公路线（可反复）
+	LIB_shahai_sabotage = {
+		icon = generic_scorched_earth
+		allowed = { original_tag = LIB }
+		fire_only_once = no
+		cost = 25
+		days_remove = 30
+		visible = {
+			has_country_flag = LIB_shahai_flag_3
+			446 = { controller = { has_war_with = LIB } }
+		}
+		available = {
+			has_political_power > 24
+			num_of_available_civilian_factories > 9
+			custom_trigger_tooltip = {
+				tooltip = LIB_shahai_no_active_build_tt
+				NOT = { has_decision = LIB_shahai_phase_2 }
+				NOT = { has_decision = LIB_shahai_phase_3 }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			set_country_flag = LIB_shahai_flag_6
+			if = {
+				limit = { has_country_flag = LIB_shahai_flag_3 }
+				clr_country_flag = LIB_shahai_flag_3
+				set_country_flag = LIB_shahai_flag_7
+				custom_effect_tooltip = LIB_gjdd_tt
+				add_to_variable = {
+					var = LIB_economy_committee_local_resources_factor
+					value = -0.05
+					tooltip = local_resources_factor_tt
+				}
+			}
+			if = {
+				limit = { has_country_flag = LIB_shahai_flag_4 }
+				clr_country_flag = LIB_shahai_flag_4
+				set_country_flag = LIB_shahai_flag_8
+				custom_effect_tooltip = LIB_gjdd_tt
+				add_to_variable = {
+					var = LIB_economy_committee_local_resources_factor
+					value = -0.05
+					tooltip = local_resources_factor_tt
+				}
+			}
+			if = {
+				limit = { has_country_flag = LIB_shahai_flag_5 }
+				clr_country_flag = LIB_shahai_flag_5
+				set_country_flag = LIB_shahai_flag_9
+				custom_effect_tooltip = LIB_gjdd_tt
+				add_to_variable = {
+					var = LIB_economy_committee_local_resources_factor
+					value = -0.05
+					tooltip = local_resources_factor_tt
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	# 7. 修复跨沙海公路线（可反复）
+	LIB_shahai_repair = {
+		icon = generic_construction
+		allowed = { original_tag = LIB }
+		fire_only_once = no
+		cost = 50
+		days_remove = 120
+		visible = {
+			has_country_flag = LIB_shahai_flag_7
+		}
+		available = {
+			has_political_power > 49
+			num_of_available_civilian_factories > 9
+			NOT = { has_decision = LIB_shahai_sabotage }
+		}
+		modifier = {
+			civilian_factory_use = 10
+		}
+		remove_effect = {
+			clr_country_flag = LIB_shahai_flag_6
+			if = {
+				limit = { has_country_flag = LIB_shahai_flag_7 }
+				clr_country_flag = LIB_shahai_flag_7
+				set_country_flag = LIB_shahai_flag_3
+				custom_effect_tooltip = LIB_gjdd_tt
+				add_to_variable = {
+					var = LIB_economy_committee_local_resources_factor
+					value = 0.05
+					tooltip = local_resources_factor_tt
+				}
+			}
+			if = {
+				limit = { has_country_flag = LIB_shahai_flag_8 }
+				clr_country_flag = LIB_shahai_flag_8
+				set_country_flag = LIB_shahai_flag_4
+				custom_effect_tooltip = LIB_gjdd_tt
+				add_to_variable = {
+					var = LIB_economy_committee_local_resources_factor
+					value = 0.05
+					tooltip = local_resources_factor_tt
+				}
+			}
+			if = {
+				limit = { has_country_flag = LIB_shahai_flag_9 }
+				clr_country_flag = LIB_shahai_flag_9
+				set_country_flag = LIB_shahai_flag_5
+				custom_effect_tooltip = LIB_gjdd_tt
+				add_to_variable = {
+					var = LIB_economy_committee_local_resources_factor
+					value = 0.05
+					tooltip = local_resources_factor_tt
+				}
+			}
+		}
+		ai_will_do = { base = 10 }
 	}
 }
