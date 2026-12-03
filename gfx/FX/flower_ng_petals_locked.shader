@@ -64,11 +64,11 @@ PixelShader =
 			// Strictly protect central portrait face & bottom iron-bolt button text area
 			float dCenter = length( ( uv - float2( 0.55f, 0.50f ) ) / float2( 0.28f, 0.38f ) );
 			float centerGuard = smoothstep( 0.68f, 1.14f, dCenter );
-			float dBtn = length( ( uv - float2( 0.50f, 0.90f ) ) / float2( 0.24f, 0.12f ) );
+			float dBtn = length( ( uv - float2( 0.50f, 0.945f ) ) / float2( 0.24f, 0.12f ) );
 			float btnGuard = smoothstep( 0.60f, 1.08f, dBtn );
 
-			float edgeFeather = smoothstep( 0.0f, 0.06f, uv.x ) * ( 1.0f - smoothstep( 0.94f, 1.0f, uv.x ) )
-			                  * smoothstep( 0.0f, 0.06f, uv.y ) * ( 1.0f - smoothstep( 0.94f, 1.0f, uv.y ) );
+			float edgeFeather = smoothstep( 0.0f, 0.02f, uv.x ) * ( 1.0f - smoothstep( 0.98f, 1.0f, uv.x ) )
+			                  * smoothstep( 0.0f, 0.02f, uv.y ) * ( 1.0f - smoothstep( 0.98f, 1.0f, uv.y ) );
 
 			float finalA = totalA * min( centerGuard, btnGuard ) * edgeFeather * 0.88f;
 			return float4( col, finalA ) * Color;

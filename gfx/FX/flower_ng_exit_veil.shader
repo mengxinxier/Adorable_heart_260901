@@ -68,7 +68,7 @@ PixelShader =
 
 			float u = smoothstep( 0.100f, 0.880f, t );
 			float quint = u * u * u * ( u * ( u * 6.0f - 15.0f ) + 10.0f );
-			float openCurve = 1.0f - pow( 1.0f - u, 2.45f );
+			float openCurve = 1.0f - pow( abs( 1.0f - u ), 2.45f );
 			float waveFront = openCurve * 1.24f;
 			float organicDist = radial + cloud * 0.24f;
 			float curtainMask = smoothstep( waveFront - 0.26f, waveFront + 0.16f, organicDist );
