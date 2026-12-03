@@ -48,7 +48,7 @@ PixelShader =
 			float2 d = ( uv - 0.5f ) * 2.0f;
 			float pulse = 0.88f + 0.12f * sin( Time * 1.18f );
 			float radial = length( float2( d.x * 0.90f, d.y * 1.06f ) ) * pulse;
-			float outer = smoothstep( 0.58f, 1.18f, radial );
+			float outer = smoothstep( 0.84f, 1.38f, radial );
 
 			float2 uv1 = uv * float2( 2.3f, 1.4f ) + float2( Time * 0.015f, -Time * 0.011f );
 			float2 uv2 = uv * float2( 4.8f, 2.9f ) + float2( -Time * 0.018f, Time * 0.015f );
@@ -68,7 +68,7 @@ PixelShader =
 			float goldMix = 0.5f + 0.5f * sin( uv.y * 9.0f + Time * 0.6f );
 			float3 threadCol = lerp( float3( 0.62f, 0.56f, 0.78f ), float3( 0.74f, 0.65f, 0.44f ), goldMix );
 
-			float alpha = saturate( outer * ( 0.50f + 0.34f * mist ) + thread * 0.38f * tPulse );
+			float alpha = saturate( outer * ( 0.14f + 0.10f * mist ) + thread * 0.24f * tPulse );
 			float3 col = lerp( darkFog, threadCol, saturate( ( thread * 0.78f * tPulse ) / max( alpha, 0.001f ) ) );
 
 			return float4( col, alpha ) * Color;
