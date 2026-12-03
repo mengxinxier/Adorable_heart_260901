@@ -1919,12 +1919,20 @@ clear_decision_attack_AI = {
 ##加载阵营成员列表
 Load_list_of_economy_faction_members = {
 	AHES_Refresh_income_and_outcome = yes
-	set_variable = { ROOT.temp_economy_faction_var = FROM.economy_faction_var }
+	if = {
+		limit = { FROM = { has_variable = economy_faction_var } }
+		set_variable = { ROOT.temp_economy_faction_var = FROM.economy_faction_var }
+	}
+	else = {
+		ROOT = { clear_variable = temp_economy_faction_var }
+	}
 	clear_array = global.temp_economy_faction_member
 	for_each_scope_loop = {
 		array = global.econ_countries
 		if = {
 			limit = {
+				has_variable = economy_faction_var
+				FROM = { has_variable = economy_faction_var }
 				check_variable = { THIS.economy_faction_var = FROM.economy_faction_var }
 			}
 			add_to_array = { global.temp_economy_faction_member = THIS }
@@ -1949,7 +1957,7 @@ generic_economy_faction_effect = {
 	clear_array = global.generic_economy_faction_member
 	set_variable = { global.num_of_generic_economy_faction = 0 }
 	every_country = {
-		limit = { check_variable = { THIS.economy_faction_var = 10 } }
+		limit = { check_variable = { THIS.economy_faction_var = token:eco_generic_economy_faction } }
 		add_to_array = { global.generic_economy_faction_member = THIS }
 		add_to_variable = { global.num_of_generic_economy_faction = 1 }
 	}
