@@ -1441,47 +1441,56 @@ PAW_xl_add_recollection = {
 }
 
 # 昔涟线《如我所书》右下角弹窗：追忆充能满 24 层（弹窗编号 21）
+# 直接对当前作用域（PAW）入队，避免在 on_capitulation 等 ROOT 为敌国的钩子中因 ROOT=AI 而漏弹或显示敌国国旗
 PAW_xl_alert_recollection_full = {
 	if = {
 		limit = { is_ai = no }
 		hidden_effect = {
-			clear_array = adorable_heart_prompt_alert_operations
-			add_to_array = { adorable_heart_prompt_alert_operations = 21 }
+			scoped_sound_effect = "diplomatic_notification"
+			add_to_array = { adorable_heart_prompt_alerts = 21 }
 			if = {
 				limit = { check_variable = { paw_xl_ripple_cd < 1 } }
-				add_to_array = { adorable_heart_prompt_alert_operations = 1 }
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 1 }
 			}
 			else = {
-				add_to_array = { adorable_heart_prompt_alert_operations = 0 }
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 0 }
 			}
-			add_to_array = { adorable_heart_prompt_alert_operations = paw_xl_ripple_cd }
-			add_to_array = { adorable_heart_prompt_alert_operations = 0 }
-			add_to_array = { adorable_heart_prompt_alert_operations = 0 }
-			add_to_array = { adorable_heart_prompt_alert_operations = 0 }
-			adorable_heart_prompt_alert_operation = yes
+			add_to_array = { adorable_heart_prompt_alert_other_var2 = paw_xl_ripple_cd }
+			add_to_array = { adorable_heart_prompt_alert_other_var3 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var4 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var5 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_flags = THIS }
+			add_to_array = { adorable_heart_prompt_alert_flags2 = THIS }
+			add_to_array = { adorable_heart_prompt_alerts_progressbars = -317 }
+			set_variable_to_random = global.adorable_heart_alerts_dirty
+			country_event = { id = alerts_mechanism.1 }
 		}
 	}
 }
 
-# 昔涟线《如我所书》右下角弹窗：主动战技冷却就绪（弹窗编号 22）
+# 昔涟线《如我所书》右下角弹窗：主动技能冷却就绪（弹窗编号 22）
 PAW_xl_alert_skill_ready = {
 	if = {
 		limit = { is_ai = no }
 		hidden_effect = {
-			clear_array = adorable_heart_prompt_alert_operations
-			add_to_array = { adorable_heart_prompt_alert_operations = 22 }
+			scoped_sound_effect = "diplomatic_notification"
+			add_to_array = { adorable_heart_prompt_alerts = 22 }
 			if = {
 				limit = { check_variable = { paw_xl_recollection > 23 } }
-				add_to_array = { adorable_heart_prompt_alert_operations = 1 }
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 1 }
 			}
 			else = {
-				add_to_array = { adorable_heart_prompt_alert_operations = 0 }
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 0 }
 			}
-			add_to_array = { adorable_heart_prompt_alert_operations = paw_xl_recollection }
-			add_to_array = { adorable_heart_prompt_alert_operations = 0 }
-			add_to_array = { adorable_heart_prompt_alert_operations = 0 }
-			add_to_array = { adorable_heart_prompt_alert_operations = 0 }
-			adorable_heart_prompt_alert_operation = yes
+			add_to_array = { adorable_heart_prompt_alert_other_var2 = paw_xl_recollection }
+			add_to_array = { adorable_heart_prompt_alert_other_var3 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var4 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var5 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_flags = THIS }
+			add_to_array = { adorable_heart_prompt_alert_flags2 = THIS }
+			add_to_array = { adorable_heart_prompt_alerts_progressbars = -317 }
+			set_variable_to_random = global.adorable_heart_alerts_dirty
+			country_event = { id = alerts_mechanism.1 }
 		}
 	}
 }
@@ -1662,6 +1671,7 @@ PAW_xl_refresh_cast_btn_frame = {
 PAW_xl_cast_ripple = {
 	# 判定是否为满 24 追忆超频态
 	set_temp_variable = { is_overclock = 0 }
+	set_temp_variable = { paw_xl_rec_cast_before = paw_xl_recollection }
 	if = {
 		limit = { check_variable = { paw_xl_recollection > 23 } }
 		set_temp_variable = { is_overclock = 1 }
@@ -1941,6 +1951,16 @@ PAW_xl_cast_ripple = {
 	else = {
 		if = { limit = { check_variable = { is_overclock = 1 } } add_timed_idea = { idea = PAW_xl_res_default_idea days = 90 } }
 		else = { add_timed_idea = { idea = PAW_xl_res_default_idea days = 60 } }
+	}
+
+	if = {
+		limit = {
+			is_ai = no
+			check_variable = { is_overclock = 0 }
+			check_variable = { paw_xl_rec_cast_before < 24 }
+			check_variable = { paw_xl_recollection > 23 }
+		}
+		PAW_xl_alert_recollection_full = yes
 	}
 
 	PAW_xl_refresh_book_stats = yes
