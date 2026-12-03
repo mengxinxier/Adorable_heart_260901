@@ -763,7 +763,7 @@ PAU_LHS_weiji = {
                 if = {
                     limit = { country_exists = ZDW }
                     ZDW = {
-                        add_to_variable = { ZDW_decay_progress = 15 }
+                        add_to_variable = { ZDW_decay_progress = 10 }
                         PAU_sync_zdw_decay_vars = yes
                     }
                 }
@@ -829,6 +829,7 @@ PAU_LHS_weiji = {
                         allow_spawning_on_enemy_provs = yes
                         owner = PAU
                     }
+                    PAU_spawn_militia_searchlight_in_this_state = yes
                 }
             }
         }
@@ -1401,7 +1402,10 @@ PAU_baiye_category = {
             on_map_mode = decision_view_only
             allowed = { tag = PAU }
             visible = {
-                has_completed_focus = PAU_gxzp
+                OR = {
+                    has_country_flag = PAU_undead_defeated
+                    has_completed_focus = PAU_gxzp
+                }
                 not = { has_country_flag = PAU_guyonged_flag }
                 not = { has_country_flag = pau_guyong_xiuxi }
             }
@@ -1937,6 +1941,12 @@ PAU_baiye_category = {
                             }
                         }
                     }
+                    if = {
+                        limit = { has_variable = PAU_loan_provider }
+                        var:PAU_loan_provider = {
+                            set_country_flag = PAU_hired_client_flag
+                        }
+                    }
                     country_event = { id = PAU.176 hours = 6 }
                 }
             }
@@ -2005,6 +2015,12 @@ PAU_baiye_category = {
             clr_country_flag = PAU_guyonged_flag
             add_to_variable = { PAU_mercenary_reputation = 5 tooltip = PAU_guyong_dianshu_tt }
             add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
+            if = {
+                limit = { has_variable = PAU_loan_provider }
+                var:PAU_loan_provider = {
+                    set_country_flag = PAU_hired_client_flag
+                }
+            }
             country_event = { id = PAU.177 hours = 6 }
             clear_variable = PAU_loan_provider
             hidden_effect = {
@@ -3569,7 +3585,7 @@ PAU_baiye_category = {
         }
     }
 
-    #工人委员会·和平轮班建设令（中度偏左专属爆发：大基建提速并继续左推，注意别推过头）
+    #和平轮班建设令
     PAU_bop_peace_five_year_shift = {
         icon = GFX_PAU_dec_production_drive
         allowed = { original_tag = PAU }
@@ -3613,7 +3629,7 @@ PAU_baiye_category = {
         }
     }
 
-    #老兵评议会·战备突击整备令（中度偏右专属爆发：伞降与主力突击强化并继续右推，战后记得踩刹车）
+    #战备突击整备令
     PAU_bop_veteran_shock_readiness = {
         icon = GFX_PAU_dec_military_req
         allowed = { original_tag = PAU }
@@ -4540,7 +4556,8 @@ PAU_national_unification = {
                     every_faction_member = {
                         limit = {
                             NOT = { tag = PAU }
-                            capital_scope = { is_on_continent = south_america }
+                            is_subject = no
+                            NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
                         }
                         add_ideas = PAU_south_america_union_member
                     }
@@ -4548,6 +4565,7 @@ PAU_national_unification = {
                 add_dynamic_modifier = { modifier = PAU_south_america_leader }
                 PAU_refresh_south_america_members = yes
                 PAU_refresh_state_council = yes
+                PAU_sync_allies_overseas_coop = yes
             }
             hidden_effect = { PAU_news_south_america = yes }
         }
@@ -4662,8 +4680,38 @@ PAU_national_unification = {
                 add_claim_by_ROOT_if_has_no_core = yes
                 enable_state_integration_80_compliance = yes
             }
+            if = {
+                limit = { is_in_faction = yes }
+                every_faction_member = {
+                    limit = {
+                        NOT = { tag = PAU }
+                        is_subject = no
+                        NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
+                    }
+                    navy_experience = 50
+                    add_tech_bonus = {
+                        name = PAU_sakura_super_event
+                        bonus = 0.75
+                        uses = 2
+                        category = naval_equipment
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    has_country_flag = PAU_south_america_super_fired
+                    check_variable = { PAU_south_america_development < 200 }
+                }
+                add_to_variable = {
+                    var = PAU_south_america_development
+                    value = 15
+                    tooltip = PAU_south_america_development_tt
+                }
+            }
             country_event = { id = PAU.451 days = 6 }
             hidden_effect = {
+                PAU_refresh_south_america_development = yes
+                PAU_sync_allies_overseas_coop = yes
                 every_country = {
                 	limit = { is_ai = no }
                 	news_event = { id = PAU_news.2 hours = 6 }
@@ -4738,7 +4786,7 @@ PAU_national_unification = {
 
     PAU_joint_institutions = {
 
-    #显示盟友派驻的合作小组
+    #盟友合作小组计时
     PAU_coop_incoming_mission = {
         icon = GFX_PAU_dec_joint_coop
         allowed = { always = yes }
@@ -4746,13 +4794,13 @@ PAU_national_unification = {
         activation = { always = no }
         selectable_mission = no
         is_good = yes
-        days_mission_timeout = 60
+        days_mission_timeout = 90
         timeout_effect = {
             clr_country_flag = PAU_receiving_coop_flag
         }
     }
 
-    #显示盟友发起的研讨会
+    #盟友研讨会计时
     PAU_seminar_incoming_mission = {
         icon = GFX_PAU_dec_seminar
         allowed = { always = yes }
@@ -4766,7 +4814,7 @@ PAU_national_unification = {
         }
     }
 
-    #举行联合参谋学院课程会议
+    #联合参谋学院课程会议
     PAU_south_america_joint_logistics = {
         icon = GFX_PAU_dec_joint_staff
         allowed = { original_tag = PAU }
@@ -4776,11 +4824,11 @@ PAU_national_unification = {
         available = {
         }
         cost = 25
-        days_re_enable = 90
+        days_re_enable = 180
         complete_effect = {
             country_event = { id = PAU.560 hours = 6 }
             if = {
-                limit = { check_variable = { PAU_south_america_development < 100 } }
+                limit = { check_variable = { PAU_south_america_development < 200 } }
                 add_to_variable = {
                     var = PAU_south_america_development
                     value = 5
@@ -4794,7 +4842,7 @@ PAU_national_unification = {
         ai_will_do = { factor = 15 }
     }
 
-    #与 [FROM.GetName] 召开联合学说研讨会
+    #联合学说研讨会
     PAU_south_america_development_fund = {
         icon = GFX_PAU_dec_dev_fund
         allowed = { always = yes }
@@ -4804,7 +4852,8 @@ PAU_national_unification = {
                 tag = PAU
                 AND = {
                     is_in_faction_with = PAU
-                    capital_scope = { is_on_continent = south_america }
+                    is_subject = no
+                    NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
                 }
             }
         }
@@ -4821,13 +4870,13 @@ PAU_national_unification = {
         target_trigger = {
             FROM = {
                 NOT = { tag = ROOT }
+                is_subject = no
                 OR = {
                     tag = PAU
                     is_in_faction_with = PAU
                 }
-                capital_scope = { is_on_continent = south_america }
-                not = {
-                    or = {
+                NOT = {
+                    OR = {
                         tag = EFC
                         tag = EWW
                         tag = ELW
@@ -4840,7 +4889,7 @@ PAU_national_unification = {
         }
         cost = 30
         days_remove = 90
-        days_re_enable = 90
+        days_re_enable = 180
         complete_effect = {
             hidden_effect = {
                 set_country_flag = PAU_sending_seminar_flag
@@ -4859,19 +4908,34 @@ PAU_national_unification = {
                     clr_country_flag = PAU_receiving_seminar_flag
                 }
             }
-            PAU = {
-                add_to_variable = {
-                    var = PAU_south_america_development
-                    value = 5
-                    tooltip = PAU_south_america_development_tt
+            if = {
+                limit = {
+                    OR = {
+                        tag = PAU
+                        FROM = { tag = PAU }
+                    }
+                    PAU = { check_variable = { PAU_south_america_development < 200 } }
                 }
-                hidden_effect = {
-                    PAU_refresh_south_america_development = yes
+                PAU = {
+                    add_to_variable = {
+                        var = PAU_south_america_development
+                        value = 5
+                        tooltip = PAU_south_america_development_tt
+                    }
+                    hidden_effect = {
+                        PAU_refresh_south_america_development = yes
+                    }
                 }
             }
             if = {
                 limit = { FROM = { tag = PAU } }
-                every_faction_member = {
+                add_doctrine_cost_reduction = {
+                    name = "PAU_south_america_development_fund"
+                    cost_reduction = 0.5
+                    uses = 1
+                    category = land_doctrine
+                }
+                FROM = {
                     add_doctrine_cost_reduction = {
                         name = "PAU_south_america_development_fund"
                         cost_reduction = 0.5
@@ -4880,80 +4944,181 @@ PAU_national_unification = {
                     }
                 }
             }
-            if = {
-                limit = { FROM = { tag = PA1 } }
-                every_faction_member = {
+            else_if = {
+                limit = { FROM = { OR = { tag = PA1 tag = PRC tag = CHI } } }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = infantry_weapons
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = infantry_weapons
                     }
                 }
             }
-            if = {
-                limit = { FROM = { tag = PAQ } }
-                every_faction_member = {
+            else_if = {
+                limit = { FROM = { OR = { tag = PAQ tag = SOV } } }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = armor
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = armor
                     }
                 }
             }
-            if = {
+            else_if = {
                 limit = { FROM = { tag = ELF } }
-                every_faction_member = {
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = support_tech
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = support_tech
                     }
                 }
             }
-            if = {
-                limit = { FROM = { tag = LFC } }
-                every_faction_member = {
+            else_if = {
+                limit = { FROM = { OR = { tag = LFC tag = ENG tag = USA tag = JAP } } }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = naval_equipment
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = naval_equipment
                     }
                 }
             }
-            if = {
+            else_if = {
                 limit = { FROM = { tag = MGU } }
-                every_faction_member = {
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = magic_tech
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = magic_tech
                     }
                 }
             }
-            if = {
-                limit = { FROM = { tag = PGM } }
-                every_faction_member = {
+            else_if = {
+                limit = { FROM = { OR = { tag = PGM tag = GER tag = FRA tag = ITA } } }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = air_equipment
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = air_equipment
                     }
                 }
             }
-            if = {
-                limit = { FROM = { tag = AHM } }
-                every_faction_member = {
+            else_if = {
+                limit = { FROM = { OR = { tag = AHM tag = KOR } } }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = industry
+                }
+                FROM = {
                     add_tech_bonus = {
                         name = "PAU_south_america_development_fund"
-                        bonus = 1
+                        bonus = 0.75
                         uses = 1
                         category = industry
+                    }
+                }
+            }
+            else_if = {
+                limit = {
+                    FROM = {
+                        any_owned_state = { is_coastal = yes }
+                        num_of_naval_factories > 4
+                    }
+                }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = naval_equipment
+                }
+                FROM = {
+                    add_tech_bonus = {
+                        name = "PAU_south_america_development_fund"
+                        bonus = 0.75
+                        uses = 1
+                        category = naval_equipment
+                    }
+                }
+            }
+            else_if = {
+                limit = {
+                    FROM = {
+                        check_variable = { num_of_military_factories > num_of_civilian_factories }
+                    }
+                }
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = artillery
+                }
+                FROM = {
+                    add_tech_bonus = {
+                        name = "PAU_south_america_development_fund"
+                        bonus = 0.75
+                        uses = 1
+                        category = artillery
+                    }
+                }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = "PAU_south_america_development_fund"
+                    bonus = 0.75
+                    uses = 1
+                    category = electronics
+                }
+                FROM = {
+                    add_tech_bonus = {
+                        name = "PAU_south_america_development_fund"
+                        bonus = 0.75
+                        uses = 1
+                        category = electronics
                     }
                 }
             }
@@ -4961,7 +5126,7 @@ PAU_national_unification = {
         ai_will_do = { factor = 10 }
     }
 
-    #向 [FROM.GetName] 派出合作小组
+    #派出合作小组
     PAU_south_america_member_mission = {
         icon = GFX_PAU_dec_sa_member
         allowed = { always = yes }
@@ -4971,7 +5136,8 @@ PAU_national_unification = {
                 tag = PAU
                 AND = {
                     is_in_faction_with = PAU
-                    capital_scope = { is_on_continent = south_america }
+                    is_subject = no
+                    NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
                 }
             }
         }
@@ -4988,13 +5154,13 @@ PAU_national_unification = {
         target_trigger = {
             FROM = {
                 NOT = { tag = ROOT }
+                is_subject = no
                 OR = {
                     tag = PAU
                     is_in_faction_with = PAU
                 }
-                capital_scope = { is_on_continent = south_america }
-                not = {
-                    or = {
+                NOT = {
+                    OR = {
                         tag = EFC
                         tag = EWW
                         tag = ELW
@@ -5006,8 +5172,8 @@ PAU_national_unification = {
             }
         }
         cost = 40
-        days_remove = 60
-        days_re_enable = 60
+        days_remove = 90
+        days_re_enable = 90
         complete_effect = {
             hidden_effect = {
                 set_country_flag = PAU_sending_coop_flag
@@ -5021,24 +5187,33 @@ PAU_national_unification = {
             country_event = { id = PAU.610 }
         }
         remove_effect = {
-            PAU = {
-                add_to_variable = {
-                    var = PAU_south_america_development
-                    value = 5
-                    tooltip = PAU_south_america_development_tt
+            if = {
+                limit = {
+                    OR = {
+                        tag = PAU
+                        FROM = { tag = PAU }
+                    }
+                    PAU = { check_variable = { PAU_south_america_development < 200 } }
                 }
-                hidden_effect = {
-                    PAU_refresh_south_america_development = yes
+                PAU = {
+                    add_to_variable = {
+                        var = PAU_south_america_development
+                        value = 5
+                        tooltip = PAU_south_america_development_tt
+                    }
+                    hidden_effect = {
+                        PAU_refresh_south_america_development = yes
+                    }
                 }
             }
             hidden_effect = {
+                country_event = { id = PAU.612 }
                 clr_country_flag = PAU_sending_coop_flag
                 set_variable = { PAU_coop_send_type = 0 }
                 FROM = {
                     clr_country_flag = PAU_receiving_coop_flag
                     set_variable = { PAU_coop_recv_type = 0 }
                 }
-                country_event = { id = PAU.612 }
             }
         }
         ai_will_do = { factor = 10 }
@@ -5062,11 +5237,11 @@ PAU_national_unification = {
                 set_country_flag = PAU_dev_program_auto_loop
                 set_country_flag = pau_development_program_leader
                 hidden_effect = {
+                    set_variable = { PAU_dev_rotation_step = 0 }
                     set_variable = { PAU_dev_program_current_leader = PAU }
                     if = {
                         limit = { is_in_faction = yes }
                         every_faction_member = {
-                            limit = { capital_scope = { is_on_continent = south_america } }
                             PAU_clear_dev_program_ideas = yes
                         }
                     }
@@ -5103,7 +5278,7 @@ PAU_national_unification = {
         }
         selectable_mission = no
         is_good = yes
-        days_mission_timeout = 90
+        days_mission_timeout = 180
 
             timeout_effect = {
                 random_core_state = {
@@ -5113,7 +5288,7 @@ PAU_national_unification = {
                     add_building_construction = { type = arms_factory level = 1 instant_build = yes }
                 }
                 if = {
-                    limit = { check_variable = { PAU_south_america_development < 100 } }
+                    limit = { check_variable = { PAU_south_america_development < 200 } }
                     add_to_variable = {
                         var = PAU_south_america_development
                         value = 5
@@ -5124,7 +5299,6 @@ PAU_national_unification = {
                     if = {
                         limit = { is_in_faction = yes }
                         every_faction_member = {
-                            limit = { capital_scope = { is_on_continent = south_america } }
                             PAU_clear_dev_program_ideas = yes
                         }
                     }
@@ -5135,20 +5309,24 @@ PAU_national_unification = {
                 if = {
                     limit = {
                         is_in_faction = yes
+                        check_variable = { PAU_dev_rotation_step < 3 }
                         any_other_country = {
-                            capital_scope = { is_on_continent = south_america }
-                            not = { has_country_flag = pau_development_program_leader }
+                            NOT = { has_country_flag = pau_development_program_leader }
                             is_subject = no
                             is_in_faction_with = PAU
+                            NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
                         }
                     }
                     custom_effect_tooltip = PAU_next_leader
+                    hidden_effect = {
+                        add_to_variable = { PAU_dev_rotation_step = 1 }
+                    }
                     random_other_country = {
                         limit = {
-                            capital_scope = { is_on_continent = south_america }
-                            not = { has_country_flag = pau_development_program_leader }
+                            NOT = { has_country_flag = pau_development_program_leader }
                             is_in_faction_with = PAU
                             is_subject = no
+                            NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
                         }
                         set_country_flag = pau_development_program_leader
                         hidden_effect = {
@@ -5164,14 +5342,27 @@ PAU_national_unification = {
                 }
                 else = {
                     custom_effect_tooltip = PAU_next_leader
+                    hidden_effect = {
+                        set_variable = { PAU_dev_rotation_step = 0 }
+                    }
                     if = {
-                        limit = { is_in_faction = yes }
+                        limit = {
+                            is_in_faction = yes
+                            NOT = {
+                                any_other_country = {
+                                    NOT = { has_country_flag = pau_development_program_leader }
+                                    is_subject = no
+                                    is_in_faction_with = PAU
+                                    NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
+                                }
+                            }
+                        }
                         every_faction_member = {
-                            limit = { capital_scope = { is_on_continent = south_america } }
                             clr_country_flag = pau_development_program_leader
                         }
                     }
-                    else = {
+                    else_if = {
+                        limit = { is_in_faction = no }
                         clr_country_flag = pau_development_program_leader
                     }
                     set_country_flag = pau_development_program_leader
@@ -5186,6 +5377,123 @@ PAU_national_unification = {
                 activate_mission = PAU_south_america_development_program_loop
             }
         }
+
+        #开启跨海总动员
+        PAU_joint_cmd_naval_mobilization_on = {
+            icon = GFX_PAU_dec_joint_staff
+            allowed = { original_tag = PAU }
+            visible = {
+                has_country_flag = has_PAU_xiaoyao
+                has_country_flag = PAU_south_america_super_fired
+                is_in_faction = yes
+                NOT = { has_country_flag = PAU_joint_order_naval_focus }
+            }
+            cost = 0
+            complete_effect = {
+                set_country_flag = PAU_joint_order_naval_focus
+                custom_effect_tooltip = PAU_joint_cmd_naval_mobilization_on_tt
+            }
+            ai_will_do = {
+                factor = 0
+                modifier = {
+                    add = 20
+                    has_war = yes
+                    any_enemy_country = {
+                        NOT = { capital_scope = { is_on_continent = south_america } }
+                    }
+                }
+            }
+        }
+
+        #关闭跨海总动员
+        PAU_joint_cmd_naval_mobilization_off = {
+            icon = GFX_PAU_dec_joint_staff
+            allowed = { original_tag = PAU }
+            visible = {
+                has_country_flag = has_PAU_xiaoyao
+                has_country_flag = PAU_joint_order_naval_focus
+            }
+            cost = 0
+            complete_effect = {
+                clr_country_flag = PAU_joint_order_naval_focus
+                custom_effect_tooltip = PAU_joint_cmd_naval_mobilization_off_tt
+            }
+            ai_will_do = { factor = 0 }
+        }
+
+        #开启滩头管控
+        PAU_joint_cmd_beachhead_guard_on = {
+            icon = GFX_PAU_dec_joint_coop
+            allowed = { original_tag = PAU }
+            visible = {
+                has_country_flag = has_PAU_xiaoyao
+                has_country_flag = PAU_south_america_super_fired
+                is_in_faction = yes
+                NOT = { has_country_flag = PAU_joint_order_beachhead_guard }
+            }
+            cost = 0
+            complete_effect = {
+                set_country_flag = PAU_joint_order_beachhead_guard
+                custom_effect_tooltip = PAU_joint_cmd_beachhead_guard_on_tt
+            }
+            ai_will_do = { factor = 0 }
+        }
+
+        #关闭滩头管控
+        PAU_joint_cmd_beachhead_guard_off = {
+            icon = GFX_PAU_dec_joint_coop
+            allowed = { original_tag = PAU }
+            visible = {
+                has_country_flag = has_PAU_xiaoyao
+                has_country_flag = PAU_joint_order_beachhead_guard
+            }
+            cost = 0
+            complete_effect = {
+                clr_country_flag = PAU_joint_order_beachhead_guard
+                custom_effect_tooltip = PAU_joint_cmd_beachhead_guard_off_tt
+            }
+            ai_will_do = { factor = 0 }
+        }
+
+        #开启后勤统筹
+        PAU_joint_cmd_logistics_support_on = {
+            icon = GFX_PAU_dec_dev_fund
+            allowed = { original_tag = PAU }
+            visible = {
+                has_country_flag = has_PAU_xiaoyao
+                has_country_flag = PAU_south_america_super_fired
+                is_in_faction = yes
+                NOT = { has_country_flag = PAU_joint_order_logistics_boost }
+            }
+            cost = 0
+            complete_effect = {
+                set_country_flag = PAU_joint_order_logistics_boost
+                custom_effect_tooltip = PAU_joint_cmd_logistics_support_on_tt
+            }
+            ai_will_do = {
+                factor = 0
+                modifier = {
+                    add = 15
+                    has_war = yes
+                }
+            }
+        }
+
+        #关闭后勤统筹
+        PAU_joint_cmd_logistics_support_off = {
+            icon = GFX_PAU_dec_dev_fund
+            allowed = { original_tag = PAU }
+            visible = {
+                has_country_flag = has_PAU_xiaoyao
+                has_country_flag = PAU_joint_order_logistics_boost
+            }
+            cost = 0
+            complete_effect = {
+                clr_country_flag = PAU_joint_order_logistics_boost
+                custom_effect_tooltip = PAU_joint_cmd_logistics_support_off_tt
+            }
+            ai_will_do = { factor = 0 }
+        }
     }
 
     PAU_airborne_armor_ops = {
@@ -5195,7 +5503,10 @@ PAU_national_unification = {
         icon = GFX_PAU_dec_airborne_glider
         allowed = { original_tag = PAU }
         visible = {
-            has_country_flag = PAU_mil_reform_cap_reward_claimed
+            OR = {
+                has_country_flag = PAU_mil_reform_airborne_early_unlocked
+                has_country_flag = PAU_mil_reform_cap_reward_claimed
+            }
             NOT = { has_tech = PAU_airborne_armor_glider_tech }
         }
         available = {
@@ -5218,7 +5529,7 @@ PAU_national_unification = {
             custom_effect_tooltip = PAU_airborne_armor_glider_tech_effect_tt
             add_equipment_to_stockpile = {
                 type = light_tank_chassis_1
-                variant_name = "白夜空投轻战车"
+                variant_name = "蒲公英空投轻坦"
                 amount = 80
                 producer = PAU
             }
@@ -5231,7 +5542,10 @@ PAU_national_unification = {
         icon = GFX_PAU_dec_airborne_pod
         allowed = { original_tag = PAU }
         visible = {
-            has_country_flag = PAU_mil_reform_cap_reward_claimed
+            OR = {
+                has_country_flag = PAU_mil_reform_airborne_early_unlocked
+                has_country_flag = PAU_mil_reform_cap_reward_claimed
+            }
             NOT = { has_tech = PAU_airborne_armor_drop_pod_tech }
         }
         available = {
@@ -5271,35 +5585,51 @@ PAU_national_unification = {
         icon = GFX_PAU_dec_air_exercise
         allowed = { original_tag = PAU }
         visible = {
-            has_country_flag = PAU_mil_reform_cap_reward_claimed
+            OR = {
+                has_country_flag = PAU_mil_reform_airborne_early_unlocked
+                has_country_flag = PAU_mil_reform_cap_reward_claimed
+            }
         }
         available = {
             has_equipment = { light_tank_chassis > 39 }
         }
         cost = 35
         fire_only_once = no
-        days_remove = 60
-        days_re_enable = 120
+        days_remove = 35
+        days_re_enable = 75
         modifier = {
-            extra_paratrooper_supply_grace = 48
+            extra_paratrooper_supply_grace = 24
             paradrop_organization_factor = 0.10
             air_invasion_preparation = -0.10
             air_invasion_division_cap = 5
             special_forces_attack_factor = 0.05
+            paratrooper_weight_factor = -0.10
+            air_superiority_efficiency = 0.10
+            sortie_efficiency = 0.10
         }
         remove_effect = {
             army_experience = 25
             air_experience = 25
+            if = {
+                limit = { has_doctrine = PAU_no_overnight_light_armor }
+                add_mastery = {
+                    amount = 40
+                    sub_doctrine = PAU_no_overnight_light_armor
+                }
+            }
         }
         ai_will_do = { factor = 15 }
     }
 
-    #白夜奇袭空降行动（战时主动高空装甲突袭指令）
+    #空降装甲奇袭
     PAU_airborne_white_night_raid = {
         icon = GFX_PAU_dec_airborne_pod
         allowed = { original_tag = PAU }
         visible = {
-            has_country_flag = PAU_mil_reform_cap_reward_claimed
+            OR = {
+                has_country_flag = PAU_mil_reform_airborne_early_unlocked
+                has_country_flag = PAU_mil_reform_cap_reward_claimed
+            }
             has_tech = PAU_airborne_light_armor_tech
         }
         available = {

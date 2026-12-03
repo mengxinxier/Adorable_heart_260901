@@ -21,7 +21,7 @@ PixelShader =
 VertexStruct VS_OUTPUT
 {
 	float4 vPosition : PDX_POSITION;
-	float2 vTexCoord : TEXCOORD0;
+	float4 vUVData   : TEXCOORD0;
 	float4 vAnimData : TEXCOORD1;
 };
 
@@ -30,14 +30,35 @@ VertexShader =
 	MainCode VertexShader
 	[[
 		static const float NO_OF_FRAMES = 2.0f;
+		static const float ART_ASPECT = 1.777778f;
 
 		VS_OUTPUT main( const VS_INPUT v )
 		{
 			VS_OUTPUT Out;
+			float2 localUV = float2( v.vTexCoord.x * NO_OF_FRAMES, v.vTexCoord.y );
 			float t = saturate( ( Offset.x + AnimationTime / NO_OF_FRAMES ) * ( NO_OF_FRAMES / ( NO_OF_FRAMES - 1.0f ) ) );
-			Out.vPosition = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1.0f ) );
-			Out.vTexCoord = v.vTexCoord + Offset;
-			Out.vAnimData = float4( v.vTexCoord.x * NO_OF_FRAMES, v.vTexCoord.y, t, Offset.x );
+			float2 ex = mul( WorldViewProjectionMatrix, float4( 1.0f, 0.0f, 0.0f, 0.0f ) ).xy;
+			float2 ey = mul( WorldViewProjectionMatrix, float4( 0.0f, 1.0f, 0.0f, 0.0f ) ).xy;
+			float sx = length( ex );
+			float sy = length( ey );
+			float scrAspect = clamp( ( sx > 0.00001f ) ? ( sy / sx ) : ART_ASPECT, 1.15f, 3.00f );
+			float4 refPos = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1.0f ) );
+			Out.vPosition = float4( ( localUV.x * 2.0f - 1.0f ) * refPos.w, ( 1.0f - localUV.y * 2.0f ) * refPos.w, refPos.z, refPos.w );
+
+			float2 artUV = localUV;
+			if ( scrAspect < ART_ASPECT )
+			{
+				float scaleX = scrAspect / ART_ASPECT;
+				artUV.x = ( localUV.x - 0.75f ) * scaleX + 0.75f;
+			}
+			else
+			{
+				float scaleY = max( 0.86f, ART_ASPECT / scrAspect );
+				artUV.y = ( localUV.y - 0.5f ) * scaleY + 0.5f;
+			}
+
+			Out.vUVData   = float4( localUV.x, localUV.y, artUV.x, artUV.y );
+			Out.vAnimData = float4( t, 0.0f, 0.0f, 0.0f );
 			return Out;
 		}
 	]]
@@ -55,21 +76,22 @@ PixelShader =
 
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
-			float t = v.vAnimData.z;
+			float t = v.vAnimData.x;
 			if ( t >= 0.95f )
 			{
 				return float4( 0.0f, 0.0f, 0.0f, 0.0f );
 			}
-			float2 localUV = v.vAnimData.xy;
-			float frameOff = v.vAnimData.w;
-			float4 drv = tex2D( MapTexture, float2( frameOff + clamp( localUV.x, 0.002f, 0.998f ) * 0.5f, clamp( localUV.y, 0.002f, 0.998f ) ) );
-			float2 centered = ( localUV - 0.5f ) * 2.0f;
+			float2 screenUV = v.vUVData.xy;
+			float2 artUV    = v.vUVData.zw;
+
+			float4 drv = tex2D( MapTexture, float2( clamp( screenUV.x, 0.002f, 0.998f ) * 0.5f, clamp( screenUV.y, 0.002f, 0.998f ) ) );
+			float2 centered = ( screenUV - 0.5f ) * 2.0f;
 			float radial = saturate( length( float2( centered.x * 0.88f, centered.y * 0.94f ) ) * 0.74f );
 			float cloud = ( drv.r * 0.60f + drv.g * 0.40f ) - 0.5f;
 			float silkWisp = smoothstep( 0.34f, 0.88f, drv.g * 0.62f + drv.r * 0.38f );
 
-			float dGlobe = length( ( localUV - float2( 0.309f, 0.710f ) ) / float2( 0.24f, 0.34f ) );
-			float dFace  = length( ( localUV - float2( 0.652f, 0.485f ) ) / float2( 0.28f, 0.42f ) );
+			float dGlobe = length( ( artUV - float2( 0.309f, 0.710f ) ) / float2( 0.24f, 0.34f ) );
+			float dFace  = length( ( artUV - float2( 0.652f, 0.485f ) ) / float2( 0.28f, 0.42f ) );
 			float orgGlobe = max( 0.0f, dGlobe + cloud * 0.26f );
 			float orgFace  = max( 0.0f, dFace  + cloud * 0.26f );
 
@@ -95,8 +117,7 @@ PixelShader =
 			float outerFade = focusVeil * inkWave * ( 1.0f - qOuter );
 			float tailZero = 1.0f - smoothstep( 0.915f, 0.950f, t );
 
-			float veilAlpha = lerp( outerFade, 1.0f, holdBlackout );
-			veilAlpha = saturate( veilAlpha * tailZero );
+			float veilAlpha = saturate( lerp( outerFade, 1.0f, holdBlackout ) * tailZero );
 
 			float3 deepObsidian = lerp( float3( 0.014f, 0.009f, 0.025f ), float3( 0.036f, 0.022f, 0.062f ), drv.g );
 			float3 inkVelvet = deepObsidian + float3( 0.065f, 0.038f, 0.115f ) * silkWisp * ( 0.35f + 0.65f * veilAlpha );
@@ -117,6 +138,13 @@ PixelShader =
 	]]
 }
 
+RasterizerState RasterizerStateNoCulling
+{
+	FillMode = "FILL_SOLID"
+	CullMode = "CULL_NONE"
+	FrontCCW = no
+}
+
 BlendState BlendState
 {
 	BlendEnable = yes
@@ -124,7 +152,7 @@ BlendState BlendState
 	DestBlend = "INV_SRC_ALPHA"
 }
 
-Effect Up      { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState" }
-Effect Down    { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState" }
-Effect Disable { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState" }
-Effect Over    { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState" }
+Effect Up      { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState"  RasterizerState = "RasterizerStateNoCulling" }
+Effect Down    { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState"  RasterizerState = "RasterizerStateNoCulling" }
+Effect Disable { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState"  RasterizerState = "RasterizerStateNoCulling" }
+Effect Over    { VertexShader = "VertexShader"  PixelShader = "PixelShader"  BlendState = "BlendState"  RasterizerState = "RasterizerStateNoCulling" }
