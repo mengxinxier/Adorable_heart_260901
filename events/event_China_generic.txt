@@ -872,11 +872,21 @@ country_event = {#停止内战的呼声
 	is_triggered_only = yes
 	option = {#发出电报！
 		name = china_generic.020.a
+		hidden_effect = {
+			set_country_flag = {
+				flag = china_manchu_ceasefire_accepted
+				days = 60
+				value = 1
+			}
+		}
 		every_country = {
 			limit = {
-				not = {
-					tag = ROOT
-				}
+				NOT = { tag = ROOT }
+				NOT = { tag = GXC }
+				NOT = { is_subject_of = GXC }
+				NOT = { tag = MAN }
+				NOT = { is_in_faction_with = JAP }
+				NOT = { is_subject_of = JAP }
 				has_country_flag = Participate_in_the_competition_for_China_reunification
 			}
 			country_event = china_generic.021
@@ -887,6 +897,9 @@ country_event = {#停止内战的呼声
 	}
 	option = {#没这个必要
 		name = china_generic.020.b
+		ai_chance = {
+			base = 0
+		}
 	}
 }
 
@@ -897,17 +910,57 @@ country_event = {#一致对外？
 	is_triggered_only = yes
 	option = {#我们同意
 		name = china_generic.021.a
+		hidden_effect = {
+			set_country_flag = {
+				flag = china_manchu_ceasefire_accepted
+				days = 60
+				value = 1
+			}
+		}
 		clear_array = global.white_peace_transfer_array
 		every_enemy_country = {
 			limit = {
-				is_ally_of_FROM_or_FROM = yes
+				NOT = { tag = GXC }
+				NOT = { is_subject_of = GXC }
+				NOT = { tag = MAN }
+				NOT = { is_in_faction_with = JAP }
+				NOT = { is_subject_of = JAP }
+				OR = {
+					has_country_flag = china_manchu_ceasefire_accepted
+					any_allied_country = {
+						has_country_flag = china_manchu_ceasefire_accepted
+						NOT = { tag = GXC }
+						NOT = { is_subject_of = GXC }
+						NOT = { tag = MAN }
+						NOT = { is_in_faction_with = JAP }
+						NOT = { is_subject_of = JAP }
+					}
+				}
 			}
 			add_to_array = { global.white_peace_transfer_array = THIS }
 		}
 		every_subject_country = {
+			limit = {
+				NOT = { tag = GXC }
+			}
 			every_enemy_country = {
 				limit = {
-					is_ally_of_FROM_or_FROM = yes
+					NOT = { tag = GXC }
+					NOT = { is_subject_of = GXC }
+					NOT = { tag = MAN }
+					NOT = { is_in_faction_with = JAP }
+					NOT = { is_subject_of = JAP }
+					OR = {
+						has_country_flag = china_manchu_ceasefire_accepted
+						any_allied_country = {
+							has_country_flag = china_manchu_ceasefire_accepted
+							NOT = { tag = GXC }
+							NOT = { is_subject_of = GXC }
+							NOT = { tag = MAN }
+							NOT = { is_in_faction_with = JAP }
+							NOT = { is_subject_of = JAP }
+						}
+					}
 				}
 				add_to_array = { global.white_peace_transfer_array = THIS }
 			}
@@ -918,7 +971,7 @@ country_event = {#一致对外？
 			limit = {
 				owner = {
 					is_in_array = { global.white_peace_transfer_array = THIS }
-					not = { tag = PREV.controller }
+					NOT = { controls_state = PREV }
 				}
 				controller = { is_in_array = { global.white_peace_transfer_array = THIS } }
 			}
@@ -927,7 +980,22 @@ country_event = {#一致对外？
 		clear_array = global.white_peace_transfer_array
 		every_enemy_country = {
 			limit = {
-				is_ally_of_FROM_or_FROM = yes
+				NOT = { tag = GXC }
+				NOT = { is_subject_of = GXC }
+				NOT = { tag = MAN }
+				NOT = { is_in_faction_with = JAP }
+				NOT = { is_subject_of = JAP }
+				OR = {
+					has_country_flag = china_manchu_ceasefire_accepted
+					any_allied_country = {
+						has_country_flag = china_manchu_ceasefire_accepted
+						NOT = { tag = GXC }
+						NOT = { is_subject_of = GXC }
+						NOT = { tag = MAN }
+						NOT = { is_in_faction_with = JAP }
+						NOT = { is_subject_of = JAP }
+					}
+				}
 			}
 			white_peace = {
 				tag = ROOT
@@ -935,9 +1003,27 @@ country_event = {#一致对外？
 			}
 		}
 		every_subject_country = {
+			limit = {
+				NOT = { tag = GXC }
+			}
 			every_enemy_country = {
 				limit = {
-					is_ally_of_FROM_or_FROM = yes
+					NOT = { tag = GXC }
+					NOT = { is_subject_of = GXC }
+					NOT = { tag = MAN }
+					NOT = { is_in_faction_with = JAP }
+					NOT = { is_subject_of = JAP }
+					OR = {
+						has_country_flag = china_manchu_ceasefire_accepted
+						any_allied_country = {
+							has_country_flag = china_manchu_ceasefire_accepted
+							NOT = { tag = GXC }
+							NOT = { is_subject_of = GXC }
+							NOT = { tag = MAN }
+							NOT = { is_in_faction_with = JAP }
+							NOT = { is_subject_of = JAP }
+						}
+					}
 				}
 				white_peace = {
 					tag = PREV
@@ -947,16 +1033,29 @@ country_event = {#一致对外？
 		}
 		every_country = {
 			limit = {
-				has_country_flag = Participate_in_the_competition_for_China_reunification
+				NOT = { tag = ROOT }
+				NOT = { tag = GXC }
+				NOT = { is_subject_of = GXC }
+				NOT = { tag = MAN }
+				NOT = { is_in_faction_with = JAP }
+				NOT = { is_subject_of = JAP }
+				has_country_flag = china_manchu_ceasefire_accepted
 			}
 			set_temp_variable = { days_until_1941 = 708467 } # 1941.1.1 的 num_days 常量
 			subtract_from_temp_variable = { days_until_1941 = global.num_days }
-			# 2. 用 meta_effect 将变量注入 set_truce
+			round_temp_variable = days_until_1941
+			clamp_temp_variable = { var = days_until_1941 min = 180 }
+			# 用 meta_effect 将变量注入双方 set_truce
 			meta_effect = {
 				text = {
-					set_truce = { target = ROOT days = [DAYS] }
+					set_truce = { target = [ROOT_TAG] days = [DAYS] }
+					[ROOT_TAG] = {
+						set_truce = { target = [THIS_TAG] days = [DAYS] }
+					}
 				}
-				DAYS = "ROOT.temp_var:days_until_1941"
+				ROOT_TAG = "[ROOT.GetTag]"
+				THIS_TAG = "[THIS.GetTag]"
+				DAYS = "[?days_until_1941|.0]"
 			}
 		}
 
@@ -966,6 +1065,9 @@ country_event = {#一致对外？
 	}
 	option = {#攘外必先安内
 		name = china_generic.021.b
+		ai_chance = {
+			base = 0
+		}
 	}
 }
 
