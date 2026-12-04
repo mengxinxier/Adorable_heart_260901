@@ -4,7 +4,7 @@ focus_tree = {
         base = 0
         modifier = {
             original_tag = PAU
-            add = 500
+            add = 1000
         }
         modifier = {
             is_subject = yes
@@ -12,12 +12,14 @@ focus_tree = {
         }
     }
     continuous_focus_position = {
-        x = 48
-        y = 10
+        x = 60
+        y = 2250
     }
     default = no
 
-    #催款信又被退回来了
+
+    #又是……欠条！
+
     focus = {
         id = PAU_tx
         icon = GFX_PAU_tx
@@ -32,9 +34,25 @@ focus_tree = {
         }
         will_lead_to_war_with = LHS
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            add_stability = -0.05
+            add_to_variable = {
+                var = ubs_save  #王室欠饷债务余额=每月把负值折算进ubs_load
+                value = 1
+                tooltip = ubs_save_tt
+            }
+            add_to_variable = {
+                var = PAU_debt  #王室欠饷债务=初始500，偿还后减少
+                value = 49
+                tooltip = PAU_debt_tt
+            }
+            swap_ideas = {
+                remove_idea = PAU_borderless_army
+                add_idea = PAU_borderless_army1
+            }
             country_event = {
                 id = PAU.1
                 hours = 6
@@ -42,56 +60,83 @@ focus_tree = {
         }
     }
 
+
     #不借也得借
+
     focus = {
         id = PAU_qxjd
         icon = GFX_PAU_qxjd
         relative_position_id = PAU_tx
         x = 0
         y = 1
-        cost = 5
+        cost = 6
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao  #主线启动：小遥接管军团
         }
         prerequisite = {
             focus = PAU_tx
         }
         will_lead_to_war_with = LHS
         ai_will_do = {
-            base = 10
+            base = 100
+            modifier = { factor = 0 NOT = { has_war_with = LHS } }
         }
+
         completion_reward = {
+            add_war_support = 0.05
+            if = {
+                limit = { has_idea = PAU_divided_legion }
+                swap_ideas = {
+                    remove_idea = PAU_divided_legion
+                    add_idea = PAU_divided_legion1
+                }
+            }
+            else_if = {
+                limit = { has_idea = PAU_divided_legion_no_lhs }
+                swap_ideas = {
+                    remove_idea = PAU_divided_legion_no_lhs
+                    add_idea = PAU_divided_legion1_no_lhs
+                }
+            }
             country_event = {
                 id = PAU.4
                 hours = 6
             }
+            set_country_flag = has_PAU_xiaoyao2  #主线阶段 2：左侧国策解锁
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
         }
     }
 
+
     #别装老实人
+
     focus = {
         id = PAU_sdft
         icon = GFX_PAU_sdft
         relative_position_id = PAU_tx
         x = 0
         y = 2
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
         }
         prerequisite = {
             focus = PAU_qxjd
         }
         will_lead_to_war_with = LHS
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
             activate_mission = PAU_LHS_weiji_dec2
             hidden_effect = {
@@ -106,22 +151,24 @@ focus_tree = {
         }
     }
 
-    #在山谷尽头
+
+    #在山谷那一边
+
     focus = {
         id = PAU_sdjt
         icon = GFX_PAU_sdjt
         relative_position_id = PAU_tx
         x = 0
         y = 3
-        cost = 5
+        cost = 2
         available = {
             custom_trigger_tooltip = {
                 tooltip = PAM_lhs_cap
                 or = {
-                    has_country_flag = PAM_lhs_cap
                     not = {
                         country_exists = LHS
                     }
+                    LHS = { has_capitulated = yes }
                 }
             }
         }
@@ -134,69 +181,121 @@ focus_tree = {
         }
         bypass = {
         }
+        cancelable = no
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
         }
         prerequisite = {
             focus = PAU_sdft
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            if = {
+                limit = {
+                    1029 = {
+                        is_owned_by = WRQ
+                    }
+                }
+                transfer_state = 1029
+            }
+            if = {
+                limit = {
+                    449 = {
+                        is_owned_by = WRQ
+                    }
+                }
+                transfer_state = 449
+            }
             country_event = {
                 id = PAU.6
                 hours = 6
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                PAU_ml_raw_unit_infantry_design_cost_factor = -0.5
+                tooltip = unit_infantry_design_cost_factor_tt
+            }
+            add_to_variable = {
+                PAU_ml_raw_unit_artillery_brigade_design_cost_factor = -0.5
+                tooltip = unit_artillery_brigade_design_cost_factor_tt
+            }
+            add_to_variable = {
+                PAU_ml_raw_unit_cavalry_design_cost_factor = -0.5
+                tooltip = unit_cavalry_design_cost_factor_tt
+            }
+
+
+            unlock_decision_category_tooltip = PAU_lhs_integration
         }
     }
 
-    #我们多带几个人
+
+    #我们多带几个人吧
+
     focus = {
         id = PAU_ddjr
         icon = GFX_PAU_ddjr
         relative_position_id = PAU_tx
         x = -5
         y = 1
-        cost = 5
+        cost = 2
         available = {
-            has_completed_focus = PAU_sdjt
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xfzb  #亡灵战争支线：迎战亡灵
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            add_stability = -0.05
+            add_war_support = 0.05
+            unlock_decision_tooltip = PAU_undead_evacuate
             country_event = {
                 id = PAU.7
                 hours = 6
             }
+            hidden_effect = {
+                PAU_check_baiye_story_progression = yes
+            }
+
         }
     }
 
+
     #开往海港的道路
+
     focus = {
         id = PAU_zbgk
         icon = GFX_PAU_zbgk
         relative_position_id = PAU_tx
         x = -7
         y = 1
-        cost = 5
+        cost = 2
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb
         }
         prerequisite = {
             focus = PAU_ddjr
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            add_stability = -0.05
+            add_war_support = 0.05
             country_event = {
                 id = PAU.8
                 hours = 6
@@ -204,14 +303,16 @@ focus_tree = {
         }
     }
 
-    #加满油箱
+
+    #饱饭之后
+
     focus = {
         id = PAU_jmyx
         icon = GFX_PAU_jmyx
         relative_position_id = PAU_tx
         x = -8
         y = -1
-        cost = 5
+        cost = 2
         available = {
         }
         bypass = {
@@ -220,38 +321,53 @@ focus_tree = {
             focus = PAU_zbgk
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            add_stability = -0.05
+            add_war_support = 0.05
+            add_fuel = 5000
             country_event = {
                 id = PAU.9
                 hours = 6
             }
+            hidden_effect = {
+                PAU_check_baiye_story_progression = yes
+            }
         }
     }
 
-    #追加违约金
+
+    #救人还得先算违约金？
+
     focus = {
         id = PAU_zjwyj
         icon = GFX_PAU_zjwyj
         relative_position_id = PAU_tx
         x = -10
         y = -2
-        cost = 5
+        cost = 2
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb
+            has_country_flag = PAU_xiaoyaoxian  #小遥线启动标记
         }
         prerequisite = {
             focus = PAU_jmyx
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.10
@@ -260,111 +376,172 @@ focus_tree = {
         }
     }
 
+
     #装满鲜血的罐头
+
     focus = {
         id = PAU_zmxx
         icon = GFX_PAU_zmxx
         relative_position_id = PAU_tx
         x = -12
         y = 2
-        cost = 5
+        cost = 2
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb
+            has_country_flag = PAU_xiaoyaoxian
         }
         prerequisite = {
             focus = PAU_zjwyj
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            add_manpower = 5000
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = 30
+                producer = PAU
+            }
+            add_to_variable = {
+                var = PAU_grail_rations
+                value = 20
+                tooltip = PAU_grail_rations_tt
+            }
             country_event = {
                 id = PAU.12
                 hours = 6
             }
+            set_country_flag = has_PAU_xfzb2
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
+            hidden_effect = {
+                PAU_check_baiye_story_progression = yes
+            }
         }
     }
 
+
     #紧急靠岸
+
     focus = {
         id = PAU_jjka
         icon = GFX_PAU_jjka
         relative_position_id = PAU_tx
         x = -9
         y = 4
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb2
+            has_country_flag = PAU_xiaoyaoxian
         }
         prerequisite = {
             focus = PAU_zmxx
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
-            activate_mission = PAU_wl_anti
+            #PAU_wl_anti1在亡灵战争爆发时启动
             country_event = {
                 id = PAU.13
                 hours = 6
             }
+
+            set_country_flag = PAU_grail_camp  #圣杯流亡营建立标记
+            299 = {
+                set_state_flag = PAU_grail_camp
+            }
+
+            unlock_decision_category_tooltip = PAU_grail_camp
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_repair_speed_factor  #主线动态修正原始值：维修速度=国策/决议累加
+                value = 0.10
+                tooltip = repair_speed_factor_tt
+            }
         }
     }
 
+
     #老家根本回不去了
+
     focus = {
         id = PAU_wcka
         icon = GFX_PAU_wcka
         relative_position_id = PAU_tx
         x = -13
         y = 6
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb2
+            has_country_flag = PAU_xiaoyaoxian
         }
         prerequisite = {
             focus = PAU_jjka
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.14
                 hours = 6
             }
+            set_country_flag = has_PAU_xfzb3  #亡灵战争支线：反攻深渊
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
+            hidden_effect = {
+                PAU_check_baiye_story_progression = yes
+            }
         }
     }
 
-    #赌上我们的一切，刺入深渊
+
+    #现在，赌上我们的一切吧
+
     focus = {
         id = PAU_dsyq
         icon = GFX_PAU_dsyq
         relative_position_id = PAU_tx
         x = -9
         y = 8
-        cost = 5
+        cost = 4
         available = {
+            always = yes
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+            has_country_flag = has_PAU_xfzb3
+            has_country_flag = PAU_xiaoyaoxian
         }
         prerequisite = {
             focus = PAU_wcka
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         select_effect = {
             country_event = {
                 id = PAU.17
@@ -372,62 +549,193 @@ focus_tree = {
             }
         }
         completion_reward = {
+            custom_effect_tooltip = PAU_dsyq_tt
             country_event = {
                 id = PAU.18
                 hours = 6
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_attack_factor  #主线动态修正原始值：陆军攻击=国策/决议累加
+                value = 0.05
+                tooltip = army_attack_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_amphibious_invasion  #主线动态修正原始值：登陆能力=国策/决议累加
+                value = 0.10
+                tooltip = amphibious_invasion_tt
+            }
         }
     }
 
+
     #最后一箱罐头
+
     focus = {
         id = PAU_zhyk
         icon = GFX_PAU_zhyk
         relative_position_id = PAU_tx
         x = -13
         y = 9
-        cost = 5
+        cost = 3
         available = {
+            has_war = no
+            OR = {
+                NOT = { country_exists = ZDW }
+            }
         }
         bypass = {
+        }
+        select_effect = {
+            country_event = {
+                id = PAU.19
+                days = 15
+            }
+            country_event = {
+                id = PAU.221
+                hours = 6
+            }
         }
         prerequisite = {
             focus = PAU_dsyq
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3  #主线阶段 3：亡灵战争后
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            clr_country_flag = PAU_fullscreen_rain
+            clr_country_flag = xiaoyao_plan_flag
+            set_variable = { PAU_grail_rations = 100 }  #圣杯流亡营口粮=初始100-分粮/贸易/换零件消耗
+            add_to_variable = {
+                var = ubs_save
+                value = -549
+                tooltip = ubs_save_tt
+            }
+            set_variable = { PAU_debt = 0 }
+            custom_effect_tooltip = PAU_zhyk_tt
+            clr_country_flag = PAU_grail_camp
             country_event = {
                 id = PAU.20
-                hours = 6
+                days = 3
+            }
+            set_country_flag = PAU_undead_defeated  #亡灵战争结束标记
+            unlock_decision_category_tooltip = PAU_hetong
+            every_state = {
+                limit = {
+                    has_state_flag = is_lldy_state_flag  #莉兰迪亚核心州标记
+                    not = {
+                        has_state_flag = PAM_orgin_controlled_state
+                    }
+                }
+                add_core_of = PAU
+            }
+            every_state = {
+                limit = {
+                    has_state_flag = PAM_orgin_controlled_state
+                }
+                add_claim_by_ROOT_if_has_no_core = yes
+                enable_state_integration_50_compliance = yes
+            }
+            ENG = {
+                transfer_state = 299
+            }
+            capital_scope = {
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            LHS = {
+                every_character = {
+                    limit = { is_general_advisor = no }
+                    set_nationality = ROOT
+                }
+            }
+            hidden_effect = {
+                remove_ideas = PAU_counterattack_zdw_buff
+                clr_country_flag = PAU_undead_war
+                if = {
+                    limit = { has_dynamic_modifier = { modifier = PAU_liberation_surge } }
+                    remove_dynamic_modifier = { modifier = PAU_liberation_surge }
+                }
+                if = {
+                    limit = { ZDW = { has_dynamic_modifier = { modifier = ZDW_solana_backlash_decay } } }
+                    ZDW = { remove_dynamic_modifier = { modifier = ZDW_solana_backlash_decay } }
+                }
+                annex_country = {
+                    target = PAM
+                    transfer_troops = no
+                }
+                annex_country = {
+                    target = CHL
+                    transfer_troops = no
+                }
+                annex_country = {
+                    target = LHS
+                    transfer_troops = no
+                }
+                every_state = {
+                    limit = {
+                        is_controlled_by = WRQ
+                    }
+                    transfer_state_to = PAU
+                }
+                every_state = {
+                    limit = {
+                        is_claimed_by = ZDW
+                    }
+                    remove_claim_by = ZDW
+                }
             }
         }
     }
 
+
     #谁也不想承认这里
+
     focus = {
         id = PAU_wrcr
         icon = GFX_PAU_wrcr
         relative_position_id = PAU_tx
         x = -11
         y = 10
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
         }
         prerequisite = {
             focus = PAU_zhyk
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            add_popularity = {
+                ideology = communism
+                popularity = 0.15
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor
+                value = -0.10
+                tooltip = trade_opinion_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_conscription_factor
+                value = 0.05
+                tooltip = conscription_factor_tt
+            }
             country_event = {
                 id = PAU.21
                 hours = 6
@@ -435,82 +743,159 @@ focus_tree = {
         }
     }
 
+
     #同一张桌子
+
     focus = {
         id = PAU_tyzz
         icon = GFX_PAU_tyzz
         relative_position_id = PAU_tx
         x = -9
         y = 11
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
         }
         prerequisite = {
             focus = PAU_wrcr
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
-            set_power_balance = {
-                id = PAU_bop
-                left_side = PAU_bop_left_side
-                right_side = PAU_bop_right_side
-                set_default = yes
+            if = {
+                limit = {
+                    NOT = { has_country_flag = PAU_lhs_dissolved }  #野火旧部解散标记
+                    NOT = { has_country_flag = PAU_lhs_kept_cadres }  #野火旧部骨干保留标记
+                }
+                set_power_balance = {
+                    id = PAU_bop
+                    left_side = PAU_bop_left_side
+                    right_side = PAU_bop_right_side
+                    set_default = yes
+                }
             }
+            else_if = {
+                limit = {
+                    has_country_flag = PAU_lhs_kept_cadres
+                }
+                set_power_balance = {
+                    id = PAU_bop
+                    left_side = PAU_bop_left_side
+                    right_side = PAU_bop_right_side
+                    set_value = -0.15
+                }
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = PAU_lhs_dissolved
+                }
+                set_power_balance = {
+                    id = PAU_bop
+                    left_side = PAU_bop_left_side
+                    right_side = PAU_bop_right_side
+                    set_value = 0.45
+                }
+            }
+
+            unlock_decision_category_tooltip = PAU_bop_name
         }
     }
 
+
     #埋葬夜莺
+
     focus = {
         id = PAU_mzyy
         icon = GFX_PAU_mzyy
         relative_position_id = PAU_tx
         x = -7
         y = 12
-        cost = 5
+        cost = 3
         available = {
+            has_war = no
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
+        }
+        select_effect = {
         }
         prerequisite = {
             focus = PAU_tyzz
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            effect_tooltip = {
+                declare_war_on = { target = PAO type = annex_everything }
+            } 
+            every_state = {
+                limit = {
+                    has_state_flag = PAO_orgin_controlled_state
+                }
+                add_claim_by_ROOT_if_has_no_core = yes
+                enable_state_integration_50_compliance = yes
+            }
+            hidden_effect = {
+                country_event = { id = PAU.22 }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_stability_factor  #主线动态修正原始值：稳定度=国策/决议累加
+                value = 0.05
+                tooltip = stability_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_army_morale_factor  #主线动态修正原始值：陆军士气=国策/决议累加
+                value = 0.05
+                tooltip = army_morale_factor_tt
+            }
         }
+
     }
 
-    #挂上新招牌
+
+    #我也不是坐办公室的料啊
+
     focus = {
         id = PAU_gxzp
         icon = GFX_PAU_gxzp
         relative_position_id = PAU_tx
         x = -5
         y = 13
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_mzyy
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
-            unlock_decision_tooltip = PAU_guyong
+            if = {
+                limit = { has_country_flag = PAU_undead_defeated }
+                add_to_variable = { var = PAU_mercenary_reputation value = 10 tooltip = PAU_guyong_dianshu_tt }
+                add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
+            }
+            else = {
+                unlock_decision_tooltip = PAU_guyong
+            }
             country_event = {
                 id = PAU.23
                 hours = 6
@@ -518,96 +903,142 @@ focus_tree = {
         }
     }
 
+
     #各押一份定金
+
     focus = {
         id = PAU_gydj
         icon = GFX_PAU_gydj
         relative_position_id = PAU_tx
         x = -7
         y = 8
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_gxzp
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_gydj_tt
+            set_power_balance = {
+                id = PAU_bop
+                left_side = PAU_bop_left_side_real
+                right_side = PAU_bop_right_side_real
+            }
         }
     }
 
+
     #莉兰迪亚避风港
+
     focus = {
         id = PAU_msbf
         icon = GFX_PAU_msbf
         relative_position_id = PAU_tx
         x = -8
         y = 6
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_gydj
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            set_country_flag = PAU_safe_harbor_unlocked  #避风港机制解锁标记
+            set_variable = { PAU_safe_harbor_network_repair_speed_factor = 0.05 }
+            set_variable = { PAU_safe_harbor_network_production_speed_dockyard_factor = 0.05 }
+            set_variable = { PAU_safe_harbor_network_consumer_goods_factor = -0.05 }
+
+            unlock_decision_category_tooltip = PAU_safe_harbor
+            navy_experience = 50
         }
     }
 
-    #别指望能谈判
+
+    #那是什么怪物？
+
     focus = {
         id = PAU_bzwtp
         icon = GFX_PAU_bzwtp
         relative_position_id = PAU_tx
         x = -6
         y = 4
-        cost = 5
+        cost = 4
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_msbf
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_bzwtp_tt
+            custom_effect_tooltip = PAU_mainline_append_tt
+            custom_effect_tooltip = pau_wmdwl_buff_tt
+            hidden_effect = {
+                add_ideas = PAM_bzwtp
+            }
         }
     }
 
-    #那些魔法少女
+
+    #她们就是魔法少女吗？
+
     focus = {
         id = PAU_mfsn
         icon = GFX_PAU_mfsn
         relative_position_id = PAU_tx
         x = 5
         y = 1
-        cost = 5
+        cost = 3
         available = {
             has_completed_focus = PAU_bzwtp
         }
         bypass = {
+            MGU = {
+                or = {
+                    is_subject = yes
+                    exists = no
+                    is_in_faction_with = PAU
+                    has_war_with = PAU
+                }
+            }
+        }
+        bypass_effect = {
+            add_tech_bonus = { name = PAU_mfsn_magic_bonus bonus = 0.5 uses = 2 category = magic_army_tech }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+        will_lead_to_war_with = MGU
         completion_reward = {
             MGU = {
                 country_event = {
@@ -615,29 +1046,50 @@ focus_tree = {
                     hours = 6
                 }
             }
+            add_tech_bonus = { name = PAU_mfsn_magic_bonus bonus = 0.5 uses = 2 category = magic_army_tech }
+            custom_effect_tooltip = PAM_fwrt_wwtls_tt
+            custom_effect_tooltip = pau_jzy
+            custom_effect_tooltip = PAM_fwrt_wwtls_tt2
+            custom_effect_tooltip = pau_bjzy
         }
     }
 
+
     #听说圣杯来了个探险队？
+
     focus = {
         id = PAU_sbtxd
         icon = GFX_PAU_sbtxd
         relative_position_id = PAU_tx
         x = 7
         y = 1
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
+            LFC = {
+                or = {
+                    is_subject = yes
+                    exists = no
+                    is_in_faction_with = PAU
+                    has_war_with = PAU
+                }
+            }
+        }
+        bypass_effect = {
+            add_tech_bonus = { name = PAU_sbtxd bonus = 0.5 uses = 2 category = armor }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_mfsn
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+        will_lead_to_war_with = LFC
+
         completion_reward = {
             LFC = {
                 country_event = {
@@ -645,10 +1097,17 @@ focus_tree = {
                     hours = 6
                 }
             }
+            add_tech_bonus = { name = PAU_sbtxd bonus = 0.5 uses = 2 category = armor }
+            custom_effect_tooltip = PAM_fwrt_wwtls_tt
+            custom_effect_tooltip = pau_jzy
+            custom_effect_tooltip = PAM_fwrt_wwtls_tt2
+            custom_effect_tooltip = pau_bjzy
         }
     }
 
-    #那就演到最后
+
+    #我们不会再逃跑下去了
+
     focus = {
         id = PAU_zxd
         icon = GFX_PAU_zxd
@@ -661,18 +1120,57 @@ focus_tree = {
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_sbtxd
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+        will_lead_to_war_with = PAQ
+
         completion_reward = {
+            custom_effect_tooltip = PAU_zxd_tt
+            if = {
+                limit = {
+                    1036 = {
+                        NOT = { is_owned_by = ROOT }
+                        owner = {
+                            NOT = { is_subject_of = ROOT }
+                            NOT = { is_in_faction_with = ROOT }
+                            NOT = { has_war_with = ROOT }
+                        }
+                    }
+                }
+                create_wargoal = { target = 1036.owner type = annex_everything }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_initiative_factor  #主线动态修正原始值：主动性=国策/决议累加
+                value = 0.05
+                tooltip = initiative_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_coordination_bonus  #主线动态修正原始值：协调加成=国策/决议累加
+                value = 0.05
+                tooltip = coordination_bonus_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_buildings_factor  #主线动态修正原始值：建筑建造速度=国策/决议累加
+                value = 0.05
+                tooltip = production_speed_buildings_factor_tt
+            }
+            custom_effect_tooltip = pau_wmdwl_buff_tt
+            hidden_effect = {
+                add_ideas = PAM_bzwtp2
+            }
         }
     }
 
-    #我们谁也别想置身事外
+
+    #身在南美，不许置身事外！
+
     focus = {
         id = PAU_sztytz
         icon = GFX_PAU_sztytz
@@ -681,33 +1179,80 @@ focus_tree = {
         y = -2
         cost = 5
         available = {
+            PAQ = {
+                or = {
+                    exists = no
+                    is_subject_of = PAU
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
         }
         prerequisite = {
             focus = PAU_zxd
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+        will_lead_to_war_with = PA1
+        will_lead_to_war_with = PGM
+        will_lead_to_war_with = ELF
+
         completion_reward = {
+            add_dynamic_modifier = { modifier = PAU_south_america_unity }
             every_country = {
                 limit = {
+                    not = {
+                        or = {
+                            tag = PAU
+                            tag = PAQ
+                        }
+                    }
                     capital_scope = {
                         is_on_continent = south_america
                     }
+                    is_subject = no
+                    not = { has_war_with = ROOT }
+                    not = { is_in_faction_with = ROOT }
                 }
                 country_event = {
                     id = PAU.28
                     hours = 6
                 }
             }
+            custom_effect_tooltip = PAM_fwrt_wwtls_tt
+            custom_effect_tooltip = pau_jzy
+            custom_effect_tooltip = PAM_fwrt_wwtls_tt2
+            custom_effect_tooltip = pau_bjzy
+            set_country_flag = has_PAU_xiaoyao5  #主线阶段 5：准备南美统一
+            unlock_decision_tooltip = PAU_south_america_super_event
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_org_factor  #主线动态修正原始值：陆军组织度=国策/决议累加
+                value = 0.05
+                tooltip = army_org_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor  #主线动态修正原始值：消费品工厂占比=国策/决议累加
+                value = -0.05
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor  #主线动态修正原始值：政治点获取=国策/决议累加
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
         }
     }
 
-    #我们得先开几家食堂
+
+    #夏日祭典
+
     focus = {
         id = PAU_xkst
         icon = GFX_PAU_xkst
@@ -716,22 +1261,55 @@ focus_tree = {
         y = 2
         cost = 5
         available = {
+            OR = {
+                has_war = no
+                NOT = {
+                    any_enemy_country = {
+                        capital_scope = { is_on_continent = south_america }
+                    }
+                }
+            }
+            has_country_flag = PAU_south_america_super_fired  #南美统一超事件触发标记
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
         }
         prerequisite = {
             focus = PAU_sztytz
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            set_country_flag = has_PAU_xiaoyao6
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
+            every_faction_member = {
+                add_country_leader_trait = PAU_summer_festival_trait
+                capital_scope = {
+                    add_extra_state_shared_building_slots = 1
+                    add_building_construction = {
+                        type = industrial_complex
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = 0.15
+                tooltip = consumer_goods_factor_tt
+            }
         }
     }
 
-    #直接拍板不就行了
+
+    #直接拍板！
+
     focus = {
         id = PAU_zjpb
         icon = GFX_PAU_zjpb
@@ -744,38 +1322,73 @@ focus_tree = {
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_xkst
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_zjpb_tt
+            set_country_flag = PAU_administration_reform  #行政改革完成标记
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_rail_way_factor  #主线动态修正原始值：铁路建造速度=国策/决议累加
+                value = 0.15
+                tooltip = production_speed_rail_way_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_industry_repair_factor  #主线动态修正原始值：工厂修复速度=国策/决议累加
+                value = 0.1
+                tooltip = industry_repair_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_factory_max_efficiency_factor  #主线动态修正原始值：工厂生产效率上限=国策/决议累加
+                value = -0.05
+                tooltip = production_factory_max_efficiency_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_factory_efficiency_gain_factor  #主线动态修正原始值：工厂效率增长=国策/决议累加
+                value = 0.2
+                tooltip = production_factory_efficiency_gain_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_line_change_production_efficiency_factor  #主线动态修正原始值：生产线转换效率=国策/决议累加
+                value = -0.1
+                tooltip = line_change_production_efficiency_factor_tt
+            }
         }
     }
 
-    #总不能一直当临时工
+
+    #总不能一直当临时工吧
+
     focus = {
         id = PAU_bndlsg
         icon = GFX_PAU_bndlsg
         relative_position_id = PAU_tx
         x = 13
         y = 6
-        cost = 5
+        cost = 4
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_zjpb
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            add_political_power = 50
             country_event = {
                 id = PAU.281
                 hours = 6
@@ -783,7 +1396,9 @@ focus_tree = {
         }
     }
 
-    #书包总比枪托轻吧
+
+    #书包是比枪托要轻的
+
     focus = {
         id = PAU_sbzq
         icon = GFX_PAU_sbzq
@@ -796,18 +1411,35 @@ focus_tree = {
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_bndlsg
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_sbzq_tt
+            add_research_slot = 1
+            set_country_flag = PAU_schools_opened
+            custom_effect_tooltip = PAU_south_america_unity_tt
+            add_to_variable = {
+                var = pau_unity_research_speed_factor
+                value = 0.05
+                tooltip = research_speed_factor_tt
+            }
+            country_event = {
+                id = PAU.301
+                hours = 6
+            }
         }
     }
 
+
     #印上爪印就能当钱花？
+
     focus = {
         id = PAU_byq
         icon = GFX_PAU_byq
@@ -820,22 +1452,38 @@ focus_tree = {
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_sbzq
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_hcp_income_factor_monthly  #主线动态修正原始值：每月额外收入=国策/决议累加
+                value = -0.15
+                tooltip = hcp_income_factor_monthly_tooltip
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = 0.15
+                tooltip = consumer_goods_factor_tt
+            }
             country_event = {
                 id = PAU.30
                 hours = 6
             }
+
         }
     }
 
-    #大家要有个讲理的地方
+
+    #总要有个讲理的地方
+
     focus = {
         id = PAU_yjl
         icon = GFX_PAU_yjl
@@ -848,13 +1496,15 @@ focus_tree = {
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_byq
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.31
@@ -863,65 +1513,101 @@ focus_tree = {
         }
     }
 
-    #别对着毛团乱拜了
+
+    #别对着白夜乱拜了啊
+
     focus = {
         id = PAU_bycx
         icon = GFX_PAU_bycx
         relative_position_id = PAU_tx
         x = 9
         y = 11
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_yjl
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.34
                 hours = 6
             }
+            every_state = {
+                limit = {
+                    has_state_flag = PAU_xiaoyao_state_flag  #白夜巡游过的州标记
+                }
+                remove_dynamic_modifier = {
+                    modifier = PAU_baiye_state
+                }
+                add_dynamic_modifier = {
+                    modifier = PAU_baiye_state1
+                }
+            }
         }
     }
 
+
     #别忘了我们的老朋友
+
     focus = {
         id = PAU_mgsh
         icon = GFX_PAU_mgsh
         relative_position_id = PAU_tx
         x = 7
         y = 12
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
+            OR = {
+                NOT = { country_exists = ENG }
+                has_war_with = ENG
+                ENG = { is_subject_of = ROOT }
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
         prerequisite = {
             focus = PAU_bycx
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_grail_opinion_tip_tt
             ENG = {
                 country_event = {
                     id = PAU.35
                     hours = 6
                 }
             }
+            effect_tooltip = {
+                custom_effect_tooltip = PAM_fwrt_wwtls_tt
+                custom_effect_tooltip = PAU_mainline_append_tt
+                add_to_variable = {
+                    var = PAU_ml_raw_trade_opinion_factor
+                    value = 0.15
+                    tooltip = trade_opinion_factor_tt
+                }
+            }
         }
     }
 
-    #大海那头可都是正规舰队
+
+    #大海那边可全是正规舰队啊
+
     focus = {
         id = PAU_zgjd
         icon = GFX_PAU_zgjd
@@ -934,42 +1620,124 @@ focus_tree = {
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
         }
-        prerequisite = {
-            focus = PAU_mgsh
-        }
-        ai_will_do = {
-            base = 10
-        }
-        completion_reward = {
+        select_effect = {
             country_event = {
                 id = PAU.37
                 hours = 6
             }
         }
+        prerequisite = {
+            focus = PAU_mgsh
+        }
+        ai_will_do = {
+            base = 100
+        }
+
+        completion_reward = {
+            set_country_flag = has_PAU_xiaoyao7  #主线阶段 7：樱花远征启动
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
+
+            add_mastery = { amount = 100 folder = naval }
+            add_mastery = { amount = 100 folder = air }
+
+            add_ideas = PAU_zgjd_idea
+
+            every_core_state = {
+                limit = {
+                    is_coastal = yes
+                }
+                random_select_amount = 2
+                add_building_construction = {
+                    type = dockyard
+                    level = 1
+                    instant_build = yes
+                }
+            }
+
+        }
     }
 
+
     #现在可不是客气的时候
+
     focus = {
         id = PAU_zszz
         icon = GFX_PAU_zszz
         relative_position_id = PAU_tx
         x = 7
         y = 8
-        cost = 5
+        cost = 4
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
         }
         prerequisite = {
             focus = PAU_zgjd
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            capital_scope = {
+                add_extra_state_shared_building_slots = 4
+                add_building_construction = {
+                    type = arms_factory
+                    level = 2
+                    instant_build = yes
+                }
+                add_building_construction = {
+                    type = dockyard
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_naval_defense_factor  #主线动态修正原始值：海军防御=国策/决议累加
+                value = 0.1
+                tooltip = naval_defense_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_damage_factor  #主线动态修正原始值：海军伤害=国策/决议累加
+                value = 0.1
+                tooltip = naval_damage_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_ship_recovery_chance_factor  #主线动态修正原始值：舰船修复概率=国策/决议累加
+                value = 0.1
+                tooltip = naval_ship_recovery_chance_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_dockyard_factor  #主线动态修正原始值：船坞建造速度=国策/决议累加
+                value = 0.15
+                tooltip = production_speed_dockyard_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = 0.25
+                tooltip = consumer_goods_factor_tt
+            }
+            if = {
+                limit = { has_idea = PAU_zgjd_idea }
+                swap_ideas = {
+                    remove_idea = PAU_zgjd_idea
+                    add_idea = PAU_zgjd_idea1
+                }
+            }
+            else_if = {
+                limit = { has_idea = PAU_zgjd_idea_no_jap }
+                swap_ideas = {
+                    remove_idea = PAU_zgjd_idea_no_jap
+                    add_idea = PAU_zgjd_idea1_no_jap
+                }
+            }
             country_event = {
                 id = PAU.38
                 hours = 6
@@ -977,35 +1745,76 @@ focus_tree = {
         }
     }
 
-    #既然这套办法管用
+
+    #如果这套办法管用的话
+
     focus = {
         id = PAU_zdgj
         icon = GFX_PAU_zdgj
         relative_position_id = PAU_tx
         x = 8
         y = 6
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
         }
         prerequisite = {
             focus = PAU_zszz
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.39
                 hours = 6
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_factory_efficiency_gain_factor
+                value = -0.1
+                tooltip = production_factory_efficiency_gain_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_line_change_production_efficiency_factor
+                value = 0.2
+                tooltip = line_change_production_efficiency_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_repair_speed_factor  #主线动态修正原始值：维修速度=国策/决议累加
+                value = 0.15
+                tooltip = repair_speed_factor_tt
+            }
+            custom_effect_tooltip = PAU_zdgj_request_access_tt
+            every_country = {
+                limit = {
+                    exists = yes
+                    NOT = { tag = ROOT }
+                    NOT = { has_war_with = ROOT }
+                    NOT = { ROOT = { has_military_access_to = PREV } }
+                    OR = {
+                        AND = {
+                            country_exists = JAP
+                            has_war_with = JAP
+                        }
+                        any_enemy_country = {
+                            owns_state = 282
+                        }
+                    }
+                }
+                country_event = { id = PAU.181 days = 1 }
+            }
         }
     }
 
-    #现在，轮到我们去追他们了
+
+    #请不要再为自己感到悲伤
+
     focus = {
         id = PAU_ldwm
         icon = GFX_PAU_ldwm
@@ -1014,26 +1823,91 @@ focus_tree = {
         y = 4
         cost = 5
         available = {
+            has_war = no
             has_completed_focus = PAU_zdgj
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         select_effect = {
             country_event = {
                 id = PAU.40
                 hours = 6
             }
         }
+        will_lead_to_war_with = JAP
         completion_reward = {
+            if = {
+                limit = {
+                    282 = {
+                        NOT = { is_owned_by = ROOT }
+                        owner = {
+                            NOT = { is_subject_of = ROOT }
+                            NOT = { is_in_faction_with = ROOT }
+                            NOT = { has_war_with = ROOT }
+                        }
+                    }
+                }
+                hidden_effect = {
+                    282.owner = {
+                        set_country_flag = PAU_sakura_war_enemy
+                        every_other_country = {
+                            limit = {
+                                OR = {
+                                    is_in_faction_with = PREV
+                                    is_subject_of = PREV
+                                    has_guaranteed = PREV
+                                }
+                            }
+                            set_country_flag = PAU_sakura_war_enemy
+                        }
+                    }
+                }
+                declare_war_on = { target = 282.owner type = annex_everything }
+            }
+            every_state = {
+                limit = { is_core_of = JAP }
+                add_claim_by_ROOT_if_has_no_core = yes
+            }
+            hidden_effect = {
+                every_country = {
+                	limit = { OR = { is_ai = no tag = PAU } }
+                	news_event = { id = PAU_news.3 hours = 6 }
+                }
+            }
+            set_country_flag = PAU_pursuit_authorized  #追击授权标记
+            if = {
+                limit = { has_idea = PAU_zgjd_idea1 }
+                swap_ideas = {
+                    remove_idea = PAU_zgjd_idea1
+                    add_idea = PAU_zgjd_idea2
+                }
+            }
+            else_if = {
+                limit = { has_idea = PAU_zgjd_idea1_no_jap }
+                swap_ideas = {
+                    remove_idea = PAU_zgjd_idea1_no_jap
+                    add_idea = PAU_zgjd_idea2_no_jap
+                }
+            }
+            hidden_effect = {
+                country_event = {
+                    id = PAU.381
+                    hours = 12
+                }
+            }
         }
     }
 
+
     #呼叫当年的暗号
+
     focus = {
         id = PAU_llbg
         icon = GFX_PAU_llbg
@@ -1042,68 +1916,229 @@ focus_tree = {
         y = 5
         cost = 5
         available = {
-            has_completed_focus = PAU_ldwm
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+        prerequisite = {
+            focus = PAU_ldwm
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_initiative_factor
+                value = 0.05
+                tooltip = initiative_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_coordination_bonus
+                value = 0.05
+                tooltip = coordination_bonus_tt
+            }
+            add_collaboration = {
+                target = JAP
+                value = 0.2
+            }
             country_event = {
                 id = PAU.41
                 hours = 6
             }
+            unlock_decision_tooltip = PAU_demand_sakura_cores
         }
     }
 
-    #现在，可以哭出来了
+
+    #不必继续强忍泪水的生活
+
     focus = {
         id = PAU_byzc
         icon = GFX_PAU_byzc
         relative_position_id = PAU_tx
         x = -1
         y = 4
-        cost = 5
+        cost = 3
         available = {
-            has_completed_focus = PAU_llbg
+            OR = {
+                has_country_flag = PAU_jap_cap
+                282 = {
+                    OR = {
+                        is_controlled_by = ROOT
+                        controller = { is_subject_of = ROOT }
+                        controller = { is_in_faction_with = ROOT }
+                    }
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8  #主线阶段 8：战后秩序
+        }
+        prerequisite = {
+            focus = PAU_llbg
         }
         ai_will_do = {
-            base = 10
+            base = 100
         }
+
         completion_reward = {
-            country_event = {
-                id = PAU.43
-                hours = 6
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_compliance_growth  #主线动态修正原始值：顺从度增长=国策/决议累加
+                value = 0.15
+                tooltip = compliance_growth_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = 0.15
+                tooltip = consumer_goods_factor_tt
             }
         }
     }
 
-    #是时候定下规矩了
+
+    #我们回来啦，那然后呢？
+
     focus = {
         id = PAU_zxlk
         icon = GFX_PAU_zxlk
         relative_position_id = PAU_tx
         x = 1
         y = 4
-        cost = 5
+        cost = 3
         available = {
-            has_completed_focus = PAU_byzc
+            has_country_flag = PAU_jap_cap
+            custom_trigger_tooltip = {
+                tooltip = PAU_controls_all_jap_cores_tt
+                282 = {
+                    OR = {
+                        is_controlled_by = ROOT
+                        controller = { is_subject_of = ROOT }
+                        controller = { is_in_faction_with = ROOT }
+                    }
+                }
+                all_state = {
+                    OR = {
+                        NOT = { is_core_of = JAP }
+                        is_core_of = KOR
+                        is_claimed_by = KOR
+                        region = 186
+                        state = 525
+                        state = 527
+                        is_core_of = CHI
+                        is_core_of = PRC
+                        is_core_of = MAN
+                        is_controlled_by = ROOT
+                        controller = { is_subject_of = ROOT }
+                        controller = { is_in_faction_with = ROOT }
+                    }
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+        prerequisite = {
+            focus = PAU_byzc
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            if = {
+                limit = {
+                    OR = {
+                        has_idea = PAU_zgjd_idea2
+                        has_idea = PAU_zgjd_idea2_no_jap
+                    }
+                }
+                remove_ideas = {
+                    PAU_zgjd_idea2
+                    PAU_zgjd_idea2_no_jap
+                }
+                add_ideas = PAU_zgjd_idea3
+            }
+            else_if = {
+                limit = {
+                    OR = {
+                        has_idea = PAU_zgjd_idea1
+                        has_idea = PAU_zgjd_idea1_no_jap
+                    }
+                }
+                remove_ideas = {
+                    PAU_zgjd_idea1
+                    PAU_zgjd_idea1_no_jap
+                }
+                add_ideas = PAU_zgjd_idea3
+            }
+            else_if = {
+                limit = {
+                    OR = {
+                        has_idea = PAU_zgjd_idea
+                        has_idea = PAU_zgjd_idea_no_jap
+                    }
+                }
+                remove_ideas = {
+                    PAU_zgjd_idea
+                    PAU_zgjd_idea_no_jap
+                }
+                add_ideas = PAU_zgjd_idea3
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_naval_defense_factor
+                value = -0.05
+                tooltip = naval_defense_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_damage_factor
+                value = -0.05
+                tooltip = naval_damage_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.25
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_air_superiority_efficiency
+                value = 0.10
+                tooltip = air_superiority_efficiency_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_air_cas_present_factor
+                value = 0.10
+                tooltip = air_cas_present_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_air_agility_factor
+                value = 0.05
+                tooltip = air_agility_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_air_range_factor
+                value = 0.10
+                tooltip = air_range_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_research_speed_factor  #主线动态修正原始值：科研速度=国策/决议累加
+                value = 0.05
+                tooltip = research_speed_factor_tt
+            }
             country_event = {
                 id = PAU.44
                 hours = 6
@@ -1111,59 +2146,228 @@ focus_tree = {
         }
     }
 
-    #偷拿的东西得还给人家
+
+    #不能乱拿别人的东西
+
     focus = {
         id = PAU_thsg
         icon = GFX_PAU_thsg
         relative_position_id = PAU_tx
         x = 3
         y = 5
-        cost = 5
+        cost = 3
         available = {
-            has_completed_focus = PAU_zxlk
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+        prerequisite = {
+            focus = PAU_zxlk
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
-            #给所有曾和樱花处于防御战争的亚洲国家效果
+            hidden_effect = {
+                set_variable = { PAU_restitution_received_time = 0 }
+                every_country = {
+                    limit = {
+                        has_country_flag = pau_jap_defence_flag
+                    }
+                    PAU = {
+                        add_to_variable = {
+                            var = PAU_restitution_received_time
+                            value = 15
+                        }
+                    }
+                }
+                clamp_variable = {
+                    var = PAU_restitution_received_time
+                    min = 60
+                    max = 180
+                }
+                add_dynamic_modifier = {
+                    modifier = PAU_restitution_received_debuff
+                    days = var:PAU_restitution_received_time
+                }
+                country_event = {
+                    id = PAU.455
+                    days = 180
+                }
+            }
             every_country = {
                 limit = {
-                    capital_scope = {
-                        is_on_continent = asia
-                    }
-                    is_chinese_country = yes
+                    has_country_flag = pau_jap_defence_flag
                 }
                 country_event = {
                     id = PAU.45
                     hours = 6
                 }
             }
+            effect_tooltip = {
+                add_dynamic_modifier = {
+                    modifier = PAU_restitution_received_debuff
+                }
+            }
+            custom_effect_tooltip = PAU_thsg_tt
+            effect_tooltip = {
+                add_timed_idea = {
+                    idea = PAU_restitution_recovery_idea
+                    days = 180
+                }
+            }
+            if = {
+                limit = {
+                    OR = {
+                        KOR = { is_subject_of = ROOT }
+                        any_state = {
+                            OR = {
+                                is_core_of = KOR
+                                is_claimed_by = KOR
+                            }
+                            OR = {
+                                is_owned_by = ROOT
+                                is_controlled_by = ROOT
+                                owner = { is_subject_of = ROOT }
+                                controller = { is_subject_of = ROOT }
+                            }
+                        }
+                    }
+                }
+                custom_effect_tooltip = PAU_thsg_kor_tt
+                hidden_effect = {
+                    every_state = {
+                        limit = {
+                            OR = {
+                                is_core_of = KOR
+                                is_claimed_by = KOR
+                            }
+                            OR = {
+                                is_owned_by = ROOT
+                                is_controlled_by = ROOT
+                                owner = { is_subject_of = ROOT }
+                                controller = { is_subject_of = ROOT }
+                            }
+                        }
+                        if = {
+                            limit = { NOT = { is_core_of = KOR } }
+                            add_core_of = KOR
+                        }
+                        transfer_state_to = KOR
+                    }
+                    KOR = {
+                        if = {
+                            limit = { has_war_with = ROOT }
+                            white_peace = ROOT
+                        }
+                        if = {
+                            limit = { is_subject_of = ROOT }
+                            ROOT = { end_puppet = KOR }
+                        }
+                        else_if = {
+                            limit = {
+                                is_subject = yes
+                                OVERLORD = { is_subject_of = ROOT }
+                            }
+                            OVERLORD = { end_puppet = PREV }
+                        }
+                        set_politics = {
+                            ruling_party = communism
+                            elections_allowed = no
+                        }
+                        if = {
+                            limit = { ROOT = { has_country_leader_ideology = Spartacus } }
+                            set_country_leader_ideology = Spartacus
+                        }
+                        else_if = {
+                            limit = { ROOT = { has_country_leader_ideology = syndicalism } }
+                            set_country_leader_ideology = syndicalism
+                        }
+                        else_if = {
+                            limit = { ROOT = { has_country_leader_ideology = leninism } }
+                            set_country_leader_ideology = leninism
+                        }
+                        else = {
+                            set_country_leader_ideology = Radical_socialism
+                        }
+                        add_popularity = {
+                            ideology = communism
+                            popularity = 0.55
+                        }
+                        if = {
+                            limit = { has_idea = nuhuasixiang }
+                            remove_ideas = nuhuasixiang
+                        }
+                        if = {
+                            limit = { has_idea = kor_gemingpai }
+                            remove_ideas = kor_gemingpai
+                        }
+                        if = {
+                            limit = {
+                                is_in_faction = yes
+                                NOT = { is_in_faction_with = ROOT }
+                            }
+                            set_country_flag = leave_faction_happily_flag
+                            leave_faction = yes
+                            clr_country_flag = leave_faction_happily_flag
+                        }
+                    }
+                    if = {
+                        limit = { is_in_faction = no }
+                        create_faction_from_template = faction_template_bytm
+                        set_faction_name = PAU_white_night_alliance
+                    }
+                    faction_leader = {
+                        add_to_faction = KOR
+                    }
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_gain  #主线动态修正原始值：政治点获取=国策/决议累加
+                value = 0.10
+                tooltip = political_power_gain_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor
+                value = 0.10
+                tooltip = trade_opinion_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor  #主线动态修正原始值：改善关系维持成本=国策/决议累加
+                value = -0.25
+                tooltip = improve_relations_maintain_cost_factor_tt
+            }
         }
     }
 
-    #带一把南美的玉米去看看他
+
+    #地里的玉米熟了呢
+
     focus = {
         id = PAU_blsm
         icon = GFX_PAU_blsm
         relative_position_id = PAU_tx
         x = 4
         y = 4
-        cost = 5
+        cost = 2
         available = {
-            has_completed_focus = PAU_thsg
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+        prerequisite = {
+            focus = PAU_thsg
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.46
@@ -1172,28 +2376,45 @@ focus_tree = {
         }
     }
 
+
     #电车站台
+
     focus = {
         id = PAU_wdct
         icon = GFX_PAU_wdct
         relative_position_id = PAU_tx
         x = 6
         y = 4
-        cost = 5
+        cost = 3
         available = {
-            has_completed_focus = PAU_blsm
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
         }
         prerequisite = {
-            focus = PAU_zdgj
+            focus = PAU_blsm
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            282 = {
+                add_compliance = 50
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_buildings_factor
+                value = 0.05
+                tooltip = production_speed_buildings_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_industry_repair_factor  #主线动态修正原始值：工业修复=国策/决议累加
+                value = 0.15
+                tooltip = industry_repair_factor_tt
+            }
             country_event = {
                 id = PAU.47
                 hours = 6
@@ -1201,24 +2422,53 @@ focus_tree = {
         }
     }
 
-    #同路人总得打个招呼
+
+    #既是同路人，总得打声招呼
+
     focus = {
         id = PAU_els
         icon = GFX_PAU_els
         relative_position_id = PAU_tx
         x = 0
-        y = 5
-        cost = 5
+        y = 6
+        cost = 3
         available = {
-            has_completed_focus = PAU_wdct
         }
         bypass = {
+            has_completed_focus = PAU_wdct
+            OR = {
+                NOT = { country_exists = SOV }
+                has_war_with = SOV
+                SOV = { is_subject = yes }
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+        prerequisite = {
+            focus = PAU_wdct
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
+        bypass_effect = {
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor
+                value = 0.15
+                tooltip = political_power_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_research_speed_factor
+                value = 0.05
+                tooltip = research_speed_factor_tt
+            }
+            set_country_flag = has_PAU_xiaoyao9  #主线阶段 9：终局路线
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
+        }
+
         completion_reward = {
             SOV = {
                 country_event = {
@@ -1226,22 +2476,77 @@ focus_tree = {
                     hours = 6
                 }
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor
+                value = 0.15
+                tooltip = political_power_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_research_speed_factor
+                value = 0.05
+                tooltip = research_speed_factor_tt
+            }
+            set_country_flag = has_PAU_xiaoyao9  #主线阶段 9：终局路线
+            custom_effect_tooltip = jiesuoguoce
+            mark_focus_tree_layout_dirty = yes
         }
+
     }
 
-    #以后是邻居了
+
+    #我们以后就是邻居了
+
     focus = {
         id = PAU_zg
         icon = GFX_PAU_zg
         relative_position_id = PAU_tx
         x = -1
         y = 7
-        cost = 5
+        cost = 2
         available = {
+            custom_trigger_tooltip = {
+                tooltip = PAU_zg_available_tt
+                any_country = {
+                    capital_scope = {
+                        is_on_continent = asia
+                    }
+                    is_chinese_country = yes
+                    is_subject = no
+                    NOT = { has_war_with = ROOT }
+                    NOT = { has_government = fascism }
+                }
+            }
         }
         bypass = {
+            custom_trigger_tooltip = {
+                tooltip = PAU_zg_bypass_tt
+                NOT = {
+                    any_country = {
+                        capital_scope = {
+                            is_on_continent = asia
+                        }
+                        is_chinese_country = yes
+                        is_subject = no
+                        NOT = { has_war_with = ROOT }
+                        NOT = { has_government = fascism }
+                    }
+                }
+                NOT = {
+                    any_country = {
+                        is_chinese_country = yes
+                        is_subject = no
+                        NOT = { is_in_faction_with = ROOT }
+                        OR = {
+                            has_government = fascism
+                            has_government = neutrality
+                        }
+                    }
+                }
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_els
@@ -1250,37 +2555,131 @@ focus_tree = {
             focus = PAU_zg_fd
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
-        completion_reward = {
-            every_country = {
-                limit = {
-                    capital_scope = {
-                        is_on_continent = asia
-                    }
-                    is_chinese_country = yes
-                }
-                country_event = {
-                    id = PAU.48
-                    hours = 6
-                }
+
+        bypass_effect = {
+            set_country_flag = PAU_china_peace
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor  #主线动态修正原始值：改善关系维持成本=国策/决议累加
+                value = -0.05
+                tooltip = improve_relations_maintain_cost_factor_tt
             }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor  #主线动态修正原始值：贸易好感=国策/决议累加
+                value = 0.05
+                tooltip = trade_opinion_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor  #主线动态修正原始值：政治点获取=国策/决议累加
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
+        }
+
+        completion_reward = {
+                every_country = {
+                    limit = {
+                        capital_scope = {
+                            is_on_continent = asia
+                        }
+                        is_chinese_country = yes
+                        is_subject = no
+                        NOT = { has_war_with = ROOT }
+                        NOT = { has_government = fascism }
+                    }
+                    country_event = {
+                        id = PAU.48
+                        hours = 6
+                    }
+                }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor  #主线动态修正原始值：改善关系维持成本=国策/决议累加
+                value = -0.05
+                tooltip = improve_relations_maintain_cost_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor  #主线动态修正原始值：贸易好感=国策/决议累加
+                value = 0.05
+                tooltip = trade_opinion_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor  #主线动态修正原始值：政治点获取=国策/决议累加
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
+            if = {
+                limit = {
+                    PRC = {
+                        exists = yes
+                        has_character = JAP_shana
+                        is_subject = no
+                        NOT = { has_war_with = ROOT }
+                        NOT = { has_government = fascism }
+                    }
+                    NOT = { has_global_flag = PAU_shana_sent_to_pau }
+                }
+                custom_effect_tooltip = PAU_zg_prc_shana_tt
+            }
+            custom_effect_tooltip = PAU_hp_effect_tt
         }
     }
 
-    #旧账还了，换下皇帝可免谈
+
+    #归还归还，别的免谈
+
     focus = {
         id = PAU_zg_fd
         icon = GFX_PAU_zg_fd
         relative_position_id = PAU_tx
         x = 1
         y = 7
-        cost = 5
+        cost = 2
         available = {
+            custom_trigger_tooltip = {
+                tooltip = PAU_zg_fd_available_tt
+                any_country = {
+                    is_chinese_country = yes
+                    is_subject = no
+                    NOT = { is_in_faction_with = ROOT }
+                    OR = {
+                        has_government = fascism
+                        has_government = neutrality
+                    }
+                }
+            }
         }
         bypass = {
+            custom_trigger_tooltip = {
+                tooltip = PAU_zg_bypass_tt
+                NOT = {
+                    any_country = {
+                        capital_scope = {
+                            is_on_continent = asia
+                        }
+                        is_chinese_country = yes
+                        is_subject = no
+                        NOT = { has_war_with = ROOT }
+                        NOT = { has_government = fascism }
+                    }
+                }
+                NOT = {
+                    any_country = {
+                        is_chinese_country = yes
+                        is_subject = no
+                        NOT = { is_in_faction_with = ROOT }
+                        OR = {
+                            has_government = fascism
+                            has_government = neutrality
+                        }
+                    }
+                }
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_els
@@ -1289,80 +2688,279 @@ focus_tree = {
             focus = PAU_zg
         }
         ai_will_do = {
-            base = 10
+            base = 0
         }
+
+        bypass_effect = {
+            custom_effect_tooltip = PAU_zg_fd_tt
+            set_country_flag = PAU_china_hardline  #对华路线=强硬索要
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_attack_factor  #主线动态修正原始值：陆军攻击=国策/决议累加
+                value = 0.05
+                tooltip = army_attack_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor  #主线动态修正原始值：政治点获取=国策/决议累加
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
+        }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_zg_fd_tt
+                every_country = {
+                    limit = {
+                        is_chinese_country = yes
+                        is_subject = no
+                        NOT = { is_in_faction_with = ROOT }
+                        NOT = { has_war_with = ROOT }
+                        OR = {
+                            has_government = fascism
+                            has_government = neutrality
+                        }
+                    }
+                    ROOT = {
+                        create_wargoal = { target = PREV type = annex_everything }
+                    }
+                }
+            set_country_flag = PAU_china_hardline  #对华路线=强硬索要
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_attack_factor  #主线动态修正原始值：陆军攻击=国策/决议累加
+                value = 0.05
+                tooltip = army_attack_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor  #主线动态修正原始值：政治点获取=国策/决议累加
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
         }
     }
 
-    #活人可不给骷髅下跪
+
+    #少拿骨头架子吓唬人
+
     focus = {
         id = PAU_mdg
         icon = GFX_PAU_mdg
         relative_position_id = PAU_tx
         x = 0
         y = 8
-        cost = 5
+        cost = 2
         available = {
         }
         bypass = {
+            OR = {
+                DVL = { exists = no }
+                DVL = { is_subject_of = ROOT }
+                DVL = { is_in_faction_with = ROOT }
+                has_war_with = DVL
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_zg
             focus = PAU_zg_fd
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
+        bypass_effect = {
+            set_country_flag = PAU_defy_death  #无视亡灵威胁标记
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_org_factor  #主线动态修正原始值：陆军组织度=国策/决议累加
+                value = 0.05
+                tooltip = army_org_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_army_morale_factor  #主线动态修正原始值：陆军士气=国策/决议累加
+                value = 0.05
+                tooltip = army_morale_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_attrition  #主线动态修正原始值：损耗=国策/决议累加
+                value = -0.05
+                tooltip = attrition_tt
+            }
+        }
+
         completion_reward = {
+            if = {
+                limit = {
+                    country_exists = DVL
+                    DVL = {
+                        NOT = { is_subject_of = ROOT }
+                        NOT = { is_in_faction_with = ROOT }
+                        NOT = { has_war_with = ROOT }
+                    }
+                }
+                create_wargoal = { target = DVL type = annex_everything }
+            }
+            set_country_flag = PAU_defy_death  #无视亡灵威胁标记
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_org_factor  #主线动态修正原始值：陆军组织度=国策/决议累加
+                value = 0.05
+                tooltip = army_org_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_army_morale_factor  #主线动态修正原始值：陆军士气=国策/决议累加
+                value = 0.05
+                tooltip = army_morale_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_attrition  #主线动态修正原始值：损耗=国策/决议累加
+                value = -0.05
+                tooltip = attrition_tt
+            }
         }
     }
 
-    #各自守好自家大门
+    #请先守好自己的家
+
     focus = {
         id = PAU_sbwg
         icon = GFX_PAU_sbwg
         relative_position_id = PAU_tx
         x = 0
         y = 9
-        cost = 5
+        cost = 3
         available = {
         }
         bypass = {
+            OR = {
+                ENG = { exists = no }
+                ENG = { is_subject_of = ROOT }
+                has_war_with = ENG
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_mdg
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
+        bypass_effect = {
+            if = {
+                limit = { has_war_with = ENG }
+                set_country_flag = PAU_grail_refused
+            }
+            else_if = {
+                limit = { ENG = { is_subject_of = ROOT } }
+                set_country_flag = PAU_grail_peace
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor
+                value = -0.05
+                tooltip = improve_relations_maintain_cost_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_coordination
+                value = 0.05
+                tooltip = naval_coordination_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_dockyard_factor
+                value = 0.05
+                tooltip = production_speed_dockyard_factor_tt
+            }
+        }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_grail_opinion_tip_tt
             ENG = {
                 country_event = {
                     id = PAU.50
                     hours = 6
                 }
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor
+                value = -0.05
+                tooltip = improve_relations_maintain_cost_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_coordination
+                value = 0.05
+                tooltip = naval_coordination_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_dockyard_factor
+                value = 0.05
+                tooltip = production_speed_dockyard_factor_tt
+            }
         }
     }
 
-    #和平相处总比打仗强
+
+
+    #能握手就别拔枪
+
     focus = {
         id = PAU_bm_hp
         icon = GFX_PAU_bm_hp
         relative_position_id = PAU_tx
         x = -1
         y = 10
-        cost = 5
+        cost = 2
         available = {
+            any_country = {
+                capital_scope = {
+                    OR = {
+                        is_on_continent = north_america
+                        is_on_continent = central_america
+                    }
+                }
+                is_subject = no
+                NOT = { has_war_with = ROOT }
+                NOT = { has_government = fascism }
+            }
         }
         bypass = {
+            NOT = {
+                any_country = {
+                    capital_scope = {
+                        OR = {
+                            is_on_continent = north_america
+                            is_on_continent = central_america
+                        }
+                    }
+                    is_subject = no
+                    NOT = { has_war_with = ROOT }
+                    NOT = { has_government = fascism }
+                }
+            }
+            NOT = {
+                any_country = {
+                    capital_scope = {
+                        OR = {
+                            is_on_continent = north_america
+                            is_on_continent = central_america
+                        }
+                    }
+                    is_subject = no
+                    NOT = { is_in_faction_with = ROOT }
+                    OR = {
+                        has_government = fascism
+                        has_government = neutrality
+                    }
+                }
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_sbwg
@@ -1371,36 +2969,127 @@ focus_tree = {
             focus = PAU_bm_kz
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
+        bypass_effect = {
+            set_country_flag = PAU_north_america_friendly  #对北美路线=和平友好
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor  #主线动态修正原始值：改善关系维持成本=国策/决议累加
+                value = -0.05
+                tooltip = improve_relations_maintain_cost_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor  #主线动态修正原始值：消费品工厂占比=国策/决议累加
+                value = -0.05
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor  #主线动态修正原始值：贸易好感=国策/决议累加
+                value = 0.05
+                tooltip = trade_opinion_factor_tt
+            }
+        }
+
         completion_reward = {
             every_country = {
                 limit = {
                     capital_scope = {
-                        is_on_continent = north_america
+                        OR = {
+                            is_on_continent = north_america
+                            is_on_continent = central_america
+                        }
                     }
+                    is_subject = no
+                    NOT = { has_war_with = ROOT }
+                    NOT = { has_government = fascism }
                 }
                 country_event = {
                     id = PAU.49
                     hours = 6
                 }
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_improve_relations_maintain_cost_factor  #主线动态修正原始值：改善关系维持成本=国策/决议累加
+                value = -0.05
+                tooltip = improve_relations_maintain_cost_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor  #主线动态修正原始值：消费品工厂占比=国策/决议累加
+                value = -0.05
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor  #主线动态修正原始值：贸易好感=国策/决议累加
+                value = 0.05
+                tooltip = trade_opinion_factor_tt
+            }
+            custom_effect_tooltip = PAU_hp_effect_tt
         }
     }
 
-    #谁也别想插手太平洋
+
+
+    #真当白夜同盟好欺负？
+
     focus = {
         id = PAU_bm_kz
         icon = GFX_PAU_bm_kz
         relative_position_id = PAU_tx
         x = 1
         y = 10
-        cost = 5
+        cost = 2
         available = {
+            any_country = {
+                capital_scope = {
+                    OR = {
+                        is_on_continent = north_america
+                        is_on_continent = central_america
+                    }
+                }
+                is_subject = no
+                NOT = { is_in_faction_with = ROOT }
+                OR = {
+                    has_government = fascism
+                    has_government = neutrality
+                }
+            }
         }
         bypass = {
+            NOT = {
+                any_country = {
+                    capital_scope = {
+                        OR = {
+                            is_on_continent = north_america
+                            is_on_continent = central_america
+                        }
+                    }
+                    is_subject = no
+                    NOT = { has_war_with = ROOT }
+                    NOT = { has_government = fascism }
+                }
+            }
+            NOT = {
+                any_country = {
+                    capital_scope = {
+                        OR = {
+                            is_on_continent = north_america
+                            is_on_continent = central_america
+                        }
+                    }
+                    is_subject = no
+                    NOT = { is_in_faction_with = ROOT }
+                    OR = {
+                        has_government = fascism
+                        has_government = neutrality
+                    }
+                }
+            }
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_sbwg
@@ -1409,25 +3098,101 @@ focus_tree = {
             focus = PAU_bm_hp
         }
         ai_will_do = {
-            base = 10
+            base = 0
         }
+
+        bypass_effect = {
+            custom_effect_tooltip = PAU_bm_kz_tt
+            set_country_flag = PAU_pacific_defense  #对北美路线=武装对抗
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_naval_defense_factor  #主线动态修正原始值：海军防御=国策/决议累加
+                value = 0.05
+                tooltip = naval_defense_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_coordination  #主线动态修正原始值：海军协同=国策/决议累加
+                value = 0.05
+                tooltip = naval_coordination_tt
+            }
+            hidden_effect = {
+                add_to_variable = { PAU_north_america_refusals = 1 }  #对北美外交被拒绝次数=每次拒绝+1
+            }
+        }
+
         completion_reward = {
+            custom_effect_tooltip = PAU_bm_kz_tt
+            every_country = {
+                limit = {
+                    capital_scope = {
+                        OR = {
+                            is_on_continent = north_america
+                            is_on_continent = central_america
+                        }
+                    }
+                    is_subject = no
+                    NOT = { is_in_faction_with = ROOT }
+                    NOT = { has_war_with = ROOT }
+                    OR = {
+                        has_government = fascism
+                        has_government = neutrality
+                    }
+                }
+                ROOT = {
+                    create_wargoal = { target = PREV type = annex_everything }
+                }
+            }
+            set_country_flag = PAU_pacific_defense  #对北美路线=武装对抗
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_naval_defense_factor  #主线动态修正原始值：海军防御=国策/决议累加
+                value = 0.05
+                tooltip = naval_defense_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_coordination  #主线动态修正原始值：海军协同=国策/决议累加
+                value = 0.05
+                tooltip = naval_coordination_tt
+            }
+            hidden_effect = {
+                add_to_variable = { PAU_north_america_refusals = 1 }  #对北美外交被拒绝次数=每次拒绝+1
+            }
         }
     }
 
-    #这回轮到我们掀桌子了
+
+    #革命的日子还没到头呢
+
     focus = {
         id = PAU_sjgm
         icon = GFX_PAU_sjgm
         relative_position_id = PAU_tx
         x = -3
         y = 11
-        cost = 5
+        cost = 4
         available = {
+            OR = {
+                AND = {
+                    SOV = {
+                        exists = yes
+                        is_subject = no
+                        has_capitulated = no
+                        NOT = { has_war_with = ROOT }
+                    }
+                    has_country_flag = PAU_soviet_ally
+                }
+                PRC = {
+                    exists = yes
+                    is_subject = no
+                    has_capitulated = no
+                    NOT = { has_war_with = ROOT }
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_bm_kz
@@ -1438,25 +3203,188 @@ focus_tree = {
             focus = PAU_zdbf
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            if = {
+                    limit = {
+                        OR = {
+                            has_country_flag = eng_anger
+                            has_country_flag = PAU_grail_refused
+                        }
+                        country_exists = ENG
+                        NOT = { has_war_with = ENG }
+                        NOT = { is_in_faction_with = ENG }
+                    }
+                    create_wargoal = {
+                        target = ENG
+                        type = annex_everything
+                    }
+                }
+            hidden_effect = {
+                if = {
+                    limit = {
+                        SOV = {
+                            exists = yes
+                            is_subject = no
+                            has_capitulated = no
+                            NOT = { has_war_with = ROOT }
+                        }
+                    }
+                    if = {
+                        limit = { SOV = { is_in_faction = yes } }
+                        if = {
+                            limit = { PAU = { NOT = { is_in_faction_with = SOV } } }
+                            if = {
+                                limit = { PAU = { is_in_faction = yes } }
+                                PAU = {
+                                    set_country_flag = PAU_faction_transition_in_progress
+                                    set_country_flag = leave_faction_happily_flag
+                                    every_faction_member = {
+                                        limit = { NOT = { tag = PAU } is_subject = no }
+                                        set_country_flag = PAU_comintern_faction_transfer
+                                        set_country_flag = leave_faction_happily_flag
+                                    }
+                                }
+                                every_other_country = {
+                                    limit = { has_country_flag = PAU_comintern_faction_transfer }
+                                    if = {
+                                        limit = { is_in_faction = yes }
+                                        leave_faction = yes
+                                    }
+                                    SOV = {
+                                        faction_leader = {
+                                            add_to_faction = PREV.PREV
+                                        }
+                                    }
+                                    clr_country_flag = PAU_comintern_faction_transfer
+                                    clr_country_flag = leave_faction_happily_flag
+                                }
+                                PAU = {
+                                    leave_faction = yes
+                                    clr_country_flag = leave_faction_happily_flag
+                                }
+                            }
+                            SOV = { faction_leader = { add_to_faction = PAU } }
+                            PAU = {
+                                clr_country_flag = PAU_faction_transition_in_progress
+                            }
+                        }
+                    }
+                    else = {
+                        if = {
+                            limit = { PAU = { is_in_faction = yes } }
+                            PAU = { faction_leader = { add_to_faction = SOV } }
+                        }
+                        else = {
+                            PAU = { add_to_faction = SOV }
+                        }
+                    }
+                }
+                else_if = {
+                    limit = {
+                        PRC = {
+                            exists = yes
+                            is_subject = no
+                            has_capitulated = no
+                            NOT = { has_war_with = ROOT }
+                        }
+                    }
+                    PRC = {
+                        country_event = { id = PAU.512 hours = 6 }
+                    }
+                }
+                PAU_recover_dev_program_loop = yes
+                PAU_refresh_south_america_development = yes
+                country_event = { id = PAU.521 days = 15 }
+            }
+            add_ideas = PAU_world_revolution
+            if = {
+                    limit = {
+                        is_in_faction = yes
+                        any_other_country = {
+                            is_in_faction_with = ROOT
+                            is_subject = no
+                            NOT = { has_war_with = ROOT }
+                        }
+                    }
+                    every_other_country = {
+                        limit = {
+                            is_in_faction_with = ROOT
+                            is_subject = no
+                            NOT = { has_war_with = ROOT }
+                        }
+                        army_experience = 25
+                        navy_experience = 15
+                        add_timed_idea = {
+                            idea = PAU_joint_drill_partner_buff
+                            days = 180
+                        }
+                        add_opinion_modifier = {
+                            modifier = non_aggression_pact_pau
+                            target = ROOT
+                        }
+                        ROOT = {
+                            add_opinion_modifier = {
+                                modifier = non_aggression_pact_pau
+                                target = PREV
+                            }
+                        }
+                    }
+                    army_experience = 50
+                    navy_experience = 50
+                    add_timed_idea = {
+                        idea = PAU_joint_drill_partner_buff
+                        days = 180
+                    }
+                }
+            if = {
+                limit = {
+                    OR = {
+                        check_variable = { PAU_china_refusals > 0 }
+                        check_variable = { PAU_north_america_refusals > 0 }
+                        has_country_flag = PAU_grail_refused
+                    }
+                }
+                add_war_support = 0.05
+                add_command_power = 30
+                add_tech_bonus = {
+                    name = "PAU_sjgm"
+                    bonus = 1.0
+                    uses = 1
+                    category = tp_tech
+                }
+                custom_effect_tooltip = PAU_sjgm_mutual_front_tt
+            }
+            set_country_flag = PAU_world_revolution
+            set_country_flag = PAU_revolution_network_active
+            unlock_decision_category_tooltip = PAU_late_doctrine
+            custom_effect_tooltip = PAU_sjgm_tt
         }
     }
 
-    #看吧，和平才是最强的奇迹
+
+    #我们要和平，和平最重要
+
     focus = {
         id = PAU_hpgc
         icon = GFX_PAU_hpgc
         relative_position_id = PAU_tx
         x = 0
         y = 11
-        cost = 5
+        cost = 4
         available = {
+            or = {
+                has_country_flag = PAU_grail_peace  #与圣杯和谈标记
+                has_completed_focus = PAU_zg
+                has_completed_focus = PAU_bm_hp
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_bm_hp
@@ -1467,25 +3395,129 @@ focus_tree = {
             focus = PAU_zdbf
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            add_ideas = PAU_hpgc_idea
+            add_political_power = 50
+            add_stability = 0.05
+            if = {
+                limit = {
+                    any_other_country = {
+                        exists = yes
+                        NOT = { has_war_with = ROOT }
+                        OR = {
+                            has_country_flag = PAU_china_partner_flag
+                            has_country_flag = PAU_na_partner_flag
+                            is_in_faction_with = ROOT
+                        }
+                    }
+                }
+                every_other_country = {
+                    limit = {
+                        exists = yes
+                        NOT = { has_war_with = ROOT }
+                        OR = {
+                            has_country_flag = PAU_china_partner_flag
+                            has_country_flag = PAU_na_partner_flag
+                            is_in_faction_with = ROOT
+                        }
+                    }
+                    add_timed_idea = {
+                        idea = PAU_pacific_partner_prosperity
+                        days = 365
+                    }
+                    if = {
+                        limit = { NOT = { has_non_aggression_pact_with = ROOT } }
+                        diplomatic_relation = {
+                            country = ROOT
+                            relation = non_aggression_pact
+                            active = yes
+                        }
+                    }
+                    add_opinion_modifier = {
+                        modifier = non_aggression_pact_pau
+                        target = ROOT
+                    }
+                    ROOT = {
+                        add_opinion_modifier = {
+                            modifier = non_aggression_pact_pau
+                            target = PREV
+                        }
+                    }
+                }
+                add_to_variable = {
+                    var = PAU_trade_partner_boost_trade_opinion_factor
+                    value = 0.05
+                    tooltip = trade_opinion_factor_tt
+                }
+                add_to_variable = {
+                    var = PAU_trade_partner_boost_production_speed_buildings_factor
+                    value = 0.03
+                    tooltip = production_speed_buildings_factor_tt
+                }
+                add_to_variable = {
+                    var = PAU_trade_partner_boost_production_speed_infrastructure_factor
+                    value = 0.03
+                    tooltip = production_speed_infrastructure_factor_tt
+                }
+                if = {
+                    limit = { NOT = { has_dynamic_modifier = { modifier = PAU_trade_partner_boost } } }
+                    add_dynamic_modifier = { modifier = PAU_trade_partner_boost }
+                }
+            }
+            if = {
+                limit = {
+                    has_country_flag = PAU_grail_peace
+                    country_exists = ENG
+                    NOT = { has_war_with = ENG }
+                }
+                ENG = {
+                    add_timed_idea = {
+                        idea = PAU_pacific_partner_prosperity
+                        days = 365
+                    }
+                    add_opinion_modifier = {
+                        modifier = non_aggression_pact_pau
+                        target = ROOT
+                    }
+                    ROOT = {
+                        add_opinion_modifier = {
+                            modifier = non_aggression_pact_pau
+                            target = ENG
+                        }
+                    }
+                }
+            }
+            custom_effect_tooltip = PAU_hpgc_tt
+            set_country_flag = PAU_peaceful_coexistence  #和平共处路线标记
+
+            unlock_decision_category_tooltip = PAU_late_doctrine
         }
     }
 
-    #有本事就放马过来！
+    #有本事就放马过来啊！
+
     focus = {
         id = PAU_zdbf
         icon = GFX_PAU_zdbf
         relative_position_id = PAU_tx
         x = 3
         y = 11
-        cost = 5
+        cost = 4
         available = {
+            OR = {
+                has_country_flag = eng_anger
+                has_country_flag = PAU_grail_refused
+                has_completed_focus = PAU_bm_kz
+                has_completed_focus = PAU_zg_fd
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_bm_kz
@@ -1496,13 +3528,78 @@ focus_tree = {
             focus = PAU_hpgc
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
+            if = {
+                limit = {
+                    OR = {
+                        has_country_flag = eng_anger
+                        has_country_flag = PAU_grail_refused
+                    }
+                    country_exists = ENG
+                    NOT = { has_war_with = ENG }
+                    NOT = { is_in_faction_with = ENG }
+                }
+                create_wargoal = {
+                    target = ENG
+                    type = annex_everything
+                }
+            }
+            add_ideas = PAU_armed_neutrality
+            navy_experience = 25
+            add_tech_bonus = {
+                name = "PAU_zdbf"
+                bonus = 1.0
+                uses = 1
+                category = naval_equipment
+            }
+            custom_effect_tooltip = PAU_zdbf_tt
+            set_country_flag = PAU_armed_neutrality
+            set_country_flag = PAU_coastal_network_active
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_bunker_effectiveness_factor
+                value = 0.1
+                tooltip = land_bunker_effectiveness_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_coastal_bunker_effectiveness_factor
+                value = 0.1
+                tooltip = coastal_bunker_effectiveness_factor_tt
+            }
+            if = {
+                limit = {
+                    is_in_faction = yes
+                    any_other_country = {
+                        is_in_faction_with = ROOT
+                        is_subject = no
+                        NOT = { has_war_with = ROOT }
+                    }
+                }
+                every_other_country = {
+                    limit = {
+                        is_in_faction_with = ROOT
+                        is_subject = no
+                        NOT = { has_war_with = ROOT }
+                    }
+                    add_command_power = 20
+                    navy_experience = 20
+                    add_timed_idea = {
+                        idea = PAU_counter_blockade_shield
+                        days = 365
+                    }
+                }
+            }
+
+            unlock_decision_category_tooltip = PAU_late_doctrine
         }
     }
 
-    #与国同罪
+
+    #我们与国同罪
+
     focus = {
         id = PAU_cxzm
         icon = GFX_PAU_cxzm
@@ -1511,10 +3608,21 @@ focus_tree = {
         y = 12
         cost = 5
         available = {
+            OR = {
+                has_war = no
+                AND = {
+                    NOT = { has_war_with = JAP }
+                    NOT = { has_war_with = ZDW }
+                    NOT = { has_war_with = ENG }
+                    NOT = { has_war_with = DVL }
+                    surrender_progress < 0.05
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_sjgm
@@ -1522,17 +3630,31 @@ focus_tree = {
             focus = PAU_zdbf
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.52
                 hours = 6
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_compliance_growth
+                value = 0.10
+                tooltip = compliance_growth_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_political_power_factor
+                value = 0.05
+                tooltip = political_power_factor_tt
+            }
         }
     }
 
+
     #白夜本来就是只野兽
+
     focus = {
         id = PAU_fby
         icon = GFX_PAU_fby
@@ -1541,50 +3663,2681 @@ focus_tree = {
         y = 12
         cost = 5
         available = {
+            OR = {
+                has_war = no
+                AND = {
+                    NOT = { has_war_with = JAP }
+                    NOT = { has_war_with = ZDW }
+                    NOT = { has_war_with = ENG }
+                    NOT = { has_war_with = DVL }
+                    surrender_progress < 0.05
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_cxzm
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
         completion_reward = {
             country_event = {
                 id = PAU.53
                 hours = 6
             }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_stability_factor
+                value = 0.05
+                tooltip = stability_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.05
+                tooltip = consumer_goods_factor_tt
+            }
         }
     }
 
-    #明天就交给你们了
+
+    #召开第一次人民代表会议
+
     focus = {
-        id = PAU_end
-        icon = GFX_PAU_end
+        id = PAU_zkdh
+        icon = GFX_PAU_zkdh
         relative_position_id = PAU_tx
         x = 2
         y = 12
-        cost = 5
+        cost = 3
         available = {
+            OR = {
+                has_war = no
+                AND = {
+                    NOT = { has_war_with = JAP }
+                    NOT = { has_war_with = ZDW }
+                    NOT = { has_war_with = ENG }
+                    NOT = { has_war_with = DVL }
+                    surrender_progress < 0.05
+                }
+            }
         }
         bypass = {
         }
         allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
         prerequisite = {
             focus = PAU_fby
         }
         ai_will_do = {
-            base = 10
+            base = 50
         }
+
+        completion_reward = {
+            country_event = {
+                id = PAU.56
+                hours = 6
+            }
+            add_political_power = 100
+        }
+    }
+
+
+    #明天就交给你们了
+
+    focus = {
+        id = PAU_end
+        icon = GFX_PAU_end
+        relative_position_id = PAU_tx
+        x = 0
+        y = 13
+        cost = 0
+        available = {
+            OR = {
+                has_war = no
+                AND = {
+                    NOT = { has_war_with = JAP }
+                    NOT = { has_war_with = ZDW }
+                    NOT = { has_war_with = ENG }
+                    NOT = { has_war_with = DVL }
+                    surrender_progress < 0.05
+                }
+            }
+        }
+        bypass = {
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
+        }
+        prerequisite = {
+            focus = PAU_zkdh
+        }
+        ai_will_do = {
+            base = 50
+        }
+
         completion_reward = {
             country_event = {
                 id = PAU.54
                 hours = 6
             }
+            PAU_end_settlement = yes
+            if = {
+                limit = { has_power_balance = { id = PAU_bop } }
+                set_power_balance = {
+                    id = PAU_bop
+                    set_value = -0.1
+                }
+            }
+            if = {
+                limit = {
+                    282 = {
+                        is_controlled_by = ROOT
+                        is_capital = no
+                    }
+                }
+                282 = {
+                    add_extra_state_shared_building_slots = 1
+                    add_building_construction = {
+                        type = dockyard
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+            }
+            capital_scope = {
+                add_extra_state_shared_building_slots = 1
+                add_building_construction = {
+                    type = dockyard
+                    level = 1
+                    instant_build = yes
+                }
+            }
+        }
+    }
+
+    #别把新兵扔在后面
+
+    focus = {
+        id = PAM_xbhm
+        icon = GFX_PAM_axjs
+        relative_position_id = PAU_tx
+        x = -22
+        y = 1
+        cost = 4
+        ai_will_do = {
+            base = 25
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            hidden_effect = {
+                add_ideas = PAU_axia_veteran_school
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_desk_tt
+            set_country_flag = PAU_army_reform_axia_unlocked
+            army_experience = 25
+            add_manpower = 5000
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_experience_loss_factor
+                value = -0.05
+                tooltip = experience_loss_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_army_org_regain
+                value = 0.05
+                tooltip = army_org_regain_tt
+            }
+        }
+    }
+
+
+    #那张地图得重画了
+
+    focus = {
+        id = PAM_nzdt
+        icon = GFX_PAM_axjs00
+        relative_position_id = PAU_tx
+        x = -22
+        y = 2
+        cost = 4
+        prerequisite = {
+            focus = PAM_xbhm
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_axia_recon_tt
+            PAU_Nymph = {
+                add_unit_leader_trait = ranger
+            }
+            if = {
+                limit = { NOT = { has_tech = tech_recon } }
+                set_technology = { tech_recon = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_nzdt
+                    bonus = 1.0
+                    uses = 1
+                    category = recon_tech
+                }
+            }
+        }
+    }
+
+
+    #那片山坡还没看清
+
+    focus = {
+        id = PAM_jzbx
+        icon = GFX_PAM_axjs2
+        relative_position_id = PAU_tx
+        x = -23
+        y = 3
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+        }
+        prerequisite = {
+            focus = PAM_nzdt
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            PAU_Nymph = {
+                add_unit_leader_trait = trait_mountaineer
+            }
+            army_experience = 20
+            add_equipment_to_stockpile = {
+                type = support_equipment
+                amount = 150
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_recon_factor
+                value = 0.05
+                tooltip = recon_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_land_night_attack
+                value = 0.05
+                tooltip = land_night_attack_tt
+            }
+        }
+    }
+
+
+    #我还不打算追进去
+
+    focus = {
+        id = PAM_jzbx2
+        icon = GFX_PAM_axjs0
+        relative_position_id = PAU_tx
+        x = -23
+        y = 4
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+        }
+        prerequisite = {
+            focus = PAM_jzbx
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            if = {
+                limit = { NOT = { has_country_flag = PAU_lhs_integrated } }
+                add_to_variable = {
+                    var = PAU_lhs_integration
+                    value = 25
+                    tooltip = PAU_lhs_integration_tt
+                }
+            }
+            add_equipment_to_stockpile = {
+                type = infantry_equipment
+                amount = 2000
+                producer = LHS
+            }
+            add_equipment_to_stockpile = {
+                type = motorized_equipment
+                amount = 150
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_casualty_trickleback
+                value = 0.05
+                tooltip = casualty_trickleback_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_repair_speed_factor
+                value = 0.05
+                tooltip = repair_speed_factor_tt
+            }
+        }
+    }
+
+
+    #弹药可经不起这么糟蹋
+
+    focus = {
+        id = PAM_nlwq
+        icon = GFX_PAM_axjs000
+        relative_position_id = PAU_tx
+        x = -21
+        y = 3
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
+        }
+        prerequisite = {
+            focus = PAM_nzdt
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_axia_supply_tt
+            if = {
+                limit = { NOT = { has_tech = tech_logistics_company } }
+                set_technology = { tech_logistics_company = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_nlwq
+                    bonus = 1.0
+                    uses = 1
+                    category = logistics_tech
+                }
+            }
+            add_equipment_to_stockpile = {
+                type = support_equipment
+                amount = 1000
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_supply_consumption_factor
+                value = -0.05
+                tooltip = supply_consumption_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_army_defence_factor
+                value = 0.025
+                tooltip = army_defence_factor_tt
+            }
+        }
+    }
+
+
+    #我不想再抬一遍了
+
+    focus = {
+        id = PAM_nlwq2
+        icon = GFX_PAM_axjs3
+        relative_position_id = PAU_tx
+        x = -21
+        y = 4
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
+        }
+        prerequisite = {
+            focus = PAM_nlwq
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_axia_medics_tt
+            if = {
+                limit = { NOT = { has_tech = tech_field_hospital } }
+                set_technology = { tech_field_hospital = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_nlwq2
+                    bonus = 1.0
+                    uses = 1
+                    category = hospital_tech
+                }
+            }
+            add_manpower = 10000
+        }
+    }
+
+
+    #我就想安静吃顿饭
+
+    focus = {
+        id = PAM_ax_bz
+        icon = GFX_PAM_axjs4
+        relative_position_id = PAU_tx
+        x = -22
+        y = 5
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
+        }
+        prerequisite = {
+            focus = PAM_nlwq2
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            add_daily_mastery = {
+                amount = 0.25
+                days = 120
+                name = PAM_ax_bz_daily
+                folder = land
+                track = infantry
+            }
+            add_fuel = 3000
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_morale_factor
+                value = 0.05
+                tooltip = army_morale_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_winter_attrition_factor
+                value = -0.10
+                tooltip = winter_attrition_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_recon_factor
+                value = 0.05
+                tooltip = recon_factor_tt
+            }
+        }
+    }
+
+
+    #我不想在树林里捡人
+
+    focus = {
+        id = PAM_ax_nyjs
+        icon = GFX_PAM_axjs8
+        relative_position_id = PAU_tx
+        x = -22
+        y = 6
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
+        }
+        prerequisite = {
+            focus = PAM_ax_bz
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            PAU_Nymph = {
+                add_unit_leader_trait = jungle_rat
+            }
+            LHS_Nymph = {
+                add_unit_leader_trait = jungle_rat
+            }
+            LHS_xueyi = {
+                add_unit_leader_trait = jungle_rat
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_land_night_attack
+                value = 0.05
+                tooltip = land_night_attack_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_coordination_bonus
+                value = 0.05
+                tooltip = coordination_bonus_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_army_morale_factor
+                value = 0.05
+                tooltip = army_morale_factor_tt
+            }
+            country_event = { id = PAU.59 hours = 6 }
+        }
+    }
+
+
+    #废弃下来的阵地
+
+    focus = {
+        id = PAM_ax_nyfy
+        icon = GFX_PAM_axjs0000
+        relative_position_id = PAU_tx
+        x = -22
+        y = 7
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
+        }
+        prerequisite = {
+            focus = PAM_ax_nyjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_axia_armor_tt
+            PAU_Nymph = {
+                add_unit_leader_trait = engineer_officer
+            }
+            add_tech_bonus = {
+                name = PAM_ax_nyfy
+                bonus = 1.0
+                uses = 1
+                category = engineers_tech
+            }
+            random_owned_controlled_state = {
+                add_building_construction = {
+                    type = infrastructure
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_infrastructure_factor
+                value = 0.05
+                tooltip = production_speed_infrastructure_factor_tt
+            }
+        }
+    }
+
+
+    #这艘船上次漏水是什么时候
+
+    focus = {
+        id = PAM_ax_jhdd
+        icon = GFX_PAM_axjs5
+        relative_position_id = PAU_tx
+        x = -22
+        y = 8
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+        prerequisite = {
+            focus = PAM_ax_nyfy
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            if = {
+                limit = { has_dlc = "Man the Guns" }
+                create_ship = {
+                    type = ship_hull_light_1
+                    equipment_variant = "Uruguay Class"
+                    creator = PAU
+                    name = "绝不漏水号"
+                }
+            }
+            else = {
+                add_equipment_to_stockpile = {
+                    type = convoy
+                    amount = 50
+                    producer = PAU
+                }
+            }
+            add_to_variable = {
+                var = PAU_harbor_dev
+                value = 2
+                tooltip = PAU_harbor_dev_tt
+            }
+            clamp_variable = { var = PAU_harbor_dev min = 0 max = 6 }
+            hidden_effect = { PAU_refresh_harbor_spillover_states = yes }
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = 100
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_repair_speed_factor
+                value = 0.10
+                tooltip = repair_speed_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_amphibious_invasion
+                value = 0.05
+                tooltip = amphibious_invasion_tt
+            }
+        }
+    }
+
+
+    #谁把岗哨排到菜市场了
+
+    focus = {
+        id = PAM_ax_zsjs
+        icon = GFX_PAM_axjs6
+        relative_position_id = PAU_tx
+        x = -22
+        y = 9
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+        prerequisite = {
+            focus = PAM_ax_jhdd
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            if = {
+                limit = { NOT = { has_tech = tech_military_police } }
+                set_technology = { tech_military_police = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_ax_zsjs
+                    bonus = 1.0
+                    uses = 1
+                    category = military_police_tech
+                }
+            }
+            add_political_power = 40
+            every_controlled_state = {
+                limit = { is_core_of = JAP }
+                add_compliance = 10
+                add_resistance = -15
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_compliance_growth
+                value = 0.025
+                tooltip = compliance_growth_tt
+            }
+        }
+    }
+
+
+    #我们全连都学会敬礼了
+
+    focus = {
+        id = PAM_ax_sjjs
+        icon = GFX_PAM_axjs7
+        relative_position_id = PAU_tx
+        x = -22
+        y = 10
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
+        }
+        prerequisite = {
+            focus = PAM_ax_zsjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_mil
+                value = 20
+                tooltip = PAU_axia_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            every_army_leader = {
+                add_attack = 1
+                add_planning = 1
+            }
+            every_navy_leader = {
+                add_attack = 1
+                add_coordination = 1
+            }
+            add_political_power = 50
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_compliance_growth
+                value = 0.025
+                tooltip = compliance_growth_tt
+            }
+        }
+    }
+
+
+    #两支队伍，一张地图
+
+    focus = {
+        id = PAM_xfxy_jsgz
+        icon = GFX_PAM_xfjs
+        relative_position_id = PAU_tx
+        x = -24
+        y = 5
+        cost = 4
+        prerequisite = {
+            focus = PAM_jzbx2
+        }
+        ai_will_do = {
+            base = 25
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_mil
+                value = 20
+                tooltip = PAU_xfxy_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_command_tt
+            set_country_flag = PAU_army_reform_xfxy_unlocked
+            custom_effect_tooltip = available_mio_tt
+            custom_effect_tooltip = LHS_tank_organization_tt
+            custom_effect_tooltip = LHS_plane_organization_tt
+            if = {
+                limit = { NOT = { has_country_flag = PAU_lhs_integrated } }
+                add_to_variable = {
+                    var = PAU_lhs_integration
+                    value = 50
+                    tooltip = PAU_lhs_integration_tt
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_planning_speed
+                value = 0.05
+                tooltip = planning_speed_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_coordination_bonus
+                value = 0.05
+                tooltip = coordination_bonus_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
+        }
+    }
+
+
+    #耳机那头的咳嗽
+
+    focus = {
+        id = PAM_xfxy_nyjs
+        icon = GFX_PAM_xfjs2
+        relative_position_id = PAU_tx
+        x = -24
+        y = 6
+        cost = 4
+        prerequisite = {
+            focus = PAM_xfxy_jsgz
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_mil
+                value = 20
+                tooltip = PAU_xfxy_mil_tt
+            }
+            hidden_effect = {
+                add_ideas = PAU_xfxy_radio_net
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_signal_tt
+            if = {
+                limit = { NOT = { has_tech = tech_signal_company } }
+                set_technology = { tech_signal_company = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_xfxy_nyjs
+                    bonus = 1.0
+                    uses = 1
+                    category = signal_company_tech
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_initiative_factor
+                value = 0.05
+                tooltip = initiative_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_land_reinforce_rate
+                value = 0.05
+                tooltip = land_reinforce_rate_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
+        }
+    }
+
+
+    #命令不能替别人签字
+
+    focus = {
+        id = PAM_xfxy_nytjjs
+        icon = GFX_PAM_xfjs3
+        relative_position_id = PAU_tx
+        x = -24
+        y = 7
+        cost = 4
+        prerequisite = {
+            focus = PAM_xfxy_nyjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_mil
+                value = 20
+                tooltip = PAU_xfxy_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_joint_defense_tt
+            add_daily_mastery = {
+                amount = 0.25
+                days = 120
+                name = PAM_xfxy_nytjjs_daily
+                folder = land
+                track = operations
+            }
+            country_event = { id = PAU.60 hours = 6 }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
+        }
+    }
+
+
+    #完美作战计划
+
+    focus = {
+        id = PAM_xfxy_ycdd
+        icon = GFX_PAM_xfjs4
+        relative_position_id = PAU_tx
+        x = -24
+        y = 8
+        cost = 4
+        prerequisite = {
+            focus = PAM_xfxy_nytjjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_mil
+                value = 20
+                tooltip = PAU_xfxy_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = 100
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_planning_speed
+                value = 0.10
+                tooltip = planning_speed_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_amphibious_invasion
+                value = 0.05
+                tooltip = amphibious_invasion_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_naval_coordination
+                value = 0.05
+                tooltip = naval_coordination_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+    }
+
+
+    #钥匙交给谁比较好？
+
+    focus = {
+        id = PAM_xfxy_zsjs
+        icon = GFX_PAM_xfjs5
+        relative_position_id = PAU_tx
+        x = -24
+        y = 9
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xfxy_ycdd
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_mil
+                value = 20
+                tooltip = PAU_xfxy_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            add_equipment_to_stockpile = {
+                type = infantry_equipment
+                amount = 3000
+                producer = JAP
+            }
+            add_equipment_to_stockpile = {
+                type = artillery_equipment
+                amount = 300
+                producer = JAP
+            }
+            add_equipment_to_stockpile = {
+                type = motorized_equipment
+                amount = 300
+                producer = JAP
+            }
+            add_to_variable = {
+                var = ubs_save
+                value = 30
+                tooltip = ubs_save_tt
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_equipment_capture_factor
+                value = 0.05
+                tooltip = equipment_capture_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+    }
+
+
+    #军号到底归谁管
+
+    focus = {
+        id = PAM_xfxy_sjjs
+        icon = GFX_PAM_xfjs6
+        relative_position_id = PAU_tx
+        x = -24
+        y = 10
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xfxy_zsjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_mil
+                value = 20
+                tooltip = PAU_xfxy_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            add_mastery = {
+                amount = 100
+                folder = land
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_coordination_bonus
+                value = 0.05
+                tooltip = coordination_bonus_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_industrial_capacity_factory
+                value = 0.025
+                tooltip = industrial_capacity_factory_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_compliance_growth
+                value = 0.025
+                tooltip = compliance_growth_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
+        }
+    }
+
+
+    #每个人都必须正确地犯错
+
+    focus = {
+        id = PAM_xy_fy
+        icon = GFX_PAM_xyjs
+        relative_position_id = PAU_tx
+        x = -20
+        y = 5
+        cost = 4
+        prerequisite = {
+            focus = PAM_nlwq2
+        }
+        ai_will_do = {
+            base = 25
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_mil
+                value = 20
+                tooltip = PAU_xiaoyao_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xy_navy_tt
+            set_country_flag = PAU_army_reform_xiaoyao_unlocked
+            add_political_power = 150
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_attrition
+                value = -0.05
+                tooltip = attrition_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
+        }
+    }
+
+
+    #谁替莉兰迪亚答应了
+
+    focus = {
+        id = PAM_xy_nyjs
+        icon = GFX_PAM_xyjs2
+        relative_position_id = PAU_tx
+        x = -20
+        y = 6
+        cost = 4
+        prerequisite = {
+            focus = PAM_xy_fy
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_mil
+                value = 20
+                tooltip = PAU_xiaoyao_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            add_to_variable = {
+                var = PAU_mercenary_reputation
+                value = 20
+                tooltip = PAU_guyong_dianshu_tt
+            }
+            add_manpower = 10000
+            add_equipment_to_stockpile = {
+                type = infantry_equipment
+                amount = 250
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_compliance_growth
+                value = 0.025
+                tooltip = compliance_growth_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
+        }
+    }
+
+
+    #桥的两端居然都是自己人
+
+    focus = {
+        id = PAM_xy_tltx
+        icon = GFX_PAM_xyjs3
+        relative_position_id = PAU_tx
+        x = -20
+        y = 7
+        cost = 4
+        prerequisite = {
+            focus = PAM_xy_nyjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_mil
+                value = 20
+                tooltip = PAU_xiaoyao_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xy_landing_tt
+            if = {
+                limit = { NOT = { has_tech = armored_train } }
+                set_technology = { armored_train = 1 }
+            }
+            add_equipment_to_stockpile = {
+                type = train_equipment_2
+                amount = 50
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_rail_way_factor
+                value = 0.10
+                tooltip = production_speed_rail_way_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_supply_node_range
+                value = 0.05
+                tooltip = supply_node_range_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
+        }
+    }
+
+
+    #原来樱花在海的那一边啊
+
+    focus = {
+        id = PAM_xy_ydjs
+        icon = GFX_PAM_xyjs4
+        relative_position_id = PAU_tx
+        x = -20
+        y = 8
+        cost = 4
+        prerequisite = {
+            focus = PAM_xy_tltx
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_mil
+                value = 20
+                tooltip = PAU_xiaoyao_mil_tt
+            }
+            hidden_effect = {
+                add_ideas = PAU_xiaoyao_landing_craft
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xy_expedition_tt
+            PAU_xiaoyao = {
+                add_unit_leader_trait = naval_invader
+            }
+            if = {
+                limit = { NOT = { has_tech = mtg_transport } }
+                set_technology = { mtg_transport = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_xy_ydjs
+                    bonus = 1.0
+                    uses = 1
+                    category = tp_tech
+                }
+            }
+            every_core_state = {
+                limit = { is_coastal = yes }
+                random_select_amount = 2
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = dockyard
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            country_event = { id = PAU.61 hours = 6 }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+    }
+
+
+    #他们走路为什么像小偷
+
+    focus = {
+        id = PAM_xy_zsjs
+        icon = GFX_PAM_xyjs5
+        relative_position_id = PAU_tx
+        x = -20
+        y = 9
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xy_ydjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_mil
+                value = 20
+                tooltip = PAU_xiaoyao_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            every_controlled_state = {
+                limit = { is_core_of = JAP }
+                add_resistance = -25
+                add_compliance = 25
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_recon_factor
+                value = 0.05
+                tooltip = recon_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+    }
+
+
+    #坦克需要停车位
+
+    focus = {
+        id = PAM_xy_sjjs
+        icon = GFX_PAM_xyjs6
+        relative_position_id = PAU_tx
+        x = -20
+        y = 10
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xy_zsjs
+        }
+        ai_will_do = {
+            base = 15
+            modifier = { factor = 2 has_war = yes }
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_mil
+                value = 20
+                tooltip = PAU_xiaoyao_mil_tt
+            }
+            hidden_effect = {
+                PAU_refresh_mil_reform_tiers = yes
+            }
+            PAU_xiaoyao = {
+                add_unit_leader_trait = panzer_expert
+            }
+            if = {
+                limit = { has_dlc = "No Step Back" }
+                create_equipment_variant = {
+                    name = "不提供过夜住宿型"
+                    type = light_tank_chassis_1
+                    parent_version = 0
+                    modules = {
+                        main_armament_slot = tank_heavy_machine_gun
+                        turret_type_slot = tank_light_three_man_tank_turret
+                        special_type_slot_3 = secondary_turret_hmg
+                    }
+                    upgrades = {
+                        tank_nsb_engine_upgrade = 5
+                        tank_nsb_armor_upgrade = 5
+                    }
+                }
+                add_equipment_to_stockpile = {
+                    type = light_tank_chassis_1
+                    variant_name = "不提供过夜住宿型"
+                    amount = 250
+                    producer = PAU
+                }
+            }
+            else = {
+                add_equipment_to_stockpile = {
+                    type = light_tank_equipment_1
+                    amount = 250
+                    producer = PAU
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_armor_defence_factor
+                value = 0.05
+                tooltip = army_armor_defence_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
+        }
+    }
+
+
+    #不许少报一袋
+
+    focus = {
+        id = PAM_bxsb
+        icon = GFX_PAM_axjj
+        relative_position_id = PAU_tx
+        x = 22
+        y = 1
+        cost = 4
+        ai_will_do = {
+            base = 25
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_desk_tt
+            custom_effect_tooltip = PAU_unlock_reform_axia_granary_tt
+            set_country_flag = PAU_economy_reform_axia_unlocked
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.05
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_supply_consumption_factor
+                value = -0.05
+                tooltip = supply_consumption_factor_tt
+            }
+            add_equipment_to_stockpile = {
+                type = train_equipment
+                amount = 25
+                producer = PAU
+            }
+        }
+    }
+
+
+    #军饷不是下个月的事
+
+    focus = {
+        id = PAM_jxbs
+        icon = GFX_PAM_axjj2
+        relative_position_id = PAU_tx
+        x = 22
+        y = 2
+        cost = 4
+        prerequisite = {
+            focus = PAM_bxsb
+        }
+        ai_will_do = {
+            base = 20
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_debt
+                value = -49
+                tooltip = PAU_debt_tt
+            }
+            add_to_variable = {
+                var = ubs_save
+                value = 50
+                tooltip = ubs_save_tt
+            }
+            country_event = { id = PAU.58 hours = 6 }
+        }
+    }
+
+
+    #再给卡车一会时间
+
+    focus = {
+        id = PAM_jjcl
+        icon = GFX_PAM_axjj4
+        relative_position_id = PAU_tx
+        x = 21
+        y = 3
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+        }
+        prerequisite = {
+            focus = PAM_jxbs
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_axia_workshop_tt
+            add_equipment_to_stockpile = {
+                type = motorized_equipment
+                amount = 250
+                producer = PAU
+            }
+        }
+    }
+
+
+    #修车不用跑那么远
+
+    focus = {
+        id = PAM_jjcl2
+        icon = GFX_PAM_axjj5
+        relative_position_id = PAU_tx
+        x = 21
+        y = 4
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao2
+        }
+        prerequisite = {
+            focus = PAM_jjcl
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            hidden_effect = {
+                add_ideas = PAU_axia_tool_recovery
+            }
+            if = {
+                limit = { NOT = { has_tech = tech_maintenance_company } }
+                set_technology = { tech_maintenance_company = 1 }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = PAM_jjcl2
+                    bonus = 1.0
+                    uses = 1
+                    category = support_tech
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_equipment_conversion_speed
+                value = 0.15
+                tooltip = equipment_conversion_speed_tt
+            }
+        }
+    }
+
+
+    #我连药箱都找不到了
+
+    focus = {
+        id = PAM_nljj
+        icon = GFX_PAM_axjj3
+        relative_position_id = PAU_tx
+        x = 23
+        y = 3
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
+        }
+        prerequisite = {
+            focus = PAM_jxbs
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_axia_trade_tt
+            every_core_state = {
+                limit = { is_coastal = yes }
+                add_building_construction = {
+                    type = naval_base
+                    level = 2
+                    instant_build = yes
+                }
+                add_building_construction = {
+                    type = infrastructure
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_no_supply_grace
+                value = 12
+                tooltip = no_supply_grace_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_repair_speed_factor
+                value = 0.05
+                tooltip = repair_speed_factor_tt
+            }
+        }
+    }
+
+
+    #人家也要过日子的
+
+    focus = {
+        id = PAM_nljj2
+        icon = GFX_PAM_axjj6
+        relative_position_id = PAU_tx
+        x = 23
+        y = 4
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao3
+        }
+        prerequisite = {
+            focus = PAM_nljj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            every_controlled_state = {
+                limit = {
+                    has_state_flag = is_lldy_state_flag
+                    NOT = { is_core_of = ROOT }
+                }
+                add_compliance = 50
+            }
+            add_manpower = 10000
+        }
+    }
+
+
+    #钱总得花在能住人的地方
+
+    focus = {
+        id = PAM_ax_jt
+        icon = GFX_PAM_axjj7
+        relative_position_id = PAU_tx
+        x = 22
+        y = 5
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
+        }
+        prerequisite = {
+            focus = PAM_nljj2
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            capital_scope = {
+                add_extra_state_shared_building_slots = 3
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 2
+                    instant_build = yes
+                }
+                add_building_construction = {
+                    type = infrastructure
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            add_to_variable = {
+                var = ubs_save
+                value = 25
+                tooltip = ubs_save_tt
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.025
+                tooltip = consumer_goods_factor_tt
+            }
+        }
+    }
+
+
+    #汽油不能自己长出来
+
+    focus = {
+        id = PAM_ax_nyjj
+        icon = GFX_PAM_axjj8
+        relative_position_id = PAU_tx
+        x = 22
+        y = 6
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
+        }
+        prerequisite = {
+            focus = PAM_ax_jt
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            capital_scope = {
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = fuel_silo
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            random_core_state = {
+                add_building_construction = {
+                    type = infrastructure
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            add_fuel = 15000
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_supply_consumption_factor
+                value = -0.05
+                tooltip = supply_consumption_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_fuel_gain_factor
+                value = 0.05
+                tooltip = fuel_gain_factor_tt
+            }
+        }
+    }
+
+
+    #教室画在图纸的中央
+
+    focus = {
+        id = PAM_ax_nyxx
+        icon = GFX_PAM_axjj9
+        relative_position_id = PAU_tx
+        x = 22
+        y = 7
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
+        }
+        prerequisite = {
+            focus = PAM_ax_nyjj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            add_political_power = 40
+            add_tech_bonus = {
+                name = PAM_ax_nyxx
+                bonus = 0.75
+                uses = 1
+                category = electronics
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_research_speed_factor
+                value = 0.075
+                tooltip = research_speed_factor_tt
+            }
+        }
+    }
+
+
+    #前线说他们还没饿死
+
+    focus = {
+        id = PAM_ax_hyjj
+        icon = GFX_PAM_axjj10
+        relative_position_id = PAU_tx
+        x = 22
+        y = 8
+        cost = 4
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+        prerequisite = {
+            focus = PAM_ax_nyxx
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = 250
+                producer = PAU
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_out_of_supply_factor
+                value = -0.10
+                tooltip = out_of_supply_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_supply_node_range
+                value = 0.05
+                tooltip = supply_node_range_tt
+            }
+        }
+    }
+
+
+    #咖啡不认军籍
+
+    focus = {
+        id = PAM_ax_zsjj
+        icon = GFX_PAM_axjj11
+        relative_position_id = PAU_tx
+        x = 22
+        y = 9
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+        prerequisite = {
+            focus = PAM_ax_hyjj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_axia_eco
+                value = 20
+                tooltip = PAU_axia_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            add_to_variable = {
+                var = PAU_harbor_dev
+                value = 2
+                tooltip = PAU_harbor_dev_tt
+            }
+            clamp_variable = { var = PAU_harbor_dev min = 0 max = 6 }
+            hidden_effect = { PAU_refresh_harbor_spillover_states = yes }
+            add_offsite_building = {
+                type = industrial_complex
+                level = 2
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor
+                value = 0.10
+                tooltip = trade_opinion_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.025
+                tooltip = consumer_goods_factor_tt
+            }
+        }
+    }
+
+
+    #这回工钱按天算
+
+    focus = {
+        id = PAM_ax_sjjj
+        icon = GFX_PAM_axjj12
+        relative_position_id = PAU_tx
+        x = 22
+        y = 10
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
+        }
+        prerequisite = {
+            focus = PAM_ax_zsjj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            every_core_state = {
+                add_building_construction = {
+                    type = infrastructure
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            add_tech_bonus = {
+                name = PAM_ax_sjjj
+                bonus = 1.0
+                uses = 1
+                category = industry
+            }
+            add_to_variable = {
+                var = ubs_save
+                value = 20
+                tooltip = ubs_save_tt
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_speed_infrastructure_factor
+                value = 0.10
+                tooltip = production_speed_infrastructure_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_industry_repair_factor
+                value = 0.05
+                tooltip = industry_repair_factor_tt
+            }
+        }
+    }
+
+
+    #工坊里少了一把锤子
+
+    focus = {
+        id = PAM_xfxy_jjhf
+        icon = GFX_PAM_xfjj
+        relative_position_id = PAU_tx
+        x = 20
+        y = 5
+        cost = 4
+        prerequisite = {
+            focus = PAM_jjcl2
+        }
+        ai_will_do = {
+            base = 25
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_eco
+                value = 20
+                tooltip = PAU_xfxy_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_audit_tt
+            set_country_flag = PAU_economy_reform_xfxy_unlocked
+            capital_scope = {
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = arms_factory
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = available_mio_tt
+            custom_effect_tooltip = LHS_ship_organization_tt
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_line_change_production_efficiency_factor
+                value = 0.05
+                tooltip = line_change_production_efficiency_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_factory_efficiency_gain_factor
+                value = 0.05
+                tooltip = production_factory_efficiency_gain_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
+        }
+    }
+
+
+    #军令不能当工钱
+
+    focus = {
+        id = PAM_xfxy_nyjj
+        icon = GFX_PAM_xfjj2
+        relative_position_id = PAU_tx
+        x = 20
+        y = 6
+        cost = 4
+        prerequisite = {
+            focus = PAM_xfxy_jjhf
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_eco
+                value = 20
+                tooltip = PAU_xfxy_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_wages_tt
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.025
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor
+                value = 0.1
+                tooltip = trade_opinion_factor_tt
+            }
+            country_event = { id = PAU.57 hours = 6 }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
+        }
+    }
+
+
+    #磨坊重新冒烟了
+    focus = {
+        id = PAM_xfxy_nykf
+        icon = GFX_PAM_xfjj3
+        relative_position_id = PAU_tx
+        x = 20
+        y = 7
+        cost = 4
+        prerequisite = {
+            focus = PAM_xfxy_nyjj
+        }
+        ai_will_do = {
+            base = 20
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_eco
+                value = 40
+                tooltip = PAU_xfxy_eco_tt
+            }
+            hidden_effect = {
+                add_ideas = PAU_xfxy_rail_dispatch
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            if = {
+                limit = { has_active_mission = PAU_byq_hb }
+                add_days_mission_timeout = {
+                    mission = PAU_byq_hb
+                    days = -180
+                }
+            }
+            else = {
+                custom_effect_tooltip = PAU_mainline_append_tt
+                add_to_variable = {
+                    var = PAU_ml_raw_hcp_income_factor_monthly
+                    value = 0.05
+                    tooltip = hcp_income_factor_monthly_tooltip
+                }
+                add_to_variable = {
+                    var = PAU_ml_raw_consumer_goods_factor
+                    value = -0.05
+                    tooltip = consumer_goods_factor_tt
+                }
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_local_resources_factor
+                value = 0.05
+                tooltip = local_resources_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_south_america_development
+                value = 2
+                tooltip = PAU_south_america_development_tt
+            }
+            hidden_effect = {
+                PAU_refresh_south_america_development = yes
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
+        }
+    }
+
+    #便宜的油，贵得要死的修理费
+
+    focus = {
+        id = PAM_xfxy_hybd
+        icon = GFX_PAM_xfjj4
+        relative_position_id = PAU_tx
+        x = 20
+        y = 8
+        cost = 4
+        prerequisite = {
+            focus = PAM_xfxy_nykf
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_eco
+                value = 20
+                tooltip = PAU_xfxy_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_procurement_tt
+            random_core_state = {
+                limit = { is_coastal = yes }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = synthetic_refinery
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            add_tech_bonus = {
+                name = PAM_xfxy_hybd
+                bonus = 1.0
+                uses = 1
+                category = synth_resources
+            }
+            add_fuel = 10000
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_fuel_gain_factor
+                value = 0.10
+                tooltip = fuel_gain_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_repair_speed_factor
+                value = 0.05
+                tooltip = repair_speed_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+    }
+
+
+    #这张钞票还没认输
+    focus = {
+        id = PAM_xfxy_zsjj
+        icon = GFX_PAM_xfjj5
+        relative_position_id = PAU_tx
+        x = 20
+        y = 9
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xfxy_hybd
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_eco
+                value = 20
+                tooltip = PAU_xfxy_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xfxy_currency_tt
+            add_political_power = 50
+            add_to_variable = {
+                var = ubs_save
+                value = 50
+                tooltip = ubs_save_tt
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_hcp_income_factor_monthly
+                value = 0.10
+                tooltip = hcp_income_factor_monthly_tooltip
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.025
+                tooltip = consumer_goods_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+    }
+
+
+    #拖拉机到了，零件呢
+
+    focus = {
+        id = PAM_xfxy_sjmy
+        icon = GFX_PAM_xfjj6
+        relative_position_id = PAU_tx
+        x = 20
+        y = 10
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xfxy_zsjj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xfxy_eco
+                value = 20
+                tooltip = PAU_xfxy_eco_tt
+            }
+            hidden_effect = {
+                add_ideas = PAU_xfxy_spare_parts
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_local_resources_factor
+                value = 0.05
+                tooltip = local_resources_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_industry_repair_factor
+                value = 0.10
+                tooltip = industry_repair_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_trade_opinion_factor
+                value = 0.10
+                tooltip = trade_opinion_factor_tt
+            }
+            add_offsite_building = {
+                type = industrial_complex
+                level = 2
+            }
+            add_offsite_building = {
+                type = arms_factory
+                level = 2
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
+        }
+    }
+
+
+    #我现在看见鸡就烦
+
+    focus = {
+        id = PAM_xy_sc
+        icon = GFX_PAM_xyjj
+        relative_position_id = PAU_tx
+        x = 24
+        y = 5
+        cost = 4
+        prerequisite = {
+            focus = PAM_nljj2
+        }
+        ai_will_do = {
+            base = 25
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_eco
+                value = 20
+                tooltip = PAU_xiaoyao_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xy_market_tt
+            set_country_flag = PAU_economy_reform_xiaoyao_unlocked
+            add_to_variable = {
+                var = ubs_save
+                value = 25
+                tooltip = ubs_save_tt
+            }
+            random_owned_controlled_state = {
+                add_building_construction = {
+                    type = infrastructure
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.025
+                tooltip = consumer_goods_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao4
+        }
+    }
+
+
+    #生意兴隆，物价稳定
+
+    focus = {
+        id = PAM_xy_nyjj
+        icon = GFX_PAM_xyjj2
+        relative_position_id = PAU_tx
+        x = 24
+        y = 6
+        cost = 4
+        prerequisite = {
+            focus = PAM_xy_sc
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_eco
+                value = 20
+                tooltip = PAU_xiaoyao_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            add_to_variable = {
+                var = ubs_save
+                value = 50
+                tooltip = ubs_save_tt
+            }
+            country_event = { id = PAU.62 hours = 6 }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao5
+        }
+    }
+
+
+    #庄稼等得了地契吗？
+
+    focus = {
+        id = PAM_xy_zjdq
+        icon = GFX_PAM_xyjj3
+        relative_position_id = PAU_tx
+        x = 24
+        y = 7
+        cost = 4
+        prerequisite = {
+            focus = PAM_xy_nyjj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_eco
+                value = 20
+                tooltip = PAU_xiaoyao_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xy_land_tt
+            every_core_state = {
+                limit = { is_controlled_by = ROOT }
+                random_select_amount = 2
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 1
+                    instant_build = yes
+                }
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao6
+        }
+    }
+
+
+    #面包不能兼任砖头
+
+    focus = {
+        id = PAM_xy_ydjj
+        icon = GFX_PAM_xyjj4
+        relative_position_id = PAU_tx
+        x = 24
+        y = 8
+        cost = 4
+        prerequisite = {
+            focus = PAM_xy_zjdq
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_eco
+                value = 20
+                tooltip = PAU_xiaoyao_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_unlock_reform_xy_food_tt
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_army_morale_factor
+                value = 0.05
+                tooltip = army_morale_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_supply_consumption_factor
+                value = -0.05
+                tooltip = supply_consumption_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_no_supply_grace
+                value = 12
+                tooltip = no_supply_grace_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao7
+        }
+    }
+
+
+    #菜单上的兔子不卖
+
+    focus = {
+        id = PAM_xy_mdtz
+        icon = GFX_PAM_xyjj5
+        relative_position_id = PAU_tx
+        x = 24
+        y = 9
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xy_ydjj
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_eco
+                value = 20
+                tooltip = PAU_xiaoyao_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            if = {
+                limit = { controls_state = 282 }
+                282 = {
+                    add_extra_state_shared_building_slots = 2
+                    add_building_construction = {
+                        type = industrial_complex
+                        level = 2
+                        instant_build = yes
+                    }
+                    add_compliance = 15
+                }
+            }
+            else = {
+                random_owned_controlled_state = {
+                    add_extra_state_shared_building_slots = 2
+                    add_building_construction = {
+                        type = industrial_complex
+                        level = 2
+                        instant_build = yes
+                    }
+                }
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_consumer_goods_factor
+                value = -0.05
+                tooltip = consumer_goods_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_production_factory_efficiency_gain_factor
+                value = 0.05
+                tooltip = production_factory_efficiency_gain_factor_tt
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao8
+        }
+    }
+
+
+    #机器归大家，钱也归大家
+
+    focus = {
+        id = PAM_xy_sjjj
+        icon = GFX_PAM_xyjj6
+        relative_position_id = PAU_tx
+        x = 24
+        y = 10
+        cost = 4
+        available = {
+            has_country_flag = PAU_jap_cap
+        }
+        prerequisite = {
+            focus = PAM_xy_mdtz
+        }
+        ai_will_do = {
+            base = 15
+        }
+
+        completion_reward = {
+            add_to_variable = {
+                var = PAU_xiaoyao_eco
+                value = 20
+                tooltip = PAU_xiaoyao_eco_tt
+            }
+            hidden_effect = {
+                PAU_refresh_eco_reform_tiers = yes
+            }
+            custom_effect_tooltip = PAU_mainline_append_tt
+            add_to_variable = {
+                var = PAU_ml_raw_production_factory_max_efficiency_factor
+                value = 0.05
+                tooltip = production_factory_max_efficiency_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_line_change_production_efficiency_factor
+                value = 0.10
+                tooltip = line_change_production_efficiency_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_ml_raw_industrial_capacity_factory
+                value = 0.025
+                tooltip = industrial_capacity_factory_tt
+            }
+            random_core_state = {
+                add_extra_state_shared_building_slots = 4
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 4
+                    instant_build = yes
+                }
+            }
+        }
+        allow_branch = {
+            has_country_flag = has_PAU_xiaoyao9
         }
     }
 }

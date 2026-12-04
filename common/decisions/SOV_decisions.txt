@@ -2190,10 +2190,17 @@ SOV_territorial_affairs = {
 				}
 				every_core_state = {
 					limit = { not = { is_core_of = ROOT } }
-					add_claim_by = ROOT
+					add_claim_by_ROOT_if_has_no_core = yes
+				}
+				every_state = {
+					limit = { is_claimed_by = PREV }
+					add_claim_by_ROOT_if_has_no_core = yes
 				}
 				ROOT = { annex_country = { target = PREV transfer_troops = yes } }
 			}
+			89 = { enable_state_integration_80_compliance = yes }
+			91 = { enable_state_integration_80_compliance = yes }
+			73 = { enable_state_integration_80_compliance = yes }
 		}
 	}
 	SOV_rename_Kaliningrad = {
@@ -4972,7 +4979,7 @@ SOV_expelling_alien_forces = {
 			}
 			target_trigger = {
 				FROM = {
-					check_variable = { THIS.economy_faction_var = 2 }
+					check_variable = { THIS.economy_faction_var = token:eco_CMEA }
 					not = { is_in_tech_sharing_group = comecon_research_organization }
 					not = { has_war_with = ROOT }
 				}
@@ -6900,6 +6907,7 @@ SOV_war_against_Soviet_category = {
 		icon = GFX_decision_revolt
 		visible = {
 			has_war_with = SOV
+			NOT = { has_global_flag = Collapse_of_the_Soviet_Union }
 		}
 		available = {
 			always = no
@@ -6912,11 +6920,6 @@ SOV_war_against_Soviet_category = {
 				surrender_progress > 0.75
 			}
 			SOV = {
-				owns_state = 219
-				owns_state = 195
-				owns_state = 217
-			}
-			SOV = {
 				NOT = {
 					controls_state = 219
 				}
@@ -6927,19 +6930,22 @@ SOV_war_against_Soviet_category = {
 					controls_state = 217
 				}
 			}
-			SOV = {
-				NOT = {
-					any_enemy_country = {
-						AND = {
-							capital_scope = {
-								OR = {
-									is_on_continent = asia
-									is_on_continent = india
-									is_on_continent = australia
+            custom_trigger_tooltip = {
+				tooltip = SOV_collapse_of_Soviet_vis_tt
+				SOV = {
+					NOT = {
+						any_enemy_country = {
+							AND = {
+								capital_scope = {
+									OR = {
+										is_on_continent = asia
+										is_on_continent = india
+										is_on_continent = australia
+									}
 								}
+								is_major = yes
+								is_subject = no
 							}
-							is_major = yes
-							is_subject = no
 						}
 					}
 				}
@@ -6957,14 +6963,12 @@ SOV_war_against_Soviet_category = {
 	SOV_collapse_of_Soviet = {
 		icon = GFX_decision_revolt
 		activation = {
+			NOT = { has_global_flag = Collapse_of_the_Soviet_Union }
 			SOV = {
 				is_faction_leader = yes
 				has_government = communism
 				is_subject = no
 				surrender_progress > 0.75
-				owns_state = 219
-				owns_state = 195
-				owns_state = 217
 				NOT = {
 					any_enemy_country = {
 						AND = {
@@ -7044,7 +7048,19 @@ SOV_World_Soviets = {
 		available = {
 			has_government = communism
 			is_faction_leader = yes
-			all_country = { is_in_faction_with = ROOT }
+			all_country = {
+				if = {
+					limit = {
+						not = {
+							or = {
+								tag = ATA
+								tag = AHM
+							}
+						}
+					}
+					has_government = communism
+				}
+			}
 			has_completed_focus = SOV_March_Towards_World_Revolution
 		}
 		fire_only_once = yes
@@ -7068,8 +7084,11 @@ SOV_World_Soviets = {
 				add_core_of_ROOT = yes
 			}
 			hidden_effect = {
-				news_event = {
-					id = SOV_news.9
+				every_country = {
+					limit = { is_ai = no }
+					news_event = {
+						id = SOV_news.9
+					}
 				}
 			}
 		}
@@ -7406,7 +7425,7 @@ SOV_Debug = {
 			clr_country_flag = RUS_constitutional_monarchy_win
 			set_country_flag = UKR_bingbian
 			mark_focus_tree_layout_dirty = yes
-			SOV_Anastasia = { retire = yes }
+			UKR_Anastasia = { retire = yes }
 			UKR_huilinai = {
 				if = {
 					limit = {

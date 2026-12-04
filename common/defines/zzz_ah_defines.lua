@@ -6,6 +6,7 @@ NDefines.NCareerProfile.MOD_STATISTICS_GROUP_NAME = "ADORABLEHEART_CAREER_PROFIL
 -- 游戏性预设
 NDefines.NGame.SAVE_VERSION = 318											-- Vanilla is 30 存档标识
 NDefines.NGame.END_DATE = "1999.1.1.1"										-- Vanilla is 1949.1.1.1
+NDefines.NGame.HANDS_OFF_START_TAG = "ATA"									-- Vanilla is "HAI"
 NDefines.NCountry.EVENT_PROCESS_OFFSET = 5									-- Vanilla is 20 再苦一苦CPU...
 
 --三军经验最大值
@@ -91,14 +92,140 @@ NDefines.NDiplomacy.MARKET_ACCESS_ACCEPTANCE_NON_AGGRESSION_PACT = 25           
 -- 消费品
 NDefines.NProduction.MINIMUM_NUMBER_OF_FACTORIES_TAKEN_BY_CONSUMER_GOODS_PERCENT = 0.05	-- The minimum number of factories we have to put on consumer goods, in percent.
 
--- 丝滑的摄像机
+-- 丝滑的摄像机/地图视野
 NDefines_Graphics.NFrontend.CAMERA_MIN_HEIGHT = 30.0
+NDefines_Graphics.NFrontend.CAMERA_MAX_HEIGHT = 3475.0
 NDefines_Graphics.NGraphics.CAMERA_ZOOM_SPEED = 50
 NDefines_Graphics.NGraphics.CAMERA_ZOOM_KEY_SCALE = 0.02
 NDefines_Graphics.NGraphics.CAMERA_ZOOM_SPEED_DISTANCE_MULT = 8.0
+
+-- 远景国界线/海岸渐变优化（参考 TNO 5120x2560 地图图形参数）
+NDefines_Graphics.NGraphics.BORDER_WIDTH = 1.0
+NDefines_Graphics.NGraphics.GRADIENT_BORDERS_OPTIMIZATION_RANGE = 90.0
+NDefines_Graphics.NGraphics.GRADIENT_BORDERS_THICKNESS_COUNTRY_HIGH = 35.0
 
 -- 奇迹工程
 NDefines.NProject.BREAKTHROUGH_DAILY_TECHNOLOGY_GAIN = 24          -- Vanilla is 12 突破点每日获取
 NDefines.NProject.BREAKTHROUGH_DAILY_SCIENTIST_SKILL_GAIN = 10     -- Vanilla is 5 科学家技能的突破点获取
 NDefines.NProject.BREAKTHROUGH_DAILY_ROCKET_SITE_GAIN = 2          -- Vanilla is 1 火箭基地的突破点获取
 NDefines.NProject.BREAKTHROUGH_DAILY_NUCLEAR_REACTOR_GAIN = 2      -- Vanilla is 1 核反应堆的突破点获取
+
+
+-- 首都补给范围
+-- defines that are used for supply reach for capital
+-- supply flow will start from INITIAL_SUPPLY_FLOW and will be reduced by a penalty on each province it travels (which depends on how far we are from our origin, terrain etc)
+-- a supply reach >= 1.0 considered "perfect" and will be able to fully support units on that particular province (assuming you are not over capacity)
+NDefines.NSupply.CAPITAL_INITIAL_SUPPLY_FLOW = 5.0 -- starting supply from
+NDefines.NSupply.CAPITAL_STARTING_PENALTY_PER_PROVINCE = 0.5 -- starting penalty that will be added as supply moves away from its origin (modified by stuff like terrain)
+NDefines.NSupply.CAPITAL_ADDED_PENALTY_PER_PROVINCE = 1.2 -- added penalty as we move away from origin
+
+-- 补给中心范围
+-- defines that are used for supply reach for built nodes
+NDefines.NSupply.NODE_INITIAL_SUPPLY_FLOW = 2.8
+NDefines.NSupply.NODE_STARTING_PENALTY_PER_PROVINCE = 0.35
+NDefines.NSupply.NODE_ADDED_PENALTY_PER_PROVINCE = 0.40
+
+-- 阵营情报顾问（间谍主管 / 密码 / 反间谍 / 行动部长）允许的政治顾问特质白名单
+-- 按 HOI4 Defines 规范完整覆写数组：保留原版 34 项 + 补全模组自定义间谍/情报系政治顾问特质（人物槽位仍须为 political_advisor）
+NDefines.NFactions.FACTION_INTELLIGENCE_ALLOWED_ADVISOR_TRAIT = {
+	-- 原版白名单（34）
+	"head_of_intelligence",
+	"mastermind_code_cracker",
+	"expert_code_cracker",
+	"spymaster",
+	"spymaster_no_lar",
+	"commander_of_the_fetno_derash",
+	"commander_of_the_fetno_derash_no_lar",
+	"SWI_soviet_spy",
+	"SWI_intelligence_officer",
+	"special_envoy",
+	"BRA_soviet_spy",
+	"HUN_military_intelligence_officer",
+	"AUS_secretive_priest",
+	"AUS_veteran_head_of_agency",
+	"BEL_illusive_mastermind",
+	"GER_intelligence_coordinator",
+	"GER_secretary_of_state_security",
+	"GER_reich_security_main_office_director_lar",
+	"GER_reich_security_main_office_director_no_lar",
+	"head_of_the_abwehr",
+	"head_of_the_abwehr_improved",
+	"intelligence_service_deputy",
+	"PRC_multi_talented_diplomat_lar",
+	"PRC_multi_talented_diplomat_no_lar",
+	"PRC_trained_by_the_nkvd",
+	"PRC_spymaster",
+	"PHI_intelligence_bureau_chief",
+	"HUN_stalinist_agent",
+	"JAP_tokko_chief",
+	"CHI_spymaster",
+	"AST_intelligence_director",
+	"AST_indomitable_scout",
+	"opportunistic_spymaster",
+	"well_connected_spymaster",
+
+	-- 模组自定义：带特工槽（operative_slot）的活跃政治顾问特质（31）
+	"CEShuli",
+	"DEN_criminal_investigation",
+	"DEN_underground_party",
+	"EWW_yybz",
+	"FBIjuzhang",
+	"FRG_huminguan_trait",
+	"GER_Convict_princess",
+	"GEU_Strongest_Lycoris",
+	"GRE_lin_nai",
+	"GXC_adv_li_shiqun_no76",
+	"Kivotos_political_advisor_9_t",
+	"LHS_criminal_investigation",
+	"MON_trait_jingzhang",
+	"NPT_a_wind",
+	"NPT_behind_the_scenes",
+	"NPT_resistance_organization",
+	"ONM_security",
+	"PER_body_guard",
+	"PRC_Central_Techco",
+	"RIS_intendant_of_SWEEP",
+	"ROC_Great_Commander",
+	"TRY_hihumi_trait",
+	"TRY_sakurako_trait",
+	"The_father_of_Cheka",
+	"USA_nightmare_information_network",
+	"WUH_adv_wang_guest_strategist",
+	"detective_in_capital",
+	"good_changelings",
+	"head_of_the_nkvd_AH",
+	"partisans_organizer",
+	"you_yin",
+
+	-- 模组自定义：情报/破译/反间谍/内务特化政治顾问特质（19）
+	"DEN_abetter",
+	"DVL_kaleidoscopic",
+	"FBItegong",
+	"FUJ_ritual_intel_chief",
+	"GRE_bu_ling",
+	"MGU_Sophie_traits",
+	"MGU_Tlipoca_traits",
+	"PAM_lzbl",
+	"POL_ghost_messenger",
+	"SOV_anti_propagandist",
+	"SOV_beautiful_mind",
+	"USA_shadow_of_fear",
+	"army_radio_intelligence_3",
+	"head_of_the_nkvd_beriya_initial",
+	"head_of_the_nkvd_yagoda_initial",
+	"nkvd_rezident",
+	"shadow_of_court",
+	"trait_paw_jsst",
+	"trait_paw_jsst2",
+
+	-- 模组预留：已定义带特工槽但暂未绑定政治顾问的自定义特质（9）
+	"MGU_head_of_political_police",
+	"MGU_soviet_spy",
+	"POL_cruel_schemer",
+	"POL_lord_Yadabavo",
+	"SOV_sword_of_justice",
+	"awindofgameworld",
+	"code_cracker_master",
+	"golden_darkness",
+	"qingbaoshoujiren"
+}

@@ -49,6 +49,7 @@ on_actions = {
 	}
 	on_annex = {
 		effect = {
+			AHES_on_annex_refresh_economy_faction = yes
 			FROM = {
 				# clear notifications
 				if = {
@@ -103,6 +104,61 @@ on_actions = {
 				set_variable = { navy_fund_progress_bar_ball_var9 = 1 }
 				set_variable = { navy_fund_progress_bar_ball_var10 = 1 }
 				set_variable = { navy_fund_progress_bar_ball_var11 = 2 }
+			}
+		}
+	}
+	on_before_peace_conference_start = {
+		effect = {
+            FROM = {
+				if = {
+					limit = { not = { has_country_flag = unit_has_been_deleted } }
+					# 删除战败国的所有陆军部队
+					delete_unit = {}
+					set_country_flag = {
+                        flag = unit_has_been_deleted
+                        days = 5
+                    }
+				}
+            }
+			IF = {
+				limit = {
+					ROOT = {
+						is_ai = yes
+						not = {
+							or = {
+								TAG = PAO
+								has_country_flag = PAO_lxlygl
+							}
+						}
+						# 确保战胜国 ROOT 自身是 AI，且所有与 ROOT 共同对战 FROM 的国家里没有玩家
+						NOT = {
+							any_country = {
+								is_ai = no
+								has_war_together_with = ROOT
+							}
+						}
+					}
+				}
+				FROM = {
+					if = {
+						limit = { not = { has_country_flag = ship_has_been_deleted } }
+						# 彻底清空所有类型的舰船
+						destroy_ships = { type = ship_hull_light count = all }
+						destroy_ships = { type = ship_hull_cruiser count = all }
+						destroy_ships = { type = ship_hull_heavy count = all }
+						destroy_ships = { type = ship_hull_submarine count = all }
+						destroy_ships = { type = ship_hull_carrier count = all }
+						
+						if = {
+							limit = {  country_exists = AHM }
+							transfer_navy = { target = AHM }
+						}
+						set_country_flag = {
+							flag = ship_has_been_deleted
+							days = 5
+						}
+					}
+				}
 			}
 		}
 	}

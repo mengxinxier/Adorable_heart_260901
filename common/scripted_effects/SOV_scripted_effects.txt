@@ -571,31 +571,53 @@ SOV_disintegration_of_the_Soviet_Union = {
 
 #中亚
 
-	if = {
+	if = {	#如果特雷森存在，就移交领土，特雷森的停战不由此处触发
 		limit = { country_exists = TAM }
-		TAM = {
-			transfer_state = 404
-			transfer_state = 810
-			transfer_state = 590
-			transfer_state = 402
-			transfer_state = 406
-			transfer_state = 1171
-		}
-	}
-	else = {
 		every_state = {
-			limit = { has_state_flag = TAMZDQ }
+			limit = { 
+				has_state_flag = TAMZDQ
+				is_owned_by = SOV
+			}
 			transfer_state_to = TAM
 			remove_core_of = SOV
 		}
-		release = EAM
+		TAM = {
+			if = {
+				limit = {
+					is_in_faction_with = SOV
+				}
+				leave_faction = yes
+				if = {
+					limit = { 
+						is_ai = no
+						NOT = {
+							has_country_flag = TAM_For_the_Mortal
+						}
+					}
+					set_country_flag = TAM_For_the_Mortal
+					mark_focus_tree_layout_dirty = yes
+				}
+			}
+			
+		}
+	}
+	else_if = {	#特雷森不存在，检查中亚另外两国是否存在
+		limit = { country_exists = AFG }
+		every_state = {
+			limit = { 
+				has_state_flag = TAMZDQ
+				is_owned_by = SOV
+			}
+			transfer_state_to = AFG
+			remove_core_of = SOV
+		}
 		every_state = {
 			limit = { has_state_flag = TAMZDQ }
-			add_core_of = TAM
+			add_core_of = AFG
 		}
 		SOV = {
 			transfer_units_fraction = {
-				target = TAM
+				target = AFG
 				size = 0.2
 				stockpile_ratio = 0.2
 				army_ratio = 0.1
@@ -605,50 +627,100 @@ SOV_disintegration_of_the_Soviet_Union = {
 				}
 			}
 		}
-		inherit_technology = SOV
-		set_research_slots = 2
-		TAM = { 
-			every_enemy_country = {
-				white_peace = PREV
-			}
-		}
 	}
-	TAM = {
-		if = {
-			limit = {
-				is_in_faction_with = SOV
-			}
-			leave_faction = yes
-		}
-		if = {
+	else_if = {	#特雷森不存在，检查中亚另外两国是否存在
+		limit = { country_exists = PER }
+		every_state = {
 			limit = { 
-				is_ai = no
+				has_state_flag = TAMZDQ
+				is_owned_by = SOV
 			}
-			set_country_flag = CAC_For_the_Mortal
-			mark_focus_tree_layout_dirty = yes
+			transfer_state_to = PER
+			remove_core_of = SOV
+		}
+		every_state = {
+			limit = { has_state_flag = TAMZDQ }
+			add_core_of = PER
+		}
+		SOV = {
+			transfer_units_fraction = {
+				target = PER
+				size = 0.2
+				stockpile_ratio = 0.2
+				army_ratio = 0.1
+				air_ratio = 0.1
+				keep_unit_leaders_trigger = {
+					always = yes
+				}
+			}
 		}
 	}
-
+	else = {	#中亚三国都不存在，那就给西伯利亚
+		every_state = {
+			limit = { 
+				has_state_flag = TAMZDQ
+				is_owned_by = SOV
+			}
+			transfer_state_to = SIB
+			remove_core_of = SOV
+		}
+		every_state = {
+			limit = { has_state_flag = TAMZDQ }
+			add_core_of = SIB
+		}
+		SOV = {
+			transfer_units_fraction = {
+				target = SIB
+				size = 0.2
+				stockpile_ratio = 0.2
+				army_ratio = 0.1
+				air_ratio = 0.1
+				keep_unit_leaders_trigger = {
+					always = yes
+				}
+			}
+		}
+	}
 }
 
 SOV_exile_characters_to_SIB = {
 	every_possible_country = {
-		every_character = {
+		if = {
+			limit = { has_character = SOV_Willow }
+			SOV_Willow = {
+				set_nationality = SIB
+			}
+		}
+		if = {
 			limit = {
-				OR = {
-					is_character = SOV_Willow
-					has_character_flag = SOV_military_academy_club_character
-					#has_character_flag = SOV_magical_society_club_character
-					has_character_flag = SOV_political_academy_club_character
-					has_character_flag = SOV_Talulah_club_character
+				any_character = {
+					OR = {
+						has_character_flag = SOV_military_academy_club_character
+						#has_character_flag = SOV_magical_society_club_character
+						has_character_flag = SOV_political_academy_club_character
+						has_character_flag = SOV_Talulah_club_character
+					}
 				}
 			}
-			set_nationality = SIB
+			every_character = {
+				limit = {
+					OR = {
+						has_character_flag = SOV_military_academy_club_character
+						#has_character_flag = SOV_magical_society_club_character
+						has_character_flag = SOV_political_academy_club_character
+						has_character_flag = SOV_Talulah_club_character
+					}
+				}
+				set_nationality = SIB
+			}
 		}
 	}
 	SIB = {
-		SOV_Willow = {
-			promote_character = socialism
+		if = {
+			limit = { has_character = SOV_Willow }
+			SOV_Willow = {
+				promote_character = socialism
+			}
 		}
 		# SOV_Nanoha = {
 		# 	add_country_leader_role = {
@@ -1236,7 +1308,7 @@ willow_AI_add_design_base_plate = {
 
 	create_equipment_variant = {
 		name = "AI-cas-1" #
-		type = small_plane_airframe_1
+		type = small_plane_cas_airframe_1
 		modules = {
 			fixed_main_weapon_slot = bomb_locks
 			fixed_auxiliary_weapon_slot_1 = bomb_locks
@@ -1248,7 +1320,7 @@ willow_AI_add_design_base_plate = {
 	
 	create_equipment_variant = {
 		name = "AI-cas-2" #
-		type = small_plane_airframe_2
+		type = small_plane_cas_airframe_2
 		modules = {
 			fixed_main_weapon_slot = heavy_bomb_locks
 			fixed_auxiliary_weapon_slot_1 = heavy_bomb_locks
@@ -1260,7 +1332,7 @@ willow_AI_add_design_base_plate = {
 	
 	create_equipment_variant = {
 		name = "AI-cas-3" #
-		type = small_plane_airframe_3
+		type = small_plane_cas_airframe_3
 		modules = {
 			fixed_main_weapon_slot = heavy_bomb_locks
 			fixed_auxiliary_weapon_slot_1 = heavy_bomb_locks
@@ -1272,7 +1344,7 @@ willow_AI_add_design_base_plate = {
 	
 	create_equipment_variant = {
 		name = "AI-cas-4" #
-		type = small_plane_airframe_4
+		type = small_plane_cas_airframe_4
 		modules = {
 			fixed_main_weapon_slot = heavy_bomb_locks
 			fixed_auxiliary_weapon_slot_1 = heavy_bomb_locks
@@ -1551,7 +1623,7 @@ comecon_effect = {
 	clear_array = global.comecon_member  ##成员所在的数组
 	set_variable = { global.num_comecon_member = 0 }  ##成员数量变量
 	every_country = {
-		limit = { check_variable = { THIS.economy_faction_var = 2 } }
+		limit = { check_variable = { THIS.economy_faction_var = token:eco_CMEA } }
 		add_to_array = { global.comecon_member = THIS }
 		add_to_variable = { global.num_comecon_member = 1 }
 	}

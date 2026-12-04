@@ -1,0 +1,397 @@
+#露斯契亚边疆
+ #远征目标与页面
+	LFC_frontier_expedition_target = { #远征目标州
+		NOT = {
+			is_controlled_by = LFC
+		}
+		has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_wktdq
+		OR = {
+			state = 1203
+			state = 1204
+			state = 1205
+			state = 1206
+			state = 1207
+			state = 1208
+			state = 280
+		}
+	}
+
+	LFC_frontier_expedition_show_report = { #当前选中的是正在远征的州
+		NOT = {
+			has_country_flag = FLAG_LFC_frontier_relic_page
+		}
+		has_country_flag = FLAG_LFC_Rainforest_Acting
+		has_variable = LFC_frontier_selected_state
+		has_variable = VAR_LFC_Rainforest_state
+		check_variable = {
+			LFC_frontier_selected_state = VAR_LFC_Rainforest_state
+		}
+	}
+
+	LFC_frontier_expedition_show_form = { #远征筹备页
+		NOT = {
+			has_country_flag = FLAG_LFC_frontier_relic_page
+		}
+		has_variable = LFC_frontier_selected_state
+		var:LFC_frontier_selected_state = {
+			LFC_frontier_expedition_target = yes
+		}
+		NOT = {
+			AND = {
+				has_country_flag = FLAG_LFC_Rainforest_Acting
+				check_variable = { LFC_frontier_selected_state = VAR_LFC_Rainforest_state }
+			}
+		}
+	}
+
+	LFC_frontier_expedition_show_page = { #远征页公共控件
+		OR = {
+			LFC_frontier_expedition_show_form = yes
+			LFC_frontier_expedition_show_report = yes
+		}
+	}
+
+ #派遣条件
+	LFC_frontier_expedition_idle = { #没有其他远征
+		NOT = {
+			has_country_flag = FLAG_LFC_Rainforest_Acting
+		}
+	}
+
+	LFC_frontier_expedition_adjacent = { #已与核心领土接壤
+		var:LFC_frontier_selected_state = {
+			any_neighbor_state = {
+				is_core_of = LFC
+			}
+		}
+	}
+
+  #库存不足
+	LFC_frontier_expedition_short_funds = { #资金不足
+		check_variable = { ubs_save < LFC_frontier_draft_supply }
+	}
+
+	LFC_frontier_expedition_short_manpower = { #人力不足
+		has_manpower < var:LFC_frontier_cost_manpower
+	}
+
+	LFC_frontier_expedition_short_rifles = { #步兵装备不足
+		check_variable = { num_equipment@infantry_equipment < LFC_frontier_cost_rifles }
+	}
+
+	LFC_frontier_expedition_short_support = { #支援装备不足
+		check_variable = { num_equipment@support_equipment < LFC_frontier_cost_support }
+	}
+
+	LFC_frontier_expedition_short_trucks = { #卡车不足
+		check_variable = { LFC_frontier_cost_trucks > 0 }
+		check_variable = { num_equipment@motorized_equipment < LFC_frontier_cost_trucks }
+	}
+
+	LFC_frontier_expedition_short_knights = { #构装骑士不足
+		check_variable = { LFC_frontier_cost_knights > 0 }
+		check_variable = { num_equipment@construct_knight_equipment < LFC_frontier_cost_knights }
+	}
+
+  #派遣校验
+	LFC_frontier_expedition_can_depart = { #派遣前核对地区、队伍与实际出库量
+		LFC_frontier_expedition_show_form = yes
+		LFC_frontier_expedition_idle = yes
+		LFC_frontier_expedition_adjacent = yes
+		NOT = {
+			LFC_frontier_expedition_short_funds = yes
+		}
+		NOT = {
+			LFC_frontier_expedition_short_manpower = yes
+		}
+		NOT = {
+			LFC_frontier_expedition_short_rifles = yes
+		}
+		NOT = {
+			LFC_frontier_expedition_short_support = yes
+		}
+		NOT = {
+			LFC_frontier_expedition_short_trucks = yes
+		}
+		NOT = {
+			LFC_frontier_expedition_short_knights = yes
+		}
+	}
+
+ #远征进行应急驰援与低值门槛
+	LFC_frontier_exp_manpower_low = { #剩余人力低值变红与增援解锁门槛 (<=800)
+		NOT = {
+			check_variable = { LFC_VAR_Rainforest_manpower > 800 }
+		}
+	}
+
+	LFC_frontier_exp_supply_low = { #剩余补给低值变红与空投解锁门槛 (<=50)
+		NOT = {
+			check_variable = { LFC_VAR_Rainforest_supply > 50 }
+		}
+	}
+
+	LFC_frontier_exp_can_reinforce = { #紧急增援可用条件（一次远征限1次，人力<=800）
+		LFC_frontier_expedition_show_report = yes
+		NOT = {
+			has_country_flag = FLAG_LFC_frontier_exp_reinforce_used
+		}
+		LFC_frontier_exp_manpower_low = yes
+		has_manpower > 499
+		NOT = {
+			check_variable = { num_equipment@infantry_equipment < 500 }
+		}
+		NOT = {
+			check_variable = { num_equipment@support_equipment < 30 }
+		}
+		NOT = {
+			check_variable = { ubs_save < 25 }
+		}
+		NOT = {
+			has_political_power < 25
+		}
+	}
+
+	LFC_frontier_exp_can_airdrop = { #空投补给可用条件（一次远征限1次，补给<=50）
+		LFC_frontier_expedition_show_report = yes
+		NOT = {
+			has_country_flag = FLAG_LFC_frontier_exp_airdrop_used
+		}
+		LFC_frontier_exp_supply_low = yes
+		NOT = {
+			check_variable = { ubs_save < 100 }
+		}
+		NOT = {
+			check_variable = { num_equipment@support_equipment < 20 }
+		}
+		NOT = {
+			has_political_power < 25
+		}
+	}
+
+ #调试调档
+	LFC_frontier_is_map_state = { #属于十个边疆地图州
+		OR = {
+			state = 1202
+			state = 1203
+			state = 1204
+			state = 1205
+			state = 1206
+			state = 1207
+			state = 1208
+			state = 280
+			state = 504
+			state = 505
+		}
+	}
+
+	LFC_frontier_debug_visible = { #调试栏显示条件
+		is_debug = yes
+		NOT = {
+			has_country_flag = FLAG_LFC_frontier_relic_page
+		}
+		has_variable = LFC_frontier_selected_state
+		var:LFC_frontier_selected_state = {
+			LFC_frontier_is_map_state = yes
+		}
+	}
+
+ #地区建设页（已控制核心边疆州）
+	LFC_frontier_dev_show_page = { #显示精装建设页
+		NOT = {
+			has_country_flag = FLAG_LFC_frontier_relic_page
+		}
+		NOT = {
+			LFC_frontier_expedition_show_page = yes
+		}
+		has_variable = LFC_frontier_selected_state
+		var:LFC_frontier_selected_state = {
+			is_core_of = LFC
+			is_controlled_by = LFC
+			LFC_frontier_is_map_state = yes
+		}
+	}
+
+	LFC_frontier_dev_tier_4 = { #IV阶：雨林城市群
+		var:LFC_frontier_selected_state = {
+			has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_frzmd
+		}
+	}
+
+	LFC_frontier_dev_tier_3 = { #III阶：发展中的殖民地
+		NOT = { LFC_frontier_dev_tier_4 = yes }
+		var:LFC_frontier_selected_state = {
+			has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_fzzddjd
+		}
+	}
+
+	LFC_frontier_dev_tier_2 = { #II阶：早期定居点
+		NOT = { LFC_frontier_dev_tier_4 = yes }
+		NOT = { LFC_frontier_dev_tier_3 = yes }
+		var:LFC_frontier_selected_state = {
+			has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_xxthq
+		}
+	}
+
+	LFC_frontier_dev_tier_1 = { #I阶：远征军前哨站（兜底）
+		NOT = { LFC_frontier_dev_tier_4 = yes }
+		NOT = { LFC_frontier_dev_tier_3 = yes }
+		NOT = { LFC_frontier_dev_tier_2 = yes }
+	}
+
+	LFC_frontier_dev_relic_3 = { #大型先驱者遗迹
+		var:LFC_frontier_selected_state = {
+			has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_dxyj
+		}
+	}
+
+	LFC_frontier_dev_relic_2 = { #中型先驱者遗迹
+		NOT = { LFC_frontier_dev_relic_3 = yes }
+		var:LFC_frontier_selected_state = {
+			has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_zxyj
+		}
+	}
+
+	LFC_frontier_dev_relic_1 = { #小型先驱者遗迹
+		NOT = { LFC_frontier_dev_relic_3 = yes }
+		NOT = { LFC_frontier_dev_relic_2 = yes }
+		var:LFC_frontier_selected_state = {
+			has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_xxyj
+		}
+	}
+
+	LFC_frontier_dev_relic_0 = { #尚未探明遗迹
+		NOT = { LFC_frontier_dev_relic_3 = yes }
+		NOT = { LFC_frontier_dev_relic_2 = yes }
+		NOT = { LFC_frontier_dev_relic_1 = yes }
+	}
+
+	LFC_frontier_dev_main_is_running = { #任一主拓殖工程正在施工中
+		var:LFC_frontier_selected_state = {
+			OR = {
+				has_state_flag = LFC_frontier_infrastructure_running
+				has_state_flag = LFC_frontier_settlement_running
+				has_state_flag = LFC_frontier_urbanization_running
+			}
+		}
+	}
+
+	LFC_frontier_dev_survey_target = { #可开展遗迹勘探的8个州
+		var:LFC_frontier_selected_state = {
+			OR = {
+				state = 1202
+				state = 1203
+				state = 1204
+				state = 1205
+				state = 1206
+				state = 1207
+				state = 280
+				state = 505
+			}
+		}
+	}
+
+	LFC_frontier_dev_survey_is_done = { #已完成勘探或属无需勘探州
+		OR = {
+			NOT = { LFC_frontier_dev_survey_target = yes }
+			var:LFC_frontier_selected_state = {
+				OR = {
+					has_state_flag = LFC_frontier_survey_complete
+					check_variable = { VAR_LFC_Rainforest_yjktcs > 1 }
+				}
+			}
+		}
+	}
+
+	LFC_frontier_dev_can_infra = { #推进基础建设可点条件
+		LFC_frontier_dev_show_page = yes
+		LFC_frontier_dev_tier_1 = yes
+		NOT = { LFC_frontier_dev_main_is_running = yes }
+		NOT = { has_political_power < 50 }
+		var:LFC_frontier_selected_state = {
+			NOT = { has_state_flag = LFC_frontier_infrastructure_complete }
+		}
+	}
+
+	LFC_frontier_dev_can_immig = { #鼓励移民可点条件
+		LFC_frontier_dev_show_page = yes
+		LFC_frontier_dev_tier_2 = yes
+		NOT = { LFC_frontier_dev_main_is_running = yes }
+		NOT = { has_political_power < 50 }
+		var:LFC_frontier_selected_state = {
+			NOT = { has_state_flag = LFC_frontier_settlement_complete }
+		}
+	}
+
+	LFC_frontier_dev_can_urban = { #地区城市化可点条件
+		LFC_frontier_dev_show_page = yes
+		LFC_frontier_dev_tier_3 = yes
+		NOT = { LFC_frontier_dev_main_is_running = yes }
+		NOT = { has_political_power < 50 }
+		var:LFC_frontier_selected_state = {
+			NOT = { has_state_flag = LFC_frontier_urbanization_complete }
+		}
+	}
+
+	LFC_frontier_dev_can_survey = { #遗迹勘探可点条件（已修复开局yjktcs=1误锁）
+		LFC_frontier_dev_show_page = yes
+		LFC_frontier_dev_survey_target = yes
+		NOT = { has_political_power < 50 }
+		var:LFC_frontier_selected_state = {
+			NOT = { has_state_flag = LFC_frontier_survey_running }
+			NOT = { has_state_flag = LFC_frontier_survey_complete }
+			NOT = { has_dynamic_modifier = LFC_state_dynamic_modifier_Rainforest_fzzddjd }
+			NOT = { check_variable = { VAR_LFC_Rainforest_yjktcs > 1 } }
+		}
+	}
+
+#先驱者遗珍馆触发器
+LFC_relic_selected_is_owned = { #当前选中的遗珍已入藏
+	OR = {
+		AND = { check_variable = { LFC_relic_selected = 1 } has_country_flag = FLAG_LFC_relic_owned_01 }
+		AND = { check_variable = { LFC_relic_selected = 2 } has_country_flag = FLAG_LFC_relic_owned_02 }
+		AND = { check_variable = { LFC_relic_selected = 3 } has_country_flag = FLAG_LFC_relic_owned_03 }
+		AND = { check_variable = { LFC_relic_selected = 4 } has_country_flag = FLAG_LFC_relic_owned_04 }
+		AND = { check_variable = { LFC_relic_selected = 5 } has_country_flag = FLAG_LFC_relic_owned_05 }
+		AND = { check_variable = { LFC_relic_selected = 6 } has_country_flag = FLAG_LFC_relic_owned_06 }
+		AND = { check_variable = { LFC_relic_selected = 7 } has_country_flag = FLAG_LFC_relic_owned_07 }
+		AND = { check_variable = { LFC_relic_selected = 8 } has_country_flag = FLAG_LFC_relic_owned_08 }
+		AND = { check_variable = { LFC_relic_selected = 9 } has_country_flag = FLAG_LFC_relic_owned_09 }
+		AND = { check_variable = { LFC_relic_selected = 10 } has_country_flag = FLAG_LFC_relic_owned_10 }
+		AND = { check_variable = { LFC_relic_selected = 11 } has_country_flag = FLAG_LFC_relic_owned_11 }
+		AND = { check_variable = { LFC_relic_selected = 12 } has_country_flag = FLAG_LFC_relic_owned_12 }
+		AND = { check_variable = { LFC_relic_selected = 13 } has_country_flag = FLAG_LFC_relic_owned_13 }
+		AND = { check_variable = { LFC_relic_selected = 14 } has_country_flag = FLAG_LFC_relic_owned_14 }
+		AND = { check_variable = { LFC_relic_selected = 15 } has_country_flag = FLAG_LFC_relic_owned_15 }
+		AND = { check_variable = { LFC_relic_selected = 16 } has_country_flag = FLAG_LFC_relic_owned_16 }
+	}
+}
+
+LFC_relic_selected_not_on_cd = { #当前选中的遗珍未处于单独冷却
+	OR = {
+		AND = { check_variable = { LFC_relic_selected = 1 } NOT = { check_variable = { LFC_relic_cd_01 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 2 } NOT = { check_variable = { LFC_relic_cd_02 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 3 } NOT = { check_variable = { LFC_relic_cd_03 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 4 } NOT = { check_variable = { LFC_relic_cd_04 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 5 } NOT = { check_variable = { LFC_relic_cd_05 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 6 } NOT = { check_variable = { LFC_relic_cd_06 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 7 } NOT = { check_variable = { LFC_relic_cd_07 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 8 } NOT = { check_variable = { LFC_relic_cd_08 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 9 } NOT = { check_variable = { LFC_relic_cd_09 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 10 } NOT = { check_variable = { LFC_relic_cd_10 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 11 } NOT = { check_variable = { LFC_relic_cd_11 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 12 } NOT = { check_variable = { LFC_relic_cd_12 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 13 } NOT = { check_variable = { LFC_relic_cd_13 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 14 } NOT = { check_variable = { LFC_relic_cd_14 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 15 } NOT = { check_variable = { LFC_relic_cd_15 > 0 } } }
+		AND = { check_variable = { LFC_relic_selected = 16 } NOT = { check_variable = { LFC_relic_cd_16 > 0 } } }
+	}
+}
+
+LFC_relic_global_ready = { #公共冷却已就绪
+	NOT = { check_variable = { LFC_relic_global_cd > 0 } }
+}
+
+LFC_relic_selected_has_enough_relics = { #当前先驱者遗物库存足够激发选中遗珍
+	NOT = { check_variable = { LFC_VAR_Rainforest_product < LFC_relic_selected_cost } }
+}

@@ -164,6 +164,7 @@ AHES_Refresh_outcome_army = {
     add_to_variable = { AHES_num_of_mechanized = num_battalions_with_type@amphibious_mechanized }
     add_to_variable = { AHES_num_of_mechanized = num_battalions_with_type@paq_hundunyongshi }
     add_to_variable = { AHES_num_of_mechanized = num_battalions_with_type@paq_hundunyishou }
+    add_to_variable = { AHES_num_of_mechanized = num_battalions_with_type@paq_hundunshenxuanzhe }
     set_variable = { AHES_num_of_armor = num_battalions_with_type@amphibious_armor }
     add_to_variable = { AHES_num_of_armor = num_battalions_with_type@amphibious_light_armor }
     add_to_variable = { AHES_num_of_armor = num_battalions_with_type@amphibious_medium_armor }
@@ -474,60 +475,140 @@ generate_econ_rankings = {
 }
 #计算全球gdp与各经济阵营收入占比
 compute_global_gdp = {
-    set_variable = { global.global_gdp_var = 0 } #所有国家gdp
-    set_variable = { global.temp_economy_faction_index = 1 } #临时变量
-    clear_array = global.economy_faction_GDP  ##各个经济阵营GDP
-    clear_array = global.economy_faction_GDP_ratio  ##各个经济阵营GDP占比
-    clear_array = global.economy_faction_GDP_temp  ##各个经济阵营GDP副本(仅用于排序)
-    clear_array = global.economy_faction_GDP_rank  ##各个经济阵营GDP排行
-    clear_array = global.economy_faction_GDP_rank_num  ##各个经济阵营GDP排行数字
-    for_each_scope_loop = { #GDP归零
-        array = global.econ_countries
-        if = {
-            limit = { check_variable = { THIS.economy_faction_var > 0 } }
-            set_variable = { global.economy_faction_GDP^economy_faction_var = 0 }
+	if = {
+		limit = {
+			country_exists = AHM
+		}
+		AHM = {
+			AHES_compute_global_gdp = yes
+		}
+	}
+}
+
+AHES_compute_global_gdp = {
+    for_each_loop = { #清零上一轮已记录的经济阵营全局命名变量，避免阵营解散后残留旧值
+        array = global.economy_faction_tokens
+        value = _ef_v
+        meta_effect = {
+            text = {
+                set_variable = { global.[FACTION]_GDP = 0 }
+                set_variable = { global.[FACTION]_GDP_ratio = 0 }
+                set_variable = { global.[FACTION]_GDP_rank_num = 0 }
+            }
+            FACTION = "[?_ef_v.GetTokenKey]"
         }
     }
-    for_each_scope_loop = { #计算所有国家gdp及阵营GDP
+    set_variable = { global.global_gdp_var = 0 } #所有国家gdp
+    clear_array = global.economy_faction_tokens      ##当前活跃的经济阵营token列表
+    clear_array = global.economy_faction_GDP         ##各个经济阵营GDP
+    clear_array = global.economy_faction_GDP_ratio   ##各个经济阵营GDP占比
+    clear_array = global.economy_faction             ##各个经济阵营代表国家（用于排序与排行UI）
+    for_each_scope_loop = { #计算所有国家gdp及各经济阵营总GDP
         array = global.econ_countries
         add_to_variable = { global.global_gdp_var = AHES_Total_income }
         if = {
-            limit = { check_variable = { THIS.economy_faction_var > 0 } }
-            add_to_variable = { global.economy_faction_GDP^economy_faction_var = AHES_Total_income }
-            add_to_variable = { global.economy_faction_GDP_temp^economy_faction_var = AHES_Total_income }
-        }
-    }
-    for_each_scope_loop = { #计算阵营GDP占比与排名
-        array = global.econ_countries
-        set_variable = { global.economy_faction_GDP_ratio^global.temp_economy_faction_index = global.economy_faction_GDP^global.temp_economy_faction_index }
-        divide_variable = { global.economy_faction_GDP_ratio^global.temp_economy_faction_index = global.global_gdp_var }
-        add_to_variable = { global.temp_economy_faction_index = 1 }
-    }
-    clear_array = global.economy_faction
-    set_variable = { global.economy_faction_index = 0 }
-    for_each_scope_loop = {
-        array = global.econ_countries
-        if = {
-            limit = {
-                check_variable = { THIS.economy_faction_var > 0 }
-                not = { is_in_array = { global.economy_faction_GDP_rank = THIS.economy_faction_var } }
+            limit = { has_variable = economy_faction_var }
+            if = {
+                limit = {
+                    NOT = {
+                        is_in_array = {
+                            array = global.economy_faction_tokens
+                            value = THIS.economy_faction_var
+                        }
+                    }
+                }
+                add_to_array = { global.economy_faction_tokens = THIS.economy_faction_var }
+                add_to_array = { global.economy_faction_GDP = AHES_Total_income }
+                add_to_array = { global.economy_faction = THIS }
             }
-            add_to_array = { global.economy_faction_GDP_rank = THIS.economy_faction_var }
-            add_to_array = { global.economy_faction = THIS }
-            set_variable = { economy_faction_temp_GDP = global.economy_faction_GDP^economy_faction_var }
+            else = {
+                set_temp_variable = { _ef_found = 0 }
+                for_each_loop = {
+                    array = global.economy_faction_tokens
+                    index = _ef_i
+                    value = _ef_v
+                    break = _ef_found
+                    if = {
+                        limit = { check_variable = { _ef_v = economy_faction_var } }
+                        add_to_variable = { global.economy_faction_GDP^_ef_i = AHES_Total_income }
+                        set_temp_variable = { _ef_found = 1 }
+                    }
+                }
+            }
         }
+    }
+    set_temp_variable = { _ef_i = 0 }
+    for_each_scope_loop = { #计算各阵营GDP占比并发布全局命名变量
+        array = global.economy_faction
+        set_variable = { economy_faction_temp_GDP = global.economy_faction_GDP^_ef_i }
+        set_variable = { economy_faction_GDP_var = economy_faction_temp_GDP }
+        if = {
+            limit = { check_variable = { global.global_gdp_var > 0 } }
+            set_variable = { economy_faction_GDP_ratio_var = economy_faction_temp_GDP }
+            divide_variable = { economy_faction_GDP_ratio_var = global.global_gdp_var }
+        }
+        else = {
+            set_variable = { economy_faction_GDP_ratio_var = 0 }
+        }
+        add_to_array = { global.economy_faction_GDP_ratio = economy_faction_GDP_ratio_var }
+        meta_effect = {
+            text = {
+                set_variable = { global.[FACTION]_GDP = economy_faction_temp_GDP }
+                set_variable = { global.[FACTION]_GDP_ratio = economy_faction_GDP_ratio_var }
+            }
+            FACTION = "[?economy_faction_var.GetTokenKey]"
+        }
+        add_to_temp_variable = { _ef_i = 1 }
     }
     get_sorted_scored_countries = {
         scorer = economy_faction_rank_scorer
         array = global.economy_faction
     }
+    set_variable = { global.economy_faction_index = 0 }
     for_each_scope_loop = {
         array = global.economy_faction
         add_to_variable = { global.economy_faction_index = 1 }
-        set_variable = { global.economy_faction_GDP_rank_num^economy_faction_var = global.economy_faction_index }
+        set_variable = { economy_faction_GDP_rank_var = global.economy_faction_index }
+        meta_effect = {
+            text = {
+                set_variable = { global.[FACTION]_GDP_rank_num = global.economy_faction_index }
+            }
+            FACTION = "[?economy_faction_var.GetTokenKey]"
+        }
+    }
+    for_each_scope_loop = { #同步阵营GDP、占比与排名至全体成员国
+        array = global.econ_countries
+        if = {
+            limit = { has_variable = economy_faction_var }
+            set_temp_variable = { _ef_found = 0 }
+            for_each_scope_loop = {
+                array = global.economy_faction
+                break = _ef_found
+                if = {
+                    limit = { check_variable = { economy_faction_var = PREV.economy_faction_var } }
+                    set_temp_variable = { _ef_gdp = economy_faction_GDP_var }
+                    set_temp_variable = { _ef_rat = economy_faction_GDP_ratio_var }
+                    set_temp_variable = { _ef_rnk = economy_faction_GDP_rank_var }
+                    PREV = {
+                        set_variable = { economy_faction_GDP_var = _ef_gdp }
+                        set_variable = { economy_faction_GDP_ratio_var = _ef_rat }
+                        set_variable = { economy_faction_GDP_rank_var = _ef_rnk }
+                    }
+                    set_temp_variable = { _ef_found = 1 }
+                }
+            }
+        }
+        else = {
+            clear_variable = economy_faction_GDP_var
+            clear_variable = economy_faction_GDP_ratio_var
+            clear_variable = economy_faction_GDP_rank_var
+            clear_variable = economy_faction_temp_GDP
+        }
     }
     clear_variable = global.economy_faction_index
-    Wto_leader_modifier_effect = yes
+    ENG = {
+        Wto_leader_modifier_effect = yes
+    }
 }
 
 ###  计算负债率及debuff
@@ -650,106 +731,7 @@ econmic_debuff_calculation = {
 
 ###  月度结算
 save_and_load_settlement = {
-    AHES_Refresh_income_and_outcome = yes
-    if = {
-        limit = { check_variable = { ubs_save < 0 } }
-        subtract_from_variable = {
-            var = ubs_load
-            value = ubs_save
-        }
-        clamp_variable = {
-            var = ubs_save
-            min = 0
-        }
-    }
-    if = {
-        limit = { check_variable = { ubs_load < 0 } }
-        subtract_from_variable = {
-            var = ubs_save
-            value = ubs_load
-        }
-        clamp_variable = {
-            var = ubs_load
-            min = 0
-        }
-    }
-    clamp_variable = {
-        var = THIS.ubs_load
-        min = 0
-    }
-    clamp_variable = {
-        var = ubs_save
-        min = 0
-    }
-    round_variable = THIS.ubs_load
-    round_variable = ubs_save
-    every_country = {
-        limit = { NOT = { has_country_flag = shouru_zhichu_CD_30 } }
-        ##结算存款与债务
-        if = {
-            limit = {
-                #收入为正
-                check_variable = { AHES_Net_income > 0 }
-            }
-            add_to_variable = {
-                var = ubs_save
-                value = AHES_Net_income
-            }
-        }
-        else = {
-            #收入为0或负
-            subtract_from_variable = {
-                var = ubs_load
-                value = AHES_Net_income
-            }
-        }
-        ###自动还款###
-        if = {
-            limit = {
-                check_variable = { ubs_save > 0 }
-                check_variable = { ubs_load > 0 }
-                check_variable = { adorable_heart_automatic_repayment_var = 2 }
-            }
-            if = {
-                limit = {
-                    not = { check_variable = { ubs_load > ubs_save } }
-                }
-                subtract_from_variable = { ubs_save = ubs_load }
-                set_variable = { ubs_load = 0 }
-            }
-            else = {
-                subtract_from_variable = { ubs_load = ubs_save }
-                set_variable = { ubs_save = 0 }
-            }
-        }
-        #####利息结算####
-        multiply_variable = {
-            var = ubs_load
-            value = 1.005
-        }
-        ###图标变化
-        if = {
-            limit = {
-                not = { check_variable = { AHES_Net_income < 0 } }
-                not = { check_variable = { current_jinglirun_icon_frame = 2 } }
-            }
-            set_variable = { current_jinglirun_icon_frame = 2 }
-        }
-        if = {
-            limit = {
-                check_variable = { AHES_Net_income < 0 }
-                not = { check_variable = { current_jinglirun_icon_frame = 1 } }
-            }
-            set_variable = { current_jinglirun_icon_frame = 1 }
-        }
-        UBS_bank_icon_frames = yes
-        set_country_flag = {
-            flag = shouru_zhichu_CD_30
-            value = 1
-            days = 27
-        }
-        econmic_debuff_calculation = yes
-    }
+	AHM_economy_process_settlement = yes
 }
 
 #图标变化
@@ -831,28 +813,7 @@ UBS_bank_icon_frames = {
 
 ###  刷新收支
 AHES_Refresh_income_and_outcome = {
-    every_country = { AHES_Initialize_var = yes }  ###初始化变量
-    every_country = {
-        AHES_Refresh_income_indus = yes  ###工业及消费税
-        AHES_Refresh_income_factor = yes  ###收入修正
-        AHES_Refresh_income_dipol_factor = yes  ###外交收入修正
-        AHES_Refresh_outcome_army = yes  ###陆军支出
-        AHES_Refresh_outcome_navy = yes  ###海军支出
-        AHES_Refresh_outcome_administration = yes  ###行政支出
-        AHES_Refresh_outcome_factor = yes  ###支出修正
-        AHES_Refresh_outcome_dipol = yes  ###外交支出
-        AHES_Refresh_exoutcome = yes  ###额外支出
-    }
-    every_country = {
-        AHES_Refresh_exincome = yes  ###额外收入
-        econmic_debuff_calculation = yes  ###计算负债率及debuff
-        UBS_bank_icon_frames = yes  ###图标变化
-        round_variable = AHES_Total_income
-        round_variable = AHES_Total_outcome
-        set_variable = { AHES_Net_income = AHES_Total_income }
-        subtract_from_variable = { AHES_Net_income = AHES_Total_outcome }
-    }
-    generate_econ_rankings = yes
+	AHM_economy_request_refresh = yes
 }
 
 remove_all_education_fund_ideas = {

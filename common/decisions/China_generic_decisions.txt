@@ -343,6 +343,7 @@ Build_chinese_united_font = {
 	##组建统一战线
 	CHI_declare_Build_chinese_united_font = {
 		allowed = {
+			NOT = { original_tag = GXC }
 		}
 		visible = {
 			any_country = {
@@ -425,6 +426,7 @@ Build_chinese_united_font = {
 					is_subject = no
 					is_chinese_country = yes
 					not = { tag = SHH }
+					not = { original_tag = GXC }
 				}
 				country_event = {
 					id = china_generic.001
@@ -445,6 +447,7 @@ Build_chinese_united_font = {
 						is_subject = no
 						is_in_faction = no
 						not = { tag = SHH }
+						not = { original_tag = GXC }
 					}
 					ROOT = {
 						activate_targeted_decision = {
@@ -453,9 +456,12 @@ Build_chinese_united_font = {
 						}
 					}
 				}
-				news_event = {
-					id = china_generic_news.001
-					days = 1
+				every_country = {
+					limit = { is_ai = no }
+					news_event = {
+						id = china_generic_news.001
+						days = 1
+					}
 				}
 			}
 		}
@@ -463,6 +469,7 @@ Build_chinese_united_font = {
 	##解散统一战线
 	CHI_dismate_Build_chinese_united_font = {
 		allowed = {
+			NOT = { original_tag = GXC }
 		}
 		visible = {
 			has_country_flag = CHINA_united_font_leader
@@ -476,7 +483,12 @@ Build_chinese_united_font = {
 			has_war = no
 			has_country_flag = CHINA_united_font_leader
 			if = {
-				limit = { any_allied_country = { tag = CHI } }
+				limit = {
+					or = {
+						tag = CHI
+						any_allied_country = { tag = CHI }
+					}
+				}
 				if = {
 					limit = {
 						CHI = {
@@ -509,6 +521,8 @@ Build_chinese_united_font = {
 	##要求[JAP.Getname]投降
 	CHI_Demand_surrender_of_Japan = {
 		icon = generic_political_discourse
+		allowed = {
+		}
 		visible = {
 			is_subject = no
 			or = {
@@ -521,6 +535,15 @@ Build_chinese_united_font = {
 				is_major = yes
 			}
 			NOT = { has_global_flag = JAP_Fading_Sun }
+			NOT = {
+				AND = {
+					original_tag = GXC
+					OR = {
+						has_country_flag = GXC_branch_C_chosen
+						has_country_flag = GXC_yuikawa_coup_flag
+					}
+				}
+			}
 		}
 		available = {
 			is_subject = no
@@ -610,6 +633,7 @@ Build_chinese_united_font = {
 	China_join_unit_font_foucs = {
 		allowed = {
 			is_chinese_country = yes
+			NOT = { original_tag = GXC }
 		}
 		# target_root_trigger = {
 		# 	or = {
@@ -638,6 +662,174 @@ Build_chinese_united_font = {
 		complete_effect = {
 			set_country_flag = unit_font_participant
 			mark_focus_tree_layout_dirty = yes
+		}
+	}
+	##征召[FROM.Getname]爱国青年
+	CHI_conscript_patriotic_youth = {
+		icon = GFX_decision_generic_reorganize_irregulars
+		allowed = {
+			NOT = { original_tag = GXC }
+		}
+		visible = {
+			is_subject = no
+			has_country_flag = Participate_in_the_competition_for_China_reunification
+			has_war_with = JAP
+			JAP = {
+				is_subject = no
+				is_major = yes
+			}
+			NOT = { has_global_flag = JAP_Fading_Sun }
+		}
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				check_variable = { state_population_k > 3000 }
+			}
+		}
+		on_map_mode = map_only
+		target_array = owned_states
+		state_target = yes
+		available = {
+			FROM = { is_core_of = ROOT }
+		}
+		fire_only_once = yes
+		cost = 10
+		days_remove = 30
+		days_re_enable = 365
+		ai_will_do = {
+			factor = 1000
+		}
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_template = "志愿民兵团" } }
+				division_template = {
+					name = "志愿民兵团"
+					is_locked = yes
+					regiments = {
+						irregular_infantry = { x = 0 y = 0 }
+						irregular_infantry = { x = 0 y = 1 }
+						irregular_infantry = { x = 0 y = 2 }
+						irregular_infantry = { x = 1 y = 0 }
+						irregular_infantry = { x = 1 y = 1 }
+					}
+					support = {
+					}
+				}
+			}
+			set_variable = { num_of_irregular_infantry = 0 }
+			set_variable = { num_of_irregular_infantry_max = FROM.state_population_k }
+			divide_variable = { num_of_irregular_infantry_max = 3000 }
+			while_loop_effect = {
+				limit = { check_variable = { num_of_irregular_infantry < num_of_irregular_infantry_max } }
+				add_to_variable = { num_of_irregular_infantry = 1 }
+				FROM = {
+					create_unit = {
+						division = "name = \"志愿民兵团\" division_template = \"志愿民兵团\" start_experience_factor = 0 start_equipment_factor = 0.7"
+						#amount = 1
+						owner = ROOT
+					}
+				}
+			}
+		}
+	}
+	##进攻
+	CHI_generic_attck_FROM_after_war = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = {
+			NOT = { original_tag = GXC }
+		}
+		visible = {
+			has_country_flag = Participate_in_the_competition_for_China_reunification
+			has_global_flag = dismate_Build_chinese_united_font
+		}
+		target_trigger = {
+			ROOT = { is_subject = no }
+			FROM = {
+				has_country_flag = Participate_in_the_competition_for_China_reunification
+				is_chinese_country = yes
+				not = {
+					or = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+		}
+		available = {
+			FROM = {
+				not = {
+					or = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+			not = {
+				has_country_flag = CHI_war_plan_going_on
+			}
+			FROM_subject_neighbor_with_root = yes
+			not = { has_non_aggression_pact_with = FROM }
+		}
+		cost = 10
+		days_remove = 15
+		war_with_target_on_remove = yes
+		complete_effect = {
+			set_country_flag = { flag = CHI_war_plan_going_on value = 1 days = 17 }
+			FROM_country_is_defender_and_ROOT_is_accacker = yes
+		}
+		cancel_effect  = { clr_country_flag = CHI_war_plan_going_on }
+		remove_effect = {
+			clr_country_flag = CHI_war_plan_going_on
+			declare_war_on = {
+				target = FROM
+				type = annex_everything
+			}
+		}
+		ai_will_do = {
+			base = 1000
+			modifier = {
+				any_home_area_neighbor_country = {
+					has_war_with = ROOT
+				}
+				NOT = {
+					tag = GXC
+					FROM = { tag = ROC }
+				}
+				factor = 0
+			}
+			modifier = {
+				FROM = {
+					is_stronger_than_ROOT_and_not_vulnerable = yes
+					if = {
+						limit = { is_subject = yes }
+						overlord = { is_stronger_than_ROOT_and_not_vulnerable = yes }
+					}
+				}
+				not = {
+					tag = GXC
+					has_cosmetic_tag = NanNing_KMT_government
+					FROM = { tag = ROC }
+				}
+				factor = 0
+			}
+			modifier = {
+				FROM = { is_subject_of = JAP }
+				factor = 0
+			}
+			modifier = {
+				FROM = { tag = SHH }
+				factor = 0
+			}
+			modifier = {
+				tag = GXC
+				has_cosmetic_tag = NanNing_KMT_government
+				FROM = {
+					tag = ROC
+				}
+				add = 10000
+			}
 		}
 	}
 }
@@ -897,6 +1089,10 @@ CHI_reclaim_concession = {
 		cost = 15
 		ai_will_do = {
 			factor = 100
+			modifier = {
+				var:326.owner = { has_war = no }
+				factor = 0
+			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = CHI_seizure_concession_tt
@@ -951,6 +1147,10 @@ CHI_reclaim_concession = {
 		cost = 15
 		ai_will_do = {
 			factor = 100
+			modifier = {
+				var:729.owner = { has_war = no }
+				factor = 0
+			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = CHI_seizure_concession_tt
@@ -1005,6 +1205,10 @@ CHI_reclaim_concession = {
 		cost = 15
 		ai_will_do = {
 			factor = 100
+			modifier = {
+				var:1187.owner = { has_war = no }
+				factor = 0
+			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = CHI_seizure_concession_tt
@@ -1048,6 +1252,10 @@ CHI_reclaim_concession = {
 		}
 		available = {
 			is_subject = no
+			custom_trigger_tooltip = {
+				tooltip = CHI_Train_Taiwan_column_var_smaller_than_6
+				check_variable = { CHI_Train_Taiwan_column_var < 6 }
+			}
 		}
 		custom_cost_text = decision_cost_100_gun_and_10_xp
 		days_remove = 30
@@ -1096,6 +1304,10 @@ CHI_reclaim_concession = {
 		cost = 15
 		ai_will_do = {
 			factor = 100
+			modifier = {
+				var:524.owner = { has_war = no }
+				factor = 0
+			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = CHI_seizure_concession_tt
@@ -1203,6 +1415,10 @@ CHI_reclaim_concession = {
 		cost = 15
 		ai_will_do = {
 			factor = 100
+			modifier = {
+				var:744.owner = { has_war = no }
+				factor = 0
+			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = CHI_seizure_concession_tt
@@ -1649,6 +1865,44 @@ AHM_decision = {
 		}
 		fire_only_once = yes
 	}
+	remove_GDC_core = {
+		available = {
+			GDC = { exists = no }
+			has_global_flag = CHI_REUNIT
+		}
+		complete_effect = {
+			GDC = {
+				every_core_state = { remove_core_of = PREV }
+				every_state = {
+					limit = { is_claimed_by = PREV }
+					remove_claim_by = PREV
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 500
+		}
+		fire_only_once = yes
+	}
+	remove_RNG_core = {
+		available = {
+			RNG = { exists = no }
+			has_global_flag = CHI_REUNIT
+		}
+		complete_effect = {
+			RNG = {
+				every_core_state = { remove_core_of = PREV }
+				every_state = {
+					limit = { is_claimed_by = PREV }
+					remove_claim_by = PREV
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 500
+		}
+		fire_only_once = yes
+	}
 	remove_SHH_core = {
 		available = {
 			SHH = { exists = no }
@@ -1826,6 +2080,203 @@ AHM_decision = {
 		}
 		ai_will_do = {
 			factor = 500
+		}
+		fire_only_once = yes
+	}
+	# 中国再起战火超事件判定（替代原 generic.2004 3天 MTTH 轮询）
+	AHM_CHI_war_again_super_event = {
+		visible = {
+			has_global_flag = CHI_REUNIT
+			NOT = { has_global_flag = CHI_war_again }
+		}
+		available = {
+			OR = {
+				CHI = {
+					exists = yes
+					has_war = yes
+					is_subject = no
+					NOT = {
+						any_enemy_country = {
+							is_chinese_country = yes
+						}
+					}
+				}
+				ROC = {
+					exists = yes
+					has_war = yes
+					is_subject = no
+					NOT = {
+						any_enemy_country = {
+							is_chinese_country = yes
+						}
+					}
+				}
+				PRC = {
+					exists = yes
+					has_war = yes
+					is_subject = no
+					NOT = {
+						any_enemy_country = {
+							is_chinese_country = yes
+						}
+					}
+				}
+			}
+		}
+		cost = 0
+		complete_effect = {
+			set_global_flag = CHI_war_again
+			every_country = {
+				set_variable = { adorable_heart_super_event_var = 47 }
+				adorable_heart_fire_super_event = yes
+			}
+		}
+		ai_will_do = {
+			factor = 1000
+		}
+		fire_only_once = yes
+	}
+	# 三方AI两广速决作弊兜底：1936.11.1起若ROC、GXC、JAP均为AI且仍与GXC交战，赋予ROC对GXC专项作战修正、补给10k步枪+100火炮并刷出4个9步3炮精锐师
+	AHM_ROC_ai_crush_gxc_cheat = {
+		visible = {
+			ROC = {
+				exists = yes
+				is_ai = yes
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		available = {
+			date > 1936.10.31
+			ROC = {
+				exists = yes
+				is_ai = yes
+				has_war_with = GXC
+				NOT = { has_idea = ROC_ai_crush_gxc_cheat_idea }
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		cost = 0
+		complete_effect = {
+			ROC = {
+				add_ideas = ROC_ai_crush_gxc_cheat_idea
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 10000
+					producer = ROC
+				}
+				add_equipment_to_stockpile = {
+					type = artillery_equipment
+					amount = 100
+					producer = ROC
+				}
+				if = {
+					limit = {
+						NOT = { has_template = "中央教导精锐师" }
+					}
+					division_template = {
+						name = "中央教导精锐师"
+						division_names_group = ROC_INF_01
+						priority = 2
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+						}
+						support = {
+							artillery = { x = 0 y = 0 }
+						}
+					}
+				}
+				capital_scope = {
+					create_unit = {
+						division = "name = \"中央教导第1师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+					create_unit = {
+						division = "name = \"中央教导第2师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+					create_unit = {
+						division = "name = \"中央教导第3师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+					create_unit = {
+						division = "name = \"中央教导第4师\" division_template = \"中央教导精锐师\" start_experience_factor = 0.35 start_equipment_factor = 1.0"
+						owner = ROC
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1000
+		}
+		fire_only_once = yes
+	}
+	# 三方AI两广终极兜底：1937.3.1起若ROC、GXC、JAP均为AI且仍与GXC交战未胜，直接删除GXC全部现役部队（不返还装备与人力）
+	AHM_ROC_ai_delete_gxc_units = {
+		visible = {
+			ROC = {
+				exists = yes
+				is_ai = yes
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		available = {
+			date > 1937.2.28
+			ROC = {
+				exists = yes
+				is_ai = yes
+				has_war_with = GXC
+			}
+			GXC = {
+				exists = yes
+				is_ai = yes
+				NOT = { is_subject_of = ROC }
+			}
+			JAP = {
+				is_ai = yes
+			}
+		}
+		cost = 0
+		complete_effect = {
+			GXC = {
+				delete_unit = {
+					disband = no
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1000
 		}
 		fire_only_once = yes
 	}

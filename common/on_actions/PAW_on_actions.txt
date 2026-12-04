@@ -2,22 +2,18 @@ on_actions = {
 	on_startup = {
 		effect = {
 			822 = { set_state_flag = has_city_story }
-			822 = { set_state_flag = has_city_story2 }
+			289 = { set_state_flag = has_city_story2 }
 			823 = { set_state_flag = has_city_story }
 			749 = { set_state_flag = has_city_story }
 			831 = { set_state_flag = has_city_story }
 			289 = { set_state_flag = has_city_story }
 			824 = { set_state_flag = has_city_story }
 			824 = { set_state_flag = has_city_story2 }
-			every_country = {
-				limit = {
-					or = {
-						tag = PAW
-					}
-				}
-				set_variable = {
-					another_country_leader_group = 12
-				}
+			PAW = {
+				PAW_wfrs_refresh_all = yes
+				PAW_sjshz_refresh = yes
+			}
+			PAW = {
 				activate_mission = PAW_shijiezhiwai_gc_1
 				activate_mission = PAW_nzjc_rw_1
 				activate_mission = PAW_nzjc_rw_2
@@ -25,13 +21,10 @@ on_actions = {
 				activate_mission = PAW_nzjc_rw_4
 				#country_event = paw.10001
 				country_event = paw.168
-			}
-			every_country = {
-				limit = {
-					tag = PAW
-					is_ai = yes
+				if = {
+					limit = { is_ai = yes }
+					country_event = paw.0
 				}
-				country_event = paw.0
 			}
 		}
 	}
@@ -76,11 +69,30 @@ on_actions = {
 					PAW_wflszx_up_yes = yes
 				}
 			}
-			if = {	#遐蝶线效果，其他国家被击败，小于10个国家
+			if = {	#昔涟线《如我所书》：击溃敌国获得追忆（大国+6 / 小国+3）
 				limit = {
 					FROM = {
-						not = { tag = PAW }
+						tag = PAW
+						has_country_flag = xilianjiushi_yes
+						has_completed_focus = PAW_59
 					}
+				}
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						set_temp_variable = { paw_xl_rec_delta = 6 }
+						PAW_xl_add_recollection = yes
+					}
+				}
+				else = {
+					PAW = {
+						set_temp_variable = { paw_xl_rec_delta = 3 }
+						PAW_xl_add_recollection = yes
+					}
+				}
+			}
+			if = {	#遐蝶线效果，任意国家被击败，小于10个国家（同步累积冥花）
+				limit = {
 					PAW = { 
 						has_completed_focus = PAW_160 
 						check_variable = {
@@ -88,15 +100,22 @@ on_actions = {
       					}
 					}
 				}
-				PAW = {
-					PAW_yjzb_up_yes = yes
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						PAW_yjzb_up_yes = yes
+						PAW_xd_add_soul_major = yes
+					}
+				}
+				else = {
+					PAW = {
+						PAW_yjzb_up_yes = yes
+						PAW_xd_add_soul_small = yes
+					}
 				}
 			}
-			if = {	#遐蝶线效果，其他国家被击败，大于10个国家
+			else_if = {	#遐蝶线效果，任意国家被击败，大于等于10个国家（同步累积冥花）
 				limit = {
-					FROM = {
-						not = { tag = PAW }
-					}
 					PAW = { 
 						has_completed_focus = PAW_160 
 						check_variable = {
@@ -104,8 +123,62 @@ on_actions = {
       					}
 					}
 				}
-				PAW = {
-					PAW_yjzb_upup_yes = yes
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						PAW_yjzb_upup_yes = yes
+						PAW_xd_add_soul_major = yes
+					}
+				}
+				else = {
+					PAW = {
+						PAW_yjzb_upup_yes = yes
+						PAW_xd_add_soul_small = yes
+					}
+				}
+			}
+			if = {	#蓝线白厄：击败法西斯国家累积黎明之火
+				limit = {
+					ROOT = { has_government = fascism }
+					FROM = {
+						OR = {
+							tag = PAW
+							is_in_faction_with = PAW
+						}
+					}
+					PAW = {
+						has_country_flag = dapolunhui_yes
+						has_completed_focus = PAW_78
+					}
+				}
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = { PAW_be_add_dawn_35 = yes }
+				}
+				else = {
+					PAW = { PAW_be_add_dawn_20 = yes }
+				}
+			}
+			if = {	#黑线白厄：击败敌国推进铁墓演算进度
+				limit = {
+					FROM = { tag = PAW }
+					PAW = {
+						has_country_flag = baiemieshi_yes
+						has_completed_focus = PAW_78
+					}
+				}
+				if = {
+					limit = { ROOT = { is_major = yes } }
+					PAW = {
+						add_to_variable = { paw_tiemu_progress = 3 }
+						PAW_tiemu_check_milestones = yes
+					}
+				}
+				else = {
+					PAW = {
+						add_to_variable = { paw_tiemu_progress = 1 }
+						PAW_tiemu_check_milestones = yes
+					}
 				}
 			}
 			if = { #脚本和平，镇压叛乱
@@ -119,6 +192,12 @@ on_actions = {
                        not = { has_country_flag = paw_nzpd_flag }
                     }
                 }
+				BRM = {
+					set_capital = {
+						state = 756
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = BRM
@@ -141,6 +220,12 @@ on_actions = {
                        not = { has_country_flag = paw_nzpd_flag }
                     }
                 }
+				LAO = {
+					set_capital = {
+						state = 882
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = LAO
@@ -163,6 +248,12 @@ on_actions = {
                        not = { has_country_flag = paw_cam_war_two_flag }
                     }
                 }
+				CAM = {
+					set_capital = {
+						state = 825
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = CAM
@@ -189,6 +280,12 @@ on_actions = {
 					   not = { has_country_flag = paw_nzpd_flag }
                     }
                 }
+				CAM = {
+					set_capital = {
+						state = 825
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = CAM
@@ -214,6 +311,12 @@ on_actions = {
                        has_country_flag = paw_nzpd_flag
                     }
                 }
+				CAM = {
+					set_capital = {
+						state = 825
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = CAM
@@ -239,6 +342,12 @@ on_actions = {
                        has_country_flag = paw_nzpd_flag
                     }
                 }
+				BRM = {
+					set_capital = {
+						state = 756
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = BRM
@@ -261,6 +370,12 @@ on_actions = {
                        has_country_flag = paw_nzpd_flag
                     }
                 }
+				LAO = {
+					set_capital = {
+						state = 882
+						remember_old_capital = no
+					}
+				}
                 PAW = {
                     white_peace = {
                         tag = LAO
@@ -410,6 +525,16 @@ on_actions = {
 					}
 				}
             }
+			if = {
+				limit = {
+					PAW = { exists = yes }
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					PAW_red_check_forms_unlock = yes
+				}
+			}
 		}
 	}
 	on_annex = {
@@ -429,7 +554,290 @@ on_actions = {
 					value = -1
 				}
 			}
+			if = {
+				limit = {
+					PAW = { exists = yes }
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					PAW_red_check_forms_unlock = yes
+				}
+			}
 		}
 		
+	}
+	#当前局势 · 翁法罗斯地块与世界局势月度同步
+	on_monthly_PAW = {
+		effect = {
+			PAW_wfrs_refresh_all = yes
+			PAW_sjshz_refresh = yes
+			PAW_red_trailblaze_refresh = yes
+			PAW_red_check_forms_unlock = yes
+			# 遐蝶线：战时每两月结算 +5 冥花
+			if = {
+				limit = {
+					has_completed_focus = PAW_160
+					has_war = yes
+				}
+				if = {
+					limit = { has_country_flag = paw_xd_soul_tick }
+					clr_country_flag = paw_xd_soul_tick
+					add_to_variable = { paw_xd_soul = 5 }
+					clamp_variable = { var = paw_xd_soul min = 0 max = 100 }
+				}
+				else = {
+					set_country_flag = paw_xd_soul_tick
+				}
+			}
+			# 蓝线白厄：战时每三月结算 +8 黎明之火
+			if = {
+				limit = {
+					has_country_flag = dapolunhui_yes
+					has_completed_focus = PAW_78
+					has_war = yes
+				}
+				add_to_variable = { paw_be_dawn_tick = 1 }
+				if = {
+					limit = { check_variable = { paw_be_dawn_tick > 2 } }
+					set_variable = { paw_be_dawn_tick = 0 }
+					add_to_variable = { paw_be_dawn = 8 }
+					clamp_variable = { var = paw_be_dawn min = 0 max = 100 }
+				}
+			}
+			# 昔涟线《如我所书》：战时每月自然充能 +1 追忆
+			if = {
+				limit = {
+					has_country_flag = xilianjiushi_yes
+					has_completed_focus = PAW_59
+					has_war = yes
+				}
+				set_temp_variable = { paw_xl_rec_delta = 1 }
+				PAW_xl_add_recollection = yes
+			}
+		}
+	}
+	# 昔涟线《如我所书》每周冷却与虚拟算力工程推进 + 逐火之旅帮助决议每周自动化结算
+	on_weekly_PAW = {
+		effect = {
+			PAW_xl_weekly_tick = yes
+			PAW_rn_auto_help_weekly_tick = yes
+		}
+	}
+	#战时/占领控制权变动时实时刷新翁法罗斯地块颜色与统计
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						ROOT = { tag = PAW }
+						FROM = { tag = PAW }
+						FROM.FROM = { is_core_of = PAW }
+					}
+				}
+				PAW = {
+					PAW_wfrs_refresh_all = yes
+				}
+			}
+			if = {
+				limit = {
+					PAW = {
+						exists = yes
+						OR = {
+							has_country_flag = PAW_sjshz_window_visible
+							AND = {
+								has_country_flag = paw_game_over
+								OR = {
+									ROOT = { tag = PAW }
+									FROM = { tag = PAW }
+								}
+							}
+						}
+					}
+				}
+				PAW = { PAW_sjshz_refresh = yes }
+			}
+			# 昔涟线《如我所书》事件驱动前线状态同步（窗口打开时完整重验，窗口关闭时仅对变动州 O(1) 判定）
+			if = {
+				limit = {
+					PAW = {
+						exists = yes
+						has_country_flag = xilianjiushi_yes
+						has_completed_focus = PAW_59
+						has_war = yes
+					}
+					OR = {
+						ROOT = { OR = { tag = PAW has_war_with = PAW } }
+						FROM = { OR = { tag = PAW has_war_with = PAW } }
+					}
+				}
+				if = {
+					limit = { PAW = { has_country_flag = PAW_xl_book_window_visible } }
+					PAW = { PAW_xl_refresh_book_stats = yes }
+				}
+				else_if = {
+					limit = {
+						PAW = { check_variable = { paw_xl_has_front_enemy < 1 } }
+						FROM.FROM = {
+							OR = {
+								AND = {
+									controller = { has_war_with = PAW }
+									any_neighbor_state = { is_controlled_by = PAW }
+								}
+								AND = {
+									is_controlled_by = PAW
+									any_neighbor_state = { controller = { has_war_with = PAW } }
+								}
+							}
+						}
+					}
+					PAW = {
+						set_variable = { paw_xl_has_front_enemy = 1 }
+						PAW_xl_refresh_cast_btn_frame = yes
+					}
+				}
+			}
+		}
+	}
+	#宣战/和谈/参战/阵营与附庸变动时自动同步世界局势统计
+	on_declare_war = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						ROOT = { tag = PAW }
+						FROM = { tag = PAW }
+					}
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					if = {
+						limit = {
+							has_country_flag = xilianjiushi_yes
+							has_completed_focus = PAW_59
+						}
+						PAW_xl_refresh_book_stats = yes
+					}
+				}
+			}
+		}
+	}
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						ROOT = { tag = PAW }
+						FROM = { tag = PAW }
+					}
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					if = {
+						limit = {
+							has_country_flag = xilianjiushi_yes
+							has_completed_focus = PAW_59
+						}
+						PAW_xl_refresh_book_stats = yes
+					}
+				}
+			}
+		}
+	}
+	on_offer_join_faction = {
+		effect = {
+			if = {
+				limit = {
+					PAW = { exists = yes }
+					OR = {
+						ROOT = { OR = { tag = PAW is_in_faction_with = PAW } }
+						FROM = { OR = { tag = PAW is_in_faction_with = PAW } }
+					}
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					PAW_red_check_forms_unlock = yes
+				}
+			}
+		}
+	}
+	on_leave_faction = {
+		effect = {
+			if = {
+				limit = {
+					PAW = { exists = yes }
+					OR = {
+						ROOT = { tag = PAW }
+						FROM = { tag = PAW }
+						PAW = { has_country_flag = PAW_sjshz_window_visible }
+					}
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+				}
+			}
+		}
+	}
+	on_puppet = {
+		effect = {
+			if = {
+				limit = {
+					PAW = { exists = yes }
+					OR = {
+						FROM = { OR = { tag = PAW is_in_faction_with = PAW } }
+						PAW = { has_country_flag = PAW_sjshz_window_visible }
+					}
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					PAW_red_check_forms_unlock = yes
+				}
+			}
+		}
+	}
+	on_release_as_puppet = {
+		effect = {
+			if = {
+				limit = {
+					PAW = { exists = yes }
+					OR = {
+						FROM = { OR = { tag = PAW is_in_faction_with = PAW } }
+						PAW = { has_country_flag = PAW_sjshz_window_visible }
+					}
+				}
+				PAW = {
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					PAW_red_check_forms_unlock = yes
+				}
+			}
+		}
+	}
+	on_peaceconference_ended = {
+		effect = {
+			if = {
+				limit = {
+					PAW = { exists = yes }
+				}
+				PAW = {
+					PAW_wfrs_refresh_all = yes
+					PAW_sjshz_refresh = yes
+					PAW_red_trailblaze_refresh = yes
+					PAW_red_check_forms_unlock = yes
+					if = {
+						limit = {
+							has_country_flag = xilianjiushi_yes
+							has_completed_focus = PAW_59
+						}
+						PAW_xl_refresh_book_stats = yes
+					}
+				}
+			}
+		}
 	}
 }

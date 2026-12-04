@@ -1533,7 +1533,7 @@ add_namespace = SOV_catch
 		is_triggered_only = yes
 		picture = GFX_report_event_SOV_lee_back
 		option = {
-			name = SOV_pol.41.1
+			name = SOV_pol.42.1
 			SOV_Touya = {
 				add_corps_commander_role = {
 					traits = { order_mahoushojo career_officer }
@@ -1992,32 +1992,66 @@ add_namespace = SOV_catch
 		}
 	}
 
+	# 五一劳动节年度调度时钟（每年5月1日，由 AHM 持有，无 trigger 永不断链）
+	country_event = {
+		id = SOV_flavor.1000
+		hidden = yes
+		is_triggered_only = yes
+		immediate = {
+			country_event = { id = SOV_flavor.1000 days = 365 }
+			if = {
+				limit = {
+					SOV = {
+						exists = yes
+						has_government = communism
+						is_faction_leader = yes
+					}
+				}
+				every_country = {
+					limit = {
+						has_government = communism
+						OR = {
+							tag = SOV
+							is_in_faction_with = SOV
+						}
+					}
+					country_event = { id = SOV_flavor.10 }
+				}
+			}
+		}
+	}
+
 	country_event = {
 		id = SOV_flavor.10
 		picture = GFX_report_event_SOV_international_workers_day
 		title = SOV_flavor.10.t
 		desc = SOV_flavor.10.d
 		is_triggered_only = yes
+		trigger = {
+			NOT = { has_country_flag = SOV_flavor_10_cooldown }
+			has_government = communism
+			SOV = {
+				exists = yes
+				has_government = communism
+				is_faction_leader = yes
+			}
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+			}
+		}
 		immediate = {
 			hidden_effect = {
-				country_event = { id = SOV_flavor.10 days = 365 }
-				if = {
-					limit = {
-						NOT = { has_country_flag = international_workers_day }
-					}
-					set_country_flag = international_workers_day
-				}
+				set_country_flag = { flag = SOV_flavor_10_cooldown days = 2 value = 1 }
+				# 兼容旧存档：旧队列中的 SOV_flavor.10 触发后切入 AHM 年度时钟，并终止旧自循环
 				if = {
 					limit = {
 						tag = SOV
+						NOT = { has_global_flag = SOV_may_day_clock_started }
 					}
-					every_other_country = {
-						limit = {
-							NOT = { has_country_flag = international_workers_day }
-							is_in_faction_with = SOV
-							has_government = communism
-						}
-						country_event = { id = SOV_flavor.10 days = 365 }
+					set_global_flag = SOV_may_day_clock_started
+					AHM = {
+						country_event = { id = SOV_flavor.1000 days = 365 }
 					}
 				}
 			}
@@ -2028,6 +2062,60 @@ add_namespace = SOV_catch
 		}
 	}
 
+	# 列宁纪念赛年度调度时钟（每年12月25日，由 AHM 持有，无 trigger 永不断链）
+	country_event = {
+		id = SOV_flavor.1001
+		hidden = yes
+		is_triggered_only = yes
+		immediate = {
+			country_event = { id = SOV_flavor.1001 days = 365 }
+			if = {
+				limit = {
+					SOV = {
+						exists = yes
+						has_government = communism
+						is_faction_leader = yes
+					}
+					407 = {
+						controller = {
+							has_government = communism
+							NOT = { has_war_with = SOV }
+							OR = {
+								tag = SOV
+								is_in_faction_with = SOV
+								AND = {
+									tag = TAM
+									OR = {
+										is_in_faction = no
+										is_in_faction_with = SOV
+									}
+								}
+							}
+						}
+					}
+				}
+				every_country = {
+					limit = {
+						has_government = communism
+						NOT = { has_war_with = SOV }
+						OR = {
+							tag = SOV
+							is_in_faction_with = SOV
+							AND = {
+								tag = TAM
+								OR = {
+									is_in_faction = no
+									is_in_faction_with = SOV
+								}
+							}
+						}
+					}
+					country_event = { id = SOV_flavor.11 }
+				}
+			}
+		}
+	}
+
 	country_event = {
 		id = SOV_flavor.11
 		picture = GFX_report_event_SOV_horse_race_day
@@ -2035,28 +2123,41 @@ add_namespace = SOV_catch
 		desc = SOV_flavor.11.d
 		is_triggered_only = yes
 		trigger = {
-			SOV = { is_faction_leader = yes }
+			NOT = { has_country_flag = SOV_flavor_11_cooldown }
 			has_government = communism
+			NOT = { has_war_with = SOV }
+			SOV = {
+				exists = yes
+				has_government = communism
+				is_faction_leader = yes
+			}
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+				AND = {
+					tag = TAM
+					OR = {
+						is_in_faction = no
+						is_in_faction_with = SOV
+					}
+				}
+			}
 		}
 		immediate = {
 			hidden_effect = {
+				set_country_flag = { flag = SOV_flavor_11_cooldown days = 2 value = 1 }
+				# 兼容旧存档：旧队列中的 SOV_flavor.11（原12月27日）触发后切入 AHM 年度时钟（days = 363 校准回12月25日）
 				if = {
 					limit = {
-						NOT = { has_country_flag = horse_race_day }
-					}
-					set_country_flag = horse_race_day
-				}
-				country_event = { id = SOV_flavor.11 days = 365 }
-				if = {
-					limit = {
-						tag = TAM
-					}
-					every_other_country = {
-						limit = {
-							NOT = { has_country_flag = horse_race_day }
-							is_in_faction_with = ROOT
+						OR = {
+							tag = TAM
+							tag = SOV
 						}
-						country_event = { id = SOV_flavor.11 days = 365 }
+						NOT = { has_global_flag = SOV_lenin_race_clock_started }
+					}
+					set_global_flag = SOV_lenin_race_clock_started
+					AHM = {
+						country_event = { id = SOV_flavor.1001 days = 363 }
 					}
 				}
 			}
@@ -3116,7 +3217,7 @@ add_namespace = SOV_catch
 			}
 		}
 		option = {
-			name = SOV_dip.4.a
+			name = SOV_dip.4.b
 			ai_chance = {
 				base = 70
 				modifier = {
@@ -3964,13 +4065,13 @@ add_namespace = SOV_catch
 		desc = SOV_dip.27.d
 		is_triggered_only = yes
 		option = {
-			name = SOV_dip.26.1
+			name = SOV_dip.27.1
 			add_state_claim = 78
 			transfer_state = 78
 			ROOT = { add_to_faction = FROM }
 		}
 		option = {
-			name = SOV_dip.26.2
+			name = SOV_dip.27.2
 			ai_chance = {
 				base = 0
 			}
@@ -5027,6 +5128,7 @@ add_namespace = SOV_catch
 				SOV = {
 					country_event = { id = SOV_dip.62 days = 1 } 
 				}
+				set_country_flag = TAM_flag_agree_integrate
 			}
 		}
 		option = {
@@ -5049,15 +5151,11 @@ add_namespace = SOV_catch
 		is_triggered_only = yes
 		option = {
 			name = SOV_dip.59.a
-			hidden_effect = {
-				if = {
-					limit = {
-						FROM = { is_subject = yes }
-					}
-					end_puppet = FROM
-				}
+			add_political_power = 50
+			if = {
+				limit = { FROM = { not = { is_subject_of = ROOT } } }
+				puppet = FROM
 			}
-			puppet = FROM
 			activate_targeted_decision = { target = FROM decision = SOV_integration_FROM_SOV_member_state }
 			ai_chance = {
 				base = 1
@@ -5111,7 +5209,7 @@ add_namespace = SOV_catch
 				modifier = {
 					set_temp_variable = { temp_gdp_rate = ROOT.num_ships }
 					divide_temp_variable = { temp_gdp_rate = FROM.num_ships }
-					multiply_variable = { temp_gdp_rate = 2 }
+					multiply_temp_variable = { temp_gdp_rate = 2 }
 					factor = temp_gdp_rate
 				}
 			}
@@ -5274,7 +5372,7 @@ add_namespace = SOV_catch
 		title = SOV_news.3.t
 		desc = SOV_news.3.d
 		picture = GFX_news_event_news_event_SOV_Razorpen
-		major = yes
+		major = no
 		is_triggered_only = yes
 		option = {
 			name = SOV_news.3.a
@@ -5437,7 +5535,7 @@ add_namespace = SOV_catch
 			}
 		}
 		option = {
-			name = SOV_news.4.f
+			name = SOV_news.4.g
 			trigger = {
 				OR = {
 					tag = ENG
@@ -5446,7 +5544,7 @@ add_namespace = SOV_catch
 			}
 		}
 		option = {
-			name = SOV_news.4.g
+			name = SOV_news.4.h
 			trigger = {
 				OR = {
 					has_government = neutrality
@@ -5562,7 +5660,7 @@ add_namespace = SOV_catch
 			wants_world_news = yes
 		}
 		is_triggered_only = yes
-		major = yes
+		major = no
 		option = {
 			name = SOV_news.9.a
 			set_variable = { adorable_heart_super_event_var = 10 }
@@ -5580,7 +5678,7 @@ add_namespace = SOV_catch
 			wants_world_news = yes
 		}
 		is_triggered_only = yes
-		major = yes
+		major = no
 		option = {
 			name = SOV_news.10.a
 			set_variable = { adorable_heart_super_event_var = 11 }
@@ -5660,12 +5758,12 @@ add_namespace = SOV_catch
 		id = SOV_news.11
 		title = SOV_news.10.t
 		picture = GFX_news_event_001
-		desc = SOV_news.10.desc.1
+		desc = SOV_news.10.desc.2
 		trigger = {
 			wants_world_news = yes
 		}
 		is_triggered_only = yes
-		major = yes
+		major = no
 		option = {
 			name = SOV_news.11.a
 			set_variable = { adorable_heart_super_event_var = 11 }
@@ -5750,7 +5848,7 @@ add_namespace = SOV_catch
 			wants_world_news = yes
 		}
 		is_triggered_only = yes
-		major = yes
+		major = no
 		option = {
 			name = SOV_news.12.a
 			set_variable = { adorable_heart_super_event_var = 17 }
@@ -5810,6 +5908,7 @@ add_namespace = SOV_catch
 				}
 			}
 		}
+		mean_time_to_happen = { days = 3 }
 		immediate = {
 			set_global_flag = surrender_of_SOV
 		}
@@ -5909,7 +6008,10 @@ add_namespace = SOV_catch
 					}
 				}
 				set_global_flag = Collapse_of_the_Soviet_Union
-				country_event = { id = SOV_news.3  }
+				every_country = {
+					limit = { OR = { is_ai = no AND = { NOT = { tag = SOV } has_government = communism } } }
+					news_event = { id = SOV_news.3  }
+				}
 				every_other_country = {
 					limit = {
 						is_in_faction_with = ROOT
@@ -5964,6 +6066,9 @@ add_namespace = SOV_catch
 		}
 		option = {
 			name = SOV_end.1.c
+			trigger = {
+				country_exists = TAM
+			}
 			hidden_effect = {
 				SOV_disintegration_of_the_Soviet_Union = yes
 			}
@@ -6167,7 +6272,7 @@ add_namespace = SOV_catch
 		desc = SOV_cmea.3.d
 		is_triggered_only = yes
 		option = {
-			name = SOV_cmea.2.1
+			name = SOV_cmea.3.1
 			add_political_power = -5
 		}
 	}
@@ -6178,7 +6283,7 @@ add_namespace = SOV_catch
 		desc = SOV_cmea.4.d
 		is_triggered_only = yes
 		option = {
-			name = SOV_cmea.2.1
+			name = SOV_cmea.4.1
 			add_political_power = 5
 			hidden_effect = {
 				add_to_variable = {
@@ -6626,7 +6731,6 @@ add_namespace = SOV_catch
 							create_equipment_variant = {
 								name = "Submarine Class 4"				
 								type = ship_hull_submarine_4
-								name_group = SOV_SS_HISTORICAL
 								parent_version = 0
 								modules = {
 									fixed_ship_torpedo_slot = ship_torpedo_sub_1
@@ -6648,7 +6752,6 @@ add_namespace = SOV_catch
 							create_equipment_variant = {
 								name = "Submarine Class 3"				
 								type = ship_hull_submarine_3
-								name_group = SOV_SS_HISTORICAL
 								parent_version = 0
 								modules = {
 									fixed_ship_torpedo_slot = ship_torpedo_sub_1
@@ -6669,7 +6772,6 @@ add_namespace = SOV_catch
 							create_equipment_variant = {
 								name = "Submarine Class 2"				
 								type = ship_hull_submarine_2
-								name_group = SOV_SS_HISTORICAL
 								parent_version = 0
 								modules = {
 									fixed_ship_torpedo_slot = ship_torpedo_sub_1
@@ -6690,7 +6792,6 @@ add_namespace = SOV_catch
 							create_equipment_variant = {
 								name = "Submarine Class 1"				
 								type = ship_hull_submarine_1
-								name_group = SOV_SS_HISTORICAL
 								parent_version = 0
 								modules = {
 									fixed_ship_torpedo_slot = ship_torpedo_sub_1
@@ -6706,7 +6807,6 @@ add_namespace = SOV_catch
 						create_equipment_variant = {
 							name = "Submarine Class 0"				
 							type = ship_hull_submarine_1
-							name_group = SOV_SS_HISTORICAL
 							parent_version = 0
 							modules = {
 								fixed_ship_torpedo_slot = ship_torpedo_sub_1
@@ -6830,7 +6930,7 @@ add_namespace = SOV_catch
 		is_triggered_only = yes
 
 		option = { #Ok
-			name = lar_portugal_purchase_ships.4.a
+			name = SOV_cmea.13.a
 
 			custom_effect_tooltip = lar_portugal_purchase_ships.5.a_tt
 
@@ -7074,7 +7174,7 @@ add_namespace = SOV_catch
 		is_triggered_only = yes
 
 		option = { #Ok
-			name = lar_portugal_purchase_ships.4.a
+			name = SOV_cmea.14.a
 
 			custom_effect_tooltip = lar_portugal_purchase_ships.6.a_tt
 			
@@ -7208,7 +7308,7 @@ add_namespace = SOV_catch
 							rear_1_custom_slot = ship_light_medium_battery_2
 						}
 					}
-					create_ship = { type = ship_hull_cruiser_1 equipment_variant = "Light Cruiser Class 0" creator = FROM.FROM }
+					create_ship = { type = ship_hull_cruiser_1 equipment_variant = "Light Cruiser Class 0" creator = ROOT }
 				}
 			}
 			else = { #NO MTG
@@ -7300,7 +7400,7 @@ add_namespace = SOV_catch
 							ship_anti_air_upgrade = 1
 						}
 					}
-					create_ship = { type = light_cruiser_1 equipment_variant = "Light Cruiser Class" creator = FROM.FROM }
+					create_ship = { type = light_cruiser_1 equipment_variant = "Light Cruiser Class" creator = ROOT }
 				}
 			}
 		}
