@@ -153,6 +153,44 @@ YSS_upgrade_state_dev = {
 	}
 }
 
+YSS_upgrade_east_african_gold_mines_idea = {
+	if = {
+		limit = {
+			has_idea = YSS_east_african_gold_mines_3
+		}
+		swap_ideas = {
+			remove_idea = YSS_east_african_gold_mines_3
+			add_idea = YSS_east_african_gold_mines_4
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = YSS_east_african_gold_mines_2
+		}
+		swap_ideas = {
+			remove_idea = YSS_east_african_gold_mines_2
+			add_idea = YSS_east_african_gold_mines_3
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = YSS_east_african_gold_mines_1
+		}
+		swap_ideas = {
+			remove_idea = YSS_east_african_gold_mines_1
+			add_idea = YSS_east_african_gold_mines_2
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				has_idea = YSS_east_african_gold_mines_4
+			}
+		}
+		add_ideas = YSS_east_african_gold_mines_1
+	}
+}
+
 YSS_return_the_right_country = {
 	if = {
 		limit = {
@@ -304,11 +342,65 @@ YSS_return_the_right_country = {
 #
 #吞并，援助越多越成功。触发第一次改名，改成索维耶特社会主义联盟
 YSS_return_button_effect_0 = {
-	#获得争对某个国家的buff
-
+	# 针对 LIB（幻想乡流亡政府/新人间之里）的专属政治联络拦截
 	if = {
 		limit = {
 			var:YSS_chosen_array^0 = {
+				tag = LIB
+				NOT = { has_country_flag = YSS_revoluntion_victory }
+			}
+			OR = {
+				has_political_power > 49
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 24
+				}
+			}
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -25
+		}
+		else = {
+			add_political_power = -50
+		}
+		if = {
+			limit = { NOT = { LIB = { has_country_flag = YSS_lib_special_engaged } } }
+			LIB = { set_country_flag = YSS_lib_special_engaged }
+			country_event = { id = YSS_diplo.80 }
+		}
+		else = {
+			add_to_variable = { YSS.YSS_LIB_willing_join = 15 }
+			if = {
+				limit = { has_completed_focus = YSS_pan_african_charter }
+				add_to_variable = { YSS.YSS_LIB_willing_join = 15 }
+			}
+			LIB = {
+				add_timed_idea = {
+					idea = the_influence_of_YSS
+					days = 365
+				}
+				if = {
+					limit = {
+						OR = {
+							communism > 0.35
+							has_government = communism
+						}
+					}
+					set_country_flag = YSS_revoluntion_victory
+				}
+			}
+			if = {
+				limit = { LIB = { has_country_flag = YSS_revoluntion_victory } }
+				YSS_return_the_right_country = yes
+			}
+		}
+	}
+	#获得争对某个国家的buff
+	else_if = {
+		limit = {
+			var:YSS_chosen_array^0 = {
+				NOT = { tag = LIB }
 				NOT = { has_country_flag = YSS_launch_the_civil_war }
 				has_idea = the_influence_of_YSS
 			}
@@ -330,9 +422,21 @@ YSS_return_button_effect_0 = {
 				NOT = { has_country_flag = YSS_launch_the_civil_war }
 				NOT = { has_idea = the_influence_of_YSS }
 			}
-			has_political_power > 49
+			OR = {
+				has_political_power > 49
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 24
+				}
+			}
 		}
-		add_political_power = -50
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -25
+		}
+		else = {
+			add_political_power = -50
+		}
 
 		var:YSS_chosen_array^0 = {
 			set_country_flag = {
@@ -378,6 +482,15 @@ YSS_return_button_effect_2 = {
 				add_to_variable = { YSS.YSS_[country_tag]_willing_join = 2 }
 			}
 			country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 2 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
 		}
 
 			if = {
@@ -429,7 +542,13 @@ YSS_return_button_effect_3 = {#志愿军
 				NOT = { has_country_flag = YSS_have_volunteer_to_this_country }
 				NOT = { has_country_flag = YSS_we_prepare_to_send_volunteer }
 			}
-			has_political_power > 49
+			OR = {
+				has_political_power > 49
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 24
+				}
+			}
 		}
 
 		meta_effect = {
@@ -438,16 +557,27 @@ YSS_return_button_effect_3 = {#志愿军
 			}
 			country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
 		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 5 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
+			add_political_power = -25
+		}
+		else = {
+			add_political_power = -50
+		}
 
 		if = {
-			add_political_power = -50
 			limit = { var:YSS_chosen_array^0 = { has_country_flag = YSS_launch_the_civil_war } }
 
 			var:YSS_chosen_array^0 = { set_country_flag = YSS_have_volunteer_to_this_country }
 			add_to_variable = { YSS_volunteer_to_other_country_send_volunteer_size = 1 }
 		}
 		else = {
-			add_political_power = -50
 			var:YSS_chosen_array^0 = { set_country_flag = YSS_we_prepare_to_send_volunteer }
 		}
 	}
@@ -478,6 +608,15 @@ YSS_return_button_effect_4 = {#给工厂
 				add_to_variable = { YSS.YSS_[country_tag]_willing_join = 5 }
 			}
 			country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 5 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
 		}
 
 		if = {
@@ -561,10 +700,22 @@ YSS_return_button_effect_5 = {
 				NOT = { has_country_flag = YSS_revoluntion_victory }
 				NOT = { has_country_flag = YSS_has_find_friend }
 			}
-			has_political_power > 99
+			OR = {
+				has_political_power > 99
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 49
+				}
+			}
 		}
 
-		add_political_power = -100
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -50
+		}
+		else = {
+			add_political_power = -100
+		}
 		var:YSS_chosen_array^0 = {
 			set_country_flag = YSS_has_find_friend
 
@@ -575,8 +726,22 @@ YSS_return_button_effect_5 = {
 
 YSS_return_button_effect_6 = {#科研交流
 	if = {
-		limit = { has_political_power > 99 }
-		add_political_power = -100
+		limit = {
+			OR = {
+				has_political_power > 99
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 49
+				}
+			}
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -50
+		}
+		else = {
+			add_political_power = -100
+		}
 
 		if = {
 			limit = { var:YSS_chosen_array^0 = { amount_research_slots < 3 } }#如果才0，1，2
@@ -599,14 +764,33 @@ YSS_return_button_effect_6 = {#科研交流
 
 YSS_return_button_effect_7 = {#军演
 	if = {
-		limit = { has_political_power > 99 }
-		add_political_power = -100
-
-		meta_effect = {
-			text = {
-				add_to_variable = { YSS.YSS_[country_tag]_willing_join = 5 }
+		limit = {
+			OR = {
+				has_political_power > 99
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 49
+				}
 			}
-			country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -50
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 10 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
+		}
+		else = {
+			add_political_power = -100
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 5 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
 		}
 
 		YSS = { army_experience = 50 }
@@ -616,14 +800,33 @@ YSS_return_button_effect_7 = {#军演
 
 YSS_return_button_effect_8 = {#建设
 	if = {
-		limit = { has_political_power > 149 }
-		add_political_power = -150
-
-		meta_effect = {
-			text = {
-				add_to_variable = { YSS.YSS_[country_tag]_willing_join = 10 }
+		limit = {
+			OR = {
+				has_political_power > 149
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 74
+				}
 			}
-			country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -75
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 20 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
+		}
+		else = {
+			add_political_power = -150
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 10 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
 		}
 
 		var:YSS_chosen_array^0 = {
@@ -640,14 +843,33 @@ YSS_return_button_effect_9 = {#军工厂升级
 
 YSS_return_button_effect_10 = {#建设
 	if = {
-		limit = { has_political_power > 119 }
-		add_political_power = -120
-
-		meta_effect = {
-			text = {
-				add_to_variable = { YSS.YSS_[country_tag]_willing_join = 10 }
+		limit = {
+			OR = {
+				has_political_power > 119
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 59
+				}
 			}
-			country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -60
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 20 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
+		}
+		else = {
+			add_political_power = -120
+			meta_effect = {
+				text = {
+					add_to_variable = { YSS.YSS_[country_tag]_willing_join = 10 }
+				}
+				country_tag = "[?YSS.YSS_chosen_array^0.GetTag]"
+			}
 		}
 
 		var:YSS_chosen_array^0 = {
@@ -665,10 +887,30 @@ YSS_return_button_effect_10 = {#建设
 
 YSS_return_button_effect_11 = {#合体！
 	if = {
-		limit = { has_political_power > 49 }
-		add_political_power = -50
+		limit = {
+			OR = {
+				has_political_power > 49
+				AND = {
+					has_completed_focus = YSS_pan_african_charter
+					has_political_power > 24
+				}
+			}
+		}
+		if = {
+			limit = { has_completed_focus = YSS_pan_african_charter }
+			add_political_power = -25
+		}
+		else = {
+			add_political_power = -50
+		}
 
-		var:YSS_chosen_array^0 = { country_event = YSS.1600 }
+		if = {
+			limit = { var:YSS_chosen_array^0 = { tag = LIB } }
+			var:YSS_chosen_array^0 = { country_event = YSS_diplo.82 }
+		}
+		else = {
+			var:YSS_chosen_array^0 = { country_event = YSS.1600 }
+		}
 	}
 }
 
@@ -806,7 +1048,7 @@ YSS_launch_civil_war_effect = {
 				days = 5
 			}
 			country_event = {
-				id = YSS_cw.20
+				id = YSS_cw.25
 				days = 90
 			}
 		}
@@ -826,6 +1068,142 @@ YSS_check_civil_war_victory = {
 			}
 			set_country_flag = YSS_90_triggered
 			country_event = YSS.90
+		}
+	}
+}
+
+# 结束第一幕：三国联合干涉统一清理（清理临时干涉旅 + 强制白和、国境线不变）
+YSS_end_tripartite_cleanup = {
+	YSS = {
+		clr_country_flag = YSS_tripartite_active
+		remove_mission = YSS_tripartite_defense_mission
+	}
+	if = {
+		limit = { ZIM = { has_template = "罗德西亚殖民干涉旅" } }
+		ZIM = { delete_unit_template_and_units = { division_template = "罗德西亚殖民干涉旅" } }
+	}
+	if = {
+		limit = { YEM = { has_template = "也门红海边防旅" } }
+		YEM = { delete_unit_template_and_units = { division_template = "也门红海边防旅" } }
+	}
+	every_country = {
+		limit = {
+			has_war_with = YSS
+			OR = {
+				tag = EGY
+				tag = ZIM
+				tag = YEM
+				is_in_faction_with = EGY
+			}
+		}
+		white_peace = YSS
+	}
+}
+
+# 结束第二幕：吉布提危机统一清理（解散临时 TAG YSE 圣杯东非干涉军 + 退还临时基地 + 恢复国境线不变）
+YSS_end_djibouti_crisis_cleanup = {
+	YSS = {
+		clr_country_flag = YSS_djibouti_crisis_active
+		clr_country_flag = YSS_djibouti_mediation_ready
+		clr_country_flag = YSS_yse_front_ready
+		remove_mission = YSS_djibouti_defense_mission
+		remove_ideas = YSS_red_sea_blockade_idea
+	}
+	every_country = {
+		limit = {
+			OR = {
+				has_idea = YSS_eng_expedition_sanction_idea
+				has_idea = YSE_grail_support_idea
+				has_idea = YSE_arrogant_army_1
+				has_idea = YSE_arrogant_army_2
+				has_idea = YSE_arrogant_army_3
+				has_idea = YSE_arrogant_army_4
+				has_idea = YSE_arrogant_army_5
+				has_idea = YSE_arrogant_army_6
+				has_idea = YSE_arrogant_army_7
+				has_idea = YSE_arrogant_army_8
+				has_idea = YSE_arrogant_army_9
+			}
+		}
+		remove_ideas = {
+			YSS_eng_expedition_sanction_idea
+			YSE_grail_support_idea
+			YSE_arrogant_army_1
+			YSE_arrogant_army_2
+			YSE_arrogant_army_3
+			YSE_arrogant_army_4
+			YSE_arrogant_army_5
+			YSE_arrogant_army_6
+			YSE_arrogant_army_7
+			YSE_arrogant_army_8
+			YSE_arrogant_army_9
+		}
+	}
+	every_country = {
+		limit = {
+			has_war_with = YSS
+			OR = {
+				tag = YSE
+				tag = EGY
+				tag = ZIM
+				tag = YEM
+			}
+		}
+		white_peace = YSS
+	}
+	if = {
+		limit = { country_exists = YSE }
+		YSE = {
+			if = {
+				limit = { has_template = "圣杯构装骑士团" }
+				delete_unit_template_and_units = { division_template = "圣杯构装骑士团" }
+			}
+			if = {
+				limit = { has_template = "圣杯远征轻装甲旅" }
+				delete_unit_template_and_units = { division_template = "圣杯远征轻装甲旅" }
+			}
+			if = {
+				limit = { has_template = "圣杯远征摩托化突击旅" }
+				delete_unit_template_and_units = { division_template = "圣杯远征摩托化突击旅" }
+			}
+			if = {
+				limit = { has_template = "圣杯红海远征特遣师" }
+				delete_unit_template_and_units = { division_template = "圣杯红海远征特遣师" }
+			}
+		}
+		# 逐州按原主变量无损退还全部临时边境州（659/268/1007/551/549/965/546/548/1032）并清空 YSE
+		every_state = {
+			limit = {
+				OR = {
+					has_state_flag = YSS_yse_temp_state
+					is_owned_by = YSE
+				}
+			}
+			if = {
+				limit = {
+					has_variable = YSS_yse_orig_owner
+					var:YSS_yse_orig_owner = { exists = yes }
+				}
+				var:YSS_yse_orig_owner = { transfer_state = PREV }
+			}
+			else_if = {
+				limit = { ENG = { exists = yes } }
+				ENG = { transfer_state = PREV }
+			}
+			clr_state_flag = YSS_yse_temp_state
+			remove_core_of = YSE
+			clear_variable = YSS_yse_orig_owner
+		}
+		if = {
+			limit = { country_exists = YSE }
+			if = {
+				limit = { YEM = { exists = yes } }
+				YEM = { annex_country = { target = YSE transfer_troops = no } }
+			}
+			else_if = {
+				limit = { ENG = { exists = yes } }
+				ENG = { annex_country = { target = YSE transfer_troops = no } }
+			}
 		}
 	}
 }

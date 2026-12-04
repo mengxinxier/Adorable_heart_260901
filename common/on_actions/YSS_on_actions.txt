@@ -60,6 +60,47 @@ on_actions = {
 					annex_country = { target = ETH transfer_troops = no }
 				}
 			}
+			# 第二幕彩蛋双保险：玩家真端掉也门亚丁总部导致 YSE 投降时，当场同步停战还地回收并触发「澡盆渡海」彩蛋事件
+			if = {
+				limit = {
+					FROM = { tag = YSS }
+					ROOT = { tag = YSE }
+					YSS = {
+						has_country_flag = YSS_djibouti_crisis_active
+						NOT = { has_country_flag = YSS_djibouti_crisis_ended }
+					}
+				}
+				YSS = {
+					set_country_flag = YSS_djibouti_crisis_ended
+					YSS_end_djibouti_crisis_cleanup = yes
+					country_event = { id = YSS_diplo.117 }
+				}
+			}
+			# 第一幕防和会兜底：若玩家神兵天降将 EGY/ZIM/YEM 某国打至投降，当场单独白和退出干涉，三家全退则直接结算胜利
+			if = {
+				limit = {
+					FROM = { tag = YSS }
+					ROOT = {
+						OR = {
+							tag = EGY
+							tag = ZIM
+							tag = YEM
+						}
+					}
+					YSS = { has_country_flag = YSS_tripartite_active }
+				}
+				YSS = {
+					white_peace = ROOT
+					if = {
+						limit = {
+							NOT = { has_war_with = EGY }
+							NOT = { has_war_with = ZIM }
+							NOT = { has_war_with = YEM }
+						}
+						country_event = { id = YSS_diplo.101 }
+					}
+				}
+			}
 			if = {
 				limit = {
 					FROM = { tag = YSS }
@@ -96,6 +137,32 @@ on_actions = {
 					}
 				}
 				YSS_check_civil_war_victory = yes
+			}
+			# 苏联投降兜底：若 YSS 为 AI 且在苏联阵营，取消主要国家标记并退盟白和退出欧战，避免卡死和会
+			if = {
+				limit = {
+					ROOT = { tag = SOV }
+					YSS = {
+						exists = yes
+						is_ai = yes
+						is_in_faction_with = SOV
+					}
+				}
+				YSS = {
+					set_major = no
+					leave_faction = yes
+					every_enemy_country = {
+						limit = {
+							NOT = { tag = ETH }
+							NOT = { tag = AOI }
+						}
+						YSS = {
+							white_peace = {
+								tag = PREV
+							}
+						}
+					}
+				}
 			}
 		}
 	}
@@ -234,17 +301,9 @@ on_actions = {
 		}
 	}
 
-	# === YSS 低稳定度崩溃检测 & 第一个三年计划月度计算 ===
+	# === 第一个三年计划月度计算（低稳定度解体已迁移至 30 天真实倒计时任务 YSS_stability_collapse_warning） ===
 	on_monthly_YSS = {
 		effect = {
-			if = {
-				limit = {
-					has_stability < 0.04
-					NOT = { has_country_flag = YSS_2_triggered }
-				}
-				set_country_flag = YSS_2_triggered
-				country_event = YSS.2
-			}
 			if = {
 				limit = { has_country_flag = YSS_open_sannianjihua }
 				set_variable = { YSS_gy_upkeep_soft = 0 }
@@ -322,6 +381,14 @@ on_actions = {
 
 	on_weekly_YSS = {
 		effect = {
+			# 荻花只信任门柯思图：若门柯思图离任则自动退出政治局核心班子
+			if = {
+				limit = {
+					has_country_flag = YSS_ic_active_dihua
+					NOT = { has_country_leader = { character = YSS_mlhm ruling_only = yes } }
+				}
+				YSS_ic_dismiss_dihua_effect = yes
+			}
 			if = {
 				limit = { check_variable = { YSS_gy_point < 0 } }
 				country_event = { id = YSS_sannianjihua.12 }
@@ -329,21 +396,40 @@ on_actions = {
 			if = {
 				limit = {
 					has_completed_focus = YSS_recontact_cpsu
+					NOT = { has_completed_focus = YSS_join_the_comintern }
+					NOT = { has_country_flag = YSS_declined_comintern }
+					NOT = { has_country_flag = YSS_comintern_invite_sent }
+					NOT = { is_in_faction_with = SOV }
 					SOV = { has_war_with = DVL }
 				}
+				set_country_flag = YSS_comintern_invite_sent
 				SOV = { country_event = { id = YSS_sanjieduan.3 } }
 			}
-			if = {
+			else_if = {
 				limit = {
 					has_completed_focus = YSS_recontact_cpsu
-					SOV = { has_war_with = GER }
+					NOT = { has_completed_focus = YSS_join_the_comintern }
+					NOT = { has_country_flag = YSS_declined_comintern }
+					NOT = { has_country_flag = YSS_comintern_invite_sent }
+					NOT = { is_in_faction_with = SOV }
+					OR = {
+						SOV = { has_war_with = GER }
+						AND = {
+							has_global_flag = second_weltkrieg_has_started
+							SOV = { has_war_with_major = yes }
+						}
+					}
 				}
+				set_country_flag = YSS_comintern_invite_sent
 				SOV = { country_event = { id = YSS_sanjieduan.4 } }
 			}
 			if = {
 				limit = {
 					date > 1942.1.1
-					has_completed_focus = YSS_join_the_comintern
+					OR = {
+						has_completed_focus = YSS_join_the_comintern
+						has_country_flag = YSS_declined_comintern
+					}
 					NOT = { country_exists = DVL }
 					OR = {
 						NOT = { country_exists = GER }
@@ -365,6 +451,153 @@ on_actions = {
 					NOT = { has_country_flag = YSS_mlhm_dead }
 				}
 				country_event = { id = YSS_sanjieduan.6 }
+			}
+			# 两幕危机兜底：非二战期间绝不让圣杯本体及同盟国其他成员国卷入（第二幕由临时 TAG YSE 圣杯东非干涉军出战）
+			if = {
+				limit = {
+					OR = {
+						has_country_flag = YSS_tripartite_active
+						has_country_flag = YSS_djibouti_crisis_active
+					}
+					NOT = { has_global_flag = second_weltkrieg_has_started }
+				}
+				every_country = {
+					limit = {
+						has_war_with = YSS
+						NOT = { tag = EGY }
+						NOT = { tag = ZIM }
+						NOT = { tag = YEM }
+						NOT = { tag = YSE }
+					}
+					white_peace = YSS
+				}
+			}
+		}
+	}
+
+	# 第二幕驱逐判定：
+	# 1) 彩蛋：若玩家真跨海拿下也门亚丁总部（659），触发「澡盆渡海闪击也门」彩蛋并正常白和还地；
+	# 2) 常规：一旦 YSE 丢失也门总部（659 亚丁）之外的全部非洲前线州，当场强制停战还地并触发反帝国主义胜利。
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					YSS = {
+						has_country_flag = YSS_djibouti_crisis_active
+						has_country_flag = YSS_yse_front_ready
+						NOT = { has_country_flag = YSS_djibouti_crisis_ended }
+					}
+					YSE = {
+						exists = yes
+						has_war_with = YSS
+					}
+					659 = {
+						has_state_flag = YSS_yse_temp_state
+						is_controlled_by = YSS
+					}
+				}
+				YSS = {
+					set_country_flag = YSS_djibouti_crisis_ended
+					YSS_end_djibouti_crisis_cleanup = yes
+					country_event = { id = YSS_diplo.117 }
+				}
+			}
+			else_if = {
+				limit = {
+					YSS = {
+						has_country_flag = YSS_djibouti_crisis_active
+						has_country_flag = YSS_yse_front_ready
+						NOT = { has_country_flag = YSS_djibouti_crisis_ended }
+					}
+					YSE = {
+						exists = yes
+						has_war_with = YSS
+					}
+					1410 = {
+						NOT = { is_controlled_by = YSS }
+					}
+				}
+				YSS = {
+					set_country_flag = YSS_djibouti_crisis_ended
+					YSS_end_djibouti_crisis_cleanup = yes
+					country_event = { id = YSS_diplo.116 }
+				}
+			}
+			else_if = {
+				limit = {
+					YSS = {
+						has_country_flag = YSS_djibouti_crisis_active
+						has_country_flag = YSS_yse_front_ready
+						NOT = { has_country_flag = YSS_djibouti_crisis_ended }
+					}
+					YSE = {
+						exists = yes
+						has_war_with = YSS
+					}
+					550 = { NOT = { is_controlled_by = YSE } }
+					268 = { NOT = { is_controlled_by = YSE } }
+					970 = { NOT = { is_controlled_by = YSE } }
+				}
+				YSS = {
+					set_country_flag = YSS_djibouti_crisis_ended
+					YSS_end_djibouti_crisis_cleanup = yes
+					country_event = { id = YSS_diplo.115 }
+				}
+			}
+		}
+	}
+
+	# 两幕危机即时拦截：第一幕仅限 EGY/ZIM/YEM，第二幕仅限 YSE 单挑，确保圣杯本体绝不进入 has_war 状态导致串台
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					YSS = {
+						has_country_flag = YSS_tripartite_active
+						NOT = { has_country_flag = YSS_djibouti_crisis_active }
+						NOT = { has_global_flag = second_weltkrieg_has_started }
+					}
+					OR = {
+						AND = {
+							ROOT = { tag = YSS }
+							FROM = {
+								NOT = { tag = EGY }
+								NOT = { tag = ZIM }
+								NOT = { tag = YEM }
+								NOT = { tag = YSE }
+							}
+						}
+						AND = {
+							FROM = { tag = YSS }
+							ROOT = {
+								NOT = { tag = EGY }
+								NOT = { tag = ZIM }
+								NOT = { tag = YEM }
+								NOT = { tag = YSE }
+							}
+						}
+					}
+				}
+				ROOT = { white_peace = FROM }
+			}
+			if = {
+				limit = {
+					YSS = {
+						has_country_flag = YSS_djibouti_crisis_active
+						NOT = { has_global_flag = second_weltkrieg_has_started }
+					}
+					OR = {
+						AND = {
+							ROOT = { tag = YSS }
+							FROM = { NOT = { tag = YSE } }
+						}
+						AND = {
+							FROM = { tag = YSS }
+							ROOT = { NOT = { tag = YSE } }
+						}
+					}
+				}
+				ROOT = { white_peace = FROM }
 			}
 		}
 	}
