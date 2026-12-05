@@ -9,7 +9,7 @@ focus_tree = {
 	}
 	default = no
 
-	# ==================== 第一段：战前准备（5 个 × 14 天 = 70 天） ====================
+	# ==================== 第一段：战前准备（前 4 个 × 10 天 = 40 天，确保大萧条前点完渗透看简报；第 5 个 14 天） ====================
 
 	focus = {
 		id = YSS_end_of_thirteen_year_stalemate
@@ -17,7 +17,7 @@ focus_tree = {
 		text_icon = YSS_focus_style
 		x = 12
 		y = 0
-		cost = 2
+		cost = 1.4
 		cancel_if_invalid = yes
 		continue_if_invalid = no
 		ai_will_do = {
@@ -32,8 +32,8 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			add_stability = 0.1
-			add_war_support = 0.1
+			add_stability = 0.10
+			add_war_support = 0.10
 			add_political_power = 200
 			add_ideas = YSS_war_mobilization_0_idea
 			country_event = {
@@ -44,17 +44,41 @@ focus_tree = {
 	}
 
 	focus = {
-		id = YSS_distribute_war_supplies
-		icon = GFX_YSS_distribute_war_supplies
+		id = YSS_mobilize_militia
+		icon = GFX_YSS_mobilize_militia
 		text_icon = YSS_focus_style
 		x = 0
 		y = 1
-		cost = 2
+		cost = 1.4
 		cancel_if_invalid = yes
 		continue_if_invalid = no
 		relative_position_id = YSS_end_of_thirteen_year_stalemate
 		prerequisite = {
 			focus = YSS_end_of_thirteen_year_stalemate
+		}
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			army_experience = 50
+			country_event = {
+				id = YSS_cw.5
+			}
+		}
+	}
+
+	focus = {
+		id = YSS_distribute_war_supplies
+		icon = GFX_YSS_distribute_war_supplies
+		text_icon = YSS_focus_style
+		x = 0
+		y = 1
+		cost = 1.4
+		cancel_if_invalid = yes
+		continue_if_invalid = no
+		relative_position_id = YSS_mobilize_militia
+		prerequisite = {
+			focus = YSS_mobilize_militia
 		}
 		ai_will_do = {
 			factor = 100
@@ -70,13 +94,8 @@ focus_tree = {
 				days = 1
 			}
 			add_equipment_to_stockpile = {
-				type = infantry_equipment
-				amount = 2000
-				producer = YSS
-			}
-			add_equipment_to_stockpile = {
-				type = artillery_equipment
-				amount = 100
+				type = infantry_equipment_0
+				amount = 500
 				producer = YSS
 			}
 		}
@@ -88,7 +107,7 @@ focus_tree = {
 		text_icon = YSS_focus_style
 		x = 0
 		y = 1
-		cost = 2
+		cost = 1.4
 		cancel_if_invalid = yes
 		continue_if_invalid = no
 		relative_position_id = YSS_distribute_war_supplies
@@ -119,31 +138,6 @@ focus_tree = {
 	}
 
 	focus = {
-		id = YSS_mobilize_militia
-		icon = GFX_YSS_mobilize_militia
-		text_icon = YSS_focus_style
-		x = 0
-		y = 1
-		cost = 2
-		cancel_if_invalid = yes
-		continue_if_invalid = no
-		relative_position_id = YSS_infiltrate_enemy_territory
-		prerequisite = {
-			focus = YSS_infiltrate_enemy_territory
-		}
-		ai_will_do = {
-			factor = 100
-		}
-		completion_reward = {
-			custom_effect_tooltip = YSS_mobilize_militia_tt
-			army_experience = 50
-			country_event = {
-				id = YSS_cw.5
-			}
-		}
-	}
-
-	focus = {
 		id = YSS_launch_liberation_war
 		dynamic = yes
 		icon = {
@@ -158,9 +152,9 @@ focus_tree = {
 		cost = 2
 		cancel_if_invalid = yes
 		continue_if_invalid = no
-		relative_position_id = YSS_mobilize_militia
+		relative_position_id = YSS_infiltrate_enemy_territory
 		prerequisite = {
-			focus = YSS_mobilize_militia
+			focus = YSS_infiltrate_enemy_territory
 		}
 		bypass = {
 			OR = {
@@ -180,7 +174,7 @@ focus_tree = {
 		}
 	}
 
-	# ==================== 第二段：战时内战树（开战后 allow_branch 动态展开，7 节点菱形、单线 5×14 天） ====================
+	# ==================== 第二段：战时内战树（开战后 allow_branch 动态展开） ====================
 
 	focus = {
 		id = YSS_cw_unified_hq
@@ -216,6 +210,55 @@ focus_tree = {
 	}
 
 	focus = {
+		id = YSS_cw_highland_land_leaflets
+		icon = GFX_YSS_prioritize_mass_work
+		text_icon = YSS_focus_style
+		x = -4
+		y = 1
+		cost = 2
+		relative_position_id = YSS_cw_unified_hq
+		prerequisite = {
+			focus = YSS_cw_unified_hq
+		}
+		available = {
+			ETH = {
+				exists = yes
+				has_war_with = YSS
+			}
+		}
+		bypass = {
+			NOT = { has_war_with = ETH }
+		}
+		ai_will_do = {
+			factor = 80
+		}
+		completion_reward = {
+			add_manpower = 5000
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 350
+				producer = YSS
+			}
+			if = {
+				limit = {
+					ETH = {
+						exists = yes
+						has_war_with = YSS
+					}
+				}
+				ETH = {
+					add_manpower = -5000
+					add_war_support = -0.10
+					add_timed_idea = {
+						idea = YSS_cw_eth_levy_desertion_idea
+						days = 90
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
 		id = YSS_cw_north_mountain_push
 		icon = GFX_YSS_assign_artillery_to_core_units
 		text_icon = YSS_focus_style
@@ -236,16 +279,6 @@ focus_tree = {
 			add_timed_idea = {
 				idea = YSS_cw_north_mountain_idea
 				days = 180
-			}
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 800
-				producer = YSS
-			}
-			add_equipment_to_stockpile = {
-				type = artillery_equipment_1
-				amount = 50
-				producer = YSS
 			}
 			hidden_effect = {
 				if = {
@@ -304,6 +337,61 @@ focus_tree = {
 	}
 
 	focus = {
+		id = YSS_cw_raid_aoi_depots
+		icon = GFX_YSS_red_army_equipment_improvement_bureau
+		text_icon = YSS_focus_style
+		x = 4
+		y = 1
+		cost = 2
+		relative_position_id = YSS_cw_unified_hq
+		prerequisite = {
+			focus = YSS_cw_unified_hq
+		}
+		available = {
+			AOI = {
+				exists = yes
+				has_war_with = YSS
+			}
+		}
+		bypass = {
+			NOT = { has_war_with = AOI }
+		}
+		ai_will_do = {
+			factor = 80
+		}
+		completion_reward = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 250
+				producer = ITA
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 500
+				producer = YSS
+			}
+			if = {
+				limit = {
+					AOI = {
+						exists = yes
+						has_war_with = YSS
+					}
+				}
+				AOI = {
+					add_equipment_to_stockpile = {
+						type = infantry_equipment
+						amount = -750
+					}
+					add_timed_idea = {
+						idea = YSS_cw_aoi_depot_raided_idea
+						days = 90
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
 		id = YSS_cw_front_logistics
 		icon = GFX_YSS_establish_red_army_logistics_department
 		text_icon = YSS_focus_style
@@ -322,16 +410,6 @@ focus_tree = {
 			add_timed_idea = {
 				idea = YSS_cw_front_logistics_idea
 				days = 180
-			}
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 1000
-				producer = YSS
-			}
-			add_equipment_to_stockpile = {
-				type = support_equipment
-				amount = 100
-				producer = SOV
 			}
 		}
 	}
@@ -359,10 +437,9 @@ focus_tree = {
 				days = 180
 			}
 			add_stability = -0.05
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 800
-				producer = YSS
+			add_to_variable = {
+				ubs_save = 25
+				tooltip = YSS_cw_grain_req_ubs_tt
 			}
 			set_country_flag = YSS_cw_chose_grain_requisition
 			add_to_variable = {
