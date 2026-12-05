@@ -1425,9 +1425,73 @@ PAW_xl_add_recollection = {
 			has_country_flag = xilianjiushi_yes
 			has_completed_focus = PAW_59
 		}
+		set_temp_variable = { paw_xl_rec_before = paw_xl_recollection }
 		add_to_variable = { paw_xl_recollection = paw_xl_rec_delta }
 		clamp_variable = { var = paw_xl_recollection min = 0 max = 24 }
+		if = {
+			limit = {
+				is_ai = no
+				check_variable = { paw_xl_rec_before < 24 }
+				check_variable = { paw_xl_recollection > 23 }
+			}
+			PAW_xl_alert_recollection_full = yes
+		}
 		PAW_xl_refresh_book_stats = yes
+	}
+}
+
+# 昔涟线《如我所书》右下角弹窗：追忆充能满 24 层（弹窗编号 21）
+# 直接对当前作用域（PAW）入队，避免在 on_capitulation 等 ROOT 为敌国的钩子中因 ROOT=AI 而漏弹或显示敌国国旗
+PAW_xl_alert_recollection_full = {
+	if = {
+		limit = { is_ai = no }
+		hidden_effect = {
+			scoped_sound_effect = "diplomatic_notification"
+			add_to_array = { adorable_heart_prompt_alerts = 21 }
+			if = {
+				limit = { check_variable = { paw_xl_ripple_cd < 1 } }
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 1 }
+			}
+			else = {
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 0 }
+			}
+			add_to_array = { adorable_heart_prompt_alert_other_var2 = paw_xl_ripple_cd }
+			add_to_array = { adorable_heart_prompt_alert_other_var3 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var4 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var5 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_flags = THIS }
+			add_to_array = { adorable_heart_prompt_alert_flags2 = THIS }
+			add_to_array = { adorable_heart_prompt_alerts_progressbars = -317 }
+			set_variable_to_random = global.adorable_heart_alerts_dirty
+			country_event = { id = alerts_mechanism.1 }
+		}
+	}
+}
+
+# 昔涟线《如我所书》右下角弹窗：主动技能冷却就绪（弹窗编号 22）
+PAW_xl_alert_skill_ready = {
+	if = {
+		limit = { is_ai = no }
+		hidden_effect = {
+			scoped_sound_effect = "diplomatic_notification"
+			add_to_array = { adorable_heart_prompt_alerts = 22 }
+			if = {
+				limit = { check_variable = { paw_xl_recollection > 23 } }
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 1 }
+			}
+			else = {
+				add_to_array = { adorable_heart_prompt_alert_other_var1 = 0 }
+			}
+			add_to_array = { adorable_heart_prompt_alert_other_var2 = paw_xl_recollection }
+			add_to_array = { adorable_heart_prompt_alert_other_var3 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var4 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_other_var5 = 0 }
+			add_to_array = { adorable_heart_prompt_alert_flags = THIS }
+			add_to_array = { adorable_heart_prompt_alert_flags2 = THIS }
+			add_to_array = { adorable_heart_prompt_alerts_progressbars = -317 }
+			set_variable_to_random = global.adorable_heart_alerts_dirty
+			country_event = { id = alerts_mechanism.1 }
+		}
 	}
 }
 
@@ -1548,6 +1612,10 @@ PAW_xl_refresh_book_stats = {
 		set_variable = { paw_xl_tab2_frame = 1 }
 	}
 
+	# 卷二右页：虚拟空间算力 5 项自动化开关状态校验与帧号同步（1=关，2=开）
+	PAW_xl_validate_auto_flags = yes
+	PAW_xl_refresh_auto_frames = yes
+
 	# 百分比可读显示变量（供 GUI 文本与完整 Tooltip 输出）
 	# 翁法罗斯之心（全部 8 项）
 	set_variable = { paw_xl_disp_wfls_str = paw_wflszx_army_strength_factor }
@@ -1603,6 +1671,7 @@ PAW_xl_refresh_cast_btn_frame = {
 PAW_xl_cast_ripple = {
 	# 判定是否为满 24 追忆超频态
 	set_temp_variable = { is_overclock = 0 }
+	set_temp_variable = { paw_xl_rec_cast_before = paw_xl_recollection }
 	if = {
 		limit = { check_variable = { paw_xl_recollection > 23 } }
 		set_temp_variable = { is_overclock = 1 }
@@ -1884,6 +1953,16 @@ PAW_xl_cast_ripple = {
 		else = { add_timed_idea = { idea = PAW_xl_res_default_idea days = 60 } }
 	}
 
+	if = {
+		limit = {
+			is_ai = no
+			check_variable = { is_overclock = 0 }
+			check_variable = { paw_xl_rec_cast_before < 24 }
+			check_variable = { paw_xl_recollection > 23 }
+		}
+		PAW_xl_alert_recollection_full = yes
+	}
+
 	PAW_xl_refresh_book_stats = yes
 }
 
@@ -1947,6 +2026,10 @@ PAW_xl_weekly_tick = {
 				limit = { check_variable = { paw_xl_ripple_cd < 1 } }
 				set_variable = { paw_xl_ripple_cd = 0 }
 				set_temp_variable = { paw_xl_need_refresh = 1 }
+				if = {
+					limit = { is_ai = no }
+					PAW_xl_alert_skill_ready = yes
+				}
 			}
 		}
 		# 2. 如我所书 30 天续写冷却，到期返还 +15 PP
@@ -2052,7 +2135,12 @@ PAW_xl_weekly_tick = {
 			}
 			PAW_xl_sync_compute_civ_use = yes
 		}
-		# 9. 仅在窗口打开或本次周检有倒计时刚归零时刷新 GUI 显示与前线状态
+		# 8.5. 玩家侧虚拟空间算力 5 项工程自动化结算（PP > 300 且满足前置条件时自动续点；非 PP 条件不满足自动取消开关）
+		if = {
+			limit = { is_ai = no }
+			PAW_xl_auto_compute_tick = yes
+		}
+		# 9. 仅在窗口打开或本次周检有倒计时刚归零/自动化变动时刷新 GUI 显示与前线状态
 		if = {
 			limit = {
 				OR = {
@@ -2061,6 +2149,651 @@ PAW_xl_weekly_tick = {
 				}
 			}
 			PAW_xl_refresh_book_stats = yes
+		}
+	}
+}
+
+# === 昔涟线《如我所书》卷二右页：虚拟空间算力 5 项核心执行 & 自动化 ===
+PAW_xl_exec_comp_civ = {
+	add_political_power = -25
+	set_variable = { paw_xl_civ_cd = 60 }
+	PAW_xl_sync_compute_civ_use = yes
+}
+PAW_xl_exec_comp_mil = {
+	add_political_power = -25
+	set_variable = { paw_xl_mil_cd = 60 }
+	PAW_xl_sync_compute_civ_use = yes
+}
+PAW_xl_exec_comp_dock = {
+	add_political_power = -25
+	set_variable = { paw_xl_dock_cd = 60 }
+	PAW_xl_sync_compute_civ_use = yes
+}
+PAW_xl_exec_comp_slot = {
+	add_political_power = -25
+	set_variable = { paw_xl_slot_cd = 30 }
+}
+PAW_xl_exec_comp_trans = {
+	add_political_power = -50
+	set_variable = { paw_xl_trans_cd = 120 }
+	random_owned_controlled_state = {
+		limit = {
+			is_core_of = ROOT
+			industrial_complex > 3
+		}
+		remove_building = {
+			type = industrial_complex
+			level = 4
+		}
+	}
+}
+
+# 校验《如我所书》5 项算力自动化开关：非 PP 条件失效时自动取消开关（不影响已生效中的工程）
+PAW_xl_validate_auto_flags = {
+	if = {
+		limit = {
+			OR = {
+				is_subject = yes
+				NOT = { has_country_flag = xilianjiushi_yes }
+				NOT = { has_completed_focus = PAW_59 }
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = paw_xl_auto_civ
+					has_country_flag = paw_xl_auto_mil
+					has_country_flag = paw_xl_auto_dock
+					has_country_flag = paw_xl_auto_slot
+					has_country_flag = paw_xl_auto_trans
+				}
+			}
+			clr_country_flag = paw_xl_auto_civ
+			clr_country_flag = paw_xl_auto_mil
+			clr_country_flag = paw_xl_auto_dock
+			clr_country_flag = paw_xl_auto_slot
+			clr_country_flag = paw_xl_auto_trans
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+	}
+	else = {
+		# 扩展核心地区：若已无符合条件的核心自控州则自动取消开关
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_slot
+				NOT = {
+					any_owned_state = {
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						arms_factory < 10
+						industrial_complex < 10
+						dockyard < 10
+					}
+				}
+			}
+			clr_country_flag = paw_xl_auto_slot
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+		# 产值虚拟转移：若已无民工 >= 4 的核心自控州则自动取消开关
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_trans
+				NOT = {
+					any_owned_state = {
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						industrial_complex > 3
+					}
+				}
+			}
+			clr_country_flag = paw_xl_auto_trans
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+	}
+}
+
+# 同步《如我所书》5 项自动化开关贴图帧号（1=关，2=开）
+PAW_xl_refresh_auto_frames = {
+	if = { limit = { has_country_flag = paw_xl_auto_civ } set_variable = { paw_xl_auto_civ_frame = 2 } }
+	else = { set_variable = { paw_xl_auto_civ_frame = 1 } }
+	if = { limit = { has_country_flag = paw_xl_auto_mil } set_variable = { paw_xl_auto_mil_frame = 2 } }
+	else = { set_variable = { paw_xl_auto_mil_frame = 1 } }
+	if = { limit = { has_country_flag = paw_xl_auto_dock } set_variable = { paw_xl_auto_dock_frame = 2 } }
+	else = { set_variable = { paw_xl_auto_dock_frame = 1 } }
+	if = { limit = { has_country_flag = paw_xl_auto_slot } set_variable = { paw_xl_auto_slot_frame = 2 } }
+	else = { set_variable = { paw_xl_auto_slot_frame = 1 } }
+	if = { limit = { has_country_flag = paw_xl_auto_trans } set_variable = { paw_xl_auto_trans_frame = 2 } }
+	else = { set_variable = { paw_xl_auto_trans_frame = 1 } }
+}
+
+# 每周执行《如我所书》5 项算力自动化（要求 PP > 300；同帧预约民工防止民/军/船坞连点超扣）
+PAW_xl_auto_compute_tick = {
+	PAW_xl_validate_auto_flags = yes
+	if = {
+		limit = {
+			is_ai = no
+			is_subject = no
+			has_country_flag = xilianjiushi_yes
+			has_completed_focus = PAW_59
+		}
+		set_temp_variable = { paw_xl_auto_civ_reserved = 0 }
+		# 1. 民用工业投入（-25 PP / 60天 / 占6民工）
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_civ
+				check_variable = { paw_xl_civ_cd < 1 }
+				has_political_power > 300
+				num_of_civilian_factories_available_for_projects > 5
+			}
+			PAW_xl_exec_comp_civ = yes
+			add_to_temp_variable = { paw_xl_auto_civ_reserved = 6 }
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+		# 2. 军事工业投入（-25 PP / 60天 / 占6民工）
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_mil
+				check_variable = { paw_xl_mil_cd < 1 }
+				has_political_power > 300
+				OR = {
+					AND = {
+						check_variable = { paw_xl_auto_civ_reserved = 0 }
+						num_of_civilian_factories_available_for_projects > 5
+					}
+					AND = {
+						check_variable = { paw_xl_auto_civ_reserved = 6 }
+						num_of_civilian_factories_available_for_projects > 11
+					}
+				}
+			}
+			PAW_xl_exec_comp_mil = yes
+			add_to_temp_variable = { paw_xl_auto_civ_reserved = 6 }
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+		# 3. 海军船坞投入（-25 PP / 60天 / 占6民工）
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_dock
+				check_variable = { paw_xl_dock_cd < 1 }
+				has_political_power > 300
+				OR = {
+					AND = {
+						check_variable = { paw_xl_auto_civ_reserved = 0 }
+						num_of_civilian_factories_available_for_projects > 5
+					}
+					AND = {
+						check_variable = { paw_xl_auto_civ_reserved = 6 }
+						num_of_civilian_factories_available_for_projects > 11
+					}
+					AND = {
+						check_variable = { paw_xl_auto_civ_reserved = 12 }
+						num_of_civilian_factories_available_for_projects > 17
+					}
+				}
+			}
+			PAW_xl_exec_comp_dock = yes
+			add_to_temp_variable = { paw_xl_auto_civ_reserved = 6 }
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+		# 4. 扩展核心地区（-25 PP / 30天）
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_slot
+				check_variable = { paw_xl_slot_cd < 1 }
+				has_political_power > 300
+				any_owned_state = {
+					is_controlled_by = ROOT
+					is_core_of = ROOT
+					arms_factory < 10
+					industrial_complex < 10
+					dockyard < 10
+				}
+			}
+			PAW_xl_exec_comp_slot = yes
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+		# 5. 产值虚拟转移（-50 PP / 120天）
+		if = {
+			limit = {
+				has_country_flag = paw_xl_auto_trans
+				check_variable = { paw_xl_trans_cd < 1 }
+				has_political_power > 300
+				any_owned_state = {
+					is_controlled_by = ROOT
+					is_core_of = ROOT
+					industrial_complex > 3
+				}
+			}
+			PAW_xl_exec_comp_trans = yes
+			set_temp_variable = { paw_xl_need_refresh = 1 }
+		}
+	}
+}
+
+# ==============================================================================
+# 逐火之旅 · 关系网「xx的帮助」11 项自动化系统（纯 on_weekly_PAW + 开关即检）
+# ==============================================================================
+
+# 校验 11 项帮助自动化开关：政体/结识/存活/关系值等非 PP 条件不满足时自动关闭对应开关（不取消已生效中的决议）
+PAW_rn_validate_auto_help = {
+	if = {
+		limit = { has_government = fascism }
+		clr_country_flag = paw_auto_help_age
+		clr_country_flag = paw_auto_help_tibao
+		clr_country_flag = paw_auto_help_wandi
+		clr_country_flag = paw_auto_help_xiadie
+		clr_country_flag = paw_auto_help_nakexia
+		clr_country_flag = paw_auto_help_fengjin
+		clr_country_flag = paw_auto_help_saifeier
+		clr_country_flag = paw_auto_help_haiseyin
+		clr_country_flag = paw_auto_help_kelv
+		clr_country_flag = paw_auto_help_syq
+		clr_country_flag = paw_auto_help_dhth
+	}
+	else = {
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_age
+				NOT = {
+					AND = {
+						has_country_flag = jieshiagelaiya_yes
+						NOT = { has_country_flag = agelaiyasile_yes }
+						check_variable = { age_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_age
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_tibao
+				NOT = {
+					AND = {
+						has_country_flag = jieshitibao_yes
+						NOT = { has_country_flag = tibaosile_yes }
+						check_variable = { tibao_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_tibao
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_wandi
+				NOT = {
+					AND = {
+						has_country_flag = jieshiwandi_yes
+						NOT = { has_country_flag = wandisile_yes }
+						check_variable = { wandi_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_wandi
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_xiadie
+				NOT = {
+					AND = {
+						has_country_flag = jieshixiadie_yes
+						NOT = { has_country_flag = xiadiesile_yes }
+						check_variable = { xiadie_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_xiadie
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_nakexia
+				NOT = {
+					AND = {
+						has_country_flag = jieshinakexia_yes
+						NOT = { has_country_flag = nakexiasile_yes }
+						check_variable = { nakexia_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_nakexia
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_fengjin
+				NOT = {
+					AND = {
+						has_country_flag = jieshifengjin_yes
+						NOT = { has_country_flag = fengjinsile_yes }
+						check_variable = { fengjin_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_fengjin
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_saifeier
+				NOT = {
+					AND = {
+						has_country_flag = jieshisaifeier_yes
+						NOT = { has_country_flag = saifeiersile_yes }
+						check_variable = { saifeier_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_saifeier
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_haiseyin
+				NOT = {
+					AND = {
+						has_country_flag = jieshihaiseyin_yes
+						NOT = { has_country_flag = haiseyinshizong_yes }
+						check_variable = { haiseyin_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_haiseyin
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_kelv
+				NOT = {
+					AND = {
+						has_country_flag = jieshikelv_yes
+						NOT = { has_country_flag = kaisasile_yes }
+						check_variable = { kelv_gxz > 59 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_kelv
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_syq
+				NOT = {
+					AND = {
+						has_country_flag = jieshichangyeyue_yes
+						check_variable = { changyeyue_gxz > 99 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_syq
+		}
+		if = {
+			limit = {
+				has_country_flag = paw_auto_help_dhth
+				NOT = {
+					AND = {
+						has_country_flag = jieshitenghuang_yes
+						check_variable = { tenghuang_gxz > 99 }
+					}
+				}
+			}
+			clr_country_flag = paw_auto_help_dhth
+		}
+	}
+}
+
+# 同步关系网大星图左侧折叠面板与 11 个自动帮助开关帧号（1=关，2=开）
+PAW_rn_refresh_auto_frames = {
+	if = { limit = { has_country_flag = paw_rn_auto_panel_open } set_variable = { paw_rn_auto_panel_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_panel_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_age } set_variable = { paw_rn_auto_age_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_age_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_tibao } set_variable = { paw_rn_auto_tibao_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_tibao_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_wandi } set_variable = { paw_rn_auto_wandi_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_wandi_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_xiadie } set_variable = { paw_rn_auto_xiadie_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_xiadie_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_nakexia } set_variable = { paw_rn_auto_nakexia_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_nakexia_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_fengjin } set_variable = { paw_rn_auto_fengjin_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_fengjin_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_saifeier } set_variable = { paw_rn_auto_saifeier_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_saifeier_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_haiseyin } set_variable = { paw_rn_auto_haiseyin_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_haiseyin_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_kelv } set_variable = { paw_rn_auto_kelv_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_kelv_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_syq } set_variable = { paw_rn_auto_syq_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_syq_frame = 1 } }
+	if = { limit = { has_country_flag = paw_auto_help_dhth } set_variable = { paw_rn_auto_dhth_frame = 2 } }
+	else = { set_variable = { paw_rn_auto_dhth_frame = 1 } }
+}
+
+# 单角色尝试激活帮助决议（采用 LFC 安全扣费写法：激活成功后再扣 PP）
+PAW_rn_try_help_kelv = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_kelv
+			has_country_flag = jieshikelv_yes
+			NOT = { has_country_flag = kaisasile_yes }
+			check_variable = { kelv_gxz > 59 }
+			NOT = { has_decision = paw_help_kelv }
+			NOT = { has_political_power < 15 }
+		}
+		activate_decision = paw_help_kelv
+		if = {
+			limit = { has_decision = paw_help_kelv }
+			add_political_power = -15
+		}
+	}
+}
+PAW_rn_try_help_age = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_age
+			has_country_flag = jieshiagelaiya_yes
+			NOT = { has_country_flag = agelaiyasile_yes }
+			check_variable = { age_gxz > 59 }
+			NOT = { has_decision = paw_help_age }
+			NOT = { has_political_power < 15 }
+		}
+		activate_decision = paw_help_age
+		if = {
+			limit = { has_decision = paw_help_age }
+			add_political_power = -15
+		}
+	}
+}
+PAW_rn_try_help_tibao = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_tibao
+			has_country_flag = jieshitibao_yes
+			NOT = { has_country_flag = tibaosile_yes }
+			check_variable = { tibao_gxz > 59 }
+			NOT = { has_decision = paw_help_tibao }
+			NOT = { has_political_power < 15 }
+		}
+		activate_decision = paw_help_tibao
+		if = {
+			limit = { has_decision = paw_help_tibao }
+			add_political_power = -15
+		}
+	}
+}
+PAW_rn_try_help_nakexia = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_nakexia
+			has_country_flag = jieshinakexia_yes
+			NOT = { has_country_flag = nakexiasile_yes }
+			check_variable = { nakexia_gxz > 59 }
+			NOT = { has_decision = paw_help_nakexia }
+			NOT = { has_political_power < 15 }
+		}
+		activate_decision = paw_help_nakexia
+		if = {
+			limit = { has_decision = paw_help_nakexia }
+			add_political_power = -15
+		}
+	}
+}
+PAW_rn_try_help_fengjin = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_fengjin
+			has_country_flag = jieshifengjin_yes
+			NOT = { has_country_flag = fengjinsile_yes }
+			check_variable = { fengjin_gxz > 59 }
+			NOT = { has_decision = paw_help_fengjin }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_fengjin
+		if = {
+			limit = { has_decision = paw_help_fengjin }
+			add_political_power = -25
+		}
+	}
+}
+PAW_rn_try_help_wandi = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_wandi
+			has_country_flag = jieshiwandi_yes
+			NOT = { has_country_flag = wandisile_yes }
+			check_variable = { wandi_gxz > 59 }
+			NOT = { has_decision = paw_help_wandi }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_wandi
+		if = {
+			limit = { has_decision = paw_help_wandi }
+			add_political_power = -25
+		}
+	}
+}
+PAW_rn_try_help_xiadie = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_xiadie
+			has_country_flag = jieshixiadie_yes
+			NOT = { has_country_flag = xiadiesile_yes }
+			check_variable = { xiadie_gxz > 59 }
+			NOT = { has_decision = paw_help_xiadie }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_xiadie
+		if = {
+			limit = { has_decision = paw_help_xiadie }
+			add_political_power = -25
+		}
+	}
+}
+PAW_rn_try_help_dhth = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_dhth
+			has_country_flag = jieshitenghuang_yes
+			check_variable = { tenghuang_gxz > 99 }
+			NOT = { has_decision = paw_help_dhth }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_dhth
+		if = {
+			limit = { has_decision = paw_help_dhth }
+			add_political_power = -25
+		}
+	}
+}
+PAW_rn_try_help_syq = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_syq
+			has_country_flag = jieshichangyeyue_yes
+			check_variable = { changyeyue_gxz > 99 }
+			NOT = { has_decision = paw_help_syq }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_syq
+		if = {
+			limit = { has_decision = paw_help_syq }
+			add_political_power = -25
+		}
+	}
+}
+PAW_rn_try_help_saifeier = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_saifeier
+			has_country_flag = jieshisaifeier_yes
+			NOT = { has_country_flag = saifeiersile_yes }
+			check_variable = { saifeier_gxz > 59 }
+			NOT = { has_decision = paw_help_saifeier }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_saifeier
+		if = {
+			limit = { has_decision = paw_help_saifeier }
+			add_political_power = -25
+		}
+	}
+}
+PAW_rn_try_help_haiseyin = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_government = fascism }
+			has_country_flag = paw_auto_help_haiseyin
+			has_country_flag = jieshihaiseyin_yes
+			NOT = { has_country_flag = haiseyinshizong_yes }
+			check_variable = { haiseyin_gxz > 59 }
+			NOT = { has_decision = paw_help_haiseyin }
+			NOT = { has_political_power < 25 }
+		}
+		activate_decision = paw_help_haiseyin
+		if = {
+			limit = { has_decision = paw_help_haiseyin }
+			add_political_power = -25
+		}
+	}
+}
+
+# 每周逐火之旅帮助自动化结算（由 on_weekly_PAW 调用）
+PAW_rn_auto_help_weekly_tick = {
+	if = {
+		limit = { is_ai = no }
+		PAW_rn_validate_auto_help = yes
+		if = {
+			limit = { NOT = { has_government = fascism } }
+			PAW_rn_try_help_kelv = yes
+			PAW_rn_try_help_age = yes
+			PAW_rn_try_help_tibao = yes
+			PAW_rn_try_help_nakexia = yes
+			PAW_rn_try_help_fengjin = yes
+			PAW_rn_try_help_wandi = yes
+			PAW_rn_try_help_xiadie = yes
+			PAW_rn_try_help_dhth = yes
+			PAW_rn_try_help_syq = yes
+			PAW_rn_try_help_saifeier = yes
+			PAW_rn_try_help_haiseyin = yes
+		}
+		if = {
+			limit = { has_country_flag = PAW_relationship_network_window_visible }
+			PAW_rn_refresh_auto_frames = yes
 		}
 	}
 }

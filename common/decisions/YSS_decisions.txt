@@ -1,11 +1,13 @@
 YSS_stability_crisis_category = {
+	# 真红线 30 天解体倒计时：仅在稳定度跌破 4% 时激活，拉回 4% 以上自动取消
 	YSS_stability_collapse_warning = {
 		icon = YSS_politburo_task
 		priority = 100
 		days_mission_timeout = 30
 		activation = {
 			original_tag = YSS
-			has_stability < 0.20
+			has_stability < 0.04
+			NOT = { has_country_flag = YSS_2_triggered }
 		}
 		available = {
 			always = no
@@ -13,73 +15,102 @@ YSS_stability_crisis_category = {
 		cancel_trigger = {
 			OR = {
 				NOT = { original_tag = YSS }
-				NOT = { has_stability < 0.20 }
+				NOT = { has_stability < 0.04 }
+				has_country_flag = YSS_2_triggered
 			}
 		}
 		is_good = no
 		fire_only_once = no
 		timeout_effect = {
-			custom_effect_tooltip = YSS_stability_collapse_warning_timeout_tt
+			if = {
+				limit = {
+					has_stability < 0.04
+					NOT = { has_country_flag = YSS_2_triggered }
+				}
+				set_country_flag = YSS_2_triggered
+				country_event = { id = YSS.2 }
+			}
+		}
+	}
+
+	# 应急稳局救火决议：稳定度低于 20% 时可用，50 PP 换 +5% 稳定度，60 天冷却
+	YSS_emergency_stabilize_decision = {
+		icon = YSS_politburo_task
+		priority = 90
+		visible = {
+			original_tag = YSS
+			has_stability < 0.20
+		}
+		available = {
+			has_stability < 0.20
+		}
+		cost = 50
+		days_re_enable = 60
+		ai_will_do = {
+			factor = 200
+		}
+		complete_effect = {
+			add_stability = 0.05
 		}
 	}
 }
 
 YSS_yisiland_category = {
-	
-	YSS_secularism_effort_decision = {
-		name = YSS_1_1d
+	# 第1步：调查营房随军神父与教派禁忌（解除进攻禁退）
+	YSS_military_faith_report_decision = {
+		name = YSS_1_2d
+		desc = YSS_military_faith_report_decision_desc
 		icon = YSS_secularism
 		ai_will_do = {
 			factor = 100
 		}
 		cost = 35
-		days_remove = 31
-		fire_only_once = yes
-
-		remove_effect = {
-			swap_ideas = {
-				remove_idea = YSS_religious_chaos_idea
-				add_idea = YSS_religious_chaos_1_idea
-			}
-			set_country_flag = YSS_yisiland_1
-
-			add_political_power = 15
-		}
-	}
-	YSS_military_faith_report_decision = {
-		name = YSS_1_2d
-		icon = YSS_secularism
-		ai_will_do = {
-			factor = 100
-		}
-		cost = 50
-		days_remove = 93
+		days_remove = 60
 		fire_only_once = yes
 		available = {
-            has_country_flag = YSS_yisiland_1
+			has_completed_focus = YSS_address_religious_institutions
+			has_country_flag = YSS_yisiland_1
 		}
 
 		remove_effect = {
-			swap_ideas = {
-				remove_idea = YSS_religious_chaos_1_idea
-				add_idea = YSS_religious_chaos_2_idea
+			if = {
+				limit = { has_idea = YSS_religious_chaos_1_idea }
+				swap_ideas = {
+					remove_idea = YSS_religious_chaos_1_idea
+					add_idea = YSS_religious_chaos_2_idea
+				}
+			}
+			else_if = {
+				limit = { has_idea = YSS_religious_chaos_idea }
+				swap_ideas = {
+					remove_idea = YSS_religious_chaos_idea
+					add_idea = YSS_religious_chaos_2_idea
+				}
 			}
 			set_country_flag = YSS_yisiland_2
-
-			add_political_power = 25
+			country_event = { id = YSS.231 }
 		}
 	}
+
+	# 第2步（常态版）：士兵委员会接管营区（清零军队惩罚与周掉稳定，永久强化红军）
 	YSS_soldiers_committee_decree_decision = {
 		name = YSS_1_3d
+		desc = YSS_soldiers_committee_decree_decision_desc
 		icon = YSS_secularism
 		ai_will_do = {
 			factor = 100
 		}
-		cost = 50
-		days_remove = 93
+		visible = {
+			NOT = { has_country_flag = YSS_yisiland_3 }
+			NOT = {
+				has_completed_focus = YSS_restore_commissar_system
+			}
+		}
+		cost = 35
+		days_remove = 60
 		fire_only_once = yes
 		available = {
-            has_country_flag = YSS_yisiland_2
+			has_country_flag = YSS_yisiland_2
 		}
 
 		remove_effect = {
@@ -88,21 +119,68 @@ YSS_yisiland_category = {
 				add_idea = YSS_religious_chaos_3_idea
 			}
 			set_country_flag = YSS_yisiland_3
-
-			add_political_power = 25
+			custom_effect_tooltip = YSS_tootip_27
+			add_to_variable = {
+				YSS_army_morale_factor = 0.05
+				tooltip = army_morale_factor_tt
+			}
+			add_to_variable = {
+				YSS_rm_experience_gain_army_unit_factor = 0.05
+				tooltip = experience_gain_army_unit_factor_tt
+			}
 		}
 	}
+
+	# 第2步（红军政工国策加速版：15 PP / 30 天）
+	YSS_soldiers_committee_decree_fast_decision = {
+		name = YSS_1_3d
+		desc = YSS_soldiers_committee_decree_decision_desc
+		icon = YSS_secularism
+		ai_will_do = {
+			factor = 100
+		}
+		visible = {
+			NOT = { has_country_flag = YSS_yisiland_3 }
+			has_completed_focus = YSS_restore_commissar_system
+		}
+		cost = 15
+		days_remove = 30
+		fire_only_once = yes
+		available = {
+			has_country_flag = YSS_yisiland_2
+		}
+
+		remove_effect = {
+			swap_ideas = {
+				remove_idea = YSS_religious_chaos_2_idea
+				add_idea = YSS_religious_chaos_3_idea
+			}
+			set_country_flag = YSS_yisiland_3
+			custom_effect_tooltip = YSS_tootip_27
+			add_to_variable = {
+				YSS_army_morale_factor = 0.05
+				tooltip = army_morale_factor_tt
+			}
+			add_to_variable = {
+				YSS_rm_experience_gain_army_unit_factor = 0.05
+				tooltip = experience_gain_army_unit_factor_tt
+			}
+		}
+	}
+
+	# 第3步：第101号政教分离令（斩断修道院与清真寺基层司法田赋干预）
 	YSS_order_101_decision = {
 		name = YSS_1_4d
+		desc = YSS_order_101_decision_desc
 		icon = YSS_secularism
 		ai_will_do = {
 			factor = 100
 		}
 		cost = 50
-		days_remove = 93
+		days_remove = 60
 		fire_only_once = yes
 		available = {
-            has_country_flag = YSS_yisiland_3
+			has_country_flag = YSS_yisiland_3
 		}
 
 		remove_effect = {
@@ -111,126 +189,776 @@ YSS_yisiland_category = {
 				add_idea = YSS_religious_chaos_4_idea
 			}
 			set_country_flag = YSS_yisiland_4
-
-			add_political_power = 25
+			country_event = { id = YSS.232 }
 		}
 	}
+
+	# 第4步：签署《国内宗教问题解决方案》（触发终态二选一事件 YSS.233）
 	YSS_religious_settlement_decision = {
 		name = YSS_1_5d
+		desc = YSS_religious_settlement_decision_desc
 		icon = YSS_secularism
 		ai_will_do = {
 			factor = 100
 		}
 		cost = 50
-		days_remove = 93
+		days_remove = 60
 		fire_only_once = yes
 		available = {
-            has_country_flag = YSS_yisiland_4
+			has_country_flag = YSS_yisiland_4
 		}
 
 		remove_effect = {
-			swap_ideas = {
-				remove_idea = YSS_religious_chaos_4_idea
-				add_idea = YSS_secularized_religion_idea
-			}
+			country_event = { id = YSS.233 }
+		}
+	}
 
-			add_political_power = 25
+	# [调试] 自动完成教改前置建国国策（直通《设宗教事务委员会清查教产》）
+	YSS_debug_religion_prereq_decision = {
+		icon = YSS_secularism
+		visible = {
+			is_debug = yes
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_founding_tasks_accomplished } }
+				complete_national_focus = YSS_founding_tasks_accomplished
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_convene_eighth_party_congress } }
+				complete_national_focus = YSS_convene_eighth_party_congress
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_party_building_work } }
+				complete_national_focus = YSS_party_building_work
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_deploy_local_and_land_reform } }
+				complete_national_focus = YSS_deploy_local_and_land_reform
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_address_religious_institutions } }
+				complete_national_focus = YSS_address_religious_institutions
+			}
+		}
+	}
+
+	# [调试] 立即完成全部四步宗教改革并触发配套与收官事件
+	YSS_debug_religion_finish_all_decision = {
+		icon = YSS_secularism
+		visible = {
+			is_debug = yes
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			set_country_flag = YSS_unlock_religion_decisions
+			set_country_flag = YSS_yisiland_1
+			set_country_flag = YSS_yisiland_2
+			if = {
+				limit = { NOT = { has_country_flag = YSS_yisiland_3 } }
+				set_country_flag = YSS_yisiland_3
+				custom_effect_tooltip = YSS_tootip_27
+				add_to_variable = {
+					YSS_army_morale_factor = 0.05
+					tooltip = army_morale_factor_tt
+				}
+				add_to_variable = {
+					YSS_rm_experience_gain_army_unit_factor = 0.05
+					tooltip = experience_gain_army_unit_factor_tt
+				}
+			}
+			set_country_flag = YSS_yisiland_4
+			remove_ideas = {
+				YSS_religious_chaos_idea
+				YSS_religious_chaos_1_idea
+				YSS_religious_chaos_2_idea
+				YSS_religious_chaos_3_idea
+				YSS_secularized_religion_idea
+				YSS_secularized_religion_equality_idea
+			}
+			add_ideas = YSS_religious_chaos_4_idea
+			country_event = { id = YSS.231 }
+			country_event = { id = YSS.232 }
+			country_event = { id = YSS.233 }
 		}
 	}
 }
 
 YSS_states_category = {
-
-
-
-	YSS_2_0_1 = {
-		name = YSS_2_0_1d
-		icon = YSS_states_focus
-		ai_will_do = {
-			factor = 1
-		}
-		cost = 30
-		days_remove = 80
-
-		complete_effect = {
-			set_country_flag = {
-                flag = YSS_states_oning
-			    days = 80
-			    value = 1
-            } 
-		}
-	}
-
-	YSS_states_admin_decision = {
-		name = YSS_states_admin_desc
+	# 2号大区：中央核心大区（6州：绍阿、亚的斯亚贝巴、奥罗米亚、咖法、哈拉雷、甘贝拉）
+	YSS_area_2_batch_admin = {
 		icon = YSS_states_admin
-    	state_target = yes
-		cost = 25
-		days_remove = 30
-    	visible = {
-			FROM = {
-				is_owned_and_controlled_by = ROOT
-				check_variable = { YSS_state_area_number = YSS.YSS_man_icon_mode_number }
+		priority = 90
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 2 }
+				NOT = {
+					check_variable = { YSS_man_icon_mode_number = 3 }
+					check_variable = { YSS_man_icon_mode_number = 4 }
+					check_variable = { YSS_man_icon_mode_number = 5 }
+					check_variable = { YSS_man_icon_mode_number = 6 }
+				}
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 2 }
 				YSS_state_admin_upgradable = yes
 			}
 		}
-		available = {
-			has_country_flag = YSS_states_oning
-		}
-    	remove_effect = {
-	        FROM = { YSS_upgrade_state_admin = yes }
-    	}
-	}
 
-	YSS_states_development_decision = {
-		name = YSS_states_development_desc
-		icon = YSS_states_dev
-    	state_target = yes
-		cost = 25
-		days_remove = 30
-    	visible = {
-			FROM = {
-				is_owned_and_controlled_by = ROOT
-				check_variable = { YSS_state_area_number = YSS.YSS_man_icon_mode_number }
-				YSS_state_dev_upgradable = yes
-				infrastructure > 4
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 2 }
+				YSS_state_admin_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
 			}
 		}
-		available = {
-			has_country_flag = YSS_states_oning
-		}
-    	remove_effect = {
-	        FROM = { YSS_upgrade_state_dev = yes }
-    	}
-	}
 
-	YSS_states_development_decision_plus = {
-		name = YSS_states_development_desc
-		icon = YSS_states_dev
-    	state_target = yes
-		cost = 25
-		days_remove = 60
-    	visible = {
-			FROM = {
-				is_owned_and_controlled_by = ROOT
-				check_variable = { YSS_state_area_number = YSS.YSS_man_icon_mode_number }
-				YSS_state_dev_upgradable = yes
-				infrastructure < 5
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -100
+				tooltip = UBS_SAVE_down_100
 			}
 		}
-		available = {
-			has_country_flag = YSS_states_oning
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_2_batch_admin_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 2 }
+					YSS_state_admin_upgradable = yes
+				}
+				YSS_upgrade_state_admin = yes
+			}
 		}
-    	remove_effect = {
-	        FROM = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 200 }
+			}
+		}
+	}
+
+	YSS_area_2_batch_dev = {
+		icon = YSS_states_dev
+		priority = 85
+		cost = 50
+		days_remove = 75
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 2 }
+				NOT = {
+					check_variable = { YSS_man_icon_mode_number = 3 }
+					check_variable = { YSS_man_icon_mode_number = 4 }
+					check_variable = { YSS_man_icon_mode_number = 5 }
+					check_variable = { YSS_man_icon_mode_number = 6 }
+				}
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 2 }
+				YSS_state_dev_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 2 }
+				YSS_state_dev_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_150_tt
+				NOT = { check_variable = { ubs_save < 150 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -150
+				tooltip = UBS_SAVE_down_150
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_2_batch_dev_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 2 }
+					YSS_state_dev_upgradable = yes
+				}
+				if = {
+					limit = {
+						infrastructure < 5
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
 				}
 				YSS_upgrade_state_dev = yes
 			}
-    	}
+		}
+
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 250 }
+			}
+		}
+	}
+
+	# 3号大区：北方高地与红海大区（4州：厄立特里亚、阿姆哈拉、阿法尔、提格雷）
+	YSS_area_3_batch_admin = {
+		icon = YSS_states_admin
+		priority = 90
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 3 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 3 }
+				YSS_state_admin_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 3 }
+				YSS_state_admin_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -100
+				tooltip = UBS_SAVE_down_100
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_3_batch_admin_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 3 }
+					YSS_state_admin_upgradable = yes
+				}
+				YSS_upgrade_state_admin = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 200 }
+			}
+		}
+	}
+
+	YSS_area_3_batch_dev = {
+		icon = YSS_states_dev
+		priority = 85
+		cost = 50
+		days_remove = 75
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 3 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 3 }
+				YSS_state_dev_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 3 }
+				YSS_state_dev_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_150_tt
+				NOT = { check_variable = { ubs_save < 150 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -150
+				tooltip = UBS_SAVE_down_150
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_3_batch_dev_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 3 }
+					YSS_state_dev_upgradable = yes
+				}
+				if = {
+					limit = {
+						infrastructure < 5
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+				YSS_upgrade_state_dev = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 250 }
+			}
+		}
+	}
+
+	# 4号大区：东北索马里兰与欧加登大区（3州：哈尔格萨、欧加登、贝纳迪尔）
+	YSS_area_4_batch_admin = {
+		icon = YSS_states_admin
+		priority = 90
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 4 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 4 }
+				YSS_state_admin_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 4 }
+				YSS_state_admin_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -100
+				tooltip = UBS_SAVE_down_100
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_4_batch_admin_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 4 }
+					YSS_state_admin_upgradable = yes
+				}
+				YSS_upgrade_state_admin = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 200 }
+			}
+		}
+	}
+
+	YSS_area_4_batch_dev = {
+		icon = YSS_states_dev
+		priority = 85
+		cost = 50
+		days_remove = 75
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 4 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 4 }
+				YSS_state_dev_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 4 }
+				YSS_state_dev_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_150_tt
+				NOT = { check_variable = { ubs_save < 150 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -150
+				tooltip = UBS_SAVE_down_150
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_4_batch_dev_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 4 }
+					YSS_state_dev_upgradable = yes
+				}
+				if = {
+					limit = {
+						infrastructure < 5
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+				YSS_upgrade_state_dev = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 250 }
+			}
+		}
+	}
+
+	# 5号大区：东南摩加迪沙与朱巴兰大区（2州：摩加迪沙、朱巴兰）
+	YSS_area_5_batch_admin = {
+		icon = YSS_states_admin
+		priority = 90
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 5 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 5 }
+				YSS_state_admin_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 5 }
+				YSS_state_admin_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -100
+				tooltip = UBS_SAVE_down_100
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_5_batch_admin_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 5 }
+					YSS_state_admin_upgradable = yes
+				}
+				YSS_upgrade_state_admin = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 200 }
+			}
+		}
+	}
+
+	YSS_area_5_batch_dev = {
+		icon = YSS_states_dev
+		priority = 85
+		cost = 50
+		days_remove = 75
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 5 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 5 }
+				YSS_state_dev_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 5 }
+				YSS_state_dev_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_150_tt
+				NOT = { check_variable = { ubs_save < 150 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -150
+				tooltip = UBS_SAVE_down_150
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_5_batch_dev_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 5 }
+					YSS_state_dev_upgradable = yes
+				}
+				if = {
+					limit = {
+						infrastructure < 5
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+				YSS_upgrade_state_dev = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 250 }
+			}
+		}
+	}
+
+	# 6号大区：南方肯尼亚与裂谷大区（3州：肯尼亚、格拉本布鲁希、蒙巴萨）
+	YSS_area_6_batch_admin = {
+		icon = YSS_states_admin
+		priority = 90
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 6 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 6 }
+				YSS_state_admin_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 6 }
+				YSS_state_admin_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -100
+				tooltip = UBS_SAVE_down_100
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_6_batch_admin_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 6 }
+					YSS_state_admin_upgradable = yes
+				}
+				YSS_upgrade_state_admin = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 200 }
+			}
+		}
+	}
+
+	YSS_area_6_batch_dev = {
+		icon = YSS_states_dev
+		priority = 85
+		cost = 50
+		days_remove = 75
+
+		visible = {
+			original_tag = YSS
+			OR = {
+				is_ai = yes
+				check_variable = { YSS_man_icon_mode_number = 6 }
+			}
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 6 }
+				YSS_state_dev_upgradable = yes
+			}
+		}
+
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				check_variable = { YSS_state_area_number = 6 }
+				YSS_state_dev_upgradable = yes
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_150_tt
+				NOT = { check_variable = { ubs_save < 150 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -150
+				tooltip = UBS_SAVE_down_150
+			}
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_area_6_batch_dev_tt
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					check_variable = { YSS_state_area_number = 6 }
+					YSS_state_dev_upgradable = yes
+				}
+				if = {
+					limit = {
+						infrastructure < 5
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+				YSS_upgrade_state_dev = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				check_variable = { ubs_save < 250 }
+			}
+		}
 	}
 }
 
@@ -239,8 +967,7 @@ YSS_renwu_category = {
         icon = YSS_politburo_task
 		days_mission_timeout = 20
 		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
+			always = no
 		}
 		available = {
 			has_completed_focus = YSS_convene_eighth_party_congress
@@ -253,66 +980,12 @@ YSS_renwu_category = {
 			add_stability = -0.1
 		}
     }
-	YSS_renwu_2 = {
-        icon = YSS_politburo_task
-		days_mission_timeout = 40
-		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
-		}
-		available = {
-			has_completed_focus = YSS_agenda_learn_from_past_experience
-        }
-		is_good = no
-		fire_only_once = yes
-
-		timeout_effect = {
-			custom_effect_tooltip = YSS_renwu_false
-			add_stability = -0.05
-		}
-    }
-	YSS_renwu_3 = {
-        icon = YSS_politburo_task
-		days_mission_timeout = 60
-		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
-		}
-		available = {
-			has_completed_focus = YSS_agenda_stabilize_domestic_situation
-        }
-		is_good = no
-		fire_only_once = yes
-
-		timeout_effect = {
-			custom_effect_tooltip = YSS_renwu_false
-			add_stability = -0.05
-		}
-    }
-	YSS_renwu_4 = {
-        icon = YSS_politburo_task
-		days_mission_timeout = 80
-		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
-		}
-		available = {
-			has_completed_focus = YSS_agenda_survey_international_situation
-        }
-		is_good = no
-		fire_only_once = yes
-
-		timeout_effect = {
-			custom_effect_tooltip = YSS_renwu_false
-			add_stability = -0.05
-		}
-    }
+	# YSS_renwu_2..4 已停用（对应 YSS_agenda_* 国策已在 6f3cab19b 移除，原 activation = always = no）
 	YSS_renwu_5 = {
         icon = YSS_politburo_task
 		days_mission_timeout = 130
 		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
+			always = no
 		}
 		available = {
 			has_completed_focus = YSS_announce_new_constitution_draft
@@ -329,8 +1002,7 @@ YSS_renwu_category = {
         icon = YSS_politburo_task
 		days_mission_timeout = 210
 		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
+			always = no
 		}
 		available = {
 			has_completed_focus = YSS_current_state_of_union_industry
@@ -347,8 +1019,7 @@ YSS_renwu_category = {
         icon = YSS_politburo_task
 		days_mission_timeout = 210
 		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
+			always = no
 		}
 		available = {
 			has_completed_focus = YSS_urgent_military_inspection
@@ -365,8 +1036,7 @@ YSS_renwu_category = {
         icon = YSS_politburo_task
 		days_mission_timeout = 210
 		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
+			always = no
 		}
 		available = {
 			has_completed_focus = YSS_predicament_of_red_navy
@@ -383,8 +1053,7 @@ YSS_renwu_category = {
         icon = YSS_politburo_task
 		days_mission_timeout = 210
 		activation = {
-			original_tag = YSS
-			has_country_flag =  YSS_win_war #联盟赢得内战
+			always = no
 		}
 		available = {
 			has_completed_focus = YSS_report_on_red_army_air_units
@@ -397,96 +1066,10 @@ YSS_renwu_category = {
 			add_stability = -0.15
 		}
     }
-	#YSS_renwu_10 = {
-    #    icon = generic_political_discourse
-	#	days_mission_timeout = 40
-	#	activation = {
-	#		original_tag = YSS
-	#		has_completed_focus = YSS_emergency_halt_to_purge
-	#	}
-	#	available = {
-	#		has_completed_focus = YSS_dismiss_purge_directors
-    #    }
-	#	is_good = no
-	#	fire_only_once = yes
-	#
-	#	timeout_effect = {
-	#		custom_effect_tooltip = YSS_renwu_false
-	#		add_stability = -0.15
-	#	}
-    #}
-	#YSS_renwu_11 = {
-    #    icon = generic_political_discourse
-	#	days_mission_timeout = 40
-	#	activation = {
-	#		original_tag = YSS
-	#		has_completed_focus = YSS_dismiss_purge_directors
-	#	}
-	#	available = {
-	#		has_completed_focus = YSS_rehabilitate_wronged_cases
-    #    }
-	#	is_good = no
-	#	fire_only_once = yes
+	# YSS_renwu_10..14 已停用（always = no）
+}
 
-	#	timeout_effect = {
-	#		custom_effect_tooltip = YSS_renwu_false
-	#		add_stability = -0.15
-	#	}
-    #}
-	#YSS_renwu_12 = {
-    #    icon = generic_political_discourse
-	#	days_mission_timeout = 40
-	#	activation = {
-	#		original_tag = YSS
-	#		has_completed_focus = YSS_rehabilitate_wronged_cases
-	#	}
-	#	available = {
-	#		has_completed_focus = YSS_reorganize_the_politburo
-     #   }
-	#	is_good = no
-	#	fire_only_once = yes
-
-	#	timeout_effect = {
-	#		custom_effect_tooltip = YSS_renwu_false
-	#		add_stability = -0.15
-	#	}
-    #}
-	#YSS_renwu_13 = {
-     #   icon = generic_political_discourse
-	#	days_mission_timeout = 40
-	#	activation = {
-	#		original_tag = YSS
-	#		has_completed_focus = YSS_reorganize_the_politburo
-	#	}
-	#	available = {
-	#		has_completed_focus = YSS_convene_politburo_session
-     #   }
-	#	is_good = no
-	#	fire_only_once = yes
-
-	#	timeout_effect = {
-	#		custom_effect_tooltip = YSS_renwu_false
-	#		add_stability = -0.15
-	#	}
-    #}
-	#YSS_renwu_14 = {
-    #    icon = generic_political_discourse
-	#	days_mission_timeout = 40
-	#	activation = {
-	#		original_tag = YSS
-	#		has_completed_focus = YSS_convene_politburo_session
-	#	}
-	#	available = {
-	#		has_completed_focus = YSS_redefine_party_spirit
-     #   }
-	#	is_good = no
-	#	fire_only_once = yes
-
-	#	timeout_effect = {
-	#		custom_effect_tooltip = YSS_renwu_false
-	#		add_stability = -0.15
-	#	}
-    #}
+YSS_postwar_transition_category = {
 	YSS_coffee_front_upgrade_decision = {
 		icon = YSS_srgdtm_coop
 		cost = 50
@@ -503,7 +1086,7 @@ YSS_renwu_category = {
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = YSS_coffee_need_50_tt
-				check_variable = { ubs_save > 49.99 }
+				NOT = { check_variable = { ubs_save < 50 } }
 			}
 		}
 
@@ -547,7 +1130,7 @@ YSS_renwu_category = {
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = YSS_coffee_need_50_tt
-				check_variable = { ubs_save > 49.99 }
+				NOT = { check_variable = { ubs_save < 50 } }
 			}
 		}
 
@@ -575,15 +1158,15 @@ YSS_renwu_category = {
 		}
 	}
 
-	YSS_demobilize_wartime_militia = {
+	YSS_integrate_old_republic_divisions = {
 		icon = YSS_politburo_task
-		cost = 0
+		cost = 25
 		fire_only_once = yes
 
 		visible = {
 			original_tag = YSS
 			has_country_flag = YSS_win_war
-			has_country_flag = YSS_wartime_militia_raised
+			has_country_flag = YSS_old_republic_army_reorganized
 		}
 
 		available = {
@@ -591,16 +1174,224 @@ YSS_renwu_category = {
 		}
 
 		complete_effect = {
-			delete_unit_template_and_units = {
-				division_template = "战时赤卫民兵"
-				disband = yes
+			set_division_template_lock = {
+				division_template = "旧共和整编步兵师"
+				is_locked = no
 			}
-			clr_country_flag = YSS_wartime_militia_raised
-			add_stability = 0.03
+			clr_country_flag = YSS_old_republic_army_reorganized
+			army_experience = 10
 		}
 
 		ai_will_do = {
 			base = 10
+		}
+	}
+
+	# === 东非国营金矿局：四段零资金民工开发（2/4/6/8 民工 × 20/40/60/80 天，每级 +20 HCP/月，满级 +80 HCP/月） ===
+	YSS_gold_mine_stage_1 = {
+		icon = YSS_fyp_industry
+		priority = 110
+		cost = 15
+		days_remove = 20
+		fire_only_once = yes
+		visible = {
+			has_completed_focus = YSS_current_state_of_union_industry
+			NOT = { has_country_flag = YSS_gold_mine_1_done }
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 1
+		}
+		modifier = {
+			civilian_factory_use = 2
+		}
+		remove_effect = {
+			set_country_flag = YSS_gold_mine_1_done
+			YSS_upgrade_east_african_gold_mines_idea = yes
+		}
+		ai_will_do = { factor = 80 }
+	}
+
+	YSS_gold_mine_stage_2 = {
+		icon = YSS_fyp_industry
+		priority = 110
+		cost = 15
+		days_remove = 40
+		fire_only_once = yes
+		visible = {
+			has_country_flag = YSS_gold_mine_1_done
+			NOT = { has_country_flag = YSS_gold_mine_2_done }
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 3
+		}
+		modifier = {
+			civilian_factory_use = 4
+		}
+		remove_effect = {
+			set_country_flag = YSS_gold_mine_2_done
+			YSS_upgrade_east_african_gold_mines_idea = yes
+		}
+		ai_will_do = { factor = 70 }
+	}
+
+	YSS_gold_mine_stage_3 = {
+		icon = YSS_fyp_industry
+		priority = 110
+		cost = 15
+		days_remove = 60
+		fire_only_once = yes
+		visible = {
+			has_country_flag = YSS_gold_mine_2_done
+			NOT = { has_country_flag = YSS_gold_mine_3_done }
+		}
+		available = {
+			OR = {
+				has_completed_focus = YSS_promulgate_first_three_year_plan
+				has_completed_focus = YSS_plateau_geological_survey
+			}
+			num_of_civilian_factories_available_for_projects > 5
+		}
+		modifier = {
+			civilian_factory_use = 6
+		}
+		remove_effect = {
+			set_country_flag = YSS_gold_mine_3_done
+			YSS_upgrade_east_african_gold_mines_idea = yes
+		}
+		ai_will_do = { factor = 60 }
+	}
+
+	YSS_gold_mine_stage_4 = {
+		icon = YSS_fyp_industry
+		priority = 110
+		cost = 15
+		days_remove = 80
+		fire_only_once = yes
+		visible = {
+			has_country_flag = YSS_gold_mine_3_done
+			NOT = { has_country_flag = YSS_gold_mine_4_done }
+		}
+		available = {
+			has_completed_focus = YSS_plateau_geological_survey
+			num_of_civilian_factories_available_for_projects > 7
+		}
+		modifier = {
+			civilian_factory_use = 8
+		}
+		remove_effect = {
+			set_country_flag = YSS_gold_mine_4_done
+			YSS_upgrade_east_african_gold_mines_idea = yes
+		}
+		ai_will_do = { factor = 50 }
+	}
+}
+
+YSS_civil_war_category = {
+	YSS_cw_seize_noble_weapons = {
+		icon = YSS_civil_war_offense
+		cost = 25
+		days_remove = 15
+		days_re_enable = 45
+
+		visible = {
+			original_tag = YSS
+			NOT = { has_country_flag = YSS_win_war }
+		}
+
+		available = {
+			has_stability > 0.15
+		}
+
+		complete_effect = {
+			add_stability = -0.05
+		}
+
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 400
+				producer = YSS
+			}
+		}
+
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				has_stability < 0.25
+			}
+		}
+	}
+
+	YSS_cw_repair_worn_rifles = {
+		icon = YSS_fyp_industry
+		cost = 20
+		days_remove = 20
+		days_re_enable = 40
+
+		visible = {
+			original_tag = YSS
+			NOT = { has_country_flag = YSS_win_war }
+		}
+
+		modifier = {
+			industrial_capacity_factory = -0.10
+		}
+
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 350
+				producer = YSS
+			}
+		}
+
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+	YSS_cw_red_sea_arms_smuggling = {
+		icon = YSS_srgdtm_smuggle
+		cost = 15
+		days_remove = 20
+		days_re_enable = 40
+
+		visible = {
+			original_tag = YSS
+			NOT = { has_country_flag = YSS_win_war }
+		}
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = YSS_cw_need_ubs_15_tt
+				NOT = { check_variable = { ubs_save < 15 } }
+			}
+		}
+
+		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -15
+				tooltip = YSS_cw_spend_ubs_15_tt
+			}
+		}
+
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 300
+				producer = SOV
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 150
+				producer = FRA
+			}
+		}
+
+		ai_will_do = {
+			base = 25
 		}
 	}
 }
@@ -667,6 +1458,11 @@ YSS_dao_category = {
 		cost = 25
 		days_remove = 31
 		fire_only_once = yes
+		visible = {
+			1007 = {
+				NOT = { is_owned_by = YSS }
+			}
+		}
 		available = {
 			1007 = {
 				controller = {
@@ -1072,6 +1868,9 @@ YSS_geming_category = {
 		activation = {
 			original_tag = YSS
 			has_completed_focus = YSS_expand_investigation_scope
+			NOT = {
+				has_country_flag = YSS_daqingxi_jiaoting
+			}
 			check_variable = {
                 var = YSS_liedu_mind_value
                 value = 40
@@ -1105,6 +1904,9 @@ YSS_geming_category = {
 		activation = {
 			original_tag = YSS
 			has_completed_focus = YSS_expand_investigation_scope
+			NOT = {
+				has_country_flag = YSS_daqingxi_jiaoting
+			}
 			check_variable = {
                 var = YSS_liedu_mind_value
                 value = 60
@@ -1138,6 +1940,9 @@ YSS_geming_category = {
 		activation = {
 			original_tag = YSS
 			has_completed_focus = YSS_expand_investigation_scope
+			NOT = {
+				has_country_flag = YSS_daqingxi_jiaoting
+			}
 			check_variable = {
                 var = YSS_jindu_power_value
                 value = 40
@@ -1171,6 +1976,9 @@ YSS_geming_category = {
 		activation = {
 			original_tag = YSS
 			has_completed_focus = YSS_expand_investigation_scope
+			NOT = {
+				has_country_flag = YSS_daqingxi_jiaoting
+			}
 			check_variable = {
                 var = YSS_jindu_power_value
                 value = 60
@@ -1701,8 +2509,8 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 100
-		cost = 50
+		days_remove = 150
+		cost = 25
 		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
@@ -1711,10 +2519,10 @@ YSS_xcgdb = {
 			YSS_set_pubilcity_slot = yes
 		}
 		modifier = {
-			army_attack_factor = 0.2
-			army_morale_factor = 0.15
-			army_org_factor = 0.15
-			breakthrough_factor = 0.2
+			army_attack_factor = 0.15
+			army_morale_factor = 0.10
+			army_org_factor = 0.10
+			breakthrough_factor = 0.15
 		}
 		remove_effect = {
 			set_variable = {
@@ -1736,12 +2544,12 @@ YSS_xcgdb = {
 				tooltip = EMPTY_SPARE
 				YSS_propaganda_poster_slot_available = yes
 			}
-			has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
 		visible = {
 		}
-		days_remove = 60
-		cost = 50
+		days_remove = 150
+		cost = 25
 		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
@@ -1750,9 +2558,8 @@ YSS_xcgdb = {
 			YSS_set_pubilcity_slot = yes
 		}
 		modifier = {
-			global_building_slots_factor = 0.15
-			industrial_capacity_factory = 0.1
-			production_lack_of_resource_penalty_factor = -0.45
+			industrial_capacity_factory = 0.10
+			production_lack_of_resource_penalty_factor = -0.25
 			production_speed_buildings_factor = 0.15
 			industrial_factory_donations = 2
 		}
@@ -1780,9 +2587,9 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 50
-		cost = 50
-		days_re_enable = 50
+		days_remove = 150
+		cost = 25
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 3
@@ -1791,7 +2598,8 @@ YSS_xcgdb = {
 		}
 		modifier = {
 			industrial_capacity_dockyard = 0.15
-			consumer_goods_expected_value = -0.15
+			consumer_goods_factor = -0.10
+			naval_doctrine_cost_factor = -0.10
 		}
 		remove_effect = {
 			set_variable = {
@@ -1817,9 +2625,9 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 50
-		cost = 50
-		days_re_enable = 30
+		days_remove = 150
+		cost = 25
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 4
@@ -1827,11 +2635,11 @@ YSS_xcgdb = {
 			YSS_set_pubilcity_slot = yes
 		}
 		modifier = {
-			communism_drift = 0.07
+			communism_drift = 0.05
 			opinion_gain_monthly_same_ideology_factor = 0.15
 			party_popularity_stability_factor = 0.15
 			political_power_factor = 0.15
-			stability_weekly = 0.01
+			stability_weekly = 0.005
 		}
 		remove_effect = {
 			set_variable = {
@@ -1853,13 +2661,13 @@ YSS_xcgdb = {
 				tooltip = EMPTY_SPARE
 				YSS_propaganda_poster_slot_available = yes
 			}
-			has_completed_focus = YSS_purge_air_force_counterrevolutionaries
+			has_completed_focus = YSS_uncover_air_force_conspiracy
 		}
 		visible = {
 		}
-		days_remove = 50
-		cost = 50
-		days_re_enable = 50
+		days_remove = 150
+		cost = 25
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 5
@@ -1867,11 +2675,11 @@ YSS_xcgdb = {
 			YSS_set_pubilcity_slot = yes
 		}
 		modifier = {
-			air_ace_generation_chance_factor = 1
+			air_ace_generation_chance_factor = 0.50
 			air_advisor_cost_factor = -0.25
 			air_home_defence_factor = 0.15
-			research_speed_factor = 0.15
-			sp_air_jet_engine_speed_factor = 0.25
+			research_speed_factor = 0.10
+			sp_air_jet_engine_speed_factor = 0.20
 		}
 		remove_effect = {
 			set_variable = {
@@ -1897,9 +2705,9 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 50
-		cost = 50
-		days_re_enable = 50
+		days_remove = 180
+		cost = 30
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 6
@@ -1908,10 +2716,10 @@ YSS_xcgdb = {
 		}
 		modifier = {
 			compliance_gain = 0.05
-			consumer_goods_factor = -0.15
+			consumer_goods_factor = -0.10
 			line_change_production_efficiency_factor = 0.15
-			stability_weekly_factor = 0.1
-			war_support_weekly_factor = 0.1
+			stability_factor = 0.05
+			war_support_factor = 0.05
 		}
 		remove_effect = {
 			set_variable = {
@@ -1937,9 +2745,9 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 50
-		cost = 50
-		days_re_enable = 50
+		days_remove = 180
+		cost = 30
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 7
@@ -1948,9 +2756,9 @@ YSS_xcgdb = {
 		}
 		modifier = {
 			enemy_operative_capture_chance_factor = 0.15
-			industrial_capacity_factory_powered = 0.15
-			production_speed_buildings_powered_factor = 0.15
-			surrender_limit = 1
+			industrial_capacity_factory = 0.10
+			production_speed_buildings_factor = 0.10
+			stability_factor = 0.05
 			weekly_manpower = 1000
 		}
 		remove_effect = {
@@ -1973,13 +2781,13 @@ YSS_xcgdb = {
 				tooltip = EMPTY_SPARE
 				YSS_propaganda_poster_slot_available = yes
 			}
-			has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
 		visible = {
 		}
-		days_remove = 100
-		cost = 50
-		days_re_enable = 100
+		days_remove = 150
+		cost = 30
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 8
@@ -1987,9 +2795,9 @@ YSS_xcgdb = {
 			YSS_set_pubilcity_slot = yes
 		}
 		modifier = {
-			research_speed_factor = 0.25
-			special_project_speed_factor = 0.6
-			sp_nuclear_reactor_speed_factor = 0.4
+			research_speed_factor = 0.15
+			special_project_speed_factor = 0.30
+			sp_nuclear_reactor_speed_factor = 0.25
 		}
 		remove_effect = {
 			set_variable = {
@@ -2015,9 +2823,9 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 100
-		cost = 50
-		days_re_enable = 100
+		days_remove = 120
+		cost = 30
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 9
@@ -2029,7 +2837,7 @@ YSS_xcgdb = {
 			army_artillery_attack_factor = 0.15
 			army_infantry_attack_factor = 0.15
 			max_planning_factor = 0.15
-			army_speed_factor = 0.1
+			army_speed_factor = 0.10
 		}
 		remove_effect = {
 			set_variable = {
@@ -2055,9 +2863,9 @@ YSS_xcgdb = {
 		}
 		visible = {
 		}
-		days_remove = 100
-		cost = 50
-		days_re_enable = 100
+		days_remove = 150
+		cost = 30
+		days_re_enable = 60
 		complete_effect = {
 			set_variable = {
 				YSS_pub_temp = 10
@@ -2065,10 +2873,9 @@ YSS_xcgdb = {
 			YSS_set_pubilcity_slot = yes
 		}
 		modifier = {
-			global_building_slots_factor = 0.15
-			industrial_capacity_factory = 0.25
-			production_factory_efficiency_gain_factor = 0.2
-			production_factory_max_efficiency_factor = 0.2
+			industrial_capacity_factory = 0.15
+			production_factory_efficiency_gain_factor = 0.15
+			production_factory_max_efficiency_factor = 0.15
 		}
 		remove_effect = {
 			set_variable = {
@@ -2088,13 +2895,15 @@ YSS_srgdtm_category = {
 
 	YSS_gmssp_decision = {
 		icon = YSS_srgdtm_coop
+		priority = 90
 		ai_will_do = {
 			factor = 1
 		}
-		cost = 200
+		cost = 25
 		days_remove = 60
 		visible = {
 			original_tag = YSS
+			has_country_flag = YSS_win_war
 		}
 		allowed = {
 			original_tag = YSS
@@ -2107,141 +2916,175 @@ YSS_srgdtm_category = {
 		}
 	}
 
-	YSS_wg_lhscjx = {
+	YSS_red_sea_smuggling_fx = {
+		icon = YSS_srgdtm_smuggle
+		priority = 95
+		cost = 10
+		days_remove = 60
+
+		allowed = {
+			original_tag = YSS
+		}
+
+		visible = {
+			original_tag = YSS
+			has_country_flag = YSS_win_war
+		}
+
+		available = {
+			original_tag = YSS
+		}
+
+		remove_effect = {
+			custom_effect_tooltip = YSS_red_sea_smuggling_fx_tt
+			random_list = {
+				75 = {
+					add_to_variable = {
+						var = ubs_save
+						value = 200
+						tooltip = UBS_SAVE_UP_200
+					}
+				}
+				25 = {
+					add_to_variable = {
+						var = ubs_save
+						value = 100
+						tooltip = UBS_SAVE_UP_100
+					}
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 25
+		}
+	}
+
+	YSS_sov_aid_heavy_machinery = {
 		icon = YSS_srgdtm_coop
-		cost = 70
+		cost = 5
+		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
 		}
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-			NOT = { has_completed_focus = YSS_technical_base_of_light_industry }
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
 		available = {
+			has_completed_focus = YSS_recontact_cpsu
 			has_completed_focus = YSS_commissariat_of_light_industry
-			NOT = { has_completed_focus = YSS_technical_base_of_light_industry }
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
 		}
 		complete_effect = {
-			complete_national_focus = YSS_technical_base_of_light_industry
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+			custom_effect_tooltip = YSS_tt_gy_pt_p10
+			hidden_effect = { add_to_variable = { YSS_gy_point = 10 } }
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_tech_bonus = {
+				name = YSS_sov_aid_heavy_machinery
+				bonus = 1.0
+				uses = 1
+				category = industry
+			}
 		}
-		ai_will_do = {
-			factor = 1
-		}
+		ai_will_do = { factor = 1 }
 	}
 
-	YSS_pq_wggy = {
+	YSS_sov_aid_arms_blueprints = {
 		icon = YSS_srgdtm_coop
-		cost = 70
+		cost = 5
+		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
 		}
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-			NOT = { has_completed_focus = YSS_adapt_factory_machinery }
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
 		available = {
-			has_completed_focus = YSS_technical_base_of_light_industry
-			NOT = { has_completed_focus = YSS_adapt_factory_machinery }
+			has_completed_focus = YSS_recontact_cpsu
+			has_completed_focus = YSS_commissariat_of_defense_industry
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
 		}
 		complete_effect = {
-			complete_national_focus = YSS_adapt_factory_machinery
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+			army_experience = 25
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_tech_bonus = {
+				name = YSS_sov_aid_arms_blueprints
+				bonus = 1.0
+				uses = 1
+				category = infantry_weapons
+			}
+			add_tech_bonus = {
+				name = YSS_sov_aid_arms_blueprints
+				bonus = 1.0
+				uses = 1
+				category = artillery
+			}
 		}
-		ai_will_do = {
-			factor = 1
-		}
+		ai_will_do = { factor = 1 }
 	}
 
-	YSS_wg_ybzp = {
+	YSS_sov_aid_agri_tractors = {
 		icon = YSS_srgdtm_coop
-		cost = 70
+		cost = 5
+		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
 		}
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-			NOT = { has_completed_focus = YSS_adopt_assembly_line_production }
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
 		available = {
-			has_completed_focus = YSS_adapt_factory_machinery
-			NOT = { has_completed_focus = YSS_adopt_assembly_line_production }
-		}
-		complete_effect = {
-			complete_national_focus = YSS_adopt_assembly_line_production
-		}
-		ai_will_do = {
-			factor = 1
-		}
-	}
-
-	YSS_yj_tlz = {
-		icon = YSS_srgdtm_coop
-		cost = 70
-		allowed = {
-			original_tag = YSS
-		}
-		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-			NOT = { has_completed_focus = YSS_raise_labor_efficiency }
-		}
-		available = {
-			has_completed_focus = YSS_commissariat_of_light_industry
-			NOT = { has_completed_focus = YSS_raise_labor_efficiency }
-		}
-		complete_effect = {
-			complete_national_focus = YSS_raise_labor_efficiency
-		}
-		ai_will_do = {
-			factor = 1
-		}
-	}
-
-	YSS_pq_wghg = {
-		icon = YSS_srgdtm_coop
-		cost = 70
-		allowed = {
-			original_tag = YSS
-		}
-		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-			NOT = { has_completed_focus = YSS_advance_fuel_and_chemical_industry }
-		}
-		available = {
+			has_completed_focus = YSS_recontact_cpsu
 			has_completed_focus = YSS_commissariat_of_agriculture
-			NOT = { has_completed_focus = YSS_advance_fuel_and_chemical_industry }
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
 		}
 		complete_effect = {
-			complete_national_focus = YSS_advance_fuel_and_chemical_industry
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+			add_stability = 0.05
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+			}
+			add_tech_bonus = {
+				name = YSS_sov_aid_agri_tractors
+				bonus = 1.0
+				uses = 1
+				category = synth_resources
+			}
 		}
-		ai_will_do = {
-			factor = 1
-		}
+		ai_will_do = { factor = 1 }
 	}
 
-	YSS_pq_wgtlj = {
-		icon = YSS_srgdtm_coop
-		cost = 70
-		allowed = {
-			original_tag = YSS
-		}
-		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-			NOT = { has_completed_focus = YSS_ten_thousand_tractors_plan }
-		}
-		available = {
-			has_completed_focus = YSS_advance_fuel_and_chemical_industry
-			NOT = { has_completed_focus = YSS_ten_thousand_tractors_plan }
-		}
-		complete_effect = {
-			complete_national_focus = YSS_ten_thousand_tractors_plan
-		}
-		ai_will_do = {
-			factor = 1
-		}
-	}
+
+
+
+
 
 	YSS_pq_wtlfy = {
 		icon = YSS_srgdtm_coop
-		cost = 70
+		cost = 15
 		allowed = {
 			original_tag = YSS
 		}
@@ -2250,10 +3093,20 @@ YSS_srgdtm_category = {
 			NOT = { has_completed_focus = YSS_uncover_air_force_conspiracy }
 		}
 		available = {
-			has_completed_focus = YSS_rectify_aviation_units
+			has_completed_focus = YSS_red_air_force_spreads_its_wings
 			NOT = { has_completed_focus = YSS_uncover_air_force_conspiracy }
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
 		}
 		complete_effect = {
+			add_to_variable = {
+				var = ubs_save
+				value = -100
+				tooltip = UBS_SAVE_down_100
+			}
+			set_country_flag = YSS_air_conspiracy_clean
 			complete_national_focus = YSS_uncover_air_force_conspiracy
 		}
 		ai_will_do = {
@@ -2263,7 +3116,7 @@ YSS_srgdtm_category = {
 
 	YSS_smuggle_1 = {
 		icon = YSS_srgdtm_smuggle
-		cost = 50
+		cost = 15
 		days_remove = 120
 		days_re_enable = 60
 
@@ -2276,10 +3129,10 @@ YSS_srgdtm_category = {
 
 		remove_effect = {
 			random_list = {
-				25 = { country_event = { id = YSS.9997 } }
-				25 = { add_to_variable = { ubs_save = 100 tooltip = YSS_smuggle_3_1_tip } }
+				20 = { country_event = { id = YSS.9997 } }
+				30 = { add_to_variable = { ubs_save = 100 tooltip = YSS_smuggle_3_1_tip } }
 				25 = { add_to_variable = { YSS_gy_point = 5 tooltip = YSS_smuggle_3_2_tip } }
-				12.5 = {
+				15 = {
 					random_owned_state = {
 						limit = {
 							is_core_of = YSS
@@ -2288,14 +3141,14 @@ YSS_srgdtm_category = {
 						add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 					}
 				}
-				12.5 = { add_political_power = 50 }
+				10 = { add_political_power = 50 }
 			}
 		}
 	}
 
 	YSS_smuggle_2 = {
 		icon = YSS_srgdtm_smuggle
-		cost = 50
+		cost = 15
 		days_remove = 120
 		days_re_enable = 60
 
@@ -2308,10 +3161,10 @@ YSS_srgdtm_category = {
 
 		remove_effect = {
 			random_list = {
-				25 = { country_event = { id = YSS.9997 } }
-				25 = { add_to_variable = { ubs_save = 100 tooltip = YSS_smuggle_3_1_tip } }
+				20 = { country_event = { id = YSS.9997 } }
+				30 = { add_to_variable = { ubs_save = 100 tooltip = YSS_smuggle_3_1_tip } }
 				25 = { add_to_variable = { YSS_gy_point = 5 tooltip = YSS_smuggle_3_2_tip } }
-				12.5 = {
+				15 = {
 					random_owned_state = {
 						limit = {
 							is_core_of = YSS
@@ -2320,14 +3173,14 @@ YSS_srgdtm_category = {
 						add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 					}
 				}
-				12.5 = { add_political_power = 50 }
+				10 = { add_political_power = 50 }
 			}
 		}
 	}
 
 	YSS_smuggle_3 = {
 		icon = YSS_srgdtm_smuggle
-		cost = 50
+		cost = 15
 		days_remove = 120
 		days_re_enable = 60
 
@@ -2340,10 +3193,10 @@ YSS_srgdtm_category = {
 
 		remove_effect = {
 			random_list = {
-				25 = { country_event = { id = YSS.9997 } }
-				25 = { add_to_variable = { ubs_save = 100 tooltip = YSS_smuggle_3_1_tip } }
+				20 = { country_event = { id = YSS.9997 } }
+				30 = { add_to_variable = { ubs_save = 100 tooltip = YSS_smuggle_3_1_tip } }
 				25 = { add_to_variable = { YSS_gy_point = 5 tooltip = YSS_smuggle_3_2_tip } }
-				12.5 = {
+				15 = {
 					random_owned_state = {
 						limit = {
 							is_core_of = YSS
@@ -2352,36 +3205,7 @@ YSS_srgdtm_category = {
 						add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 					}
 				}
-				12.5 = { add_political_power = 50 }
-			}
-		}
-	}
-
-	YSS_gy_waihui = {
-		icon = YSS_srgdtm_smuggle
-		cost = 0
-
-		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_waihui_need
-				check_variable = { ubs_save > 99 }
-			}
-		}
-
-		complete_effect = {
-			add_to_variable = {
-				var = ubs_save
-				value = -100
-				tooltip = UBS_SAVE_down_100
-			}
-			add_to_variable = {
-				var = YSS_gy_point
-				value = 1
-				tooltip = YSS_tt_gy_gain1
+				10 = { add_political_power = 50 }
 			}
 		}
 	}
@@ -2391,15 +3215,13 @@ YSS_sannianjihua_category = {
 	YSS_gy_touru1 = {
 		icon = YSS_fyp_invest
 		cost = 0
-
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
+			NOT = { has_country_flag = YSS_sannianjihua_flag_19 }
 		}
-
 		available = {
 			num_of_civilian_factories_available_for_projects > 0
 		}
-
 		complete_effect = {
 			custom_effect_tooltip = YSS_tt_gy_civ_p1
 			hidden_effect = { add_to_variable = { YSS_economy_committee_civilian_factory_use = 1 } }
@@ -2411,15 +3233,13 @@ YSS_sannianjihua_category = {
 	YSS_gy_touru10 = {
 		icon = YSS_fyp_invest
 		cost = 0
-
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
+			NOT = { has_country_flag = YSS_sannianjihua_flag_19 }
 		}
-
 		available = {
 			num_of_civilian_factories_available_for_projects > 9
 		}
-
 		complete_effect = {
 			custom_effect_tooltip = YSS_tt_gy_civ_p10
 			hidden_effect = { add_to_variable = { YSS_economy_committee_civilian_factory_use = 10 } }
@@ -2431,18 +3251,16 @@ YSS_sannianjihua_category = {
 	YSS_gy_chechu1 = {
 		icon = YSS_fyp_invest
 		cost = 0
-
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
+			check_variable = { YSS_sannianjihua_tourumingong > 0 }
 		}
-
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = YSS_tt_chechu1
 				check_variable = { YSS_sannianjihua_tourumingong > 0 }
 			}
 		}
-
 		complete_effect = {
 			custom_effect_tooltip = YSS_tt_gy_civ_m1
 			hidden_effect = { add_to_variable = { YSS_economy_committee_civilian_factory_use = -1 } }
@@ -2454,18 +3272,16 @@ YSS_sannianjihua_category = {
 	YSS_gy_chechu10 = {
 		icon = YSS_fyp_invest
 		cost = 0
-
 		visible = {
-			has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
+			check_variable = { YSS_sannianjihua_tourumingong > 9 }
 		}
-
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = YSS_tt_chechu10
 				check_variable = { YSS_sannianjihua_tourumingong > 9 }
 			}
 		}
-
 		complete_effect = {
 			custom_effect_tooltip = YSS_tt_gy_civ_m10
 			hidden_effect = { add_to_variable = { YSS_economy_committee_civilian_factory_use = -10 } }
@@ -2474,745 +3290,524 @@ YSS_sannianjihua_category = {
 			hidden_effect = { add_to_variable = { YSS_sannianjihua_tourumingong = -10 } }
 		}
 	}
+
+	# 工程 1：提格雷金矿与贡德尔采矿联合体（+1 民工 + 对苏矿产红利）
 	YSS_gy_1 = {
 		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
+		cost = 5
+		days_remove = 120
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need10
-				check_variable = { YSS_gy_point > 9.99 }
+				tooltip = YSS_need_ubs_save_50_tt
+				NOT = { check_variable = { ubs_save < 50 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need18
+				check_variable = { YSS_gy_point > 17.99 }
 			}
 		}
-
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend10
-			hidden_effect = { add_to_variable = { YSS_gy_point = -10 } }
+			add_to_variable = { var = ubs_save value = -50 tooltip = UBS_SAVE_down_50 }
+			custom_effect_tooltip = YSS_tt_gy_spend18
+			hidden_effect = { add_to_variable = { YSS_gy_point = -18 } }
 			custom_effect_tooltip = YSS_tt_gy_up_p0_5
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
 			custom_effect_tooltip = YSS_tt_gy_up_m0_4
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
-			923 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			if = {
+				limit = { controls_state = 923 }
+				923 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
 			}
-			# 苏联农产品进口（YSS_kafeiqianxian）：提格雷金矿红利
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
 			custom_effect_tooltip = YSS_tt_gy_kafei_1
 			SOV = {
 				add_to_variable = { YSS_SOV_hcp_income_factor_monthly = 0.05 }
-				add_to_variable = { YSS_SOV_consumer_goods_factor = -0.1 }
+				add_to_variable = { YSS_SOV_consumer_goods_factor = -0.05 }
 				force_update_dynamic_modifier = yes
 			}
-			set_country_flag = YSS_sannianjihua_flag_1
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_1
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 20 }
 	}
 
+	# 工程 2：阿拉比卡咖啡与农垦示范带（+1 民工 + 1 基建 + 对苏咖啡红利）
 	YSS_gy_2 = {
 		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
+		cost = 5
+		days_remove = 120
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
+			has_completed_focus = YSS_commissariat_of_agriculture
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need10
-				check_variable = { YSS_gy_point > 9.99 }
+				tooltip = YSS_need_ubs_save_50_tt
+				NOT = { check_variable = { ubs_save < 50 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need18
+				check_variable = { YSS_gy_point > 17.99 }
 			}
 		}
-
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend10
-			hidden_effect = { add_to_variable = { YSS_gy_point = -10 } }
+			add_to_variable = { var = ubs_save value = -50 tooltip = UBS_SAVE_down_50 }
+			custom_effect_tooltip = YSS_tt_gy_spend18
+			hidden_effect = { add_to_variable = { YSS_gy_point = -18 } }
 			custom_effect_tooltip = YSS_tt_gy_up_p0_5
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
 			custom_effect_tooltip = YSS_tt_gy_up_m0_4
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
-			922 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			if = {
+				limit = { controls_state = 922 }
+				922 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+					if = {
+						limit = { infrastructure < 5 }
+						add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+					}
+				}
 			}
-			# 苏联农产品进口（YSS_kafeiqianxian）：阿拉比卡咖啡红利
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
 			custom_effect_tooltip = YSS_tt_gy_kafei_2
 			SOV = {
-				add_to_variable = { YSS_SOV_army_org_factor = 0.05 }
-				add_to_variable = { YSS_SOV_army_org_regain = 0.05 }
-				add_to_variable = { YSS_SOV_production_speed_buildings_factor = 0.05 }
-				add_to_variable = { YSS_SOV_production_factory_efficiency_gain_factor = 0.05 }
+				add_to_variable = { YSS_SOV_consumer_goods_factor = -0.05 }
 				force_update_dynamic_modifier = yes
 			}
-			set_country_flag = YSS_sannianjihua_flag_2
-		}
-	}
-
-	YSS_gy_3 = {
-		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need10
-				check_variable = { YSS_gy_point > 9.99 }
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_2
+				add_to_variable = { YSS_sannian_projects_done = 1 }
 			}
 		}
+		ai_will_do = { factor = 20 }
+	}
 
+	# 工程 3：阿法尔化肥与裂谷化工基地（+1 民工 + 1 合成炼油厂 + 8 石油）
+	YSS_gy_3 = {
+		icon = YSS_fyp_industry
+		cost = 5
+		days_remove = 150
+		fire_only_once = yes
+		visible = {
+			has_completed_focus = YSS_promulgate_first_three_year_plan
+		}
+		available = {
+			has_completed_focus = YSS_advance_fuel_and_chemical_industry
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_75_tt
+				NOT = { check_variable = { ubs_save < 75 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need25
+				check_variable = { YSS_gy_point > 24.99 }
+			}
+		}
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend10
-			hidden_effect = { add_to_variable = { YSS_gy_point = -10 } }
+			add_to_variable = { var = ubs_save value = -75 tooltip = UBS_SAVE_down_75 }
+			custom_effect_tooltip = YSS_tt_gy_spend25
+			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
 			custom_effect_tooltip = YSS_tt_gy_up_p0_5
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
 			custom_effect_tooltip = YSS_tt_gy_up_m0_4
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
-			920 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			if = {
+				limit = { controls_state = 921 }
+				921 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+					add_resource = { type = oil amount = 8 }
+				}
 			}
-			# 苏联农产品进口（YSS_kafeiqianxian）：贡德尔宝石红利
-			custom_effect_tooltip = YSS_tt_gy_kafei_3
-			SOV = {
-				add_to_variable = { YSS_SOV_hcp_income_factor_monthly = 0.1 }
-				force_update_dynamic_modifier = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+					add_resource = { type = oil amount = 8 }
+				}
 			}
-			set_country_flag = YSS_sannianjihua_flag_3
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_3
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 20 }
 	}
 
+	# 工程 4：亚的斯亚贝巴重型机械与建材联合厂（+4 民工）
 	YSS_gy_4 = {
 		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 120
+		cost = 5
+		days_remove = 150
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
+			has_completed_focus = YSS_commissariat_of_light_industry
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need20
-				check_variable = { YSS_gy_point > 19.99 }
+				tooltip = YSS_need_ubs_save_75_tt
+				NOT = { check_variable = { ubs_save < 75 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need25
+				check_variable = { YSS_gy_point > 24.99 }
 			}
 		}
-
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend20
-			hidden_effect = { add_to_variable = { YSS_gy_point = -20 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p0_7
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.7 } }
+			add_to_variable = { var = ubs_save value = -75 tooltip = UBS_SAVE_down_75 }
+			custom_effect_tooltip = YSS_tt_gy_spend25
+			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
+			custom_effect_tooltip = YSS_tt_gy_up_p0_5
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_7
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.7 } }
-			271 = {
-				add_extra_state_shared_building_slots = 7
-				add_building_construction = { type = industrial_complex level = 7 instant_build = yes }
+			custom_effect_tooltip = YSS_tt_gy_up_m0_4
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
+			if = {
+				limit = { controls_state = 271 }
+				271 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 3 instant_build = yes }
+				}
 			}
-			set_country_flag = YSS_sannianjihua_flag_4
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 3 instant_build = yes }
+				}
+			}
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_4
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 25 }
 	}
 
+	# 工程 5：中央大区冶金与轴承联合集团（+4 民工 + 5 钢）
 	YSS_gy_5 = {
 		icon = YSS_fyp_industry
-		cost = 100
+		cost = 5
 		days_remove = 150
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
+			has_completed_focus = YSS_technical_base_of_light_industry
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need35
-				check_variable = { YSS_gy_point > 34.99 }
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need25
+				check_variable = { YSS_gy_point > 24.99 }
 			}
 		}
-
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend35
-			hidden_effect = { add_to_variable = { YSS_gy_point = -35 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p1_2
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 1.2 } }
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+			custom_effect_tooltip = YSS_tt_gy_spend25
+			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
+			custom_effect_tooltip = YSS_tt_gy_up_p0_5
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.0 } }
-			271 = {
-				add_extra_state_shared_building_slots = 11
-				add_building_construction = { type = industrial_complex level = 11 instant_build = yes }
+			custom_effect_tooltip = YSS_tt_gy_up_m0_4
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
+			if = {
+				limit = { controls_state = 1232 }
+				1232 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 3 instant_build = yes }
+					add_resource = { type = steel amount = 5 }
+				}
 			}
-			set_country_flag = YSS_sannianjihua_flag_5
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 3 instant_build = yes }
+					add_resource = { type = steel amount = 5 }
+				}
+			}
+			if = {
+				limit = { controls_state = 269 }
+				269 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_5
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 25 }
 	}
 
+	# 工程 6：东非机电与拖拉机装配中心（+4 民工，自动判定控制权防落空）
 	YSS_gy_6 = {
 		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
+		cost = 5
+		days_remove = 180
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_technical_base_of_light_industry
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
+			has_completed_focus = YSS_adopt_assembly_line_production
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need18
-				check_variable = { YSS_gy_point > 17.99 }
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need35
+				check_variable = { YSS_gy_point > 34.99 }
 			}
 		}
-
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend18
-			hidden_effect = { add_to_variable = { YSS_gy_point = -18 } }
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+			custom_effect_tooltip = YSS_tt_gy_spend35
+			hidden_effect = { add_to_variable = { YSS_gy_point = -35 } }
 			custom_effect_tooltip = YSS_tt_gy_up_p0_5
 			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.5 } }
-			1232 = {
-				add_extra_state_shared_building_slots = 5
-				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
+			custom_effect_tooltip = YSS_tt_gy_up_m0_4
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
+			if = {
+				limit = { controls_state = 547 }
+				547 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
 			}
-			1232 = { add_resource = { type = steel amount = 20 } }
-			set_country_flag = YSS_sannianjihua_flag_6
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_6
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 20 }
 	}
 
+	# 工程 7：亚的斯亚贝巴与咖法总兵工厂（+6 军工）
 	YSS_gy_7 = {
 		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 120
+		cost = 5
+		days_remove = 180
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_technical_base_of_light_industry
-		has_completed_focus = YSS_ten_thousand_tractors_plan
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
+			has_completed_focus = YSS_commissariat_of_defense_industry
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need20
-				check_variable = { YSS_gy_point > 19.99 }
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_tt_gy_need35
+				check_variable = { YSS_gy_point > 34.99 }
 			}
 		}
-
 		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend20
-			hidden_effect = { add_to_variable = { YSS_gy_point = -20 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 1.0 } }
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+			custom_effect_tooltip = YSS_tt_gy_spend35
+			hidden_effect = { add_to_variable = { YSS_gy_point = -35 } }
+			custom_effect_tooltip = YSS_tt_gy_up_p0_5
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_8
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.8 } }
-			547 = {
-				add_extra_state_shared_building_slots = 9
-				add_building_construction = { type = industrial_complex level = 9 instant_build = yes }
+			custom_effect_tooltip = YSS_tt_gy_up_m0_4
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
+			if = {
+				limit = { controls_state = 271 }
+				271 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
 			}
-			custom_effect_tooltip = YSS_tt_gy_out_p3
-			hidden_effect = { add_to_variable = { YSS_gy_output = 3 } }
-			set_country_flag = YSS_sannianjihua_flag_7
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { controls_state = 922 }
+				922 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
+			}
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_7
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 25 }
 	}
 
+	# 工程 8：红海航空、汽车与摩加迪沙船厂群（+6 军工 + 4 船坞）
 	YSS_gy_8 = {
 		icon = YSS_fyp_industry
-		cost = 100
-		days_remove = 150
+		cost = 5
+		days_remove = 180
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_technical_base_of_light_industry
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
 		available = {
+			has_completed_focus = YSS_rationalize_defense_industry
 			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need45
-				check_variable = { YSS_gy_point > 44.99 }
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
 			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend45
-			hidden_effect = { add_to_variable = { YSS_gy_point = -45 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p1_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 1.5 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.0 } }
-			944 = {
-				add_extra_state_shared_building_slots = 14
-				add_building_construction = { type = industrial_complex level = 14 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_8
-		}
-	}
-
-	YSS_gy_9 = {
-		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_technical_base_of_light_industry
-		has_completed_focus = YSS_advance_fuel_and_chemical_industry
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need18
-				check_variable = { YSS_gy_point > 17.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend18
-			hidden_effect = { add_to_variable = { YSS_gy_point = -18 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.5 } }
-			906 = {
-				add_extra_state_shared_building_slots = 7
-				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
-				add_building_construction = { type = dockyard level = 2 instant_build = yes }
-			}
-			906 = { add_resource = { type = oil amount = 25 } }
-			if = {
-				limit = { NOT = { has_tech = synth_oil_experiments } }
-				set_technology = { synth_oil_experiments = 1 }
-			}
-			if = {
-				limit = { NOT = { has_tech = fuel_silos } }
-				set_technology = { fuel_silos = 1 }
-			}
-			set_country_flag = YSS_sannianjihua_flag_9
-		}
-	}
-
-	YSS_gy_10 = {
-		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_triumph_of_light_industry
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need25
-				check_variable = { YSS_gy_point > 24.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend25
-			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 1.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.5 } }
-			1232 = {
-				add_extra_state_shared_building_slots = 5
-				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_10
-		}
-	}
-
-	YSS_gy_11 = {
-		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_triumph_of_light_industry
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need25
-				check_variable = { YSS_gy_point > 24.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend25
-			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 1.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.5 } }
-			269 = {
-				add_extra_state_shared_building_slots = 5
-				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_11
-		}
-	}
-
-	YSS_gy_12 = {
-		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_triumph_of_light_industry
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need25
-				check_variable = { YSS_gy_point > 24.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend25
-			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 1.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.5 } }
-			970 = {
-				add_extra_state_shared_building_slots = 5
-				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_12
-		}
-	}
-
-	YSS_gy_13 = {
-		icon = YSS_fyp_industry
-		cost = 50
-		days_remove = 60
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_advance_fuel_and_chemical_industry
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need25
-				check_variable = { YSS_gy_point > 24.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend25
-			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m0_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.5 } }
-			921 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
-			}
-			custom_effect_tooltip = YSS_tt_gy_out_p3
-			hidden_effect = { add_to_variable = { YSS_gy_output = 3 } }
-			set_country_flag = YSS_sannianjihua_flag_13
-		}
-	}
-
-	YSS_gy_14 = {
-		icon = YSS_fyp_industry
-		cost = 100
-		days_remove = 120
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_rationalize_defense_industry
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need30
-				check_variable = { YSS_gy_point > 29.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend30
-			hidden_effect = { add_to_variable = { YSS_gy_point = -30 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p2_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 2.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.0 } }
-			271 = {
-				add_extra_state_shared_building_slots = 10
-				add_building_construction = { type = arms_factory level = 10 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_14
-		}
-	}
-
-	YSS_gy_15 = {
-		icon = YSS_fyp_industry
-		cost = 100
-		days_remove = 120
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_red_army_equipment_improvement_bureau
-		}
-
-		available = {
 			custom_trigger_tooltip = {
 				tooltip = YSS_tt_gy_need35
 				check_variable = { YSS_gy_point > 34.99 }
 			}
 		}
-
 		complete_effect = {
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
 			custom_effect_tooltip = YSS_tt_gy_spend35
 			hidden_effect = { add_to_variable = { YSS_gy_point = -35 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p2_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 2.0 } }
+			custom_effect_tooltip = YSS_tt_gy_up_p0_5
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 0.5 } }
 		}
-
 		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.0 } }
-			922 = {
-				add_extra_state_shared_building_slots = 10
-				add_building_construction = { type = arms_factory level = 10 instant_build = yes }
+			custom_effect_tooltip = YSS_tt_gy_up_m0_4
+			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -0.4 } }
+			if = {
+				limit = { controls_state = 269 }
+				269 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
 			}
-			set_country_flag = YSS_sannianjihua_flag_15
-		}
-	}
-
-	YSS_gy_16 = {
-		icon = YSS_fyp_industry
-		cost = 100
-		days_remove = 120
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_rationalize_defense_industry
-		has_completed_focus = YSS_general_military_construction_bureau
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need30
-				check_variable = { YSS_gy_point > 29.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend30
-			hidden_effect = { add_to_variable = { YSS_gy_point = -30 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p2_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 2.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.0 } }
-			269 = {
-				add_extra_state_shared_building_slots = 10
-				add_building_construction = { type = arms_factory level = 10 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_16
-		}
-	}
-
-	YSS_gy_17 = {
-		icon = YSS_fyp_industry
-		cost = 100
-		days_remove = 120
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_rationalize_defense_industry
-		has_completed_focus = YSS_general_military_construction_bureau
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need25
-				check_variable = { YSS_gy_point > 24.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend25
-			hidden_effect = { add_to_variable = { YSS_gy_point = -25 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p2_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 2.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.0 } }
-			970 = {
-				add_extra_state_shared_building_slots = 10
-				add_building_construction = { type = arms_factory level = 10 instant_build = yes }
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
 			}
 			if = {
-				limit = { NOT = { has_tech = tech_trucks } }
-				set_technology = { tech_trucks = 1 }
+				limit = { controls_state = 559 }
+				559 = {
+					add_extra_state_shared_building_slots = 7
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+					add_building_construction = { type = dockyard level = 4 instant_build = yes }
+				}
 			}
-			if = {
-				limit = { NOT = { has_tech = motorised_infantry } }
-				set_technology = { motorised_infantry = 1 }
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT is_coastal = yes }
+					add_extra_state_shared_building_slots = 7
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+					add_building_construction = { type = dockyard level = 4 instant_build = yes }
+				}
 			}
-			set_country_flag = YSS_sannianjihua_flag_17
+			hidden_effect = {
+				set_country_flag = YSS_sannianjihua_flag_8
+				add_to_variable = { YSS_sannian_projects_done = 1 }
+			}
 		}
+		ai_will_do = { factor = 25 }
 	}
 
-	YSS_gy_18 = {
-		icon = YSS_fyp_industry
-		cost = 100
-		days_remove = 120
-		fire_only_once = yes
-
-		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		NOT = { has_country_flag = YSS_sannianjihuazidonghua_flag }
-		has_completed_focus = YSS_rationalize_defense_industry
-		has_completed_focus = YSS_general_military_construction_bureau
-		}
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = YSS_tt_gy_need35
-				check_variable = { YSS_gy_point > 34.99 }
-			}
-		}
-
-		complete_effect = {
-			custom_effect_tooltip = YSS_tt_gy_spend35
-			hidden_effect = { add_to_variable = { YSS_gy_point = -35 } }
-			custom_effect_tooltip = YSS_tt_gy_up_p2_0
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = 2.0 } }
-		}
-
-		remove_effect = {
-			custom_effect_tooltip = YSS_tt_gy_up_m1_5
-			hidden_effect = { add_to_variable = { YSS_gy_upkeep_hard = -1.5 } }
-			559 = {
-				add_extra_state_shared_building_slots = 15
-				add_building_construction = { type = arms_factory level = 10 instant_build = yes }
-				add_building_construction = { type = dockyard level = 5 instant_build = yes }
-			}
-			set_country_flag = YSS_sannianjihua_flag_18
-		}
-	}
-
+	# 收官验收：完成上述 8 项中的任意 5 项即可验收并自动退还投入民工
 	YSS_gy_19 = {
 		icon = YSS_fyp_industry
 		cost = 0
 		fire_only_once = yes
-
 		visible = {
-		has_completed_focus = YSS_revise_first_three_year_plan
-		has_country_flag = YSS_sannianjihua_flag_1
-		has_country_flag = YSS_sannianjihua_flag_2
-		has_country_flag = YSS_sannianjihua_flag_3
-		has_country_flag = YSS_sannianjihua_flag_4
-		has_country_flag = YSS_sannianjihua_flag_5
-		has_country_flag = YSS_sannianjihua_flag_6
-		has_country_flag = YSS_sannianjihua_flag_7
-		has_country_flag = YSS_sannianjihua_flag_8
-		has_country_flag = YSS_sannianjihua_flag_9
-		has_country_flag = YSS_sannianjihua_flag_10
-		has_country_flag = YSS_sannianjihua_flag_11
-		has_country_flag = YSS_sannianjihua_flag_12
-		has_country_flag = YSS_sannianjihua_flag_13
-		has_country_flag = YSS_sannianjihua_flag_14
-		has_country_flag = YSS_sannianjihua_flag_15
-		has_country_flag = YSS_sannianjihua_flag_16
-		has_country_flag = YSS_sannianjihua_flag_17
-		has_country_flag = YSS_sannianjihua_flag_18
+			has_completed_focus = YSS_promulgate_first_three_year_plan
 		}
-
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = YSS_sannian_need_5_projects_tt
+				check_variable = { YSS_sannian_projects_done > 4 }
+			}
+		}
 		complete_effect = {
 			set_country_flag = YSS_sannianjihua_flag_19
+			custom_effect_tooltip = YSS_sannian_return_civs_tt
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { YSS_sannianjihua_tourumingong > 0 } }
+					set_temp_variable = { yss_ret_civ = YSS_sannianjihua_tourumingong }
+					multiply_temp_variable = { yss_ret_civ = -1 }
+					add_to_variable = { YSS_economy_committee_civilian_factory_use = yss_ret_civ }
+					set_temp_variable = { yss_ret_out = YSS_sannianjihua_tourumingong }
+					multiply_temp_variable = { yss_ret_out = -0.4 }
+					add_to_variable = { YSS_gy_output = yss_ret_out }
+					set_variable = { YSS_sannianjihua_tourumingong = 0 }
+				}
+				clr_country_flag = YSS_open_sannianjihua
+			}
 		}
+		ai_will_do = { factor = 100 }
 	}
 }
 # 调试决议
@@ -3263,6 +3858,68 @@ YSS_debug_category = {
 		fire_only_once = yes
 		complete_effect = {
 			set_country_flag = YSS_open_sanjieduan_flag
+		}
+	}
+	YSS_debug_start_tripartite = {
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			original_tag = YSS
+			is_debug = yes
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = YSS_win_war
+			clr_country_flag = YSS_tripartite_started
+			clr_country_flag = YSS_tripartite_victory
+			country_event = { id = YSS_diplo.100 }
+		}
+	}
+	YSS_debug_start_djibouti_yse = {
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			original_tag = YSS
+			is_debug = yes
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = YSS_tripartite_active }
+				YSS_end_tripartite_cleanup = yes
+			}
+			clr_country_flag = YSS_yse_front_ready
+			set_country_flag = YSS_win_war
+			set_country_flag = YSS_tripartite_victory
+			clr_country_flag = YSS_djibouti_crisis_active
+			clr_country_flag = YSS_djibouti_crisis_ended
+			clr_country_flag = YSS_djibouti_mediation_ready
+			country_event = { id = YSS_diplo.110 }
+		}
+	}
+	YSS_debug_yse_mediation_now = {
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			original_tag = YSS
+			is_debug = yes
+			has_country_flag = YSS_djibouti_crisis_active
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = YSS_djibouti_mediation_ready
 		}
 	}
 	YSS_debug_sanjieduan_flag_1 = {
@@ -3807,5 +4464,610 @@ YSS_tudigeming_category = {
 			}
 			set_country_flag = YSS_tudigeming_flag_3
 		}
+	}
+}
+
+YSS_sudan_crisis_category = {
+	# 第一幕：三国联合干涉 180 天守土倒计时
+	YSS_tripartite_defense_mission = {
+		icon = YSS_revolution
+		priority = 100
+		allowed = {
+			original_tag = YSS
+		}
+		activation = {
+			always = no
+		}
+		available = {
+			NOT = { controls_state = 1410 }
+		}
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = YSS_tripartite_ended_tt
+				NOT = { has_country_flag = YSS_tripartite_active }
+			}
+		}
+		is_good = yes
+		days_mission_timeout = 180
+		complete_effect = {
+			country_event = { id = YSS_diplo.102 }
+		}
+		timeout_effect = {
+			country_event = { id = YSS_diplo.101 }
+		}
+	}
+
+	# 第二幕：肃清圣杯三处非洲登陆港口战役任务
+	YSS_djibouti_defense_mission = {
+		icon = YSS_revolution
+		priority = 98
+		allowed = {
+			original_tag = YSS
+		}
+		activation = {
+			always = no
+		}
+		available = {
+			550 = { NOT = { is_controlled_by = YSE } }
+			268 = { NOT = { is_controlled_by = YSE } }
+			970 = { NOT = { is_controlled_by = YSE } }
+		}
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = YSS_djibouti_crisis_ended_tt
+				NOT = { has_country_flag = YSS_djibouti_crisis_active }
+			}
+		}
+		is_good = no
+		days_mission_timeout = 270
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = YSS_djibouti_crisis_ended } }
+				country_event = { id = YSS_diplo.115 }
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = YSS_djibouti_crisis_ended } }
+				country_event = { id = YSS_diplo.114 }
+			}
+		}
+	}
+
+	# 第二幕满 45 天后可点击：急电莫斯科斡旋停战（赔款白和）
+	YSS_request_soviet_mediation = {
+		icon = YSS_srgdtm_coop
+		priority = 95
+		cost = 25
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_djibouti_crisis_active
+			has_country_flag = YSS_djibouti_mediation_ready
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = YSS_djibouti_mediation_ready_tt
+				has_country_flag = YSS_djibouti_crisis_active
+				has_country_flag = YSS_djibouti_mediation_ready
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = YSS_request_soviet_mediation_tt
+			if = {
+				limit = {
+					SOV = {
+						exists = yes
+						NOT = { has_war_with = YSS }
+					}
+				}
+				SOV = {
+					country_event = { id = YSS_diplo.113 days = 2 }
+				}
+			}
+			else = {
+				country_event = { id = YSS_diplo.114 days = 2 }
+			}
+		}
+		ai_will_do = {
+			base = 80
+		}
+	}
+
+	# 重点工程 1 前置兜底（仅苏联亡国时可见）：接运流亡苏联水电专家
+	YSS_recruit_exiled_soviet_dam_experts = {
+		icon = YSS_srgdtm_coop
+		priority = 81
+		cost = 25
+		days_remove = 15
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_unlock_blue_nile_dam_flag
+			SOV = { exists = no }
+		}
+		available = {
+			SOV = { exists = no }
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_25_tt
+				NOT = { check_variable = { ubs_save < 25 } }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -25 tooltip = UBS_SAVE_down_25 }
+		}
+		remove_effect = {
+			set_country_flag = YSS_exiled_soviet_experts_recruited
+			custom_effect_tooltip = YSS_exiled_soviet_experts_ready_tt
+		}
+		ai_will_do = {
+			base = 80
+		}
+	}
+
+	# 重点工程 1：青尼罗河水电大坝（阿姆哈拉 920，需打赢三国干涉 + 苏联专家支援或流亡苏联专家）
+	YSS_build_blue_nile_dam_decision = {
+		icon = YSS_sannian_power
+		priority = 80
+		cost = 50
+		days_remove = 150
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_unlock_blue_nile_dam_flag
+		}
+		available = {
+			controls_state = 920
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_tripartite_victory_tt
+				has_country_flag = YSS_tripartite_victory
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_soviet_dam_experts_tt
+				OR = {
+					AND = {
+						SOV = {
+							exists = yes
+							NOT = { has_war_with = YSS }
+						}
+						has_completed_focus = YSS_recontact_cpsu
+					}
+					AND = {
+						SOV = { exists = no }
+						has_country_flag = YSS_exiled_soviet_experts_recruited
+					}
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+		}
+		remove_effect = {
+			920 = {
+				add_building_construction = {
+					type = dam
+					level = 1
+					instant_build = yes
+					province = {
+						id = 1984
+					}
+				}
+				custom_effect_tooltip = {
+					localization_key = building_state_modifier|dam
+					INDENT = "    "
+				}
+			}
+			country_event = { id = YSS_diplo.120 }
+		}
+		ai_will_do = {
+			base = 60
+		}
+	}
+
+	# 重点工程 2：东非红军军事学院（亚的斯亚贝巴 1410 永久校舍与军官培养体系）
+	YSS_build_red_army_academy_landmark = {
+		icon = YSS_sannian_steel
+		priority = 75
+		cost = 70
+		days_remove = 180
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_unlock_academy_landmark_flag
+		}
+		available = {
+			controls_state = 1410
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 4
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+		}
+		remove_effect = {
+			add_ideas = YSS_red_army_academy_idea
+			1410 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			country_event = { id = YSS_diplo.121 }
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+}
+
+YSS_international_volunteers_category = {
+	YSS_send_volunteers_lhs = {
+		icon = YSS_srgdtm_coop
+		cost = 15
+		days_remove = 30
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = LHS
+		}
+		available = {
+			LHS = {
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			give_market_access = LHS
+			LHS = {
+				give_market_access = YSS
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			army_experience = 10
+			add_war_support = 0.05
+			LHS = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 15 }
+	}
+
+	YSS_send_volunteers_prc = {
+		icon = YSS_srgdtm_coop
+		cost = 15
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = PRC
+		}
+		available = {
+			PRC = {
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			country_event = { id = YSS_diplo.60 }
+		}
+		ai_will_do = { base = 15 }
+	}
+
+	YSS_send_volunteers_tam = {
+		icon = YSS_srgdtm_coop
+		cost = 15
+		days_remove = 30
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = TAM
+		}
+		available = {
+			TAM = {
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			give_market_access = TAM
+			TAM = {
+				give_market_access = YSS
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			army_experience = 10
+			add_war_support = 0.05
+			TAM = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 15 }
+	}
+
+	YSS_send_volunteers_pan = {
+		icon = YSS_srgdtm_coop
+		cost = 15
+		days_remove = 30
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = PAN
+		}
+		available = {
+			PAN = {
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			give_market_access = PAN
+			PAN = {
+				give_market_access = YSS
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			army_experience = 10
+			add_war_support = 0.05
+			PAN = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 15 }
+	}
+}
+
+# 东非地区矿产勘探与拓掘（挖掘科技 3/4/5 解锁）
+prospect_for_resources = {
+	YSS_prospect_amhara_iron = { #920 阿姆哈拉铁矿
+		icon = steel
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 920 }
+		}
+		available = {
+			owns_state = 920
+			controls_state = 920
+			num_of_civilian_factories_available_for_projects > 2
+			has_tech = excavation3
+		}
+		visible = {
+			owns_state = 920
+			controls_state = 920
+			920 = { NOT = { has_state_flag = YSS_amhara_iron_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 60
+		modifier = { civilian_factory_use = 3 }
+		remove_effect = {
+			920 = {
+				set_state_flag = YSS_amhara_iron_developed
+				add_resource = { type = steel amount = 10 }
+			}
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	YSS_prospect_oromia_coal = { #919 奥罗米亚褐煤
+		icon = coal
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 919 }
+		}
+		available = {
+			owns_state = 919
+			controls_state = 919
+			num_of_civilian_factories_available_for_projects > 2
+			has_tech = excavation3
+		}
+		visible = {
+			owns_state = 919
+			controls_state = 919
+			919 = { NOT = { has_state_flag = YSS_oromia_coal_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 60
+		modifier = { civilian_factory_use = 3 }
+		remove_effect = {
+			919 = {
+				set_state_flag = YSS_oromia_coal_developed
+				add_resource = { type = coal amount = 10 }
+			}
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	YSS_prospect_eritrea_tungsten = { #550 厄立特里亚钨矿
+		icon = tungsten
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 550 }
+		}
+		available = {
+			owns_state = 550
+			controls_state = 550
+			num_of_civilian_factories_available_for_projects > 2
+			has_tech = excavation3
+		}
+		visible = {
+			owns_state = 550
+			controls_state = 550
+			550 = { NOT = { has_state_flag = YSS_eritrea_tungsten_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 60
+		modifier = { civilian_factory_use = 3 }
+		remove_effect = {
+			550 = {
+				set_state_flag = YSS_eritrea_tungsten_developed
+				add_resource = { type = tungsten amount = 8 }
+			}
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	YSS_prospect_tigray_chromium = { #923 提格雷铬矿
+		icon = chromium
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 923 }
+		}
+		available = {
+			owns_state = 923
+			controls_state = 923
+			num_of_civilian_factories_available_for_projects > 3
+			has_tech = excavation4
+		}
+		visible = {
+			owns_state = 923
+			controls_state = 923
+			923 = { NOT = { has_state_flag = YSS_tigray_chromium_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 90
+		modifier = { civilian_factory_use = 4 }
+		remove_effect = {
+			923 = {
+				set_state_flag = YSS_tigray_chromium_developed
+				add_resource = { type = chromium amount = 10 }
+			}
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	YSS_prospect_mombasa_bauxite = { #970 蒙巴萨铝土矿
+		icon = aluminium
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 970 }
+		}
+		available = {
+			owns_state = 970
+			controls_state = 970
+			num_of_civilian_factories_available_for_projects > 3
+			has_tech = excavation4
+		}
+		visible = {
+			owns_state = 970
+			controls_state = 970
+			970 = { NOT = { has_state_flag = YSS_mombasa_bauxite_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 90
+		modifier = { civilian_factory_use = 4 }
+		remove_effect = {
+			970 = {
+				set_state_flag = YSS_mombasa_bauxite_developed
+				add_resource = { type = aluminium amount = 8 }
+			}
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	YSS_prospect_ogaden_oil = { #906 欧加登盆地油田
+		icon = oil
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 906 }
+		}
+		available = {
+			owns_state = 906
+			controls_state = 906
+			num_of_civilian_factories_available_for_projects > 4
+			has_tech = excavation4
+		}
+		visible = {
+			owns_state = 906
+			controls_state = 906
+			906 = { NOT = { has_state_flag = YSS_ogaden_oil_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 90
+		modifier = { civilian_factory_use = 5 }
+		remove_effect = {
+			906 = {
+				set_state_flag = YSS_ogaden_oil_developed
+				add_resource = { type = oil amount = 12 }
+			}
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	YSS_prospect_rift_valley_originium = { #969 大裂谷深层源翠石矿脉
+		icon = originium
+		allowed = { original_tag = YSS }
+		highlight_states = {
+			highlight_state_targets = { state = 969 }
+		}
+		available = {
+			owns_state = 969
+			controls_state = 969
+			num_of_civilian_factories_available_for_projects > 4
+			has_tech = excavation5
+		}
+		visible = {
+			owns_state = 969
+			controls_state = 969
+			969 = { NOT = { has_state_flag = YSS_rift_valley_originium_developed } }
+		}
+		fire_only_once = yes
+		cost = 25
+		days_remove = 90
+		modifier = { civilian_factory_use = 5 }
+		remove_effect = {
+			969 = {
+				set_state_flag = YSS_rift_valley_originium_developed
+				add_resource = { type = originium amount = 15 }
+			}
+		}
+		ai_will_do = { base = 2 }
 	}
 }

@@ -71,6 +71,44 @@ on_actions = {
                         set_country_flag = PAU_reform_reset_initialized
                         set_variable = { PAU_reform_reset_count = 1 }
                     }
+                    #开局建筑与待修队列
+                    278 = {
+                        damage_building = {
+                            type = arms_factory
+                            damage = 0.35
+                        }
+                        damage_building = {
+                            type = bunker
+                            province = 12364
+                            damage = 0.60
+                        }
+                        add_building_construction = {
+                            type = industrial_complex
+                            level = 1
+                            instant_build = no
+                        }
+                    }
+                    510 = {
+                        damage_building = {
+                            type = infrastructure
+                            damage = 0.50
+                        }
+                    }
+                    1144 = {
+                        add_building_construction = {
+                            type = infrastructure
+                            level = 1
+                            instant_build = no
+                        }
+                    }
+                    278 = {
+                        add_building_construction = {
+                            type = naval_base
+                            province = 1639
+                            level = 1
+                            instant_build = no
+                        }
+                    }
                 }
             }
         }
@@ -111,6 +149,30 @@ on_actions = {
                 if = { limit = { check_variable = { PAU_xiaoyao_eco > 0 } } set_country_flag = PAU_economy_reform_xiaoyao_unlocked }  #小遥经济改革点=经改事件+20，改革决议-20
                 PAU_refresh_targeted_spirit_visibility = yes
                 PAU_refresh_south_america_development = yes
+                PAU_sync_allies_overseas_coop = yes
+                if = {
+                    limit = {
+                        has_global_flag = PAU_579_homecoming_fx_on
+                        NOT = { has_global_flag = PAU_579_homecoming_fx_active }
+                    }
+                    PAU_clear_579_homecoming_fx = yes
+                }
+                if = {
+                    limit = {
+                        NOT = { has_global_flag = PAU_extra_sl_active }
+                        OR = {
+                            has_global_flag = PAU_extra_sl_1_on
+                            has_global_flag = PAU_extra_sl_2_on
+                            has_global_flag = PAU_extra_sl_3_on
+                            has_global_flag = PAU_extra_sl_4_on
+                            has_global_flag = PAU_extra_sl_5_on
+                            has_global_flag = PAU_extra_sl_6_on
+                            has_global_flag = PAU_extra_sl_7_on
+                            has_global_flag = PAU_extra_sl_8_on
+                        }
+                    }
+                    PAU_clear_militia_extra_searchlights = yes
+                }
                 if = {
                     limit = {
                         has_country_flag = PAU_dev_program_auto_loop
@@ -153,6 +215,7 @@ on_actions = {
                 }
                 every_country = {
                     limit = {
+                        NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
                         OR = {
                             has_war_with = ROOT
                             is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
@@ -309,6 +372,7 @@ on_actions = {
 									allow_spawning_on_enemy_provs = yes
 									owner = PAU
 								}
+								PAU_spawn_militia_searchlight_in_this_state = yes
 							}
 						}
 					}
@@ -333,9 +397,10 @@ on_actions = {
 								allow_spawning_on_enemy_provs = yes
 								owner = PAU
 							}
+							PAU_spawn_militia_searchlight_in_this_state = yes
 						}
 						ZDW = {
-							add_to_variable = { ZDW_decay_progress = 20 }
+							add_to_variable = { ZDW_decay_progress = 15 }
 						}
 					}
 					ZDW = {
@@ -348,76 +413,38 @@ on_actions = {
 						PAU_sync_zdw_decay_vars = yes
 					}
 				}
-				#轻坦夺取敌战略州缴获
-				if = {
-					limit = {
-						ROOT = {
-							tag = PAU
-							has_doctrine = PAU_no_overnight_light_armor
-							has_mastery_level = {
-								amount = 4
-								sub_doctrine = PAU_no_overnight_light_armor
-							}
-						}
-						FROM = { has_war_with = ROOT }
-						OR = {
-							divisions_in_state = { unit = light_armor size > 0 state = FROM.FROM }
-							divisions_in_state = { unit = PAU_airborne_light_armor size > 0 state = FROM.FROM }
-						}
-						FROM.FROM = {
-							NOT = { has_state_flag = PAU_raid_looted_state }
-							OR = {
-								is_capital = yes
-								industrial_complex > 0
-								arms_factory > 0
-								naval_base > 0
-							}
-						}
-					}
-					FROM.FROM = { set_state_flag = PAU_raid_looted_state }
-					ROOT = {
-						army_experience = 5
-						add_fuel = 500
-						add_equipment_to_stockpile = {
-							type = motorized_equipment
-							amount = 30
-							producer = PAU
-						}
-						add_equipment_to_stockpile = {
-							type = infantry_equipment
-							amount = 150
-							producer = PAU
-						}
-						if = {
-							limit = { has_dlc = "No Step Back" }
-							add_equipment_to_stockpile = {
-								type = light_tank_chassis_1
-								amount = 8
-								producer = PAU
-							}
-						}
-						else = {
-							add_equipment_to_stockpile = {
-								type = light_tank_equipment_1
-								amount = 8
-								producer = PAU
-							}
-						}
-						if = {
-							limit = { has_idea = PAU_no_overnight_momentum }
-							remove_ideas = PAU_no_overnight_momentum
-						}
-						add_timed_idea = {
-							idea = PAU_no_overnight_momentum
-							days = 15
-						}
-					}
-				}
         }
     }
 	#伞降轻装甲空投破坏与白夜奇袭王牌联队授勋
 	on_units_paradropped_in_state = {
 		effect = {
+			if = {
+				limit = {
+					FROM = {
+						tag = PAU
+						has_doctrine = PAU_no_overnight_light_armor
+						divisions_in_state = {
+							unit = PAU_airborne_light_armor
+							size > 0
+							state = PREV
+						}
+					}
+					CONTROLLER = { has_war_with = FROM }
+					NOT = { has_state_flag = PAU_airborne_mastery_drop_cd }
+				}
+				set_state_flag = {
+					flag = PAU_airborne_mastery_drop_cd
+					days = 15
+					value = 1
+				}
+				FROM = {
+					add_mastery = {
+						amount = 20
+						sub_doctrine = PAU_no_overnight_light_armor
+					}
+					air_experience = 10
+				}
+			}
 			if = {
 				limit = {
 					FROM = {
@@ -458,15 +485,17 @@ on_actions = {
 					type = anti_air_building
 					damage = 1
 				}
-				every_state_division = {
+				damage_units = {
+					state = THIS
 					limit = {
-						OWNER = { has_war_with = FROM }
+						has_war_with = FROM
 					}
-					set_unit_organization = 0.70
+					org_damage = 0.25
+					ratio = yes
+					army = yes
+					navy = no
 				}
 				FROM = {
-					add_command_power = 10
-					army_experience = 8
 					if = {
 						limit = { is_ai = no }
 						scoped_sound_effect = "PAU_whistle"
@@ -485,7 +514,7 @@ on_actions = {
 			}
 		}
 	}
-	#PAU每周逻辑（手账背景低频同步 + AI军经改革自动批阅，替代高开销每日空转与失效GUI权重）
+	#PAU每周逻辑
 	on_weekly_PAU = {
 		effect = {
 			if = {
@@ -667,15 +696,12 @@ on_actions = {
 			if = {
 				limit = {
 					PAU = {
-						has_country_flag = PAU_dev_program_auto_loop
+						has_country_flag = PAU_south_america_super_fired
 						NOT = { has_country_flag = PAU_faction_transition_in_progress }
 					}
 					OR = {
 						tag = PAU
-						AND = {
-							capital_scope = { is_on_continent = south_america }
-							is_in_faction_with = PAU
-						}
+						is_in_faction_with = PAU
 					}
 				}
 				PAU_recover_dev_program_loop = yes
@@ -692,16 +718,13 @@ on_actions = {
 			if = {
 				limit = {
 					PAU = {
-						has_country_flag = PAU_dev_program_auto_loop
+						has_country_flag = PAU_south_america_super_fired
 						NOT = { has_country_flag = PAU_faction_transition_in_progress }
 					}
 					FROM = {
 						OR = {
 							tag = PAU
-							AND = {
-								capital_scope = { is_on_continent = south_america }
-								is_in_faction_with = PAU
-							}
+							is_in_faction_with = PAU
 						}
 					}
 				}

@@ -920,9 +920,9 @@ political_actions = {
 		}
 		visible = {
 			is_faction_leader = yes
-			check_variable = { THIS.economy_faction_var = 0 }
+			NOT = { has_variable = economy_faction_var }
 			not = {
-				any_country = { check_variable = { THIS.economy_faction_var = 10 } }
+				any_country = { check_variable = { THIS.economy_faction_var = token:eco_generic_economy_faction } }
 			}
 		}
 		fire_only_once = yes
@@ -3100,7 +3100,7 @@ adorable_heart_generic_decision = {
 					add_dynamic_modifier = {
 						modifier = ENG_dynamic_modifier_wto
 					}	
-						set_variable = { economy_faction_var = 1 }
+						set_variable = { economy_faction_var = token:eco_WTO }
 						wto_effect = yes
 				}
 				CAN = {
@@ -3141,13 +3141,13 @@ adorable_heart_generic_decision = {
 						add_dynamic_modifier = {
 							modifier = SOV_comecon_leader
 						}
-						set_variable = { economy_faction_var = 2 }   ##设置阵营变量
+						set_variable = { economy_faction_var = token:eco_CMEA }   ##设置阵营变量
 						comecon_effect = yes   ##计算阵营相关
 					}
 				}
 				BAY = { complete_national_focus = GEU_Rudolph_Economic_Plan }
 				CHI = {
-					set_variable = { economy_faction_var = 7 }   ##设置阵营变量
+					set_variable = { economy_faction_var = token:eco_China_tribute_system }   ##设置阵营变量
 					China_tribute_system_effect = yes   ##计算阵营相关
 				}
 			}
@@ -3247,23 +3247,22 @@ adorable_heart_generic_decision = {
 		}
 	}
 	what_is_this1 = {
+		icon = generic_political_discourse
 		visible = {
 			is_ai = no
+			NOT = { tag = AHM }
+			NOT = { tag = ATA }
+			OR = {
+				country_exists = AHM
+				country_exists = ATA
+			}
 			all_country = {
-				if = {
-					limit = {
-						not = {
-							or = {
-								tag = ATA
-								tag = AHM
-							}
-						}
-					}
-					or = {
-						is_in_faction_with = ROOT
-						is_subject_of = ROOT
-						tag = ROOT
-					}
+				OR = {
+					tag = AHM
+					tag = ATA
+					tag = ROOT
+					is_in_faction_with = ROOT
+					is_subject_of = ROOT
 				}
 			}
 		}
@@ -3271,18 +3270,28 @@ adorable_heart_generic_decision = {
 			factor = 0
 		}
 		fire_only_once = yes
+		cost = 0
 		available = {
 			always = yes
 		}
 		complete_effect = {
-		 	annex_country = {
-		 		target = AHM
-		 		transfer_troops = no
-		 	}
-		 	annex_country = {
-		 		target = ATA
-		 		transfer_troops = no
-		 	}
+			hidden_effect = {
+				set_global_flag = AHM_annexed_by_decision
+			}
+			if = {
+				limit = { country_exists = AHM }
+				annex_country = {
+					target = AHM
+					transfer_troops = no
+				}
+			}
+			if = {
+				limit = { country_exists = ATA }
+				annex_country = {
+					target = ATA
+					transfer_troops = no
+				}
+			}
 		}
 	}
 }
@@ -3646,7 +3655,7 @@ generic_economy_faction = {
 				has_idea = generic_economy_faction_idea
 				is_subject = no
 				is_faction_leader = yes
-				check_variable = { ROOT.economy_faction_var = 10 }
+				check_variable = { ROOT.economy_faction_var = token:eco_generic_economy_faction }
 			}
 			FROM = {
 				not_in_any_economy_faction = yes
