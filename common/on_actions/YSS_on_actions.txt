@@ -138,30 +138,15 @@ on_actions = {
 				}
 				YSS_check_civil_war_victory = yes
 			}
-			# 苏联投降兜底：若 YSS 为 AI 且在苏联阵营，取消主要国家标记并退盟白和退出欧战，避免卡死和会
+			# 苏联投降兜底（包含未及解体直接投降的情况）：AI 立即退盟并与欧洲交战方白和，玩家弹出停战/死战抉择
 			if = {
 				limit = {
 					ROOT = { tag = SOV }
-					YSS = {
-						exists = yes
-						is_ai = yes
-						is_in_faction_with = SOV
-					}
+					YSS = { exists = yes }
 				}
 				YSS = {
-					set_major = no
-					leave_faction = yes
-					every_enemy_country = {
-						limit = {
-							NOT = { tag = ETH }
-							NOT = { tag = AOI }
-						}
-						YSS = {
-							white_peace = {
-								tag = PREV
-							}
-						}
-					}
+					set_country_flag = YSS_sov_capitulating_now
+					YSS_check_sov_defeat_peace = yes
 				}
 			}
 		}
@@ -207,6 +192,10 @@ on_actions = {
 	on_peaceconference_ended = {
 		effect = {
 			YSS_check_civil_war_victory = yes
+			if = {
+				limit = { YSS = { exists = yes } }
+				YSS = { YSS_check_sov_defeat_peace = yes }
+			}
 		}
 	}
 
@@ -381,6 +370,8 @@ on_actions = {
 
 	on_weekly_YSS = {
 		effect = {
+			# 苏联参战追踪与解体/投降后停战抉择
+			YSS_check_sov_defeat_peace = yes
 			# 荻花只信任门柯思图：若门柯思图离任则自动退出政治局核心班子
 			if = {
 				limit = {

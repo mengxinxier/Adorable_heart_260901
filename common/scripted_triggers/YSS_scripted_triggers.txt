@@ -29,3 +29,98 @@ YSS_propaganda_poster_slot_available = {
 		}
 	}
 }
+
+YSS_africa_target_valid = {
+	NOT = { check_variable = { picture_value = 3 } }
+	NOT = { check_variable = { picture_value = 8 } }
+	OR = {
+		AND = {
+			check_variable = { picture_value = 0 }
+			COG = { exists = yes NOT = { tag = ROOT } }
+		}
+		AND = {
+			check_variable = { picture_value = 1 }
+			ZIM = { exists = yes NOT = { tag = ROOT } }
+		}
+		AND = {
+			check_variable = { picture_value = 2 }
+			EAS = { exists = yes NOT = { tag = ROOT } }
+		}
+		AND = {
+			check_variable = { picture_value = 4 }
+			EGY = { exists = yes NOT = { tag = ROOT } }
+		}
+		AND = {
+			check_variable = { picture_value = 5 }
+			LBA = { exists = yes NOT = { tag = ROOT } }
+		}
+		AND = {
+			check_variable = { picture_value = 6 }
+			LIB = { exists = yes NOT = { tag = ROOT } }
+		}
+		AND = {
+			check_variable = { picture_value = 7 }
+			SAF = { exists = yes NOT = { tag = ROOT } }
+		}
+	}
+}
+
+# 判定当前敌国是否属于“欧洲交战方”（含欧洲列强的同阵营参战国及欧洲宗主附庸，排除非洲本土与东非危机对手）
+YSS_is_european_enemy = {
+	NOT = {
+		OR = {
+			tag = ETH
+			tag = AOI
+			tag = EGY
+			tag = ZIM
+			tag = YEM
+			tag = YSE
+			tag = COG
+			tag = EAS
+			tag = LBA
+			tag = LIB
+			tag = SAF
+		}
+	}
+	OR = {
+		capital_scope = { is_on_continent = europe }
+		AND = {
+			is_subject = yes
+			OVERLORD = {
+				has_war_with = YSS
+				capital_scope = { is_on_continent = europe }
+			}
+		}
+		AND = {
+			is_in_faction = yes
+			any_allied_country = {
+				is_faction_leader = yes
+				has_war_with = YSS
+				capital_scope = { is_on_continent = europe }
+			}
+		}
+	}
+}
+
+# 判定 YSS 是否满足“苏联解体或未解体即投降后可停战白和/死战抉择”条件
+YSS_sov_defeat_peace_eligible = {
+	tag = YSS
+	NOT = { has_country_flag = YSS_sov_defeat_peace_checked }
+	NOT = { has_war_with = SOV }
+	OR = {
+		is_in_faction_with = SOV
+		has_country_flag = SOV_comrade_in_arms
+		has_country_flag = YSS_joined_soviet_war
+		has_completed_focus = YSS_join_the_comintern
+	}
+	OR = {
+		has_country_flag = YSS_sov_capitulating_now
+		has_global_flag = Collapse_of_the_Soviet_Union
+		SOV = { exists = no }
+		SOV = { has_capitulated = yes }
+		SOV = { is_subject = yes }
+	}
+	any_enemy_country = {
+		YSS_is_european_enemy = yes
+	}
+}

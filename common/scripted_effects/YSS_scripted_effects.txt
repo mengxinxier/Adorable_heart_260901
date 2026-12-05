@@ -210,6 +210,9 @@ YSS_return_the_right_country = {
 			}
 		}
 		clear_array = YSS_chosen_array
+		add_to_array = {
+			YSS_chosen_array = ZIM
+		}
 	}
 	else_if = {
 		limit = {
@@ -277,54 +280,65 @@ YSS_return_the_right_country = {
 			YSS_chosen_array = SAF
 		}
 	}
-	set_country_flag = YSS_see_all_buttons
 	clear_array = YSS_all_buttons_array
 	if = {
 		limit = {
-			all_of_scopes = {
-				array = YSS_chosen_array
-				
-				NOT = { has_country_flag = YSS_revoluntion_victory }
+			check_variable = { YSS_chosen_array^num > 0 }
+			var:YSS_chosen_array^0 = {
+				exists = yes
+				NOT = { tag = ROOT }
 			}
 		}
-		add_to_array = {
-			YSS_all_buttons_array = 0
+		set_country_flag = YSS_see_all_buttons
+		if = {
+			limit = {
+				var:YSS_chosen_array^0 = {
+					NOT = { has_country_flag = YSS_revoluntion_victory }
+				}
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 0
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 1
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 2
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 3
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 4
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 5
+			}
 		}
-		add_to_array = {
-			YSS_all_buttons_array = 1
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 2
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 3
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 4
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 5
+		else = {
+			add_to_array = {
+				YSS_all_buttons_array = 6
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 7
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 8
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 9
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 10
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 11
+			}
 		}
 	}
 	else = {
-		add_to_array = {
-			YSS_all_buttons_array = 6
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 7
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 8
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 9
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 10
-		}
-		add_to_array = {
-			YSS_all_buttons_array = 11
-		}
+		clr_country_flag = YSS_see_all_buttons
+		clear_array = YSS_chosen_array
 	}
 }
 
@@ -1590,5 +1604,67 @@ YSS_ic_dismiss_leah_effect = {
 		if = { limit = { has_shine_effect_on_focus = YSS_ic_leah_f2 } deactivate_shine_on_focus = YSS_ic_leah_f2 }
 		if = { limit = { has_shine_effect_on_focus = YSS_ic_leah_f3 } deactivate_shine_on_focus = YSS_ic_leah_f3 }
 		if = { limit = { has_shine_effect_on_focus = YSS_ic_leah_f4 } deactivate_shine_on_focus = YSS_ic_leah_f4 }
+	}
+}
+
+# 退出第三国际（若仍在苏联/前第三国际阵营）并与所有欧洲交战方停战白和，不干扰非洲本土战事
+YSS_white_peace_with_european_enemies = {
+	if = {
+		limit = {
+			is_in_faction = yes
+			NOT = { has_completed_focus = YSS_pan_african_charter }
+		}
+		if = {
+			limit = {
+				is_faction_leader = yes
+				num_faction_members < 2
+			}
+			dismantle_faction = yes
+		}
+		else = {
+			leave_faction = yes
+		}
+	}
+	every_enemy_country = {
+		limit = {
+			YSS_is_european_enemy = yes
+		}
+		YSS = {
+			white_peace = {
+				tag = PREV
+			}
+		}
+	}
+}
+
+# 苏联解体或直接投降后的停战检测（AI 立即脱战防和会卡死，玩家弹窗选白和或继续死战）
+YSS_check_sov_defeat_peace = {
+	if = {
+		limit = {
+			tag = YSS
+			is_in_faction_with = SOV
+			has_war = yes
+		}
+		set_country_flag = YSS_joined_soviet_war
+	}
+	if = {
+		limit = {
+			YSS_sov_defeat_peace_eligible = yes
+		}
+		set_country_flag = YSS_sov_defeat_peace_checked
+		clr_country_flag = YSS_sov_capitulating_now
+		if = {
+			limit = { is_ai = yes }
+			set_country_flag = YSS_white_peace_after_sov_fall
+			set_major = no
+			YSS_white_peace_with_european_enemies = yes
+		}
+		else = {
+			country_event = { id = YSS_sanjieduan.20 }
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = YSS_sov_capitulating_now }
+		clr_country_flag = YSS_sov_capitulating_now
 	}
 }
