@@ -2008,10 +2008,10 @@ country_event = {
 				YSS_tehuo_ban_strict_idea
 				YSS_tehuo_ban_moderate_idea
 			}
-			# 内战结束后 75 天触发第一幕：三国联合干涉危机（若二战未开且尚未提前触发）
+			# 内战结束后 135 天先发边境异动急报（YSS_diplo.99），留出 15 天调兵布防缓冲后正式爆发第一幕（第 150 天）
 			country_event = {
-				id = YSS_diplo.100
-				days = 75
+				id = YSS_diplo.99
+				days = 135
 			}
 			# 进入二阶段后正式挂出被延后的海空军、经济统筹委、不纯洁党组织与中央政治局动态修正
 			if = {
@@ -9290,6 +9290,38 @@ country_event = {
 	}
 }
 
+# 第一幕前哨急报：三面边境出现联军集结征兆，给玩家留出 15 天调兵布防缓冲
+country_event = {
+	id = YSS_diplo.99
+	title = YSS_diplo.99.t
+	desc = YSS_diplo.99.d
+	picture = GFX_report_event_YSS_supply_wagons_coffee_sacks
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		tag = YSS
+		has_country_flag = YSS_win_war
+		NOT = { has_country_flag = YSS_tripartite_started }
+		NOT = { has_country_flag = YSS_tripartite_victory }
+		NOT = { has_global_flag = second_weltkrieg_has_started }
+		EGY = {
+			exists = yes
+			NOT = { has_war_with = YSS }
+			NOT = { is_in_faction_with = YSS }
+		}
+	}
+
+	option = {
+		name = YSS_diplo.99.a
+		custom_effect_tooltip = YSS_tripartite_prewarning_tt
+		hidden_effect = {
+			country_event = { id = YSS_diplo.100 days = 15 }
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
 # 第一幕：三国联合干涉爆发（EGY + ZIM + YEM，圣杯大萧条期间绝不下场）
 country_event = {
 	id = YSS_diplo.100
@@ -9315,13 +9347,20 @@ country_event = {
 	immediate = {
 		set_country_flag = YSS_tripartite_started
 		set_country_flag = YSS_tripartite_active
+		clr_country_flag = YSS_tripartite_settled
+		clr_country_flag = YSS_tripartite_beaten_EGY
+		clr_country_flag = YSS_tripartite_beaten_ZIM
+		clr_country_flag = YSS_tripartite_beaten_YEM
+		set_variable = { YSS_tripartite_beaten_count = 0 }
+		set_variable = { YSS_tripartite_aid_count = 0 }
+		set_variable = { YSS_tripartite_prolong_count = 0 }
 	}
 
 	option = {
 		name = YSS_diplo.100.a
 		custom_effect_tooltip = YSS_tripartite_war_start_tt
 		hidden_effect = {
-			# 先统一将 EGY/ZIM/YEM 临时脱离圣杯宗主与同盟阵营，防止开战拉入 ENG 触发全阵营瞬间白和
+			# 不脱傀儡、不退阵营，仅挂 cannot_call_ally 与 can_decline_call_to_war = yes 防止二战前拉入圣杯及盟国
 			EGY = { YSS_tripartite_detach_intervener = yes }
 			ZIM = { YSS_tripartite_detach_intervener = yes }
 			YEM = { YSS_tripartite_detach_intervener = yes }
@@ -9427,7 +9466,7 @@ country_event = {
 	}
 }
 
-# 第一幕守满 180 天胜利：三国白和、国境线不变、解锁青尼罗河大坝与外交抉择
+# 第一幕胜利（守满期限或提前逐一逼退三方）：白和结算并按击退家数发放分级奖励
 country_event = {
 	id = YSS_diplo.101
 	title = YSS_diplo.101.t
@@ -9439,11 +9478,38 @@ country_event = {
 	option = {
 		name = YSS_diplo.101.a
 		set_country_flag = YSS_tripartite_victory
+		set_country_flag = YSS_tripartite_settled
 		YSS_end_tripartite_cleanup = yes
-		army_experience = 35
-		add_war_support = 0.10
-		add_political_power = 75
-		add_stability = 0.05
+		if = {
+			limit = { check_variable = { YSS_tripartite_beaten_count > 1 } }
+			army_experience = 75
+			add_war_support = 0.15
+			add_political_power = 125
+			add_stability = 0.10
+			add_to_variable = { var = ubs_save value = 100 tooltip = UBS_SAVE_up_100 }
+			add_to_variable = { YSS_red_army_army_attack_against_minor_factor = 0.10 }
+			add_to_variable = { YSS_red_army_army_defence_against_minor_factor = 0.10 }
+			force_update_dynamic_modifier = yes
+			custom_effect_tooltip = YSS_tripartite_bonus_tier2_tt
+		}
+		else_if = {
+			limit = { check_variable = { YSS_tripartite_beaten_count = 1 } }
+			army_experience = 50
+			add_war_support = 0.10
+			add_political_power = 100
+			add_stability = 0.05
+			add_to_variable = { var = ubs_save value = 50 tooltip = UBS_SAVE_up_50 }
+			add_to_variable = { YSS_red_army_army_attack_against_minor_factor = 0.05 }
+			add_to_variable = { YSS_red_army_army_defence_against_minor_factor = 0.05 }
+			force_update_dynamic_modifier = yes
+			custom_effect_tooltip = YSS_tripartite_bonus_tier1_tt
+		}
+		else = {
+			army_experience = 35
+			add_war_support = 0.10
+			add_political_power = 75
+			add_stability = 0.05
+		}
 		custom_effect_tooltip = YSS_tripartite_victory_unlock_tt
 		ai_chance = { base = 100 }
 	}
@@ -9464,6 +9530,54 @@ country_event = {
 		YSS_end_tripartite_cleanup = yes
 		add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
 		add_stability = -0.05
+		ai_chance = { base = 100 }
+	}
+}
+
+# 第一幕单方退场通知：埃及总督府签字停火
+country_event = {
+	id = YSS_diplo.103
+	title = YSS_diplo.103.t
+	desc = YSS_diplo.103.d
+	picture = GFX_report_event_YSS_continental_solidarity_dispatch
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = YSS_diplo.103.a
+		custom_effect_tooltip = YSS_tripartite_egy_beaten_tt
+		ai_chance = { base = 100 }
+	}
+}
+
+# 第一幕单方退场通知：罗德西亚自治领签字停火
+country_event = {
+	id = YSS_diplo.104
+	title = YSS_diplo.104.t
+	desc = YSS_diplo.104.d
+	picture = GFX_report_event_YSS_continental_solidarity_dispatch
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = YSS_diplo.104.a
+		custom_effect_tooltip = YSS_tripartite_zim_beaten_tt
+		ai_chance = { base = 100 }
+	}
+}
+
+# 第一幕单方退场通知：中东石油公司签字停火
+country_event = {
+	id = YSS_diplo.105
+	title = YSS_diplo.105.t
+	desc = YSS_diplo.105.d
+	picture = GFX_report_event_YSS_continental_solidarity_dispatch
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = YSS_diplo.105.a
+		custom_effect_tooltip = YSS_tripartite_yem_beaten_tt
 		ai_chance = { base = 100 }
 	}
 }
