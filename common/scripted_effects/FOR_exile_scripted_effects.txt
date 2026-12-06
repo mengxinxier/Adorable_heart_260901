@@ -1,0 +1,1070 @@
+FOR_execute_taiwan_exile_effect = {
+	set_global_flag = FOR_southeast_ascetic_triggered
+	set_country_flag = ROC_became_mainland_remnant
+	# 立刻取消大陆留守军的统一竞赛竞争者身份，避免卡死大陆胜利者统一中国
+	clr_country_flag = Participate_in_the_competition_for_China_reunification
+	# 清除ROC原副领袖精神与变量，防止留守军与台湾行都残留旧副手
+	ROC_remove_all_ideas = yes
+
+	# 记录流亡前ROC执政意识形态与领袖，用于台湾行都衔接
+	if = {
+		limit = { has_government = democratic }
+		FOR = { set_country_flag = FOR_init_democratic }
+	}
+	else_if = {
+		limit = { has_government = fascism }
+		FOR = { set_country_flag = FOR_init_fascism }
+	}
+	else = {
+		FOR = { set_country_flag = FOR_init_neutrality }
+	}
+
+	if = {
+		limit = { has_country_leader = { character = ROC_jiangjingguo ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_jiangjingguo }
+	}
+	if = {
+		limit = { has_country_leader = { character = ROC_Song_Jiaoren ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_Song_Jiaoren }
+	}
+	if = {
+		limit = { has_country_leader = { character = ROC_Hu_Zongnan ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_Hu_Zongnan }
+	}
+	if = {
+		limit = { has_country_leader = { character = ROC_Tangtang ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_Tangtang }
+	}
+	if = {
+		limit = { has_country_leader = { character = ROC_Chen ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_Chen }
+	}
+	if = {
+		limit = { has_country_leader = { character = ROC_songqingling ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_songqingling }
+	}
+	if = {
+		limit = { has_country_leader_ideology = Chiang_Kai_shekism_subtype }
+		FOR = { set_country_flag = FOR_prev_ideology_cks }
+	}
+
+	# Step A0: 先将原 ROC 改组为“国民政府大陆留守军”并由留守将领接任元首，
+	# 确保即将渡海迁台的现任领袖（如右线蒋巾帼/宋教仁/胡宗南/堂堂/陈晖洁）先卸下ROC在任元首，
+	# 避免 HOI4 引擎对在任元首执行 set_nationality 时发生丢角色或剥离 country_leader 角色。
+	set_cosmetic_tag = ROC_mainland_remnant
+	add_ideas = ROC_mainland_remnant_last_stand_idea
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+	if = {
+		limit = { has_character = ROC_lizongren }
+		ROC_lizongren = {
+			add_country_leader_role = {
+				country_leader = {
+					ideology = Three_Principles_of_the_People_n
+					traits = { }
+					expire = "1999.1.1.1"
+					id = -1
+				}
+				promote_leader = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_character = ROC_duyuming }
+		ROC_duyuming = {
+			add_country_leader_role = {
+				country_leader = {
+					ideology = Three_Principles_of_the_People_n
+					traits = { }
+					expire = "1999.1.1.1"
+					id = -1
+				}
+				promote_leader = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_character = ROC_wangyaowu }
+		ROC_wangyaowu = {
+			add_country_leader_role = {
+				country_leader = {
+					ideology = Three_Principles_of_the_People_n
+					traits = { }
+					expire = "1999.1.1.1"
+					id = -1
+				}
+				promote_leader = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_character = ROC_tangshengzhi }
+		ROC_tangshengzhi = {
+			add_country_leader_role = {
+				country_leader = {
+					ideology = Three_Principles_of_the_People_n
+					traits = { }
+					expire = "1999.1.1.1"
+					id = -1
+				}
+				promote_leader = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_character = ROC_Wei_Lihuang }
+		ROC_Wei_Lihuang = {
+			add_country_leader_role = {
+				country_leader = {
+					ideology = Three_Principles_of_the_People_n
+					traits = { }
+					expire = "1999.1.1.1"
+					id = -1
+				}
+				promote_leader = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_character = ROC_chen_yi }
+		ROC_chen_yi = {
+			add_country_leader_role = {
+				country_leader = {
+					ideology = Three_Principles_of_the_People_n
+					traits = { }
+					expire = "1999.1.1.1"
+					id = -1
+				}
+				promote_leader = yes
+			}
+		}
+	}
+
+	# Step A: 若大陆存在社会主义中国政府，民革（除右线蒋巾帼）全员转投
+	if = {
+		limit = {
+			PRC = {
+				exists = yes
+				has_government = communism
+				has_war_with = ROC
+			}
+		}
+		PRC = { save_global_event_target_as = FOR_socialist_mainland }
+		set_global_flag = FOR_rckmt_defected_to_socialist
+	}
+	else_if = {
+		limit = {
+			any_enemy_country = {
+				is_chinese_country = yes
+				has_government = communism
+				NOT = { tag = ROC }
+			}
+		}
+		random_enemy_country = {
+			limit = {
+				is_chinese_country = yes
+				has_government = communism
+				NOT = { tag = ROC }
+			}
+			save_global_event_target_as = FOR_socialist_mainland
+		}
+		set_global_flag = FOR_rckmt_defected_to_socialist
+	}
+	else_if = {
+		limit = {
+			PRC = {
+				exists = yes
+				has_government = communism
+				is_subject = no
+			}
+		}
+		PRC = { save_global_event_target_as = FOR_socialist_mainland }
+		set_global_flag = FOR_rckmt_defected_to_socialist
+	}
+	else_if = {
+		limit = {
+			any_other_country = {
+				exists = yes
+				is_chinese_country = yes
+				has_government = communism
+				is_subject = no
+				NOT = { tag = ROC }
+			}
+		}
+		random_other_country = {
+			limit = {
+				exists = yes
+				is_chinese_country = yes
+				has_government = communism
+				is_subject = no
+				NOT = { tag = ROC }
+			}
+			save_global_event_target_as = FOR_socialist_mainland
+		}
+		set_global_flag = FOR_rckmt_defected_to_socialist
+	}
+
+	if = {
+		limit = { has_global_flag = FOR_rckmt_defected_to_socialist }
+		if = {
+			limit = { has_character = ROC_songqingling }
+			ROC_songqingling = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		if = {
+			limit = { has_character = ROC_Dai_Anlan }
+			ROC_Dai_Anlan = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		if = {
+			limit = { has_character = ROC_Feng_Yuxiang }
+			ROC_Feng_Yuxiang = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		if = {
+			limit = { has_character = ROC_Rossi }
+			ROC_Rossi = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		if = {
+			limit = { has_character = ROC_Zhuang_Fangyi }
+			ROC_Zhuang_Fangyi = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		if = {
+			limit = { has_character = ROC_Li_Zhiyan }
+			ROC_Li_Zhiyan = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		if = {
+			limit = { has_character = ROC_Deng_Yanda }
+			ROC_Deng_Yanda = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+		# 非右线蒋巾帼一并转投社会主义大陆政府；右线/当前非共执政蒋巾帼随行迁台
+		if = {
+			limit = {
+				has_character = ROC_jiangjingguo
+				NOT = { has_global_flag = ROC_jiangjingguo_right }
+				NOT = { FOR = { has_country_flag = FOR_prev_leader_jiangjingguo } }
+			}
+			ROC_jiangjingguo = { set_nationality = event_target:FOR_socialist_mainland }
+		}
+	}
+
+	# Step B: 移交台湾岛(524)给 FOR 并初始化台湾流亡行都
+	524 = {
+		add_core_of = FOR
+		transfer_state_to = FOR
+	}
+	every_state = {
+		limit = { is_core_of = ROC }
+		add_core_of = FOR
+	}
+	326 = { remove_claim_by = FOR }
+	729 = { remove_claim_by = FOR }
+
+	FOR = {
+		set_country_flag = FOR_ROC_exile_active
+		clr_country_flag = Participate_in_the_competition_for_China_reunification
+		clear_variable = deputy_country_leader_var
+		set_cosmetic_tag = FOR_ROC_Exile
+		set_capital = { state = 524 remember_old_capital = no }
+		inherit_technology = ROC
+
+		if = {
+			limit = { has_country_flag = FOR_init_democratic }
+			set_politics = {
+				ruling_party = democratic
+				elections_allowed = no
+			}
+			set_popularities = {
+				democratic = 58
+				neutrality = 34
+				fascism = 8
+				communism = 0
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = FOR_init_fascism }
+			set_politics = {
+				ruling_party = fascism
+				elections_allowed = no
+			}
+			set_popularities = {
+				fascism = 56
+				neutrality = 32
+				democratic = 12
+				communism = 0
+			}
+		}
+		else = {
+			set_politics = {
+				ruling_party = neutrality
+				elections_allowed = no
+			}
+			set_popularities = {
+				neutrality = 64
+				democratic = 26
+				fascism = 10
+				communism = 0
+			}
+		}
+
+		524 = {
+			add_extra_state_shared_building_slots = 4
+			add_building_construction = {
+				type = industrial_complex
+				level = 2
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = arms_factory
+				level = 1
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = dockyard
+				level = 1
+				instant_build = yes
+			}
+		}
+
+		add_political_power = 60
+		add_manpower = 45000
+		add_equipment_to_stockpile = {
+			type = infantry_equipment
+			amount = 3500
+			producer = ROC
+		}
+		add_equipment_to_stockpile = {
+			type = artillery_equipment
+			amount = 180
+			producer = ROC
+		}
+		add_equipment_to_stockpile = {
+			type = support_equipment
+			amount = 250
+			producer = ROC
+		}
+		add_equipment_to_stockpile = {
+			type = convoy
+			amount = 50
+			producer = ROC
+		}
+
+		division_template = {
+			name = "中央警卫渡海旅"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_brigade = { x = 2 y = 0 }
+			}
+			support = {
+				artillery = { x = 0 y = 0 }
+			}
+		}
+		division_template = {
+			name = "渡海整编残师"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+			}
+			support = {
+				artillery = { x = 0 y = 0 }
+			}
+		}
+		524 = {
+			create_unit = {
+				division = "name = \"中央警卫渡海第1旅\" division_template = \"中央警卫渡海旅\" start_experience_factor = 0.50 start_equipment_factor = 0.90"
+				owner = FOR
+				prioritize_location = 7186
+			}
+			create_unit = {
+				division = "name = \"渡海整编第1师\" division_template = \"渡海整编残师\" start_experience_factor = 0.45 start_equipment_factor = 0.85"
+				owner = FOR
+				prioritize_location = 7186
+			}
+			create_unit = {
+				division = "name = \"渡海整编第2师\" division_template = \"渡海整编残师\" start_experience_factor = 0.45 start_equipment_factor = 0.85"
+				owner = FOR
+				prioritize_location = 7186
+			}
+			create_unit = {
+				division = "name = \"渡海整编第3师\" division_template = \"渡海整编残师\" start_experience_factor = 0.45 start_equipment_factor = 0.85"
+				owner = FOR
+				prioritize_location = 12068
+			}
+			create_unit = {
+				division = "name = \"高雄要塞陆战种子旅\" division_template = \"中央警卫渡海旅\" start_experience_factor = 0.45 start_equipment_factor = 0.85"
+				owner = FOR
+				prioritize_location = 12068
+			}
+		}
+
+		add_ideas = FOR_pain_of_defeat_1_idea
+		add_ideas = FOR_refugee_inflation_1_idea
+		if = {
+			limit = { has_global_flag = FOR_grail_treaty_tier_1 }
+			add_ideas = FOR_grail_treaty_tier_1_idea
+		}
+		else_if = {
+			limit = { has_global_flag = FOR_grail_treaty_tier_2 }
+			add_ideas = FOR_grail_treaty_tier_2_idea
+		}
+		else = {
+			add_ideas = FOR_grail_treaty_tier_3_idea
+		}
+
+		ENG = { give_guarantee = FOR }
+		diplomatic_relation = {
+			country = ENG
+			relation = docking_rights
+			active = yes
+		}
+		load_focus_tree = FOR_southeast_ascetic_focus
+		FOR_enable_mainland_compliance_coring_effect = yes
+	}
+
+	# 台湾与大陆原交战国暂时建立互不侵犯缓冲期
+	every_enemy_country = {
+		FOR = {
+			diplomatic_relation = {
+				country = PREV
+				relation = non_aggression_pact
+				active = yes
+			}
+		}
+	}
+
+	# Step C: 精准迁移具名ROC核心文武赴台（不碰通用部长避免重复political_advisor报错）
+	if = { limit = { has_character = ROC_jiangjingguo } ROC_jiangjingguo = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Song_Jiaoren } ROC_Song_Jiaoren = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Perlica } ROC_Perlica = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_h_h_kung } ROC_h_h_kung = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Hu_Zongnan } ROC_Hu_Zongnan = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_chencheng } ROC_chencheng = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_He_Zhonghan } ROC_He_Zhonghan = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Zhang_Lingfu } ROC_Zhang_Lingfu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Tangtang } ROC_Tangtang = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Mi_Fu } ROC_Mi_Fu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Jiang_Weiguo } ROC_Jiang_Weiguo = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Herrscher_of_Sentience } ROC_Herrscher_of_Sentience = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_guzhutong } ROC_guzhutong = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_tangenbo } ROC_tangenbo = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Chen_Qianyu } ROC_Chen_Qianyu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Hoshiguma } ROC_Hoshiguma = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_weiyanwu } ROC_weiyanwu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Chen_Jitang } ROC_Chen_Jitang = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Xu_Tingyao } ROC_Xu_Tingyao = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_heyingqin } ROC_heyingqin = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Sun_Ke } ROC_Sun_Ke = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_sunliren } ROC_sunliren = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_xueyue } ROC_xueyue = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_baichongxi } ROC_baichongxi = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Zhang_Fakui } ROC_Zhang_Fakui = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Zhang_Zizhong } ROC_Zhang_Zizhong = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_zhou_zhirou } ROC_zhou_zhirou = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Tse_ven_Soong } ROC_Tse_ven_Soong = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Dai_Jitao } ROC_Dai_Jitao = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_a } ROC_a = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_axiao } ROC_axiao = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_baisong } ROC_baisong = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_qingliu } ROC_qingliu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_shitieshou } ROC_shitieshou = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Snowsant } ROC_Snowsant = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Jie } ROC_Jie = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Lee } ROC_Lee = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Hung } ROC_Hung = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Waai_Fu } ROC_Waai_Fu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_luokelian } ROC_luokelian = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_linmingmei } ROC_linmingmei = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_gao_zhihang } ROC_gao_zhihang = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_fengqingxue } ROC_fengqingxue = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Xinkeniang } ROC_Xinkeniang = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_linxianming } ROC_linxianming = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_shaosiming } ROC_shaosiming = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Honghong } ROC_Honghong = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_shenmeiling } ROC_shenmeiling = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Huan_Chang } ROC_Huan_Chang = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Chien_Wu } ROC_Chien_Wu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_yingrui } ROC_yingrui = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_zhaohe } ROC_zhaohe = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Hwah_Jah } ROC_Hwah_Jah = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Hu_Pen } ROC_Hu_Pen = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Chang_Wu } ROC_Chang_Wu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Lung_Wu } ROC_Lung_Wu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Ning_Hai } ROC_Ning_Hai = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Ping_Hai } ROC_Ping_Hai = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_wang_ganchang } ROC_wang_ganchang = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_li_fu_lee } ROC_li_fu_lee = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_wong_tsu } ROC_wong_tsu = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_chu_chia_jen } ROC_chu_chia_jen = { set_nationality = FOR } }
+	if = { limit = { has_character = ROC_Yu } ROC_Yu = { set_nationality = FOR } }
+	# 若大陆不存在社会主义中国政府，民革成员同样随行赴台
+	if = {
+		limit = { NOT = { has_global_flag = FOR_rckmt_defected_to_socialist } }
+		if = { limit = { has_character = ROC_songqingling } ROC_songqingling = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Dai_Anlan } ROC_Dai_Anlan = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Feng_Yuxiang } ROC_Feng_Yuxiang = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Rossi } ROC_Rossi = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Zhuang_Fangyi } ROC_Zhuang_Fangyi = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Li_Zhiyan } ROC_Li_Zhiyan = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Deng_Yanda } ROC_Deng_Yanda = { set_nationality = FOR } }
+	}
+	# 若走CC系或由陈晖洁执政，则陈晖洁与施怀雅随行赴台，否则留在大陆留守军供功德林收编
+	if = {
+		limit = {
+			OR = {
+				FOR = { has_country_flag = FOR_prev_leader_Chen }
+				has_global_flag = ROC_CC_party_win
+			}
+		}
+		if = { limit = { has_character = ROC_Chen } ROC_Chen = { set_nationality = FOR } }
+		if = { limit = { has_character = ROC_Swire } ROC_Swire = { set_nationality = FOR } }
+	}
+
+	# Step D: 台湾行都领袖顺位任命（显式指定子意识形态，并附防大众脸兜底 add_country_leader_role）
+	FOR = {
+		if = {
+			limit = {
+				has_character = ROC_jiangjingguo
+				OR = {
+					has_country_flag = FOR_prev_leader_jiangjingguo
+					has_global_flag = ROC_jiangjingguo_right
+				}
+			}
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			if = {
+				limit = { has_country_flag = FOR_prev_ideology_cks }
+				promote_character = {
+					character = ROC_jiangjingguo
+					ideology = Chiang_Kai_shekism_subtype
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_jiangjingguo
+							ruling_only = yes
+						}
+					}
+				}
+				promote_character = {
+					character = ROC_jiangjingguo
+					ideology = Three_Principles_of_the_People_n
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_jiangjingguo
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_jiangjingguo = {
+					add_country_leader_role = {
+						country_leader = {
+							desc = ROC_jiangjingguo_desc_n
+							ideology = Three_Principles_of_the_People_n
+							traits = { ROC_Soviet_educated_students }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_country_flag = FOR_prev_ideology_cks }
+				set_country_leader_ideology = Chiang_Kai_shekism_subtype
+			}
+		}
+		else_if = {
+			limit = {
+				has_country_flag = FOR_prev_leader_Song_Jiaoren
+				has_character = ROC_Song_Jiaoren
+			}
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			promote_character = {
+				character = ROC_Song_Jiaoren
+				ideology = Three_Principles_of_the_People_d
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Song_Jiaoren
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Song_Jiaoren = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = Three_Principles_of_the_People_d
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_country_flag = FOR_prev_leader_Hu_Zongnan
+				has_character = ROC_Hu_Zongnan
+			}
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			if = {
+				limit = { has_country_flag = FOR_prev_ideology_cks }
+				promote_character = {
+					character = ROC_Hu_Zongnan
+					ideology = Chiang_Kai_shekism_subtype
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Hu_Zongnan
+							ruling_only = yes
+						}
+					}
+				}
+				promote_character = {
+					character = ROC_Hu_Zongnan
+					ideology = Three_Principles_of_the_People_n
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Hu_Zongnan
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Hu_Zongnan = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = Three_Principles_of_the_People_n
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+			if = {
+				limit = { has_country_flag = FOR_prev_ideology_cks }
+				set_country_leader_ideology = Chiang_Kai_shekism_subtype
+			}
+		}
+		else_if = {
+			limit = {
+				has_country_flag = FOR_prev_leader_Tangtang
+				has_character = ROC_Tangtang
+			}
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			promote_character = {
+				character = ROC_Tangtang
+				ideology = bandit_state_subideology
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Tangtang
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Tangtang = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = bandit_state_subideology
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_country_flag = FOR_prev_leader_Chen
+				has_character = ROC_Chen
+			}
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			promote_character = {
+				character = ROC_Chen
+				ideology = Absolute_monarchy
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Chen
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Chen = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = Absolute_monarchy
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character = ROC_Song_Jiaoren }
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			promote_character = {
+				character = ROC_Song_Jiaoren
+				ideology = Three_Principles_of_the_People_d
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Song_Jiaoren
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Song_Jiaoren = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = Three_Principles_of_the_People_d
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character = ROC_Hu_Zongnan }
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			promote_character = {
+				character = ROC_Hu_Zongnan
+				ideology = Three_Principles_of_the_People_n
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Hu_Zongnan
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Hu_Zongnan = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = Three_Principles_of_the_People_n
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character = ROC_Tangtang }
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			promote_character = {
+				character = ROC_Tangtang
+				ideology = bandit_state_subideology
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Tangtang
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Tangtang = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = bandit_state_subideology
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character = ROC_Chen }
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			promote_character = {
+				character = ROC_Chen
+				ideology = Absolute_monarchy
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Chen
+							ruling_only = yes
+						}
+					}
+				}
+				ROC_Chen = {
+					add_country_leader_role = {
+						country_leader = {
+							ideology = Absolute_monarchy
+							traits = { }
+							expire = "1999.1.1.1"
+							id = -1
+						}
+						promote_leader = yes
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character = ROC_Sun_Ke }
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			ROC_Sun_Ke = {
+				add_country_leader_role = {
+					country_leader = {
+						ideology = Three_Principles_of_the_People_d
+						traits = { }
+						expire = "1999.1.1.1"
+						id = -1
+					}
+					promote_leader = yes
+				}
+			}
+		}
+	}
+
+	# Step F: 玩家无缝跳转至原版台湾 Tag FOR
+	FOR = { change_tag_from = ROC }
+}
+
+# 大陆留守军获胜后与台湾行都合并回归
+FOR_merge_victorious_remnant_effect = {
+	set_country_flag = FOR_remnant_victory_merged
+	set_country_flag = FOR_remnant_fallen_fired
+	set_country_flag = FOR_returned_to_nanjing_fired
+	if = {
+		limit = { ROC = { exists = yes } }
+		ROC = {
+			if = { limit = { has_character = ROC_lizongren } ROC_lizongren = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_duyuming } ROC_duyuming = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_wangyaowu } ROC_wangyaowu = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_tangshengzhi } ROC_tangshengzhi = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_Wei_Lihuang } ROC_Wei_Lihuang = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_chen_yi } ROC_chen_yi = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_zhaogang } ROC_zhaogang = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_chuyunfei } ROC_chuyunfei = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_Chen } ROC_Chen = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_Swire } ROC_Swire = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_Aurora } ROC_Aurora = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_Chi_An } ROC_Chi_An = { set_nationality = FOR } }
+			if = { limit = { has_character = ROC_Ting_An } ROC_Ting_An = { set_nationality = FOR } }
+		}
+		annex_country = {
+			target = ROC
+			transfer_troops = yes
+		}
+	}
+	set_cosmetic_tag = FOR_ROC_Restored
+	set_country_flag = Participate_in_the_competition_for_China_reunification
+	if = {
+		limit = { NOT = { has_idea = FOR_zhongxing_triumph_idea } }
+		add_ideas = FOR_zhongxing_triumph_idea
+	}
+	if = {
+		limit = { owns_state = 613 }
+		set_country_flag = FOR_nanjing_capital_restored
+		set_capital = { state = 613 remember_old_capital = no }
+	}
+	add_political_power = 100
+	add_stability = 0.10
+}
+
+# 解锁中国大陆全境顺从度造核（与全中国统一竞争者 50%/80% 顺从度造核机制完全一致）
+FOR_enable_mainland_compliance_coring_effect = {
+	custom_effect_tooltip = FOR_enable_mainland_compliance_coring_tt
+	set_country_flag = FOR_mainland_compliance_coring_enabled
+	hidden_effect = {
+		every_state = {
+			limit = {
+				has_state_flag = is_whole_chinese_state_area
+				NOT = { is_core_of = PREV }
+				NOT = { state = 326 }
+				NOT = { state = 729 }
+			}
+			add_claim_by = PREV
+		}
+		every_state = {
+			limit = {
+				OR = {
+					has_state_flag = Central_Plains_state_area
+					has_state_flag = huguang_state_area
+					has_state_flag = mingan_state_area
+					has_state_flag = liangguang_state_area
+					has_state_flag = yungui_state_area
+					has_state_flag = jiangzhe_state_area
+					has_state_flag = sichuan_state_area
+					has_state_flag = Xibei_state_area
+					has_state_flag = MAN_state_area
+				}
+				NOT = { is_core_of = PREV }
+			}
+			enable_state_integration_50_compliance = yes
+		}
+		every_state = {
+			limit = {
+				OR = {
+					has_state_flag = SIK_state_area
+					has_state_flag = menggu_start_state_area
+					has_state_flag = xizang_state_area
+				}
+				NOT = { is_core_of = PREV }
+				NOT = {
+					OR = {
+						state = 612
+						state = 621
+					}
+				}
+			}
+			enable_state_integration_80_compliance = yes
+		}
+		326 = { enable_state_integration_50_compliance = yes }
+		524 = { enable_state_integration_50_compliance = yes }
+		729 = { enable_state_integration_50_compliance = yes }
+		743 = { enable_state_integration_50_compliance = yes }
+		1187 = { enable_state_integration_50_compliance = yes }
+		612 = { enable_state_integration_50_compliance = yes }
+		621 = { enable_state_integration_50_compliance = yes }
+		1402 = { enable_state_integration_80_compliance = yes }
+		561 = { enable_state_integration_80_compliance = yes }
+		657 = { enable_state_integration_80_compliance = yes }
+		560 = { enable_state_integration_80_compliance = yes }
+		409 = { enable_state_integration_80_compliance = yes }
+		408 = { enable_state_integration_80_compliance = yes }
+		537 = { enable_state_integration_80_compliance = yes }
+		set_temp_variable = { target = ROC }
+		copy_integration_of_TARGET = yes
+		force_update_map_mode = { mapmode = cores_claims_map_mode }
+	}
+}
+
+# 交付4艘圣杯租借驱逐舰（兼容MTG/非MTG，零科技缺失报错）
+FOR_deliver_grail_destroyers_effect = {
+	if = {
+		limit = { has_dlc = "Man the Guns" }
+		if = {
+			limit = { NOT = { has_country_flag = FOR_yangzi_dd_variant_created } }
+			set_country_flag = FOR_yangzi_dd_variant_created
+			set_technology = {
+				early_ship_hull_light = 1
+				basic_battery = 1
+				basic_torpedo = 1
+				popup = no
+			}
+			create_equipment_variant = {
+				name = "阳字级"
+				type = ship_hull_light_1
+				name_group = CHI_DD_HISTORICAL
+				parent_version = 0
+				modules = {
+					fixed_ship_battery_slot = ship_light_battery_1
+					fixed_ship_anti_air_slot = empty
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = empty
+					fixed_ship_engine_slot = light_ship_engine_1
+					fixed_ship_torpedo_slot = ship_torpedo_1
+					mid_1_custom_slot = empty
+					rear_1_custom_slot = empty
+				}
+			}
+		}
+		create_ship = { type = ship_hull_light_1 equipment_variant = "阳字级" creator = ROOT }
+		create_ship = { type = ship_hull_light_1 equipment_variant = "阳字级" creator = ROOT }
+		create_ship = { type = ship_hull_light_1 equipment_variant = "阳字级" creator = ROOT }
+		create_ship = { type = ship_hull_light_1 equipment_variant = "阳字级" creator = ROOT }
+	}
+	else = {
+		set_technology = { early_destroyer = 1 popup = no }
+		create_ship = { type = destroyer_1 creator = ROOT }
+		create_ship = { type = destroyer_1 creator = ROOT }
+		create_ship = { type = destroyer_1 creator = ROOT }
+		create_ship = { type = destroyer_1 creator = ROOT }
+	}
+	navy_experience = 15
+}
+
+# 交付2艘圣杯采购轻巡洋舰（兼容MTG/非MTG）
+FOR_deliver_grail_cruisers_effect = {
+	if = {
+		limit = { has_dlc = "Man the Guns" }
+		if = {
+			limit = { NOT = { has_country_flag = FOR_danyang_cl_variant_created } }
+			set_country_flag = FOR_danyang_cl_variant_created
+			set_technology = {
+				early_ship_hull_cruiser = 1
+				basic_battery = 1
+				basic_torpedo = 1
+				popup = no
+			}
+			create_equipment_variant = {
+				name = "丹阳级"
+				type = ship_hull_cruiser_1
+				name_group = CHI_CL_HISTORICAL
+				parent_version = 0
+				modules = {
+					fixed_ship_battery_slot = ship_light_medium_battery_1
+					fixed_ship_anti_air_slot = empty
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = empty
+					fixed_ship_engine_slot = cruiser_ship_engine_1
+					fixed_ship_armor_slot = ship_armor_cruiser_1
+					mid_1_custom_slot = ship_torpedo_1
+					mid_2_custom_slot = empty
+					rear_1_custom_slot = empty
+				}
+			}
+		}
+		create_ship = { type = ship_hull_cruiser_1 equipment_variant = "丹阳级" creator = ROOT }
+		create_ship = { type = ship_hull_cruiser_1 equipment_variant = "丹阳级" creator = ROOT }
+	}
+	else = {
+		set_technology = { early_light_cruiser = 1 popup = no }
+		create_ship = { type = light_cruiser_1 creator = ROOT }
+		create_ship = { type = light_cruiser_1 creator = ROOT }
+	}
+	navy_experience = 25
+}
