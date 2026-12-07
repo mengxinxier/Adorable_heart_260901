@@ -1197,9 +1197,11 @@ YSS_postwar_transition_category = {
 			original_tag = YSS
 			has_country_flag = YSS_win_war
 			has_idea = YSS_highland_blockade_idea
+			has_completed_focus = YSS_pan_african_charter
 		}
 
 		available = {
+			has_completed_focus = YSS_pan_african_charter
 			OR = {
 				num_of_controlled_states > 29
 				has_completed_focus = YSS_union_of_african_soviets
@@ -2953,7 +2955,7 @@ YSS_srgdtm_category = {
 	YSS_red_sea_smuggling_fx = {
 		icon = YSS_srgdtm_smuggle
 		priority = 95
-		cost = 10
+		cost = YSS_smuggling_pp_cost?10
 		days_remove = 60
 
 		allowed = {
@@ -2969,21 +2971,34 @@ YSS_srgdtm_category = {
 			original_tag = YSS
 		}
 
+		complete_effect = {
+			custom_effect_tooltip = YSS_red_sea_smuggling_cost_double_tt
+			hidden_effect = {
+				if = {
+					limit = {
+						check_variable = { YSS_smuggling_pp_cost < 10 }
+					}
+					set_variable = { YSS_smuggling_pp_cost = 10 }
+				}
+				multiply_variable = { YSS_smuggling_pp_cost = 2 }
+			}
+		}
+
 		remove_effect = {
 			custom_effect_tooltip = YSS_red_sea_smuggling_fx_tt
 			random_list = {
 				75 = {
 					add_to_variable = {
 						var = ubs_save
-						value = 200
-						tooltip = UBS_SAVE_UP_200
+						value = 150
+						tooltip = UBS_SAVE_UP_150
 					}
 				}
 				25 = {
 					add_to_variable = {
 						var = ubs_save
-						value = 100
-						tooltip = UBS_SAVE_UP_100
+						value = 75
+						tooltip = UBS_SAVE_UP_75
 					}
 				}
 			}
@@ -4521,6 +4536,72 @@ YSS_tudigeming_category = {
 }
 
 YSS_sudan_crisis_category = {
+	# 第一幕前置预警：三面殖民联军即将叩关（15 天调兵备战倒计时）
+	YSS_tripartite_prewarning_mission = {
+		icon = YSS_revolution
+		priority = 101
+		allowed = {
+			original_tag = YSS
+		}
+		activation = {
+			always = no
+		}
+		available = {
+			hidden_trigger = { always = no }
+		}
+		cancel_trigger = {
+			OR = {
+				has_country_flag = YSS_tripartite_started
+				has_country_flag = YSS_tripartite_victory
+				has_global_flag = second_weltkrieg_has_started
+			}
+		}
+		is_good = no
+		days_mission_timeout = 15
+		timeout_effect = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = YSS_tripartite_started }
+					NOT = { has_country_flag = YSS_tripartite_victory }
+				}
+				country_event = { id = YSS_diplo.100 }
+			}
+		}
+	}
+
+	# 供三方干涉国（EGY/ZIM/YEM）在 15 天预警期内挂出的对 YSS 进攻准备决议，触发顶部“正在准备对我们宣战”红色双剑提醒并促使 AI 压兵前线
+	YSS_tripartite_ai_prepare_invasion = {
+		icon = generic_prepare_civil_war
+		allowed = {
+			OR = {
+				tag = EGY
+				tag = ZIM
+				tag = YEM
+			}
+		}
+		visible = {
+			has_country_flag = YSS_tripartite_preparing
+			YSS = {
+				exists = yes
+				NOT = { has_country_flag = YSS_tripartite_started }
+				NOT = { has_country_flag = YSS_tripartite_victory }
+			}
+		}
+		available = {
+			has_country_flag = YSS_tripartite_preparing
+		}
+		cost = 0
+		days_remove = 15
+		fire_only_once = yes
+		war_with_on_remove = YSS
+		ai_will_do = {
+			factor = 1000
+		}
+		remove_effect = {
+			clr_country_flag = YSS_tripartite_preparing
+		}
+	}
+
 	# 第一幕：三国联合干涉 180 天守土倒计时
 	YSS_tripartite_defense_mission = {
 		icon = YSS_revolution
