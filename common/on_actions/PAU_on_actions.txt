@@ -214,15 +214,38 @@ on_actions = {
                         }
                     }
                 }
-                every_country = {
-                    limit = {
-                        NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
-                        OR = {
-                            has_war_with = ROOT
-                            is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
+                ROOT = {
+                    every_enemy_country = {
+                        limit = {
+                            NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
+                        }
+                        set_country_flag = PAU_guzhu_cap
+                    }
+                }
+                PAU = {
+                    for_each_scope_loop = {
+                        array = PAU_contract_enemies
+                        if = {
+                            limit = {
+                                NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
+                            }
+                            set_country_flag = PAU_guzhu_cap
                         }
                     }
-                    set_country_flag = PAU_guzhu_cap  #雇主投降标记
+                }
+            }
+            if = {
+                limit = {
+                    ROOT = { tag = DVL }
+                    PAU = {
+                        exists = yes
+                        has_completed_focus = PAU_mdg
+                        NOT = { has_country_flag = PAU_501_fired }
+                    }
+                }
+                PAU = {
+                    set_country_flag = PAU_501_fired
+                    country_event = { id = PAU.501 days = 2 }
                 }
             }
         }
@@ -529,6 +552,19 @@ on_actions = {
 				else = {
 					PAU_ai_weekly_auto_reform = yes
 				}
+				if = {
+					limit = {
+						has_completed_focus = PAU_mdg
+						NOT = { has_country_flag = PAU_501_fired }
+						OR = {
+							NOT = { country_exists = DVL }
+							DVL = { has_capitulated = yes }
+							DVL = { is_subject_of = ROOT }
+						}
+					}
+					set_country_flag = PAU_501_fired
+					country_event = { id = PAU.501 days = 2 }
+				}
 			}
 		}
 	}
@@ -742,6 +778,20 @@ on_actions = {
 				limit = { PAU = { has_country_flag = PAU_guyong_tracking_active } }
 				PAU_sync_active_ally_pre_contract_wars = yes
 			}
+			if = {
+				limit = {
+					tag = DVL
+					FROM = { tag = PAU }
+					PAU = {
+						has_completed_focus = PAU_mdg
+						NOT = { has_country_flag = PAU_501_fired }
+					}
+				}
+				PAU = {
+					set_country_flag = PAU_501_fired
+					country_event = { id = PAU.501 days = 2 }
+				}
+			}
 		}
 	}
 	on_annex = {
@@ -777,12 +827,30 @@ on_actions = {
 					}
 				}
 				ROOT = { set_country_flag = PAU_guzhu_cap }
-				every_country = {
-					limit = {
-						is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-						NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
+				PAU = {
+					for_each_scope_loop = {
+						array = PAU_contract_enemies
+						if = {
+							limit = {
+								NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
+							}
+							set_country_flag = PAU_guzhu_cap
+						}
 					}
-					set_country_flag = PAU_guzhu_cap
+				}
+			}
+			if = {
+				limit = {
+					FROM = { tag = DVL }
+					PAU = {
+						exists = yes
+						has_completed_focus = PAU_mdg
+						NOT = { has_country_flag = PAU_501_fired }
+					}
+				}
+				PAU = {
+					set_country_flag = PAU_501_fired
+					country_event = { id = PAU.501 days = 2 }
 				}
 			}
 		}
