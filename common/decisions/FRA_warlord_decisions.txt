@@ -2,6 +2,7 @@ FRA_warlord_unification = {
 	FRA_warlord_unify_gensokyo = {
 		icon = GFX_decision_generic_political_discourse
 		available = {
+			is_subject = no
 			NOT = {
 				any_country = {
 					is_Gensokyo_tag = yes
@@ -25,9 +26,198 @@ FRA_warlord_unification = {
 			add_stability = 0.1
 			add_political_power = 50
 			set_country_flag = FRA_warlord_unified_gensokyo
+			if = {
+				limit = { has_idea = FRA_warlord_unification_war_idea }
+				remove_ideas = FRA_warlord_unification_war_idea
+			}
+			if = {
+				limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
+				FRA_warlord_enable_gensokyo_50_compliance = yes
+			}
 		}
 		ai_will_do = {
 			base = 1000
+		}
+	}
+
+	# 幻想乡军阀逐鹿宣战决议（仿中国统一宣战决议：邻国限域 + 单线作战节流 + 防围殴 + 三梯队错峰节奏）
+	FRA_warlord_attack_FROM = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = {
+			is_Gensokyo_tag = yes
+			NOT = { tag = KMK }
+			NOT = { tag = KNM }
+		}
+		targets = { FRA GOG KMK KNM GNS COM GOS BRI PES HKR MRY MYO NOS MEI KFL }
+		target_trigger = {
+			ROOT = {
+				is_subject = no
+				has_country_flag = FRA_warlord_war_decisions_unlocked
+				OR = {
+					NOT = { tag = FRA }
+					has_cosmetic_tag = Gensokyo_Lunar
+				}
+			}
+			FROM = {
+				exists = yes
+				is_subject = no
+				NOT = { tag = ROOT }
+				NOT = {
+					OR = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+		}
+		available = {
+			FROM = {
+				NOT = {
+					OR = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+			NOT = { has_country_flag = FRA_warlord_war_plan_going_on }
+			FROM_subject_neighbor_with_root = yes
+			NOT = { has_non_aggression_pact_with = FROM }
+		}
+		cost = 10
+		days_remove = 15
+		war_with_target_on_remove = yes
+		complete_effect = {
+			set_country_flag = { flag = FRA_warlord_war_plan_going_on value = 1 days = 17 }
+			FROM_country_is_defender_and_ROOT_is_accacker = yes
+		}
+		cancel_effect = {
+			clr_country_flag = FRA_warlord_war_plan_going_on
+		}
+		remove_trigger = {
+			OR = {
+				ROOT = { is_subject = yes }
+				FROM = {
+					OR = {
+						exists = no
+						is_subject = yes
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+		}
+		remove_effect = {
+			clr_country_flag = FRA_warlord_war_plan_going_on
+			set_country_flag = { flag = FRA_warlord_post_war_cooldown value = 1 days = 45 }
+			if = {
+				limit = {
+					ROOT = { is_subject = no }
+					FROM = {
+						exists = yes
+						is_subject = no
+						NOT = {
+							OR = {
+								has_war_with = ROOT
+								is_in_faction_with = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+				declare_war_on = {
+					target = FROM
+					type = annex_everything
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1000
+			# 单线作战节流：已在与接壤邻国交战时绝不主动开第二战场
+			modifier = {
+				any_home_area_neighbor_country = {
+					has_war_with = ROOT
+				}
+				factor = 0
+			}
+			# 错峰开战延迟（中游 +45 天、保守 +90 天）及战后 45 天休整窗
+			modifier = {
+				OR = {
+					has_country_flag = FRA_warlord_opening_pace_delay
+					has_country_flag = FRA_warlord_post_war_cooldown
+				}
+				factor = 0
+			}
+			# 避免盲目送死：目标明显更强且未陷入消耗战时不自杀式进攻（1938.6 后放宽以防僵持）
+			modifier = {
+				date < 1938.6.1
+				FROM = {
+					is_stronger_than_ROOT_and_not_vulnerable = yes
+					if = {
+						limit = { is_subject = yes }
+						overlord = { is_stronger_than_ROOT_and_not_vulnerable = yes }
+					}
+				}
+				factor = 0
+			}
+			# 防围殴：目标已在多线苦战且处于劣势时，其余 AI 暂不落井下石，避免分赃切成飞地
+			modifier = {
+				date < 1938.9.1
+				FROM = {
+					has_war = yes
+					enemies_strength_ratio > 1.2
+				}
+				factor = 0
+			}
+			# 前期偏好 1v1 局部吞并：若目标已在交战且尚未濒危，大幅压低围攻权重
+			modifier = {
+				date < 1938.6.1
+				FROM = {
+					has_war = yes
+					surrender_progress < 0.35
+				}
+				factor = 0.05
+			}
+			# 优先清理周边裂解军阀，再集中决战体量更大的红魔馆/雾之湖（若邻国仅剩 KMK/KNM 则满权重开打）
+			modifier = {
+				FROM = {
+					OR = {
+						tag = KMK
+						tag = KNM
+					}
+				}
+				any_neighbor_country = {
+					is_Gensokyo_tag = yes
+					NOT = { tag = ROOT }
+					NOT = { tag = KMK }
+					NOT = { tag = KNM }
+					is_subject = no
+					NOT = { is_subject_of = ROOT }
+					NOT = { is_in_faction_with = ROOT }
+				}
+				factor = 0.05
+			}
+			# 第一梯队（进取主力）：月之都/守矢/天界/人间之里优先主导统一
+			modifier = {
+				OR = {
+					tag = FRA
+					tag = MRY
+					tag = MEI
+					tag = NOS
+				}
+				factor = 1.5
+			}
+			# 第三梯队（稳健固守）：白玉楼/命莲寺前期克制挑事，1938.6 后恢复积极
+			modifier = {
+				date < 1938.6.1
+				OR = {
+					tag = BRI
+					tag = MYO
+				}
+				factor = 0.3
+			}
 		}
 	}
 }

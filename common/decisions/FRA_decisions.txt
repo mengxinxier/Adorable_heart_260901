@@ -75,6 +75,7 @@ FRA_Black_Tuesday_decision_categories = {
 			factor = 100
 		}
 		visible = {
+			tag = FRA
 		}
 		complete_effect = {
 		}
@@ -114,6 +115,7 @@ FRA_Black_Tuesday_decision_categories = {
 		}
 		custom_cost_text = HCP_200_and_PP_50
 		visible = {
+			tag = FRA
 			has_completed_focus = FRA_End_rationing
 		}
 		complete_effect = {
@@ -4453,6 +4455,30 @@ FRA_Debug = {
 			country_event = { id = FRA_Gensokyo.014 }
 		}
 	}
+	FRA_Lunar_route_enter_debug = {
+		visible = {
+			NOT = { has_country_flag = FRA_MNR_win_flag }
+			NOT = { has_cosmetic_tag = Gensokyo_Lunar }
+		}
+		complete_effect = {
+			FRA_ensure_black_tuesday_for_debug = yes
+			country_event = { id = FRA_Gensokyo.198 }
+		}
+	}
+	FRA_Lunar_route_instant_split_debug = {
+		visible = {
+			NOT = { has_country_flag = FRA_MNR_win_flag }
+			NOT = { has_cosmetic_tag = Gensokyo_Lunar }
+		}
+		complete_effect = {
+			FRA_lunar_instant_split_all_effect = yes
+		}
+	}
+	FRA_Lunar_pop_overflow_test_debug = {
+		complete_effect = {
+			country_event = { id = FRA_Gensokyo.220 }
+		}
+	}
 }
 
 political_actions = {
@@ -4868,6 +4894,829 @@ FRA_gensokyo_union_integration_category = {
 				factor = 0
 				LIB = { is_ai = no }
 			}
+		}
+	}
+}
+
+FRA_lunar_purification_category = {
+	# 迁入 1000 名月都核心人口并建立核心
+	FRA_lunar_migrate_and_core_state = {
+		icon = GFX_decision_generic_nationalism
+		priority = 70
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		target_root_trigger = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_country_flag = FRA_lunar_purification_coring_unlocked
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				check_variable = { state_population_k < 1 }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_lunar_has_core_pop_for_migration_tt
+				any_owned_state = {
+					is_core_of = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_population_k > 10 }
+				}
+			}
+		}
+		cost = 25
+		days_remove = 15
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					check_variable = { state_population_k > 10 }
+				}
+				add_manpower = -1000
+			}
+			FROM = {
+				add_manpower = 1000
+				add_core_of = ROOT
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 清污净化（第1档：30天 / 25PP / 10CP / 200步枪）
+	FRA_lunar_purge_state_t1 = {
+		icon = GFX_decision_oppression
+		priority = 59
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		target_root_trigger = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_country_flag = FRA_lunar_purification_coring_unlocked
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { check_variable = { state_population_k < 1 } }
+				check_variable = { state_population_k < 200 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 24.9
+			command_power > 9.9
+			has_equipment = { infantry_equipment > 199 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t1
+		days_remove = 30
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -25
+				add_command_power = -10
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -200
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 清污净化（第2档：50天 / 45PP / 20CP / 500步枪）
+	FRA_lunar_purge_state_t2 = {
+		icon = GFX_decision_oppression
+		priority = 58
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		target_root_trigger = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_country_flag = FRA_lunar_purification_coring_unlocked
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { check_variable = { state_population_k < 200 } }
+				check_variable = { state_population_k < 800 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 44.9
+			command_power > 19.9
+			has_equipment = { infantry_equipment > 499 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t2
+		days_remove = 50
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -45
+				add_command_power = -20
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -500
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 清污净化（第3档：75天 / 70PP / 30CP / 1000步枪）
+	FRA_lunar_purge_state_t3 = {
+		icon = GFX_decision_oppression
+		priority = 57
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		target_root_trigger = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_country_flag = FRA_lunar_purification_coring_unlocked
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { check_variable = { state_population_k < 800 } }
+				check_variable = { state_population_k < 1800 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 69.9
+			command_power > 29.9
+			has_equipment = { infantry_equipment > 999 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t3
+		days_remove = 75
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -70
+				add_command_power = -30
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -1000
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 清污净化（第4档：100天 / 100PP / 45CP / 1800步枪）
+	FRA_lunar_purge_state_t4 = {
+		icon = GFX_decision_oppression
+		priority = 56
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		target_root_trigger = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_country_flag = FRA_lunar_purification_coring_unlocked
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { check_variable = { state_population_k < 1800 } }
+				check_variable = { state_population_k < 3500 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 99.9
+			command_power > 44.9
+			has_equipment = { infantry_equipment > 1799 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t4
+		days_remove = 100
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -100
+				add_command_power = -45
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -1800
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 清污净化（第5档：135天 / 140PP / 60CP / 3000步枪）
+	FRA_lunar_purge_state_t5 = {
+		icon = GFX_decision_oppression
+		priority = 55
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		target_root_trigger = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_country_flag = FRA_lunar_purification_coring_unlocked
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { check_variable = { state_population_k < 3500 } }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 139.9
+			command_power > 59.9
+			has_equipment = { infantry_equipment > 2999 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t5
+		days_remove = 135
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -140
+				add_command_power = -60
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -3000
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 释放幻想乡净化区傀儡：守矢净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_MRY = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 30
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			MRY = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = MRY
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = MRY }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = MRY
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = MRY
+			}
+			MRY = {
+				set_cosmetic_tag = MRY_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：博丽净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_HKR = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 29
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			HKR = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = HKR
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = HKR }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = HKR
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = HKR
+			}
+			HKR = {
+				set_cosmetic_tag = HKR_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：玄武之泽净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_GNS = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 28
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			GNS = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = GNS
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = GNS }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = GNS
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = GNS
+			}
+			GNS = {
+				set_cosmetic_tag = GNS_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：魔法之森净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_GOS = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 27
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			GOS = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = GOS
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = GOS }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = GOS
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = GOS
+			}
+			GOS = {
+				set_cosmetic_tag = GOS_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：地灵殿净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_PES = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 26
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			PES = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = PES
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = PES }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = PES
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = PES
+			}
+			PES = {
+				set_cosmetic_tag = PES_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：命莲寺净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_MYO = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 25
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			MYO = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = MYO
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = MYO }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = MYO
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = MYO
+			}
+			MYO = {
+				set_cosmetic_tag = MYO_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：天界净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_MEI = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 24
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			MEI = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = MEI
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = MEI }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = MEI
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = MEI
+			}
+			MEI = {
+				set_cosmetic_tag = MEI_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：白玉楼净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_BRI = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 23
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			BRI = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = BRI
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = BRI }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = BRI
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = BRI
+			}
+			BRI = {
+				set_cosmetic_tag = BRI_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：人间之里净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_NOS = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 22
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			NOS = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = NOS
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = NOS }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = NOS
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = NOS
+			}
+			NOS = {
+				set_cosmetic_tag = NOS_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：红魔馆净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_KMK = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 21
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			KMK = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = KMK
+				NOT = { is_core_of = ROOT }
+					NOT = { is_core_of = KNM }
+			}
+		}
+		available = {
+			NOT = { has_war_with = KMK }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = KMK
+					NOT = { is_core_of = ROOT }
+					NOT = { is_core_of = KNM }
+				}
+				transfer_state_to = KMK
+			}
+			KMK = {
+				set_cosmetic_tag = KMK_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 释放幻想乡净化区傀儡：雾之湖净化区（仅移交非核心地块）
+	FRA_lunar_release_pz_KNM = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 20
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			KNM = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+				}
+			}
+			any_owned_state = {
+				is_core_of = KNM
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			NOT = { has_war_with = KNM }
+		}
+		cost = 0
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = KNM
+					NOT = { is_core_of = ROOT }
+				}
+				transfer_state_to = KNM
+			}
+			KNM = {
+				set_cosmetic_tag = KNM_lunar_purification
+				FRA_lunar_setup_purification_zone_subject = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
 		}
 	}
 }

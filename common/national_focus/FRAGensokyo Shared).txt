@@ -2901,7 +2901,7 @@
 		y = 10
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 200
 		}
 		allow_branch = {
 		}
@@ -2914,6 +2914,7 @@
 			add_stability = -0.05
 			army_experience = 15
 			set_country_flag = FRA_warlord_unification_started
+			FRA_warlord_enable_gensokyo_50_compliance = yes
 		}
 	}
 	#动员民兵
@@ -2926,9 +2927,9 @@
 		relative_position_id = FRA_warlord_great_disorder
 		x = -2
 		y = 1
-		cost = 5
+		cost = 4
 		ai_will_do = {
-			base = 10
+			base = 150
 		}
 		available = {
 		}
@@ -2939,6 +2940,7 @@
 		completion_reward = {
 			add_manpower = 30000
 			add_ideas = FRA_warlord_mobilize_militia_idea
+			FRA_warlord_spawn_militia = yes
 		}
 	}
 	#收集武器
@@ -2951,9 +2953,9 @@
 		relative_position_id = FRA_warlord_great_disorder
 		x = 0
 		y = 1
-		cost = 5
+		cost = 4
 		ai_will_do = {
-			base = 10
+			base = 120
 		}
 		available = {
 		}
@@ -2987,9 +2989,9 @@
 		relative_position_id = FRA_warlord_great_disorder
 		x = 2
 		y = 1
-		cost = 5
+		cost = 4
 		ai_will_do = {
-			base = 10
+			base = 120
 		}
 		available = {
 		}
@@ -3027,38 +3029,21 @@
 		y = 1
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 250
 		}
 		available = {
+			is_subject = no
 		}
 		bypass = {
+			has_global_flag = reunit_gensokyo
 		}
 		available_if_capitulated = no
 		continue_if_invalid = yes
 		completion_reward = {
 			add_stability = 0.1
 			add_political_power = 50
-			#set_global_flag = reunit_gensokyo
-			if = {
-				limit = { is_subject = no }
-				every_country = {
-					limit = {
-						exists = yes
-						is_Gensokyo_tag = yes
-						NOT = { tag = ROOT }
-						NOT = { is_subject_of = ROOT }
-						NOT = { is_in_faction_with = ROOT }
-						NOT = { has_war_with = ROOT }
-						NOT = { is_subject = yes }
-					}
-					ROOT = {
-						create_wargoal = {
-							type = annex_everything
-							target = PREV
-						}
-					}
-				}
-			}
+			add_ideas = FRA_warlord_unification_war_idea
+			FRA_warlord_unlock_war_decisions = yes
 		}
 	}
 	#防御外敌
@@ -3076,9 +3061,16 @@
 		y = 1
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 15
+			modifier = {
+				date < 1940.5.1
+				NOT = { has_global_flag = second_weltkrieg_has_started }
+				factor = 2
+			}
 		}
 		available = {
+			has_global_flag = reunit_gensokyo
+			is_subject = no
 		}
 		bypass = {
 		}
@@ -3092,11 +3084,18 @@
 					type = bunker
 					level = 2
 					instant_build = yes
+					province = {
+						all_provinces = yes
+					}
 				}
 				add_building_construction = {
 					type = coastal_bunker
 					level = 2
 					instant_build = yes
+					province = {
+						all_provinces = yes
+						limit_to_coastal = yes
+					}
 				}
 			}
 		}
@@ -3116,31 +3115,58 @@
 		y = 1
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 25
+			modifier = {
+				date < 1940.5.1
+				NOT = { has_global_flag = second_weltkrieg_has_started }
+				factor = 0
+			}
 		}
 		available = {
+			has_global_flag = reunit_gensokyo
 			is_subject = no
+			NOT = { is_in_faction_with = DVL }
+			custom_trigger_tooltip = {
+				tooltip = FRA_warlord_ww2_date_tt
+				OR = {
+					date > 1939.9.1
+					has_global_flag = second_weltkrieg_has_started
+				}
+			}
 		}
 		bypass = {
+			DVL = {
+				OR = {
+					exists = no
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+					has_war_with = ROOT
+				}
+			}
 		}
 		available_if_capitulated = no
-		continue_if_invalid = yes
+		cancel_if_invalid = yes
 		completion_reward = {
 			add_war_support = 0.15
 			army_experience = 25
 			add_ideas = FRA_warlord_ignite_war_idea
 			if = {
 				limit = {
-					DVL = { exists = yes }
-					NOT = { is_subject_of = ROOT }
 					is_subject = no
+					DVL = {
+						exists = yes
+						NOT = { is_subject_of = ROOT }
+						NOT = { is_in_faction_with = ROOT }
+						NOT = { has_war_with = ROOT }
+					}
 				}
 				if = {
-					limit = { NOT = { has_war_with = DVL } }
-					declare_war_on = {
-						target = DVL
-						type = annex_everything
-					}
+					limit = { NOT = { has_global_flag = second_weltkrieg_has_started } }
+					custom_effect_tooltip = this_will_lead_to_second_weltkrieg
+				}
+				declare_war_on = {
+					target = DVL
+					type = annex_everything
 				}
 				if = {
 					limit = { NOT = { has_global_flag = second_weltkrieg_has_started } }
@@ -3148,6 +3174,7 @@
 				}
 			}
 		}
+		will_lead_to_war_with = DVL
 	}
 	#收拾残局
 	shared_focus = {
@@ -3161,9 +3188,11 @@
 		y = 1
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 80
 		}
 		available = {
+			has_global_flag = reunit_gensokyo
+			is_subject = no
 		}
 		bypass = {
 		}
@@ -3174,6 +3203,10 @@
 			add_political_power = 25
 			add_manpower = 20000
 			add_ideas = FRA_warlord_clean_up_the_mess_idea
+			if = {
+				limit = { has_idea = FRA_warlord_unification_war_idea }
+				remove_ideas = FRA_warlord_unification_war_idea
+			}
 		}
 	}
 	#再临非洲
@@ -3188,12 +3221,35 @@
 		y = 1
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 20
+			modifier = {
+				has_war = yes
+				factor = 0.1
+			}
 		}
 		available = {
+			has_global_flag = reunit_gensokyo
 			is_subject = no
 		}
 		bypass = {
+			LIB = {
+				OR = {
+					exists = no
+					is_subject = yes
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+					has_war_with = ROOT
+				}
+			}
+			COG = {
+				OR = {
+					exists = no
+					is_subject = yes
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+					has_war_with = ROOT
+				}
+			}
 		}
 		available_if_capitulated = no
 		continue_if_invalid = yes
@@ -3239,9 +3295,11 @@
 		y = 1
 		cost = 5
 		ai_will_do = {
-			base = 10
+			base = 40
 		}
 		available = {
+			has_global_flag = reunit_gensokyo
+			is_subject = no
 		}
 		bypass = {
 		}
@@ -3272,7 +3330,7 @@
 		continue_if_invalid = yes
 		completion_reward = {
 			capital_scope = {
-                add_extra_state_shared_building_slots = 2
+                add_extra_state_shared_building_slots = 3
                 add_building_construction = {
                     type = industrial_complex
                     level = 1
@@ -3284,6 +3342,23 @@
                     instant_build = yes
                 }
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -5
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#投资民用工业
@@ -3316,6 +3391,18 @@
                 }
 			}
 			add_ideas = FRA_warlord_invest_civilian_industry_idea
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -10
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#先进建筑机器
@@ -3340,6 +3427,18 @@
 		continue_if_invalid = yes
 		completion_reward = {
 			add_ideas = FRA_warlord_advanced_construction_machinery_idea
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -10
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#大面积建设
@@ -3367,6 +3466,18 @@
                 remove_idea = FRA_warlord_advanced_construction_machinery_idea
                 add_idea = FRA_warlord_large_scale_construction_idea
             }
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -15
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#稳定金融
@@ -3391,6 +3502,18 @@
 		continue_if_invalid = yes
 		completion_reward = {
 			add_ideas = FRA_warlord_stabilize_finance_idea
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -15
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -10
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#发行新货币
@@ -3418,6 +3541,18 @@
                 remove_idea = FRA_warlord_stabilize_finance_idea
                 add_idea = FRA_warlord_issue_new_currency_idea
             }
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -20
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -10
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#建设信用体系
@@ -3445,6 +3580,18 @@
                 remove_idea = FRA_warlord_issue_new_currency_idea
                 add_idea = FRA_warlord_build_credit_system_idea
             }
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -15
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -15
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#投资军用工业
@@ -3477,6 +3624,13 @@
                 }
 			}
 			add_ideas = FRA_warlord_invest_military_industry_idea
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -10
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#先进流水线
@@ -3501,6 +3655,18 @@
 		continue_if_invalid = yes
 		completion_reward = {
 			add_ideas = FRA_warlord_advanced_assembly_lines_idea
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -5
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#优待技术工人
@@ -3528,6 +3694,18 @@
                 remove_idea = FRA_warlord_advanced_assembly_lines_idea
                 add_idea = FRA_warlord_advanced_assembly_lines_idea_2
             }
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#复兴幻想乡工业
@@ -3562,6 +3740,23 @@
 			capital_scope = {
 				add_extra_state_shared_building_slots = 2
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -10
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -10
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -10
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#开办学校
@@ -3586,6 +3781,13 @@
 		continue_if_invalid = yes
 		completion_reward = {
 			add_ideas = FRA_warlord_open_schools_idea
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#培训技工
@@ -3613,6 +3815,13 @@
 				remove_idea = FRA_warlord_open_schools_idea
 				add_idea = FRA_warlord_open_schools_idea_2
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#吸引科学家移民
@@ -3641,6 +3850,13 @@
 				limit = { amount_research_slots < 5 }
 				add_research_slot = 1
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -5
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#开掘矿产
@@ -3671,6 +3887,13 @@
 			random_owned_controlled_state = {
 				add_resource = { type = aluminium amount = 4 }
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#全国大建
@@ -3698,6 +3921,18 @@
 			random_owned_controlled_state = {
 				add_extra_state_shared_building_slots = 2
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#推进电气化
@@ -3730,6 +3965,18 @@
 					instant_build = yes
 				}
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -5
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#重启河童工业区
@@ -3762,6 +4009,13 @@
 					instant_build = yes
 				}
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#整合红魔馆工业
@@ -3787,12 +4041,25 @@
 		completion_reward = {
 			add_ideas = FRA_warlord_integrate_scarlet_devil_mansion_industry_idea
 			random_owned_controlled_state = {
+				add_extra_state_shared_building_slots = 2
 				add_building_construction = {
 					type = industrial_complex
 					level = 2
 					instant_build = yes
 				}
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_financial_crisis_var
+				value = -10
+				tooltip = FRA_financial_crisis_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#建设后方工业
@@ -3825,6 +4092,18 @@
 					instant_build = yes
 				}
 			}
+			custom_effect_tooltip = FRA_financial_crisis_influence_tt
+			add_to_variable = {
+				var = FRA_credit_crunch_var
+				value = -5
+				tooltip = FRA_credit_crunch_var_change_tt
+			}
+			add_to_variable = {
+				var = FRA_Overcapacity_var
+				value = -5
+				tooltip = FRA_Overcapacity_var_change_tt
+			}
+			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
 	#新幻想乡
@@ -3858,5 +4137,29 @@
 			add_stability = 0.05
 			add_political_power = 50
 			set_country_flag = FRA_warlord_new_gensokyo_flag
+			if = {
+				limit = {
+					OR = {
+						has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+						has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+					}
+				}
+				custom_effect_tooltip = FRA_warlord_clear_great_depression_tt
+				hidden_effect = {
+					if = {
+						limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+						remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+					}
+					if = {
+						limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+						remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+					}
+					set_variable = { FRA_financial_crisis_var = 0 }
+					set_variable = { FRA_credit_crunch_var = 0 }
+					set_variable = { FRA_Overcapacity_var = 0 }
+					FRA_Calculate_Great_Depression_debuff = yes
+					clr_country_flag = FRA_Black_Tuesday_decision_categories
+				}
+			}
 		}
 	}

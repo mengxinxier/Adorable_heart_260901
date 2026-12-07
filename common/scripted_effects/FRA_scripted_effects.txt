@@ -5565,3 +5565,808 @@ FRA_remove_any_segregation_idea = {
 		remove_ideas = FRA_Racial_Segregation_gfn_transition_idea
 	}
 }
+
+##########################################################################
+# 幻想乡军阀统一战争辅助效果（50% 顺从度造核 / 地方义勇师 / 逐鹿宣战决议错峰解锁）
+##########################################################################
+
+# 国家作用域：解锁全幻想乡（含红魔馆、雾之湖及原幻想乡领土）50% 顺从度造核与宣称
+FRA_warlord_enable_gensokyo_50_compliance = {
+	custom_effect_tooltip = FRA_warlord_enable_gensokyo_50_compliance_tt
+	hidden_effect = {
+		every_state = {
+			limit = {
+				OR = {
+					has_state_flag = FRA_mainland_state
+					has_state_flag = FRA_orgin_core_state
+					has_state_flag = KMK_orgin_core_state
+				}
+				NOT = { is_core_of = PREV }
+			}
+			add_claim_by = PREV
+			enable_state_integration_50_compliance = yes
+		}
+	}
+}
+
+# 国家作用域：军阀动员民兵国策刷出 3 支轻量「幻想乡义勇旅」步兵师（确保小军阀推得动战线）
+FRA_warlord_spawn_militia = {
+	custom_effect_tooltip = FRA_warlord_spawn_militia_tt
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_template = "幻想乡义勇旅" } }
+			division_template = {
+				name = "幻想乡义勇旅"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+				}
+			}
+		}
+		if = {
+			limit = { capital_scope = { is_controlled_by = PREV } }
+			capital_scope = {
+				create_unit = {
+					division = "name = \"第一幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第二幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第三幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+			}
+		}
+		else = {
+			random_controlled_state = {
+				create_unit = {
+					division = "name = \"第一幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第二幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第三幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+			}
+		}
+	}
+}
+
+# 国家作用域：解锁中国式幻想乡邻国逐鹿宣战决议，并按三梯队性格设置错峰开火延迟
+FRA_warlord_unlock_war_decisions = {
+	custom_effect_tooltip = FRA_warlord_unlock_war_decisions_tt
+	set_country_flag = FRA_warlord_war_decisions_unlocked
+	hidden_effect = {
+		if = {
+			limit = {
+				OR = {
+					tag = GNS
+					tag = HKR
+					tag = PES
+					tag = GOS
+				}
+				NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
+			}
+			set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 45 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					tag = BRI
+					tag = MYO
+				}
+				NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
+			}
+			set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 90 }
+		}
+	}
+}
+
+##########################################################################
+# 月都线进线清理、弱化版大萧条同步与全军阀裂开辅助效果
+##########################################################################
+
+# 国家作用域：安全移除各阶段「迈入民主化」民族精神
+FRA_remove_any_democratization_idea = {
+	if = {
+		limit = { has_idea = FRA_Step_in_Democratization }
+		remove_ideas = FRA_Step_in_Democratization
+	}
+	if = {
+		limit = { has_idea = FRA_Step_in_Democratization_1 }
+		remove_ideas = FRA_Step_in_Democratization_1
+	}
+	if = {
+		limit = { has_idea = FRA_Step_in_Democratization_2 }
+		remove_ideas = FRA_Step_in_Democratization_2
+	}
+}
+
+# 国家作用域：月都线裂开后移除迈入民主化、种族隔离、幻想乡团结度，并令大萧条三项指标各 -30
+FRA_lunar_post_split_cleanup_and_depression_relief = {
+	FRA_remove_any_democratization_idea = yes
+	FRA_remove_any_segregation_idea = yes
+	set_country_flag = FRA_segregation_resolved
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_Degree_of_unity } }
+		remove_dynamic_modifier = { modifier = FRA_Degree_of_unity }
+	}
+	if = {
+		limit = {
+			NOT = { has_country_flag = FRA_lunar_post_split_relief_applied }
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		set_country_flag = FRA_lunar_post_split_relief_applied
+		custom_effect_tooltip = FRA_financial_crisis_influence_tt
+		add_to_variable = {
+			var = FRA_financial_crisis_var
+			value = -30
+			tooltip = FRA_financial_crisis_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_credit_crunch_var
+			value = -30
+			tooltip = FRA_credit_crunch_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_Overcapacity_var
+			value = -30
+			tooltip = FRA_Overcapacity_var_change_tt
+		}
+		FRA_Calculate_Great_Depression_debuff = yes
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { FRA_financial_crisis_var > 0 } }
+					NOT = { check_variable = { FRA_credit_crunch_var > 0 } }
+					NOT = { check_variable = { FRA_Overcapacity_var > 0 } }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				}
+				clr_country_flag = FRA_Black_Tuesday_decision_categories
+			}
+		}
+	}
+}
+
+# 军阀国家作用域：裂开时赋予与月都线裂开后同款的弱化版大萧条（复制 FRA 三指标，若 FRA 尚未执行裂后 -30 则同步 -30；若尚未爆发黑二则按 70/70/70 兜底）
+FRA_apply_warlord_weakened_great_depression = {
+	hidden_effect = {
+		if = {
+			limit = {
+				FRA = {
+					OR = {
+						has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+						has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+						check_variable = { FRA_financial_crisis_var > 0 }
+						check_variable = { FRA_credit_crunch_var > 0 }
+						check_variable = { FRA_Overcapacity_var > 0 }
+					}
+				}
+			}
+			set_variable = { FRA_financial_crisis_var = FRA.FRA_financial_crisis_var }
+			set_variable = { FRA_credit_crunch_var = FRA.FRA_credit_crunch_var }
+			set_variable = { FRA_Overcapacity_var = FRA.FRA_Overcapacity_var }
+			if = {
+				limit = {
+					FRA = { NOT = { has_country_flag = FRA_lunar_post_split_relief_applied } }
+				}
+				add_to_variable = { FRA_financial_crisis_var = -30 }
+				add_to_variable = { FRA_credit_crunch_var = -30 }
+				add_to_variable = { FRA_Overcapacity_var = -30 }
+				clamp_variable = { var = FRA_financial_crisis_var min = 0 }
+				clamp_variable = { var = FRA_credit_crunch_var min = 0 }
+				clamp_variable = { var = FRA_Overcapacity_var min = 0 }
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = { has_global_flag = FRA_great_depression_started_flag }
+			}
+			set_variable = { FRA_financial_crisis_var = 70 }
+			set_variable = { FRA_credit_crunch_var = 70 }
+			set_variable = { FRA_Overcapacity_var = 70 }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { FRA_financial_crisis_var > 0 }
+					check_variable = { FRA_credit_crunch_var > 0 }
+					check_variable = { FRA_Overcapacity_var > 0 }
+				}
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+			}
+			set_country_flag = FRA_Black_Tuesday_decision_categories
+			FRA_Calculate_Great_Depression_debuff = yes
+		}
+	}
+}
+
+# Debug 辅助：若在黑色星期二（第 52 天）之前使用测试决议进月都线，先初始化大萧条（100/100/100）并标记已爆发，防止 52 天后重置回 100
+FRA_ensure_black_tuesday_for_debug = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_global_flag = FRA_great_depression_started_flag } }
+			set_global_flag = FRA_great_depression_started_flag
+			if = {
+				limit = { has_idea = FRA_Financial_spree }
+				remove_ideas = FRA_Financial_spree
+			}
+			if = {
+				limit = { has_idea = FRA_developed_industry }
+				remove_ideas = FRA_developed_industry
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+			}
+			set_country_flag = FRA_Black_Tuesday_decision_categories
+			set_variable = { FRA_financial_crisis_var = 100 }
+			set_variable = { FRA_credit_crunch_var = 100 }
+			set_variable = { FRA_Overcapacity_var = 100 }
+			set_variable = { FRA_degree_of_economic_crisis_var = 100 }
+			FRA_Calculate_Great_Depression_debuff = yes
+		}
+	}
+}
+
+# 月都裂开释放军阀：MRY（由 FRA_Gensokyo.124 与一键裂开 Debug 共用）
+FRA_split_release_MRY = {
+	hidden_effect = {
+		every_state = {
+			limit = {
+				or = {
+					state = 735
+					state = 763
+					state = 21
+					state = 943
+					state = 762
+				}
+			}
+			MRY = { add_state_core = PREV }
+		}
+	}
+	release = MRY
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = MRY
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.1
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		MRY = { inherit_technology = ROOT }
+		MRY = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Inubashiri = { set_nationality = MRY }
+		FRA_Syameimaru = { set_nationality = MRY }
+		# FRA_Sakata_Nemuno = { set_nationality = MRY } # 未在 FRA 开局招募
+		FRA_Shizuha = { set_nationality = MRY }
+		FRA_Aki_Minoriko = { set_nationality = MRY }
+		FRA_Himemushi_Momoyo = { set_nationality = MRY }
+		FRA_Komakusa_Sannyo = { set_nationality = MRY }
+		FRA_Yamashiro_Takane = { set_nationality = MRY }
+		FRA_Goutokuzi_Mike = { set_nationality = MRY }
+		FRA_Son_Biten = { set_nationality = MRY }
+		FRA_Hoshiguma_Yugi = { set_nationality = MRY }
+		FRA_Iizunamaru_Megumu = { set_nationality = MRY }
+		FRA_Himekaidou_Hatate = { set_nationality = MRY }
+		#FRA_Kagiyama_Hina = { set_nationality = MRY }
+		FRA_Sanae = { set_nationality = MRY }
+		FRA_Kanako = { set_nationality = MRY }
+		FRA_Suwako = { set_nationality = MRY }
+	}
+}
+
+# 月都裂开释放军阀：HKR（由 FRA_Gensokyo.125 与一键裂开 Debug 共用）
+FRA_split_release_HKR = {
+	hidden_effect = {
+		HKR = { add_state_core = 785 }
+		HKR = { add_state_core = 28 }
+	}
+	release = HKR
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = HKR
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.11
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		HKR = { inherit_technology = ROOT }
+		HKR = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Suika = { set_nationality = HKR }
+		FRA_Kasen = { set_nationality = HKR }
+		FRA_Reimu = { set_nationality = HKR }
+		FRA_Clownpiece = { set_nationality = HKR }
+		# FRA_Star_Sapphire = { set_nationality = HKR }
+		FRA_Luna_Child = { set_nationality = HKR }
+		# FRA_Sunny_Milk = { set_nationality = HKR }
+		# FRA_Sukuna_Shinmyoumaru = { set_nationality = HKR }
+		FRA_Yorigami_Shion = { set_nationality = HKR }
+		FRA_Komano_Aun = { set_nationality = HKR }
+	}
+}
+
+# 月都裂开释放军阀：GNS（由 FRA_Gensokyo.126 与一键裂开 Debug 共用）
+FRA_split_release_GNS = {
+	hidden_effect = {
+		GNS = { add_state_core = 29 }
+		GNS = { add_state_core = 17 }
+		GNS = { add_state_core = 980 }
+	}
+	release = GNS
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = GNS
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.13
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		GNS = { inherit_technology = ROOT }
+		GNS = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Nitori = { set_nationality = GNS }
+		FRA_Okazaki_Yumemi = { set_nationality = GNS }
+	}
+}
+
+# 月都裂开释放军阀：GOS（由 FRA_Gensokyo.127 与一键裂开 Debug 共用）
+FRA_split_release_GOS = {
+	hidden_effect = {
+		GOS = { add_state_core = 25 }
+		GOS = { add_state_core = 33 }
+	}
+	release = GOS
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = GOS
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.14
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		GOS = { inherit_technology = ROOT }
+		GOS = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Marisa = { set_nationality = GOS }
+		FRA_Medicine = { set_nationality = GOS }
+		FRA_Kazami_Yuka = { set_nationality = GOS }
+		FRA_Alice_Margatroid = { set_nationality = GOS }
+		FRA_Satsuki_Rin = { set_nationality = GOS }
+		# FRA_Shanghai = { set_nationality = GOS }
+		FRA_Yatadera_Narumi = { set_nationality = GOS }
+		# FRA_Eternity_Larva = { set_nationality = GOS } # 开局归属 LIB，未在 FRA 招募
+		FRA_Mitsugashira_Enoko = { set_nationality = GOS }
+	}
+}
+
+# 月都裂开释放军阀：PES（由 FRA_Gensokyo.128 与一键裂开 Debug 共用）
+FRA_split_release_PES = {
+	hidden_effect = {
+		PES = { add_state_core = 23 }
+		PES = { add_state_core = 30 }
+	}
+	release = PES
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = PES
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.17
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		PES = { inherit_technology = ROOT }
+		PES = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Reiuji_Utsuho = { set_nationality = PES }
+		FRA_Komeiji_Koishi = { set_nationality = PES }
+		FRA_Komeiji_Satori = { set_nationality = PES }
+		FRA_Kaenbyou_Rin = { set_nationality = PES }
+		FRA_Shikieiki_Yamaxanadu = { set_nationality = PES }
+		FRA_Komachi_Onoduka = { set_nationality = PES }
+		FRA_Nippaku_Zanmu = { set_nationality = PES }
+		FRA_Yomotsu_Hisami = { set_nationality = PES }
+	}
+}
+
+# 月都裂开释放军阀：MYO（由 FRA_Gensokyo.129 与一键裂开 Debug 共用）
+FRA_split_release_MYO = {
+	hidden_effect = {
+		MYO = { add_state_core = 15 }
+	}
+	release = MYO
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = MYO
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.2
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		MYO = { inherit_technology = ROOT }
+		MYO = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Hijiri_Byakuren = { set_nationality = MYO }
+		FRA_Murasa_Minamitsu = { set_nationality = MYO }
+		FRA_Kumoi_Ichirin = { set_nationality = MYO }
+		FRA_Tatara_Kogasa = { set_nationality = MYO }
+		FRA_Kokoro = { set_nationality = MYO }
+		FRA_Mamizou = { set_nationality = MYO }
+		FRA_Nazrin = { set_nationality = MYO }
+		FRA_Toramaru_Shou = { set_nationality = MYO }
+		FRA_Kasodani_Kyouko = { set_nationality = MYO }
+	}
+}
+
+# 月都裂开释放军阀：MEI（由 FRA_Gensokyo.130 与一键裂开 Debug 共用）
+FRA_split_release_MEI = {
+	hidden_effect = {
+		every_state = {
+			limit = {
+				or = {
+					state = 1
+					state = 817
+					state = 984
+					state = 779
+					state = 22
+					state = 31
+					state = 19
+				}
+			}
+			MEI = {
+				add_state_core = PREV
+			}
+		}
+	}
+	release = MEI
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = MEI
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.25
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		MEI = { inherit_technology = ROOT }
+		MEI = { FRA_apply_warlord_weakened_great_depression = yes }
+		# FRA_Matara_Okina = { set_nationality = MEI } # 开局归属 LIB，MEI 历史文件已自带领袖
+		FRA_Nishida_Satono = { set_nationality = MEI }
+		FRA_Teireida_Mai = { set_nationality = MEI }
+		FRA_Doremy_Sweet = { set_nationality = MEI }
+		FRA_Hecatia_Lapislazuli = { set_nationality = MEI }
+		FRA_Hinanawi_Tenshi = { set_nationality = MEI }
+		FRA_Junko = { set_nationality = MEI }
+		#FRA_Lilywhite = { set_nationality = MEI }
+	}
+}
+
+# 月都裂开释放军阀：BRI（由 FRA_Gensokyo.131 与一键裂开 Debug 共用）
+FRA_split_release_BRI = {
+	hidden_effect = {
+		BRI = { add_state_core = 983 }
+		BRI = { add_state_core = 14 }
+	}
+	release = BRI
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = BRI
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.33
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		BRI = { inherit_technology = ROOT }
+		BRI = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Letty_Whiterock = { set_nationality = BRI }
+		# FRA_Youmu = { set_nationality = BRI } # 开局归属 RHI，BRI 历史文件已自带领袖
+		FRA_Saigyouji_Yuyuko = { set_nationality = BRI }
+		FRA_Maribel_Hearn = { set_nationality = BRI }
+	}
+}
+
+# 月都裂开释放军阀：NOS（由 FRA_Gensokyo.132 与一键裂开 Debug 共用）
+FRA_split_release_NOS = {
+	hidden_effect = {
+		set_capital = {
+			state = 32
+			remember_old_capital = no
+		}
+		NOS = { add_state_core = 24 }
+		NOS = { add_state_core = 18 }
+		NOS = { add_state_core = 16 }
+	}
+	release = NOS
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = NOS
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.5
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		NOS = { inherit_technology = ROOT }
+		NOS = { FRA_apply_warlord_weakened_great_depression = yes }
+		# FRA_Motoori_Kosuzu = { set_nationality = NOS }
+		FRA_Kamishirasawa_Keine = { set_nationality = NOS }
+		FRA_Sekibanki = { set_nationality = NOS }
+		FRA_Okunoda_Miyoi = { set_nationality = NOS }
+		FRA_Mystia_Lorelei = { set_nationality = NOS }
+		FRA_Usami_Sumireko = { set_nationality = NOS }
+		FRA_Lunasa_Prismriver = { set_nationality = NOS }
+		FRA_Horikawa = { set_nationality = NOS }
+		FRA_Toyosatomimi_no_Miko = { set_nationality = NOS }
+		FRA_Soga_no_Toziko = { set_nationality = NOS }
+		FRA_Seiga_NyanNyan = { set_nationality = NOS }
+	}
+}
+
+# Debug 一键进入月都线并立即裂开（等同走完 FRA_Gensokyo.198 + 124~134，免 22 天等待与连环弹窗）
+FRA_lunar_instant_split_all_effect = {
+	FRA_ensure_black_tuesday_for_debug = yes
+	FRA_remove_all_ideas = yes
+	if = {
+		limit = { has_idea = FRA_Political_unrest_01 }
+		remove_ideas = FRA_Political_unrest_01
+	}
+	if = {
+		limit = { has_idea = FRA_Political_unrest }
+		remove_ideas = FRA_Political_unrest
+	}
+	add_ideas = FRA_Watatsuki_no_Yorihime_idea
+	promote_character = FRA_Watatsuki_no_Toyohime
+	set_politics = {
+		ruling_party = fascism
+		elections_allowed = no
+	}
+	add_stability = -0.15
+	add_to_variable = { support_of_MNR = 30 }
+	set_variable = { FRA_Ruling_Party_VAR = 7 }
+	FRA_set_rule_party_name = yes
+	FRA_change_to_hoi_pie_chart = yes
+	set_country_flag = FRA_Triple_Alliance_resolved
+	set_country_flag = FRA_MNR_win_flag
+	clear_variable = FRA_tri_yuka
+	clear_variable = FRA_tri_alice
+	clear_variable = FRA_tri_toyohime
+	mark_focus_tree_layout_dirty = yes
+	FRA_split_release_MRY = yes
+	FRA_split_release_HKR = yes
+	FRA_split_release_GNS = yes
+	FRA_split_release_GOS = yes
+	FRA_split_release_PES = yes
+	FRA_split_release_MYO = yes
+	FRA_split_release_MEI = yes
+	FRA_split_release_BRI = yes
+	FRA_split_release_NOS = yes
+	set_cosmetic_tag = Gensokyo_Lunar
+	FRA_lunar_post_split_cleanup_and_depression_relief = yes
+	FRA_lunar_init_mechanisms = yes
+	FRA_warlord_unlock_war_decisions = yes
+	if = {
+		limit = { country_exists = LIB }
+		transfer_navy = {
+			target = LIB
+		}
+		LIB = {
+			end_puppet_this = yes
+			set_cosmetic_tag = FRA_Navy_LIB
+			if = {
+				limit = { country_exists = COG }
+				puppet = COG
+			}
+		}
+	}
+}
+
+##########################################################################
+# 月都线核心机制：禁直接造核 / 清污压人口 / 移民造核 / 净化区傀儡 / 核心度
+##########################################################################
+
+# 国家作用域：月都线裂开后初始化（仅保留 32 月都 / 20 月面 / 26 永远亭 / 27 迷途竹林四核心，禁用顺从度造核，激活核心度与净化体系）
+# 注：后续月都外交开门国策落地后，可将 set_country_flag = FRA_lunar_purification_coring_unlocked 移入该国策的 completion_reward
+FRA_lunar_init_mechanisms = {
+	hidden_effect = {
+		every_core_state = {
+			limit = {
+				NOT = { state = 32 }
+				NOT = { state = 20 }
+				NOT = { state = 26 }
+				NOT = { state = 27 }
+			}
+			remove_core_of = ROOT
+		}
+		KMK = { disable_country_integration = yes }
+		every_state = {
+			limit = {
+				has_variable = can_integrate_@ROOT
+				NOT = { state = 32 }
+				NOT = { state = 20 }
+				NOT = { state = 26 }
+				NOT = { state = 27 }
+			}
+			disable_state_integration = yes
+		}
+		set_country_flag = FRA_lunar_purification_system_unlocked
+		set_country_flag = FRA_lunar_purification_coring_unlocked
+		FRA_lunar_recalculate_core_purity = yes
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } } }
+			add_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+		}
+	}
+}
+
+# 国家作用域：重算月都核心度（已拥有核心人口 / 已拥有总人口）
+# 防溢出策略：逐地块取 state_population_k / 100（单位=十万，3位小数精度=100人，上限2147亿人，绝不触发32位定点溢出）
+FRA_lunar_recalculate_core_purity = {
+	hidden_effect = {
+		set_variable = { FRA_lunar_core_pop_100k = 0 }
+		set_variable = { FRA_lunar_total_pop_100k = 0 }
+		every_owned_state = {
+			set_temp_variable = { _st_pop_100k = state_population_k }
+			divide_temp_variable = { _st_pop_100k = 100 }
+			add_to_variable = { PREV.FRA_lunar_total_pop_100k = _st_pop_100k }
+			if = {
+				limit = { is_core_of = PREV }
+				add_to_variable = { PREV.FRA_lunar_core_pop_100k = _st_pop_100k }
+			}
+		}
+		# 换算为百万（M）用于界面直观显示
+		set_variable = { FRA_lunar_core_pop_m = FRA_lunar_core_pop_100k }
+		divide_variable = { FRA_lunar_core_pop_m = 10 }
+		set_variable = { FRA_lunar_total_pop_m = FRA_lunar_total_pop_100k }
+		divide_variable = { FRA_lunar_total_pop_m = 10 }
+		if = {
+			limit = { check_variable = { FRA_lunar_total_pop_100k > 0 } }
+			set_variable = { FRA_lunar_purity_ratio = FRA_lunar_core_pop_100k }
+			divide_variable = { FRA_lunar_purity_ratio = FRA_lunar_total_pop_100k }
+		}
+		else = {
+			set_variable = { FRA_lunar_purity_ratio = 0 }
+		}
+		clamp_variable = { var = FRA_lunar_purity_ratio min = 0 max = 1 }
+		# 占位符动态修正系数（按核心度 0~100% 线性缩放，后续按设计替换）
+		set_variable = { FRA_lunar_purity_stability_var = FRA_lunar_purity_ratio }
+		multiply_variable = { FRA_lunar_purity_stability_var = 0.20 }
+		set_variable = { FRA_lunar_purity_factory_output_var = FRA_lunar_purity_ratio }
+		multiply_variable = { FRA_lunar_purity_factory_output_var = 0.20 }
+		set_variable = { FRA_lunar_purity_research_speed_var = FRA_lunar_purity_ratio }
+		multiply_variable = { FRA_lunar_purity_research_speed_var = 0.15 }
+		set_variable = { FRA_lunar_purity_army_org_var = FRA_lunar_purity_ratio }
+		multiply_variable = { FRA_lunar_purity_army_org_var = 0.15 }
+	}
+}
+
+# 地块作用域：无溢出阶梯式压降人口至 1000 以下（保底留在 500~999 人区间，绝不溢出、绝不归零）
+FRA_lunar_reduce_state_pop_below_1000 = {
+	hidden_effect = {
+		set_temp_variable = { _purge_steps = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 1000 }
+				check_variable = { _purge_steps < 500 }
+			}
+			add_manpower = -1000000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 100 }
+				check_variable = { _purge_steps < 550 }
+			}
+			add_manpower = -100000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 10 }
+				check_variable = { _purge_steps < 600 }
+			}
+			add_manpower = -10000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 1 }
+				check_variable = { _purge_steps < 650 }
+			}
+			add_manpower = -1000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		if = {
+			limit = { NOT = { check_variable = { state_population_k < 1 } } }
+			add_manpower = -500
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+	}
+}
+
+# 傀儡国家作用域（PREV = FRA 宗主）：净化区释放后统一配置自治度、执政党、科技并刷新宗主核心度
+FRA_lunar_setup_purification_zone_subject = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_autonomy_state = autonomy_Lunar_purification_zone } }
+			FRA = {
+				set_autonomy = {
+					target = PREV
+					autonomous_state = autonomy_Lunar_purification_zone
+					freedom_level = 0.0
+				}
+			}
+		}
+		set_politics = {
+			ruling_party = fascism
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = fascism
+			popularity = 0.6
+		}
+		inherit_technology = FRA
+		FRA = { FRA_lunar_recalculate_core_purity = yes }
+	}
+}
