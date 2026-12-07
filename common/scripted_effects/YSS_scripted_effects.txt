@@ -1245,18 +1245,17 @@ YSS_end_tripartite_cleanup = {
 			YSS_tripartite_prolonged_war_1_idea
 			YSS_tripartite_prolonged_war_2_idea
 		}
-		if = {
-			limit = { has_template = "东非抗战民兵旅" }
-			delete_unit_template_and_units = { division_template = "东非抗战民兵旅" }
-		}
+	}
+	# 临时干涉部队模板改为延迟 2 天清理：投降/白和当回合删模板会让引擎在战斗结算里留悬空单位指针（HourlyUpdate 空指针闪退），
+	# 统一交给隐藏事件 YSS_diplo.106 处理，重复触发无副作用。
+	YSS = { country_event = { id = YSS_diplo.106 days = 2 } }
+	if = {
+		limit = { country_exists = ZIM }
+		ZIM = { country_event = { id = YSS_diplo.106 days = 2 } }
 	}
 	if = {
-		limit = { ZIM = { has_template = "罗德西亚殖民干涉旅" } }
-		ZIM = { delete_unit_template_and_units = { division_template = "罗德西亚殖民干涉旅" } }
-	}
-	if = {
-		limit = { YEM = { has_template = "也门红海边防旅" } }
-		YEM = { delete_unit_template_and_units = { division_template = "也门红海边防旅" } }
+		limit = { country_exists = YEM }
+		YEM = { country_event = { id = YSS_diplo.106 days = 2 } }
 	}
 	every_country = {
 		limit = {
@@ -1347,8 +1346,8 @@ YSS_tripartite_check_separate_peace = {
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
 			}
 			if = {
-				limit = { ZIM = { has_template = "罗德西亚殖民干涉旅" } }
-				ZIM = { delete_unit_template_and_units = { division_template = "罗德西亚殖民干涉旅" } }
+				limit = { country_exists = ZIM }
+				ZIM = { country_event = { id = YSS_diplo.106 days = 2 } }
 			}
 			ZIM = {
 				white_peace = YSS
@@ -1383,8 +1382,8 @@ YSS_tripartite_check_separate_peace = {
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
 			}
 			if = {
-				limit = { YEM = { has_template = "也门红海边防旅" } }
-				YEM = { delete_unit_template_and_units = { division_template = "也门红海边防旅" } }
+				limit = { country_exists = YEM }
+				YEM = { country_event = { id = YSS_diplo.106 days = 2 } }
 			}
 			YEM = {
 				white_peace = YSS
@@ -1474,24 +1473,8 @@ YSS_end_djibouti_crisis_cleanup = {
 	}
 	if = {
 		limit = { country_exists = YSE }
-		YSE = {
-			if = {
-				limit = { has_template = "圣杯构装骑士团" }
-				delete_unit_template_and_units = { division_template = "圣杯构装骑士团" }
-			}
-			if = {
-				limit = { has_template = "圣杯远征轻装甲旅" }
-				delete_unit_template_and_units = { division_template = "圣杯远征轻装甲旅" }
-			}
-			if = {
-				limit = { has_template = "圣杯远征摩托化突击旅" }
-				delete_unit_template_and_units = { division_template = "圣杯远征摩托化突击旅" }
-			}
-			if = {
-				limit = { has_template = "圣杯红海远征特遣师" }
-				delete_unit_template_and_units = { division_template = "圣杯红海远征特遣师" }
-			}
-		}
+		# YSE 的四个临时模板不再逐个删除：该国紧接着会被 YEM/ENG 吞并，单位随 annex（transfer_troops = no）一并处理，
+		# 当回合手动删模板反而会在战斗结算中留下悬空单位指针。
 		# 逐州按原主变量无损退还全部临时边境州（659/268/1007/551/549/965/546/548/1032）并清空 YSE
 		every_state = {
 			limit = {
