@@ -3325,10 +3325,20 @@ country_event = {
 			}
 
 			if = {
-				limit = { has_country_flag = YSS_revolution_be_destroyed }
+				limit = {
+					OR = {
+						has_country_flag = YSS_propaganda_withdrawn
+						has_country_flag = YSS_revolution_be_destroyed
+						has_country_flag = YSS_uprising_active
+						has_country_flag = YSS_uprising_failed
+						has_country_flag = YSS_launch_the_civil_war
+						has_country_flag = YSS_revoluntion_victory
+					}
+				}
 			}
 			else_if = {
 				limit = {
+					has_global_flag = second_weltkrieg_has_started
 					communism > 0.2
 				}
 				YSS = {
@@ -3358,10 +3368,21 @@ country_event = {
 	picture = GFX_report_event_YSS_underground_radio_uprising
 	is_triggered_only = yes
 	trigger = {
+		has_global_flag = second_weltkrieg_has_started
 		NOT = { has_country_flag = YSS_revolution_be_destroyed }
+		FROM = {
+			NOT = { has_country_flag = YSS_propaganda_withdrawn }
+			NOT = { has_country_flag = YSS_uprising_active }
+			NOT = { has_country_flag = YSS_uprising_failed }
+			NOT = { has_country_flag = YSS_launch_the_civil_war }
+			NOT = { has_country_flag = YSS_revoluntion_victory }
+		}
 	}
 	option = {
 		name = YSS.1001.a
+		trigger = {
+			has_global_flag = second_weltkrieg_has_started
+		}
 		#////////引爆战争的代码
 
 		meta_effect = {
@@ -3402,811 +3423,354 @@ country_event = {
 
 	immediate = {
 		hidden_effect = {
-
-			# 已经在打内战就别再点火
 			if = {
-				limit = { has_civil_war = yes }
-			}
-			else_if = {
-				limit = { is_subject = yes }
-
-				set_technology = {
-					infantry_weapons = 1
-					gw_artillery = 1
+				limit = {
+					has_global_flag = second_weltkrieg_has_started
+					NOT = { has_country_flag = YSS_propaganda_withdrawn }
+					NOT = { has_country_flag = YSS_uprising_active }
+					NOT = { has_country_flag = YSS_uprising_failed }
+					NOT = { has_country_flag = YSS_launch_the_civil_war }
+					NOT = { has_country_flag = YSS_revoluntion_victory }
 				}
-
-				# autonomy_dominion: "自治领"
-				#autonomy_colony: "殖民领"
-				# 爆内战，创建叛军国家
-
-				if = {
-					limit = { has_autonomy_state = autonomy_dominion }
-
-					OVERLORD = {
-            			set_autonomy = {
-	               			target = ROOT
-	               			autonomy_state = autonomy_free
-    	           			end_wars = yes
-        	    	   		end_civil_wars = no
-           				}
-
-						meta_effect = {
-							text = {
-								set_country_flag = YSS_the_lord_of_[country_tag]
-							}
-							country_tag = "[?ROOT.GetTag]"
-						}
-        			}
-
-					leave_faction = yes
-
-					every_country = {
-						limit = { has_war_with = ROOT }
-						white_peace = {
-							tag = ROOT
-						}
-					}
-
-					# 爆内战，创建叛军国家
-    				start_civil_war = {
-						ruling_party = communism
-        				ideology = ROOT
-        				size = 0.6
-        				army_ratio = 0.6
-	    	   			navy_ratio = 0.3
-		        		air_ratio = 0.3
-        			
-        				keep_all_characters = yes
-
-						country_event = {
-							id = YSS.1003
-							days = 120
-						}
-						
-    				}
-				}
-				else_if = {
-					limit = { has_autonomy_state = autonomy_colony }
-
-					OVERLORD = {
-            			set_autonomy = {
-	               			target = ROOT
-	               			autonomy_state = autonomy_free
-    	           			end_wars = yes
-        	    	   		end_civil_wars = no
-           				}
-
-						meta_effect = {
-							text = {
-								set_country_flag = YSS_the_lord_of_[country_tag]
-							}
-							country_tag = "[?ROOT.GetTag]"
-						}
-        			}
-
-					leave_faction = yes
-
-					every_country = {
-						limit = { has_war_with = ROOT }
-						white_peace = {
-							tag = ROOT
-						}
-					}
-
-					# 爆内战，创建叛军国家
-    				start_civil_war = {
-						ruling_party = communism
-        				ideology = ROOT
-        				size = 0.6
-        				army_ratio = 0.6
-	    	   			navy_ratio = 0.3
-		        		air_ratio = 0.3
-        			
-        				keep_all_characters = yes
-	        		
-						country_event = {
-							id = YSS.1003
-							days = 120
-						}
-
-    				}
-				}
-
-
-				#############以下的部分应该和BUG没有关系了
-
-				set_country_flag = YSS_launch_the_civil_war
-
-				if = {
-					limit = {
-							has_country_flag = YSS_we_prepare_to_send_volunteer
-					}
-					add_to_variable = { YSS.YSS_volunteer_to_other_country_send_volunteer_size = 1 }
-				}
-
-				YSS = {
-					every_army_leader = {
-						limit = {
-							meta_trigger = {
-								text = {
-									has_character_flag = go_to_[country_tag]
-								}
-								country_tag = "[ROOT.GetTag]"
-							}
-						}
-						meta_effect = {
-							text = {
-								set_nationality = [country_tag]
-							}
-							country_tag = "[ROOT.GetTag]"
-						}
-
-						add_to_variable = { ROOT.YSS_officer_factor = 0.05 }
-					}
-				}
-
-				add_dynamic_modifier = { modifier = YSS_officer_support_revoluntion }
-
-				if = {
-					limit = { has_country_flag = YSS_we_prepare_to_send_volunteer }
-					set_country_flag = YSS_have_volunteer_to_this_country
-					add_to_variable = { YSS_volunteer_to_other_country_send_volunteer_size = 1 }
-				}
-
-				meta_effect = {
-					text = {
-						add_equipment_to_stockpile = {
-        				    type = infantry_equipment
-        		    	    amount = YSS.YSS_total_of_gun_[country_tag]
-				            producer = YSS
-    					}
-						add_equipment_to_stockpile = {
-        			        type = artillery_equipment
-            			    amount = YSS.YSS_total_of_artillery_[country_tag]
-			                producer = YSS
-            			}
-						add_equipment_to_stockpile = {
-        			        type = support_equipment
-            			    amount = YSS.YSS_total_of_support_equipment_[country_tag]
-			                producer = YSS
-            			}
-					}
-					country_tag = "[ROOT.GetTag]"
-				}
-
-				meta_effect = {
-					text = {
-						add_offsite_building = {
-	            			type = arms_factory
-            				level = YSS.YSS_total_of_factory_[country_tag]
-        				}
-					}
-					country_tag = "[ROOT.GetTag]"
-				}
-
-						set_temp_variable = { round_i = 0 }
-
-						while_loop_effect = {
-							limit = {
-								meta_trigger = {
-									text = {
-										check_variable = { round_i < YSS.YSS_total_of_factory_[country_tag] }
-									}
-									country_tag = "[ROOT.GetTag]"
-								}
-							}
-							
-							add_to_temp_variable = { round_i = 1 }
-
-							YSS = {
-								random_owned_controlled_state = {
-    								limit = {
-        								arms_factory > 0
-			    					}
-
-								    remove_building = {
-										type = arms_factory
-										level = 1
-									}
-								}
-								add_to_variable = { YSS.YSS_the_num_of_send_factories = 1 }
-							}
-						}
-
-				division_template = {
-					name = "国际营"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-					}
-				}		
-				capital_scope = {
-					meta_effect = {
-						text = {
-							create_unit = {
-								division = "name = \"国际志愿军\" division_template = \"国际营\" start_experience_factor = 0"
-								owner = ROOT
-								allow_spawning_on_enemy_provs = yes
-								count = YSS.YSS_volunteer_level_0_[country_tag]
-							}
-						}
-						country_tag = "[ROOT.GetTag]"
-					}
-				}
-
-				division_template = {
-					name = "国际旅"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						infantry = { x = 1 y = 0 }
-						infantry = { x = 1 y = 1 }
-					}
-				}		
-				capital_scope = {
-					meta_effect = {
-						text = {
-							create_unit = {
-								division = "name = \"国际志愿军\" division_template = \"国际旅\" start_experience_factor = 0"
-								owner = ROOT
-								allow_spawning_on_enemy_provs = yes
-								count = YSS.YSS_volunteer_level_1_[country_tag]
-							}
-						}
-						country_tag = "[ROOT.GetTag]"
-					}
-				}
-
-				division_template = {
-					name = "国际炮兵旅"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						infantry = { x = 0 y = 2 }
-						artillery_brigade = { x = 1 y = 0 }
-						artillery_brigade = { x = 1 y = 1 }
-					}
-				}					
-				capital_scope = {
-					meta_effect = {
-						text = {
-							create_unit = {
-								division = "name = \"国际志愿军\" division_template = \"国际炮兵旅\" start_experience_factor = 0"
-								owner = ROOT
-								allow_spawning_on_enemy_provs = yes
-								count = YSS.YSS_volunteer_level_2_[country_tag]
-							}
-						}
-						country_tag = "[ROOT.GetTag]"
-					}
-				}
-    		}
-			else = {
-
-				set_technology = {
-					infantry_weapons = 1
-					gw_artillery = 1
-				}
-
-				every_country = {
-					limit = {
-						has_war_with = ROOT
-					}
-					white_peace = {
-						tag = ROOT
-					}
-				}
-
-				# 爆内战，创建叛军国家
-    			start_civil_war = {
-					ruling_party = communism
-        			ideology = ROOT
-        			size = 0.6
-        				army_ratio = 0.6
-	    	   			navy_ratio = 0.3
-		        		air_ratio = 0.3
-        			
-        			keep_all_characters = yes
-
-					country_event = {
-						id = YSS.1003
-						days = 120
-					}
-
-    			}
-
-
-				set_country_flag = YSS_launch_the_civil_war
-
-				if = {
-					limit = {
-							has_country_flag = YSS_we_prepare_to_send_volunteer
-					}
-					add_to_variable = { YSS.YSS_volunteer_to_other_country_send_volunteer_size = 1 }
-				}
-
-				YSS = {
-					every_army_leader = {
-						limit = {
-							meta_trigger = {
-								text = {
-									has_character_flag = go_to_[country_tag]
-								}
-								country_tag = "[ROOT.GetTag]"
-							}
-						}
-						meta_effect = {
-							text = {
-								set_nationality = [country_tag]
-							}
-							country_tag = "[ROOT.GetTag]"
-						}
-
-						add_to_variable = { ROOT.YSS_officer_factor = 0.05 }
-					}
-				}
-
-				add_dynamic_modifier = { modifier = YSS_officer_support_revoluntion }
-
-				meta_effect = {
-					text = {
-						add_equipment_to_stockpile = {
-        				    type = infantry_equipment
-        		    	    amount = YSS.YSS_total_of_gun_[country_tag]
-				            producer = YSS
-    					}
-						add_equipment_to_stockpile = {
-        			        type = artillery_equipment
-            			    amount = YSS.YSS_total_of_artillery_[country_tag]
-			                producer = YSS
-            			}
-						add_equipment_to_stockpile = {
-        			        type = support_equipment
-            			    amount = YSS.YSS_total_of_support_equipment_[country_tag]
-			                producer = YSS
-            			}
-					}
-					country_tag = "[ROOT.GetTag]"
-				}
-
-				meta_effect = {
-					text = {
-						add_offsite_building = {
-	            			type = arms_factory
-            				level = YSS.YSS_total_of_factory_[country_tag]
-        				}
-					}
-					country_tag = "[ROOT.GetTag]"
-				}
-
-						set_temp_variable = { round_i = 0 }
-
-						while_loop_effect = {
-							limit = {
-								meta_trigger = {
-									text = {
-										check_variable = { round_i < YSS.YSS_total_of_factory_[country_tag] }
-									}
-									country_tag = "[ROOT.GetTag]"
-								}
-							}
-
-							add_to_temp_variable = { round_i = 1 }
-
-							YSS = {
-								random_owned_controlled_state = {
-    								limit = {
-        								arms_factory > 0
-			    					}
-
-								    remove_building = {
-										type = arms_factory
-										level = 1
-									}
-								}
-								add_to_variable = { YSS.YSS_the_num_of_send_factories = 1 }
-							}
-						}
-
-				division_template = {
-					name = "国际营"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-					}
-				}		
-				capital_scope = {
-					meta_effect = {
-						text = {
-							create_unit = {
-								division = "name = \"国际志愿军\" division_template = \"国际营\" start_experience_factor = 0"
-								owner = ROOT
-								allow_spawning_on_enemy_provs = yes
-								count = YSS.YSS_volunteer_level_0_[country_tag]
-							}
-						}
-						country_tag = "[ROOT.GetTag]"
-					}
-				}
-
-				division_template = {
-					name = "国际旅"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						infantry = { x = 1 y = 0 }
-						infantry = { x = 1 y = 1 }
-					}
-				}		
-				capital_scope = {
-					meta_effect = {
-						text = {
-							create_unit = {
-								division = "name = \"国际志愿军\" division_template = \"国际旅\" start_experience_factor = 0"
-								owner = ROOT
-								allow_spawning_on_enemy_provs = yes
-								count = YSS.YSS_volunteer_level_1_[country_tag]
-							}
-						}
-						country_tag = "[ROOT.GetTag]"
-					}
-				}
-
-				division_template = {
-					name = "国际炮兵旅"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						light_armor = { x = 1 y = 0 }
-						light_armor = { x = 1 y = 1 }
-					}
-				}					
-				capital_scope = {
-					meta_effect = {
-						text = {
-							create_unit = {
-								division = "name = \"国际志愿军\" division_template = \"国际炮兵旅\" start_experience_factor = 0"
-								owner = ROOT
-								allow_spawning_on_enemy_provs = yes
-								count = YSS.YSS_volunteer_level_2_[country_tag]
-								producer = YSS
-							}
-						}
-						country_tag = "[ROOT.GetTag]"
-					}
-				}
+				YSS_launch_static_uprising = yes
 			}
 		}
 	}
 }
+
 country_event = {
-	#检测是哪个内战
+	# 120天起义窗口到期检测：若静态起义军仍未取胜则判定起义失利并向 YSS 发放直接军事干涉战争目标
 	id = YSS.1003
 	is_triggered_only = yes
 	hidden = yes
 	immediate = {
-		if = {
-			limit = { 
-				ROOT = {
-					exists = yes
-					has_war_with = EGY
-				}
-			}
-			
-			ROOT = {
-				white_peace = {
-					tag = EGY
-				}
-			}
-
-			EGY = {
-				annex_country = { target = ROOT transfer_troops = yes }
-
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_EGY
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
+		hidden_effect = {
 			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_EGY } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_EGY }
-					set_autonomy = {
-		        		target = EGY
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_EGY
-				}
-			}
-		}
-		else_if = {
-			limit = { 
-				ROOT = {
+				limit = {
 					exists = yes
-					has_war_with = ZIM
+					has_country_flag = YSS_africa_rebel_tag
+					NOT = { has_country_flag = YSS_revoluntion_victory }
+					OR = {
+						has_war_with = EGY
+						has_war_with = COG
+						has_war_with = ZIM
+						has_war_with = EAS
+						has_war_with = LBA
+						has_war_with = SAF
+					}
 				}
-			}
-			
-			ROOT = {
-				white_peace = {
-					tag = ZIM
-				}
-			}
-
-			ZIM = {
-				annex_country = { target = ROOT transfer_troops = yes }
-			
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_ZIM
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
-			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_ZIM } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_ZIM }
-					set_autonomy = {
-		        		target = ZIM
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_ZIM
-				}
-			}
-		}
-		else_if = {
-			limit = { 
-				ROOT = {
-					exists = yes
-					has_war_with = EAS
-				}
-			}
-			
-			ROOT = {
-				white_peace = {
-					tag = EAS
-				}
-			}
-
-			EAS = {
-				annex_country = { target = ROOT transfer_troops = yes }
-			
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_EAS
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
-			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_EAS } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_EAS }
-					set_autonomy = {
-		        		target = EAS
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_EAS
-				}
-			}
-		}
-		else_if = {
-			limit = { 
-				ROOT = {
-					exists = yes
-					has_war_with = LBA
-				}
-			}
-			
-			ROOT = {
-				white_peace = {
-					tag = LBA
-				}
-			}
-
-			LBA = {
-				annex_country = { target = ROOT transfer_troops = yes }
-			
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_LBA
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
-			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_LBA } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_LBA }
-					set_autonomy = {
-		        		target = LBA
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_LBA
-				}
-			}
-		}
-		else_if = {
-			limit = { 
-				ROOT = {
-					exists = yes
-					has_war_with = LIB
-				}
-			}
-			
-			ROOT = {
-				white_peace = {
-					tag = LIB
-				}
-			}
-
-			LIB = {
-				annex_country = { target = ROOT transfer_troops = yes }
-			
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_LIB
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
-			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_LIB } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_LIB }
-					set_autonomy = {
-		        		target = LIB
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_LIB
-				}
-			}
-		}
-		else_if = {
-			limit = { 
-				ROOT = {
-					exists = yes
-					has_war_with = SAF
-				}
-			}
-			
-			ROOT = {
-				white_peace = {
-					tag = SAF
-				}
-			}
-
-			SAF = {
-				annex_country = { target = ROOT transfer_troops = yes }
-			
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_SAF
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
-			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_SAF } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_SAF }
-					set_autonomy = {
-		        		target = SAF
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_SAF
-				}
-			}
-		}
-		else_if = {
-			limit = { 
-				ROOT = {
-					exists = yes
-					has_war_with = COG
-				}
-			}
-
-			ROOT = {
-				white_peace = {
-					tag = COG
-				}
-			}
-
-			COG = {
-				annex_country = { target = ROOT transfer_troops = yes }
-			
-				every_army_leader = {
-					limit = { has_character_flag = YSS_has_mission_to_aboard }
-					clr_character_flag = YSS_has_mission_to_aboard
-					clr_character_flag = go_to_COG
-					set_nationality = YSS
-				}
-
-				clr_country_flag = YSS_launch_the_civil_war
-			}
-
-			if = {
-				limit = { any_country = { has_country_flag = YSS_the_lord_of_COG } }
-				random_country = {
-					limit = { has_country_flag = YSS_the_lord_of_COG }
-					set_autonomy = {
-		        		target = COG
-			            autonomy_state = autonomy_colony
-         				end_wars = yes
-        	 			end_civil_wars = yes
-           			}
-
-					clr_country_flag = YSS_the_lord_of_COG
-				}
+				YSS_handle_africa_uprising_defeat = yes
 			}
 		}
 	}
 }
+
 country_event = {
-	#检测最低限度20% 没有条件限制
+	# 检测最低限度 20% 支持度
 	id = YSS.1004
 	is_triggered_only = yes
 	hidden = yes
 	immediate = {
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = YSS_propaganda_withdrawn
+					has_country_flag = YSS_revolution_be_destroyed
+					has_country_flag = YSS_uprising_active
+					has_country_flag = YSS_uprising_failed
+					has_country_flag = YSS_launch_the_civil_war
+					has_country_flag = YSS_revoluntion_victory
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_global_flag = second_weltkrieg_has_started
+				communism > 0.2
+			}
+			YSS = {
+				country_event = YSS.1001
+			}
+		}
+		else = {
+			country_event = {
+				id = YSS.1000
+				days = 30
+			}
+		}
+	}
+}
+
+country_event = {
+	# 非洲兄弟起义政权夺取全国胜利通报
+	id = YSS.1005
+	title = YSS.1005.t
+	desc = YSS.1005.d
+	picture = GFX_report_event_YSS_continental_solidarity_dispatch
+	is_triggered_only = yes
+
+	option = {
+		name = YSS.1005.a
+		add_political_power = 25
+	}
+}
+
+country_event = {
+	# 非洲起义折戟 -> 已授予直接军事干涉战争目标通报
+	id = YSS.1006
+	title = YSS.1006.t
+	desc = YSS.1006.d
+	picture = GFX_report_event_YSS_underground_radio_uprising
+	is_triggered_only = yes
+
+	option = {
+		name = YSS.1006.a
+		add_war_support = 0.05
+	}
+}
+
+country_event = {
+	# 圣杯王国（ENG）视角：截获索维耶特在埃及/南非的赤色广播渗透，发出唯一一次警告
+	id = YSS.1007
+	title = YSS.1007.t
+	desc = YSS.1007.d
+	picture = GFX_report_event_YSS_urgent_distress_telegram
+	is_triggered_only = yes
+	trigger = {
+		exists = yes
+		is_subject = no
+		NOT = { has_war_with = YSS }
+		NOT = { is_in_faction_with = YSS }
+		NOT = { has_government = communism }
+	}
+
+	option = {
+		name = YSS.1007.a
+		YSS = {
+			country_event = { id = YSS.1008 hours = 6 }
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = YSS.1007.b
+		hidden_effect = {
+			YSS = {
+				clr_country_flag = YSS_eng_africa_propaganda_warned
+			}
+			event_target:YSS_eng_warn_target_country = {
+				country_event = YSS.1004
+			}
+		}
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+country_event = {
+	# 索维耶特（YSS）视角：圣杯王国针对埃及/南非政治渗透发来唯一一次最后通牒
+	id = YSS.1008
+	title = YSS.1008.t
+	desc = YSS.1008.d
+	picture = GFX_report_event_YSS_moscow_urgent_dispatch
+	is_triggered_only = yes
+	trigger = {
+		ENG = {
+			exists = yes
+			is_subject = no
+			NOT = { has_war_with = YSS }
+			NOT = { is_in_faction_with = YSS }
+		}
+	}
+
+	option = {
+		name = YSS.1008.a
+		set_country_flag = YSS_eng_africa_war_triggered
+		add_war_support = 0.05
+		effect_tooltip = {
+			ENG = {
+				declare_war_on = {
+					target = YSS
+					type = topple_government
+				}
+			}
+		}
+		hidden_effect = {
+			event_target:YSS_eng_warn_target_country = {
+				country_event = YSS.1004
+			}
+			ENG = {
+				country_event = { id = YSS.1009 hours = 6 }
+			}
+		}
+		ai_chance = {
+			base = 20
+		}
+	}
+
+	option = {
+		name = YSS.1008.b
+		if = {
+			limit = {
+				EGY = {
+					has_idea = the_influence_of_YSS
+					OR = {
+						is_subject_of = ENG
+						is_in_faction_with = ENG
+					}
+				}
+			}
+			EGY = {
+				remove_ideas = the_influence_of_YSS
+				clr_country_flag = YSS_prepare_support
+				set_country_flag = YSS_propaganda_withdrawn
+			}
+		}
+		if = {
+			limit = {
+				EAS = {
+					has_idea = the_influence_of_YSS
+					OR = {
+						is_subject_of = ENG
+						is_in_faction_with = ENG
+					}
+				}
+			}
+			EAS = {
+				remove_ideas = the_influence_of_YSS
+				clr_country_flag = YSS_prepare_support
+				set_country_flag = YSS_propaganda_withdrawn
+			}
+		}
+		hidden_effect = {
+			ENG = {
+				country_event = { id = YSS.1010 hours = 6 }
+			}
+		}
+		ai_chance = {
+			base = 80
+		}
+	}
+}
+
+country_event = {
+	# 圣杯王国（ENG）视角：索维耶特拒绝撤回渗透 -> 立即对联盟宣战
+	id = YSS.1009
+	title = YSS.1009.t
+	desc = YSS.1009.d
+	picture = GFX_report_event_YSS_crisis_offensive_choice
+	is_triggered_only = yes
+	trigger = {
+		exists = yes
+		is_subject = no
+		YSS = { exists = yes }
+		NOT = { has_war_with = YSS }
+		NOT = { is_in_faction_with = YSS }
+	}
+
+	option = {
+		name = YSS.1009.a
+		hidden_effect = {
 			if = {
-				limit = {
-					communism > 0.2
-				}
-				YSS = {
-					country_event = YSS.1001
-				}
-			}
-			else = {
-				country_event = {
-					id = YSS.1000
-					days = 30
+				limit = { has_non_aggression_pact_with = YSS }
+				diplomatic_relation = {
+					country = YSS
+					relation = non_aggression_pact
+					active = no
 				}
 			}
+		}
+		declare_war_on = {
+			target = YSS
+			type = topple_government
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+}
+
+country_event = {
+	# 圣杯王国（ENG）视角：索维耶特迫于压力暂时撤回在埃及/南非的渗透电台
+	id = YSS.1010
+	title = YSS.1010.t
+	desc = YSS.1010.d
+	picture = GFX_report_event_YSS_letter_from_red_sea
+	is_triggered_only = yes
+
+	option = {
+		name = YSS.1010.a
+		add_political_power = 25
+	}
+}
+
+country_event = {
+	# 圣杯王国（ENG）视角：索维耶特无视先前的警告再度对埃及/南非渗透 -> 不再警告，直接宣战
+	id = YSS.1011
+	title = YSS.1011.t
+	desc = YSS.1011.d
+	picture = GFX_report_event_YSS_crisis_offensive_choice
+	is_triggered_only = yes
+	trigger = {
+		exists = yes
+		is_subject = no
+		YSS = { exists = yes }
+		NOT = { has_war_with = YSS }
+		NOT = { is_in_faction_with = YSS }
+		NOT = { has_government = communism }
+	}
+
+	option = {
+		name = YSS.1011.a
+		hidden_effect = {
+			if = {
+				limit = { has_non_aggression_pact_with = YSS }
+				diplomatic_relation = {
+					country = YSS
+					relation = non_aggression_pact
+					active = no
+				}
+			}
+			YSS = {
+				country_event = { id = YSS.1012 hours = 2 }
+			}
+		}
+		declare_war_on = {
+			target = YSS
+			type = topple_government
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = YSS.1011.b
+		hidden_effect = {
+			YSS = {
+				clr_country_flag = YSS_eng_africa_war_triggered
+			}
+		}
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+country_event = {
+	# 索维耶特（YSS）视角：圣杯王国因我方再犯直接向联盟宣战
+	id = YSS.1012
+	title = YSS.1012.t
+	desc = YSS.1012.d
+	picture = GFX_report_event_YSS_crisis_offensive_choice
+	is_triggered_only = yes
+
+	option = {
+		name = YSS.1012.a
+		add_war_support = 0.05
 	}
 }
 
@@ -6523,15 +6087,41 @@ country_event = {#加盟信件
 	option = {
 		name = YSS.1600.a
 
-		every_core_state = {
-			add_core_of = YSS
+		if = {
+			limit = { OR = { tag = YAJ tag = EGY } }
+			set_cosmetic_tag = YAJ_SOVIET
+		}
+		else_if = {
+			limit = { OR = { tag = YJB tag = ZIM } }
+			set_cosmetic_tag = YJB_SOVIET
+		}
+		else_if = {
+			limit = { OR = { tag = YNF tag = EAS } }
+			set_cosmetic_tag = YNF_SOVIET
+		}
+		else_if = {
+			limit = { OR = { tag = YLB tag = LBA } }
+			set_cosmetic_tag = YLB_SOVIET
+		}
+		else_if = {
+			limit = { OR = { tag = YXF tag = SAF } }
+			set_cosmetic_tag = YXF_SOVIET
 		}
 
 		YSS = {
-			annex_country = {
+			set_autonomy = {
 				target = ROOT
-				transfer_troops = yes
+				autonomy_state = YSS_member_state
+				end_wars = no
+				end_civil_wars = no
 			}
+			add_to_variable = { YSS_num_of_red_countries = 1 }
+			if = {
+				limit = { check_variable = { THIS.economy_faction_var = token:eco_African_Front } }
+				ROOT = { join_African_Front_economy_faction = yes }
+				African_Front_effect = yes
+			}
+			YSS_return_the_right_country = yes
 		}
 
 		if = {
@@ -6554,54 +6144,47 @@ country_event = {#加盟信件
 		}
 
 		ai_chance = {
-			base = 50
+			base = 60
 
 			modifier = {
 				factor = 0.5
-
 				communism < 0.3
 			}
 			modifier = {
 				factor = 1.5
-
 				communism > 0.4
 			}
 			modifier = {
 				factor = 1.35
-
 				communism > 0.6
 			}
 			modifier = {
 				factor = 1.35
-
 				has_stability > 0.5
 			}
 			modifier = {
 				factor = 1.5
-
 				meta_trigger = {
 					text = {
-						check_variable = { YSS_[country_tag]_willing_join > 50 }
+						check_variable = { YSS.YSS_[country_tag]_willing_join > 50 }
 					}
 					country_tag = "[ROOT.GetTag]"
 				}
 			}
 			modifier = {
 				factor = 1.4
-
 				meta_trigger = {
 					text = {
-						check_variable = { YSS_[country_tag]_willing_join > 75 }
+						check_variable = { YSS.YSS_[country_tag]_willing_join > 75 }
 					}
 					country_tag = "[ROOT.GetTag]"
 				}
 			}
 			modifier = {
 				factor = 1.3
-
 				meta_trigger = {
 					text = {
-						check_variable = { YSS_[country_tag]_willing_join > 100 }
+						check_variable = { YSS.YSS_[country_tag]_willing_join > 100 }
 					}
 					country_tag = "[ROOT.GetTag]"
 				}
@@ -6615,54 +6198,47 @@ country_event = {#加盟信件
 		}
 
 		ai_chance = {
-			base = 50
+			base = 40
 
 			modifier = {
 				factor = 10
-
 				communism < 0.3
 			}
 			modifier = {
 				factor = 0.5
-
 				communism > 0.4
 			}
 			modifier = {
 				factor = 0.2
-
 				communism > 0.6
 			}
 			modifier = {
 				factor = 0.5
-
 				has_stability > 0.5
 			}
 			modifier = {
-				factor = 0.9
-
-				meta_trigger = {
-					text = {
-						check_variable = { YSS_[country_tag]_willing_join > 50 }
-					}
-					country_tag = "[ROOT.GetTag]"
-				}
-			}
-			modifier = {
 				factor = 0.8
-
 				meta_trigger = {
 					text = {
-						check_variable = { YSS_[country_tag]_willing_join > 75 }
+						check_variable = { YSS.YSS_[country_tag]_willing_join > 50 }
 					}
 					country_tag = "[ROOT.GetTag]"
 				}
 			}
 			modifier = {
-				factor = 0.7
-
+				factor = 0.6
 				meta_trigger = {
 					text = {
-						check_variable = { YSS_[country_tag]_willing_join > 100 }
+						check_variable = { YSS.YSS_[country_tag]_willing_join > 75 }
+					}
+					country_tag = "[ROOT.GetTag]"
+				}
+			}
+			modifier = {
+				factor = 0.4
+				meta_trigger = {
+					text = {
+						check_variable = { YSS.YSS_[country_tag]_willing_join > 100 }
 					}
 					country_tag = "[ROOT.GetTag]"
 				}
@@ -8465,21 +8041,36 @@ country_event = {
 	option = {
 		name = YSS_diplo.30.a
 		trigger = {
-			EGY = {
-				exists = yes
-				OR = {
-					has_government = communism
-					has_government = democratic
+			OR = {
+				YAJ = {
+					exists = yes
+					NOT = { has_war_with = YSS }
 				}
-				NOT = { has_war_with = YSS }
+				EGY = {
+					exists = yes
+					OR = {
+						has_government = communism
+						has_government = democratic
+					}
+					NOT = { has_war_with = YSS }
+				}
 			}
 		}
-		EGY = { country_event = { id = YSS_diplo.31 days = 3 } }
+		if = {
+			limit = { YAJ = { exists = yes } }
+			YAJ = { country_event = { id = YSS_diplo.31 days = 3 } }
+		}
+		else = {
+			EGY = { country_event = { id = YSS_diplo.31 days = 3 } }
+		}
 		ai_chance = { base = 40 }
 	}
 
 	option = {
 		name = YSS_diplo.30.b
+		trigger = {
+			EGY = { exists = yes }
+		}
 		every_state = {
 			limit = {
 				is_owned_by = EGY
