@@ -880,7 +880,7 @@ focus = { icon = GFX_goal_generic_army_mobilization }
 - `GFX_Oil_Independence`{独立/革命}
 - `GFX_PRC_Start_War_of_Liberation`{独立/革命}
 - `GFX_USA_Itsuka_Kotori_Defenders_of_freedom`{独立/革命}
-- `PA1_fight_for_freedom`{独立/革命}
+- `ROP_fight_for_freedom`{独立/革命}
 ---### politics-intel
 
 - `GFX_goal_generic_communist_secret_police`{内政/法律}

@@ -1,0 +1,146 @@
+on_actions = {
+	on_weekly_ROC = {
+		effect = {
+			# 隐藏触发：非共产主义南京国民政府战败给其它中国tag且濒临投降时触发东南苦行山密电
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { has_global_flag = FOR_southeast_ascetic_triggered }
+					NOT = { has_country_flag = ROC_exile_event_started }
+					NOT = { has_country_flag = ROC_refused_taiwan_exile }
+					NOT = { has_government = communism }
+					NOT = { has_cosmetic_tag = ROC_Soviet_Republic }
+					has_completed_focus = ROC_focus_establish_the_capital_in_nanjing
+					any_enemy_country = {
+						is_chinese_country = yes
+						NOT = { tag = ROOT }
+					}
+					OR = {
+						surrender_progress > 0.55
+						AND = {
+							NOT = { controls_state = 613 }
+							surrender_progress > 0.35
+						}
+					}
+					ENG = {
+						exists = yes
+						has_capitulated = no
+						NOT = { has_war_with = ROC }
+					}
+					524 = {
+						owner = {
+							OR = {
+								tag = ENG
+								is_subject_of = ENG
+							}
+						}
+						controller = {
+							OR = {
+								tag = ENG
+								is_subject_of = ENG
+							}
+						}
+					}
+				}
+				set_country_flag = ROC_exile_event_started
+				country_event = { id = for_exile.1 }
+			}
+
+			# 大陆留守军只要未覆灭，每2周(~14天)向台湾行都抢运一次兵员与装备
+			if = {
+				limit = {
+					has_country_flag = ROC_became_mainland_remnant
+					FOR = { exists = yes }
+				}
+				add_to_variable = { ROC_remnant_trickle_weeks = 1 }
+				if = {
+					limit = { check_variable = { ROC_remnant_trickle_weeks > 1 } }
+					set_variable = { ROC_remnant_trickle_weeks = 0 }
+					FOR = {
+						add_manpower = 4000
+						add_equipment_to_stockpile = {
+							type = infantry_equipment
+							amount = 350
+							producer = ROC
+						}
+						add_equipment_to_stockpile = {
+							type = artillery_equipment
+							amount = 15
+							producer = ROC
+						}
+					}
+				}
+			}
+		}
+	}
+
+	on_weekly_FOR = {
+		effect = {
+			# 兼容旧档：若已进入流亡台湾线但尚未启用大陆顺从度造核，自动补启
+			if = {
+				limit = {
+					has_country_flag = FOR_ROC_exile_active
+					NOT = { has_country_flag = FOR_mainland_compliance_coring_enabled }
+				}
+				FOR_enable_mainland_compliance_coring_effect = yes
+			}
+
+			# 大陆留守军覆灭时，触发《最后一道明码电报》并赋予永久精神《勿忘中原》
+			if = {
+				limit = {
+					has_country_flag = FOR_ROC_exile_active
+					NOT = { has_country_flag = FOR_remnant_fallen_fired }
+					ROC = { exists = no }
+				}
+				set_country_flag = FOR_remnant_fallen_fired
+				country_event = { id = for_exile.5 }
+			}
+
+			# 国光计划光复南京与广州（或消灭大陆敌军）时，触发《苦行山尽头：重返中山陵》
+			if = {
+				limit = {
+					has_completed_focus = FOR_focus_project_national_glory
+					NOT = { has_country_flag = FOR_returned_to_nanjing_fired }
+					controls_state = 613
+					OR = {
+						controls_state = 592
+						NOT = {
+							any_enemy_country = {
+								is_chinese_country = yes
+							}
+						}
+					}
+				}
+				set_country_flag = FOR_returned_to_nanjing_fired
+				country_event = { id = for_exile.12 }
+			}
+
+			# 重返中山陵后一旦和谈正式拥有南京(613)，自动迁都回南京
+			if = {
+				limit = {
+					has_country_flag = FOR_returned_to_nanjing_fired
+					NOT = { has_country_flag = FOR_nanjing_capital_restored }
+					owns_state = 613
+				}
+				set_country_flag = FOR_nanjing_capital_restored
+				set_capital = { state = 613 remember_old_capital = no }
+			}
+
+			# 大陆留守军如果奇迹般打赢并恢复和平，自动触发两岸合流回归
+			if = {
+				limit = {
+					has_country_flag = FOR_ROC_exile_active
+					NOT = { has_country_flag = FOR_remnant_victory_merged }
+					ROC = {
+						exists = yes
+						has_country_flag = ROC_became_mainland_remnant
+						has_war = no
+					}
+					NOT = { has_war_with = ROC }
+				}
+				set_country_flag = FOR_remnant_victory_merged
+				country_event = { id = for_exile.14 }
+			}
+		}
+	}
+}

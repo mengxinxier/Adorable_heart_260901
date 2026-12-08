@@ -59,16 +59,6 @@ LHS_start1 = {
         id = self_propelled_super_heavy_artillery_equipment
         value = -99
     }
-    ai_strategy = {
-        type = equipment_production_min_factories_archetype
-        id = armored_support_vehicle
-        value = -99
-    }
-    ai_strategy = {
-        type = equipment_variant_production_factor
-        id = armored_support_vehicle
-        value = -99
-    }
     #基础36年步枪、工业与电子工程科研
     ai_strategy = {
         type = research_tech
@@ -103,7 +93,7 @@ LHS_start1 = {
     }
 }
 
-#债务安全期内下兵
+#装备充裕时扩军
 LHS_force_build_armies_debt_safe = {
     allowed = {
         original_tag = LHS
@@ -111,6 +101,10 @@ LHS_force_build_armies_debt_safe = {
     enable = {
         num_divisions < 320
         check_variable = { Debt_ratio < 0.85 }
+        OR = {
+            num_divisions < 16
+            has_equipment = { infantry_equipment > 1200 }
+        }
     }
     abort_when_not_enabled = yes
     ai_strategy = {
@@ -119,13 +113,14 @@ LHS_force_build_armies_debt_safe = {
     }
 }
 
-#情报局与特工倾向
+#中后期情报局建设
 nanmei_the_more_powerful_jiandie = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        always = yes
+        num_of_civilian_factories > 35
+        NOT = { has_country_flag = LHS_weiji }
     }
     abort_when_not_enabled = yes
 
@@ -176,66 +171,53 @@ LHS_early_game_builder = {
         original_tag = LHS
     }
     enable = {
-        date < 1938.6.1
+        date < 1938.1.1
         has_war = no
+        num_of_civilian_factories < 25
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = dockyard
-        value = -5000
-    }
-    ai_strategy = {
-        type = equipment_production_factor
-        id = fighter
-        value = -999
-    }
-    ai_strategy = {
-        type = equipment_production_factor
-        id = cas
-        value = -999
-    }
-    ai_strategy = {
         type = added_military_to_civilian_factory_ratio
-        value = -500
+        value = -35
     }
 }
 
-#统一南美前别造船厂
+#统一前少造船坞
 LHS_no_wants_dockyard = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        NOT = {
-            has_country_flag = LHS_nanmeitongyi
-        }
+        NOT = { has_country_flag = LHS_nanmeitongyi }
+        NOT = { has_country_flag = heguo }
+        num_of_naval_factories > 4
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = dockyard
-        value = -999
+        type = dockyard_to_military_factory_ratio
+        value = -40
     }
 }
 
-#1938年后常规搓军工
+#中期扩建军工
 LHS_wants_arms_factory = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        date > 1938.1.1
-        num_of_military_factories < 300
+        OR = {
+            date > 1937.6.1
+            has_war = yes
+        }
+        num_of_military_factories < 160
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = 1000
+        type = added_military_to_civilian_factory_ratio
+        value = 45
     }
 }
 
@@ -246,56 +228,50 @@ LHS_late_game_warrior = {
     }
     enable = {
         date > 1940.1.1
+        has_country_flag = LHS_nanmeitongyi
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = 300
+        type = added_military_to_civilian_factory_ratio
+        value = 50
     }
     ai_strategy = {
-        type = building_target
-        id = dockyard
-        value = 100
+        type = dockyard_to_military_factory_ratio
+        value = 25
     }
 }
 
-#完成民生计划后狠狠搓军工
+#民生计划后转军工
 LHS_wants_arms_factory2 = {
     allowed = {
         original_tag = LHS
     }
     enable = {
         has_completed_focus = LHS_minshengjihua
-        NOT = {
-            has_completed_focus = LHS_guofangjihua
-        }
-        num_of_military_factories < 300
+        NOT = { has_completed_focus = LHS_guofangjihua }
+        num_of_military_factories < 240
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = 10000
+        type = added_military_to_civilian_factory_ratio
+        value = 80
     }
 }
 
-#特定国策/精神下狠狠搓船坞
+#海军计划期扩船坞
 LHS_wants_infrastructure2 = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        num_of_naval_factories < 100
+        num_of_naval_factories < 80
         OR = {
             AND = {
                 has_completed_focus = LHS_guofangjihua
                 has_completed_focus = LHS_minshengjihua
-                NOT = {
-                    has_completed_focus = LHS_haiyangjihua
-                }
+                NOT = { has_completed_focus = LHS_haiyangjihua }
             }
             has_idea = LHS_pslz3
             has_idea = LHS_jqq4
@@ -304,9 +280,8 @@ LHS_wants_infrastructure2 = {
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = dockyard
-        value = 10000
+        type = dockyard_to_military_factory_ratio
+        value = 55
     }
 }
 
@@ -317,21 +292,15 @@ LHS_balance_keeper_civilian_hungry = {
     }
     enable = {
         has_country_flag = LHS_mumian2
-        check_variable = { num_of_civilian_factories < num_of_military_factories }
-        num_of_civilian_factories < 200
-        num_of_military_factories > 30
+        has_war = no
+        num_of_civilian_factories < 80
+        num_of_military_factories > 35
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = industrial_complex
-        value = 3000
-    }
-    ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = -2000
+        type = added_military_to_civilian_factory_ratio
+        value = -35
     }
 }
 
@@ -342,53 +311,35 @@ LHS_balance_keeper_military_hungry = {
     }
     enable = {
         has_country_flag = LHS_mumian2
-        check_variable = { num_of_military_factories < num_of_civilian_factories }
-        num_of_military_factories < 200
-        num_of_civilian_factories > 30
+        num_of_military_factories < 120
+        num_of_civilian_factories > 45
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = 3000
-    }
-    ai_strategy = {
-        type = building_target
-        id = industrial_complex
-        value = -2000
+        type = added_military_to_civilian_factory_ratio
+        value = 50
     }
 }
 
-#雪伊线搓民工
+#雪伊工程期补民工
 LHS_wants_civ2 = {
     allowed = {
         original_tag = LHS
     }
     enable = {
         has_idea = LHS_gongcheng2
-        num_of_civilian_factories < 301
+        num_of_civilian_factories < 160
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = industrial_complex
-        value = 10000
-    }
-    ai_strategy = {
-        type = building_target
-        id = dockyard
-        value = -10000
-    }
-    ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = -10000
+        type = added_military_to_civilian_factory_ratio
+        value = -60
     }
 }
 
-#民工达标或特定精神下停止搓民工
+#高工业期转造军工
 LHS_wants_nomingong = {
     allowed = {
         original_tag = LHS
@@ -397,29 +348,77 @@ LHS_wants_nomingong = {
         OR = {
             has_idea = LHS_jianzao
             AND = {
-                num_of_civilian_factories > 301
+                num_of_civilian_factories > 180
                 has_completed_focus = LHS_minshengjihua
-            }
-        }
-        NOT = {
-            AND = {
-                has_completed_focus = LHS_guofangjihua
-                has_completed_focus = LHS_haiyangjihua
             }
         }
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = building_target
-        id = industrial_complex
-        value = -10000
+        type = added_military_to_civilian_factory_ratio
+        value = 90
     }
 }
 
+#基础支援与防空前置
+LHS_ai_research_early_prereqs = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        date > 1936.5.1
+    }
+    abort_when_not_enabled = yes
 
+    ai_strategy = {
+        type = research_tech
+        id = interwar_antiair
+        value = 500
+    }
+    ai_strategy = {
+        type = research_tech
+        id = interwar_antitank
+        value = 350
+    }
+    ai_strategy = {
+        type = research_tech
+        id = interwar_artillery
+        value = 500
+    }
+    ai_strategy = {
+        type = research_tech
+        id = tech_logistics_company
+        value = 450
+    }
+    ai_strategy = {
+        type = research_tech
+        id = tech_maintenance_company
+        value = 350
+    }
+    ai_strategy = {
+        type = research_tech
+        id = basic_small_airframe
+        value = 450
+    }
+    ai_strategy = {
+        type = research_tech
+        id = engines_2
+        value = 350
+    }
+    ai_strategy = {
+        type = research_tech
+        id = aa_hmg
+        value = 350
+    }
+    ai_strategy = {
+        type = research_tech
+        id = marines
+        value = 300
+    }
+}
 
-#1938年后陆战科研
+#中后期核心科研链
 LHS_ai_research_mid_late = {
     allowed = {
         original_tag = LHS
@@ -429,110 +428,145 @@ LHS_ai_research_mid_late = {
     }
     abort_when_not_enabled = yes
 
-    ai_strategy = { #38年弹药
+    ai_strategy = {
         type = research_tech
         id = infantry_weapons2
-        value = 400
+        value = 500
     }
-    ai_strategy = { #40年步兵装备
+    ai_strategy = {
         type = research_tech
         id = improved_infantry_weapons
-        value = 2000
+        value = 1800
     }
-    ai_strategy = { #40年步兵装备2
+    ai_strategy = {
         type = research_tech
         id = improved_infantry_weapons_2
-        value = 2000
+        value = 1500
     }
-    ai_strategy = { #42年步兵装备
+    ai_strategy = {
         type = research_tech
         id = advanced_infantry_weapons
-        value = 2000
+        value = 1800
     }
-    ai_strategy = { #42年步兵装备2
+    ai_strategy = {
         type = research_tech
         id = advanced_infantry_weapons2
-        value = 2000
+        value = 1500
     }
-    ai_strategy = { #基础中坦底盘
+    ai_strategy = {
         type = research_tech
         id = basic_medium_tank_chassis
         value = 800
     }
-    ai_strategy = { #火炮基础
+    ai_strategy = {
         type = research_tech
-        id = gw_artillery
-        value = 200
+        id = improved_medium_tank_chassis
+        value = 1000
     }
-    ai_strategy = { #火炮2
+    ai_strategy = {
         type = research_tech
-        id = interwar_artillery
-        value = 200
+        id = advanced_medium_tank_chassis
+        value = 900
     }
-    ai_strategy = { #野战炮系列
+    ai_strategy = {
+        type = research_tech
+        id = armor_tech_1
+        value = 350
+    }
+    ai_strategy = {
+        type = research_tech
+        id = engine_tech_1
+        value = 350
+    }
+    ai_strategy = {
         type = research_tech
         id = artillery1
-        value = 200
+        value = 500
     }
     ai_strategy = {
         type = research_tech
         id = artillery2
-        value = 200
+        value = 400
     }
     ai_strategy = {
         type = research_tech
         id = artillery3
-        value = 200
+        value = 400
     }
     ai_strategy = {
         type = research_tech
         id = artillery4
-        value = 200
+        value = 450
     }
-    ai_strategy = { #反坦克炮系列
+    ai_strategy = {
+        type = research_tech
+        id = antiair1
+        value = 400
+    }
+    ai_strategy = {
+        type = research_tech
+        id = antiair2
+        value = 400
+    }
+    ai_strategy = {
         type = research_tech
         id = antitank1
-        value = 200
+        value = 300
     }
     ai_strategy = {
         type = research_tech
         id = antitank2
-        value = 200
+        value = 300
     }
     ai_strategy = {
         type = research_tech
         id = antitank3
-        value = 200
+        value = 300
     }
     ai_strategy = {
         type = research_tech
-        id = antitank4
-        value = 200
+        id = improved_small_airframe
+        value = 700
     }
-    ai_strategy = { #工兵连 II
+    ai_strategy = {
+        type = research_tech
+        id = advanced_small_airframe
+        value = 700
+    }
+    ai_strategy = {
+        type = research_tech
+        id = aa_cannon_1
+        value = 450
+    }
+    ai_strategy = {
+        type = research_tech
+        id = engines_3
+        value = 450
+    }
+    ai_strategy = {
         type = research_tech
         id = tech_engineers2
-        value = 200
-    }
-    ai_strategy = { #维修连 II
-        type = research_tech
-        id = tech_maintenance_company2
         value = 400
     }
-    ai_strategy = { #后勤连 II
+    ai_strategy = {
+        type = research_tech
+        id = tech_maintenance_company2
+        value = 350
+    }
+    ai_strategy = {
         type = research_tech
         id = tech_logistics_company2
-        value = 300
+        value = 400
     }
-    ai_strategy = { #高速公路
+    ai_strategy = {
         type = research_tech
         id = r56_combat_service
         value = 400
     }
-    ai_strategy = { #基础计算机
+    ai_strategy = {
         type = research_tech
         id = computing_machine
-        value = 400
+        value = 450
     }
 }
 
@@ -542,18 +576,32 @@ LHS_unit_xgzyj = {
         original_tag = LHS
     }
     enable = {
-        has_completed_focus = LHS_wmwl
-        has_completed_focus = LHS_zdyy
+        OR = {
+            has_country_flag = heguo
+            AND = {
+                has_completed_focus = LHS_wmwl
+                has_completed_focus = LHS_zdyy
+            }
+        }
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = research_tech
+        id = marines
+        value = 600
+    }
+    ai_strategy = {
+        type = research_tech
+        id = mtg_landing_craft
+        value = 500
+    }
+    ai_strategy = {
+        type = research_tech
         id = amphibious_mechanized_infantry
-        value = 400
+        value = 450
     }
 }
-
 #建造空军研究设施
 LHS_build_an_air_facility_faster = {
     allowed = {
@@ -782,8 +830,8 @@ LHS_unit = {
     }
     ai_strategy = {
         type = area_priority
-        id = north_america
-        value = 100
+        id = south_america
+        value = 150
     }
     ai_strategy = {
         type = railway_gun_divisions_ratio
@@ -791,25 +839,58 @@ LHS_unit = {
     }
 }
 
-#1940年后大力组建装甲师
+#两栖突击师配比
+LHS_marine_ratio = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_tech = marines
+        OR = {
+            has_country_flag = heguo
+            has_country_flag = LHS_nanmeitongyi
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = role_ratio
+        id = marine
+        value = 12
+    }
+    ai_strategy = {
+        type = build_army
+        id = marine
+        value = 35
+    }
+    ai_strategy = {
+        type = template_prio
+        id = marine
+        value = 80
+    }
+}
+
+#中后期装甲师组建
 LHSIfyouhavethemusethem2 = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        date > 1940.1.1
+        date > 1939.6.1
+        has_tech = basic_medium_tank_chassis
+        num_of_military_factories > 32
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = build_army
         id = armor
-        value = 100
+        value = 80
     }
     ai_strategy = {
         type = role_ratio
         id = armor
-        value = 30
+        value = 25
     }
     ai_strategy = {
         type = template_prio
@@ -818,7 +899,7 @@ LHSIfyouhavethemusethem2 = {
     }
 }
 
-#人海学说适度减少空军工厂倾斜
+#人海学说空军平衡
 LHSLessAirForMass = {
     allowed = {
         original_tag = LHS
@@ -830,11 +911,11 @@ LHSLessAirForMass = {
 
     ai_strategy = {
         type = air_factory_balance
-        value = -25
+        value = -15
     }
 }
 
-#空军机种生产比例
+#空军机种比例
 LHS_air_production = {
     allowed = {
         original_tag = LHS
@@ -847,12 +928,12 @@ LHS_air_production = {
     ai_strategy = {
         type = unit_ratio
         id = fighter
-        value = 40
+        value = 50
     }
     ai_strategy = {
         type = unit_ratio
         id = cas
-        value = 20
+        value = 30
     }
     ai_strategy = {
         type = unit_ratio
@@ -866,17 +947,36 @@ LHS_air_production = {
     }
     ai_strategy = {
         type = unit_ratio
-        id = scout_plane
-        value = 5
-    }
-    ai_strategy = {
-        type = unit_ratio
-        id = maritime_patrol_plane
+        id = naval_bomber
         value = 10
     }
 }
 
-#重点产战斗机与支援机
+#中期空军产线启动
+LHS_midgame_air_start = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        num_of_military_factories > 22
+        num_of_military_factories < 51
+        has_tech = basic_small_airframe
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = fighter
+        value = 3
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = cas
+        value = 2
+    }
+}
+
+#高工业制空保障
 LHS_wartime_air_superiority = {
     allowed = {
         original_tag = LHS
@@ -890,7 +990,7 @@ LHS_wartime_air_superiority = {
     ai_strategy = {
         type = equipment_production_factor
         id = fighter
-        value = 150
+        value = 140
     }
     ai_strategy = {
         type = equipment_production_min_factories
@@ -913,26 +1013,97 @@ LHS_wartime_air_superiority = {
     }
 }
 
-#步枪库存保障
+#初期基础火炮支援线
+LHS_early_core_production = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        num_of_military_factories > 5
+        num_of_military_factories < 18
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = infantry
+        value = 3
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = artillery
+        value = 1
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = support
+        value = 1
+    }
+}
+
+#成长期均衡产线保障
+LHS_mid_core_production = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        num_of_military_factories > 17
+        num_of_military_factories < 51
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = infantry
+        value = 6
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = artillery
+        value = 3
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = support
+        value = 2
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = anti_air
+        value = 1
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = motorized
+        value = 1
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = train
+        value = 1
+    }
+}
+
+#步枪赤字紧急补产
 LHS_production_tier1_infantry = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { infantry_equipment < 10000 }
-        num_of_military_factories > 20
+        has_equipment = { infantry_equipment < 4000 }
+        num_of_military_factories > 24
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = equipment_production_factor
         id = infantry
-        value = 200
+        value = 120
     }
     ai_strategy = {
         type = equipment_production_min_factories
         id = infantry
-        value = 12
+        value = 9
     }
 }
 
@@ -955,11 +1126,11 @@ LHSMore_Infantry_focus_late = {
     ai_strategy = {
         type = equipment_production_min_factories
         id = infantry
-        value = 20
+        value = 18
     }
 }
 
-#支援装备生产保障
+#支援装备库存保障
 LHS_production_tier2_support = {
     allowed = {
         original_tag = LHS
@@ -973,44 +1144,57 @@ LHS_production_tier2_support = {
     ai_strategy = {
         type = equipment_production_factor
         id = support
-        value = 150
-    }
-    ai_strategy = {
-        type = equipment_variant_production_factor
-        id = support_equipment
-        value = 50
+        value = 120
     }
     ai_strategy = {
         type = equipment_production_min_factories
         id = support
-        value = 5
+        value = 4
     }
 }
 
-#缺卡车时补产卡车
+#中坦与防空车产线
+LHS_armor_production = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_tech = basic_medium_tank_chassis
+        num_of_military_factories > 32
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_factor
+        id = armor
+        value = 120
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = armor
+        value = 6
+    }
+}
+
+#卡车产线保障
 LHS_motorized_production = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { motorized_equipment < 1000 }
-        num_of_military_factories > 50
+        has_equipment = { motorized_equipment < 1200 }
+        num_of_military_factories > 45
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = equipment_production_min_factories
         id = motorized
-        value = 6
-    }
-    ai_strategy = {
-        type = equipment_variant_production_factor
-        id = motorized_equipment
-        value = 50
+        value = 4
     }
 }
 
-#卡车库存超过4000时停止生产卡车
+#卡车溢出停产
 LHS_no_kache_buji = {
     allowed = {
         original_tag = LHS
@@ -1027,13 +1211,13 @@ LHS_no_kache_buji = {
     }
 }
 
-#缺火炮时补产火炮
+#高工业火炮补产
 LHS_artillery_production = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { artillery_equipment < 200 }
+        has_equipment = { artillery_equipment < 600 }
         num_of_military_factories > 50
     }
     abort_when_not_enabled = yes
@@ -1041,17 +1225,18 @@ LHS_artillery_production = {
     ai_strategy = {
         type = equipment_production_min_factories
         id = artillery
-        value = 5
+        value = 6
     }
 }
 
-#缺反坦时补产AT
+#高工业反坦补产
 LHS_anti_tank_production = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { anti_tank_equipment < 100 }
+        has_tech = interwar_antitank
+        has_equipment = { anti_tank_equipment < 300 }
         num_of_military_factories > 50
     }
     abort_when_not_enabled = yes
@@ -1063,13 +1248,14 @@ LHS_anti_tank_production = {
     }
 }
 
-#缺防空时补产AA
+#高工业防空补产
 LHS_anti_air_production = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { anti_air_equipment < 200 }
+        has_tech = interwar_antiair
+        has_equipment = { anti_air_equipment < 400 }
         num_of_military_factories > 50
     }
     abort_when_not_enabled = yes
@@ -1081,13 +1267,13 @@ LHS_anti_air_production = {
     }
 }
 
-#缺火车时补产火车
+#高工业火车补产
 LHS_train_production = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { train_equipment < 50 }
+        has_equipment = { train_equipment < 60 }
         num_of_military_factories > 50
     }
     abort_when_not_enabled = yes
@@ -1095,28 +1281,47 @@ LHS_train_production = {
     ai_strategy = {
         type = equipment_production_min_factories
         id = train
-        value = 4
+        value = 3
     }
 }
 
-#缺运输船时补产运输船
-LHS_convoy_production = {
+#少船坞期运输船保底
+LHS_convoy_production_small = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_equipment = { convoy < 500 }
+        has_equipment = { convoy < 150 }
+        num_of_naval_factories < 12
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = equipment_production_min_factories
         id = convoy
-        value = 10
+        value = 2
     }
 }
 
-#后期工业充沛时造列车炮
+#多船坞期运输船保底
+LHS_convoy_production = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_equipment = { convoy < 450 }
+        num_of_naval_factories > 11
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = convoy
+        value = 5
+    }
+}
+
+#后期列车炮补充
 LHS_zao_liechepao = {
     allowed = {
         original_tag = LHS
@@ -1134,10 +1339,9 @@ LHS_zao_liechepao = {
     ai_strategy = {
         type = equipment_production_min_factories_archetype
         id = railway_gun_equipment
-        value = 5
+        value = 4
     }
 }
-
 #战前生产线冲刺
 LHS_prewar_stockpile_rush = {
     allowed = {
@@ -1770,12 +1974,14 @@ LHS_crisis_iron_wall = {
     }
 }
 
+#转线亡灵潮停攻保枪
 LHS_zdw_scripted_defeat_hold = {
     allowed = {
         original_tag = LHS
     }
     enable = {
         is_ai = yes
+        NOT = { has_country_flag = heguo }
         OR = {
             has_country_flag = anxijingong
             AND = {
@@ -1793,6 +1999,15 @@ LHS_zdw_scripted_defeat_hold = {
     ai_strategy = {
         type = force_build_armies
         value = -1000
+    }
+    ai_strategy = {
+        type = front_control
+        tag = ZDW
+        priority = 500
+        ordertype = front
+        execution_type = careful
+        execute_order = no
+        manual_attack = no
     }
 }
 
@@ -2258,7 +2473,7 @@ LHS_war_with_PAU0 = {
     }
     enable = {
         country_exists = PAU
-        NOT = { has_war_with = PAM }
+        NOT = { has_war = yes }
     }
     abort_when_not_enabled = yes
 
@@ -2275,14 +2490,6 @@ LHS_war_with_PAU0 = {
         type = conquer
         id = PAU
         value = -200
-    }
-    ai_strategy = {
-        type = front_control
-        tag = PAU
-        priority = 200
-        manual_attack = yes
-        execution_type = careful
-        execute_order = yes
     }
 }
 
@@ -2381,7 +2588,7 @@ CHL_war_with_PAU = {
     }
 }
 
-#默认线对PAM与PAU作战
+#默认线双线内战
 LHS_war_with_PAU = {
     allowed = {
         original_tag = LHS
@@ -2392,7 +2599,19 @@ LHS_war_with_PAU = {
         NOT = {
             has_game_rule = {
                 rule = AH_LHS_ai_behavior_SELECTION
+                option = LHS_GAME_RULE_1
+            }
+        }
+        NOT = {
+            has_game_rule = {
+                rule = AH_LHS_ai_behavior_SELECTION
                 option = LHS_GAME_RULE_2
+            }
+        }
+        NOT = {
+            has_game_rule = {
+                rule = AH_LHS_ai_behavior_SELECTION
+                option = LHS_GAME_RULE_3
             }
         }
         NOT = {
@@ -2401,64 +2620,36 @@ LHS_war_with_PAU = {
                 option = LHS_GAME_RULE_4
             }
         }
-        NOT = {
-            AND = {
-                date < 1936.11.20
-                has_game_rule = {
-                    rule = AH_LHS_ai_behavior_SELECTION
-                    option = LHS_GAME_RULE_1
-                }
-            }
-        }
-        NOT = {
-            AND = {
-                date < 1937.1.16
-                has_game_rule = {
-                    rule = AH_LHS_ai_behavior_SELECTION
-                    option = LHS_GAME_RULE_3
-                }
-            }
-        }
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = front_control
-        tag = PAU
-        priority = 150
+        tag = PAM
+        priority = 180
         ordertype = front
         manual_attack = yes
         execution_type = rush_weak
         execute_order = yes
     }
     ai_strategy = {
-        type = front_armor_score
-        id = PAU
-        value = 100
-    }
-    ai_strategy = {
-        type = spare_unit_factor
-        value = 20
+        type = front_unit_request
+        tag = PAM
+        value = 65
     }
     ai_strategy = {
         type = front_control
-        state_trigger = {
-            is_controlled_by = PAU
-            OR = {
-                is_coastal = yes
-                is_core_of = PAM
-            }
-        }
-        ratio = 0.2
-        priority = 170
+        tag = PAU
+        priority = 160
         ordertype = front
-        execution_type = rush
         manual_attack = yes
+        execution_type = careful
+        execute_order = yes
     }
     ai_strategy = {
         type = front_unit_request
         tag = PAU
-        value = 80
+        value = 60
     }
     ai_strategy = {
         type = force_defend_ally_borders
@@ -2472,7 +2663,7 @@ LHS_war_with_PAU = {
     }
 }
 
-#雪伊线与莉兰迪亚和军团开战
+#雪伊线双线内战
 xyLHS_war_with_PAU = {
     allowed = {
         original_tag = LHS
@@ -2489,6 +2680,20 @@ xyLHS_war_with_PAU = {
 
     ai_strategy = {
         type = front_control
+        tag = PAM
+        priority = 190
+        ordertype = front
+        manual_attack = yes
+        execution_type = rush_weak
+        execute_order = yes
+    }
+    ai_strategy = {
+        type = front_unit_request
+        tag = PAM
+        value = 60
+    }
+    ai_strategy = {
+        type = front_control
         tag = PAU
         priority = 210
         ordertype = front
@@ -2497,33 +2702,9 @@ xyLHS_war_with_PAU = {
         execute_order = yes
     }
     ai_strategy = {
-        type = front_armor_score
-        id = PAU
-        value = 100
-    }
-    ai_strategy = {
         type = front_unit_request
         tag = PAU
-        value = 80
-    }
-    ai_strategy = {
-        type = spare_unit_factor
-        value = 0
-    }
-    ai_strategy = {
-        type = front_control
-        state_trigger = {
-            is_controlled_by = PAU
-            OR = {
-                is_coastal = yes
-                is_core_of = PAM
-            }
-        }
-        ratio = 0.2
-        priority = 220
-        ordertype = front
-        execution_type = rush
-        manual_attack = yes
+        value = 75
     }
     ai_strategy = {
         type = force_defend_ally_borders
@@ -2553,24 +2734,23 @@ mmLHS_war_with_PAU = {
     abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = conquer
-        id = PAM
-        value = 200
+        type = front_control
+        tag = PAU
+        priority = 210
+        ordertype = front
+        manual_attack = no
+        execution_type = careful
+        execute_order = no
     }
     ai_strategy = {
-        type = conquer
-        id = PAU
-        value = -200
-    }
-    ai_strategy = {
-        type = invade
-        id = "PAM"
-        value = 200
+        type = front_unit_request
+        tag = PAU
+        value = 50
     }
     ai_strategy = {
         type = front_control
         tag = PAM
-        priority = 210
+        priority = 220
         ordertype = front
         manual_attack = yes
         execution_type = rush_weak
@@ -2579,36 +2759,7 @@ mmLHS_war_with_PAU = {
     ai_strategy = {
         type = front_unit_request
         tag = PAM
-        value = 200
-    }
-    ai_strategy = {
-        type = front_unit_request
-        tag = PAU
-        value = -50
-    }
-    ai_strategy = {
-        type = front_armor_score
-        id = PAM
-        value = 100
-    }
-    ai_strategy = {
-        type = spare_unit_factor
-        value = 20
-    }
-    ai_strategy = {
-        type = front_control
-        state_trigger = {
-            is_controlled_by = PAM
-            OR = {
-                is_coastal = yes
-                is_core_of = PAM
-            }
-        }
-        ratio = 0.2
-        priority = 220
-        ordertype = front
-        execution_type = rush
-        manual_attack = yes
+        value = 110
     }
     ai_strategy = {
         type = force_defend_ally_borders
@@ -2622,13 +2773,13 @@ mmLHS_war_with_PAU = {
     }
 }
 
-#晓枫线与莉兰迪亚和军团开战
+#晓枫线控温防早灭PAU
 xfLHS_war_with_PAU = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        date < 1936.11.20
+        date < 1936.11.16
         has_game_rule = {
             rule = AH_LHS_ai_behavior_SELECTION
             option = LHS_GAME_RULE_1
@@ -2641,49 +2792,80 @@ xfLHS_war_with_PAU = {
     ai_strategy = {
         type = front_control
         tag = PAU
-        priority = 210
+        priority = 220
+        ordertype = front
+        manual_attack = no
+        execution_type = careful
+        execute_order = no
+    }
+    ai_strategy = {
+        type = front_unit_request
+        tag = PAU
+        value = 70
+    }
+    ai_strategy = {
+        type = front_control
+        tag = PAM
+        priority = 195
         ordertype = front
         manual_attack = yes
         execution_type = careful
         execute_order = yes
     }
     ai_strategy = {
-        type = front_armor_score
-        id = PAU
-        value = 100
-    }
-    ai_strategy = {
-        type = spare_unit_factor
-        value = 20
-    }
-    ai_strategy = {
-        type = front_control
-        state_trigger = {
-            is_controlled_by = PAU
-            OR = {
-                is_coastal = yes
-                is_core_of = PAM
-            }
-        }
-        ratio = 0.2
-        priority = 220
-        ordertype = front
-        execution_type = rush
-        manual_attack = yes
-    }
-    ai_strategy = {
-        type = force_defend_ally_borders
-        id = "MRB"
-        value = -1000
-    }
-    ai_strategy = {
-        type = force_defend_ally_borders
-        id = "MGC"
-        value = -1000
+        type = front_unit_request
+        tag = PAM
+        value = 60
     }
 }
 
-#禾果线与莉兰迪亚和军团开战
+#晓枫线窗口期速灭PAU
+xfLHS_war_with_PAU_finish = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        date > 1936.11.15
+        has_game_rule = {
+            rule = AH_LHS_ai_behavior_SELECTION
+            option = LHS_GAME_RULE_1
+        }
+        has_war_with = PAM
+        has_war_with = PAU
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = front_control
+        tag = PAU
+        priority = 240
+        ordertype = front
+        manual_attack = yes
+        execution_type = rush
+        execute_order = yes
+    }
+    ai_strategy = {
+        type = front_unit_request
+        tag = PAU
+        value = 110
+    }
+    ai_strategy = {
+        type = front_control
+        tag = PAM
+        priority = 195
+        ordertype = front
+        manual_attack = no
+        execution_type = careful
+        execute_order = no
+    }
+    ai_strategy = {
+        type = front_unit_request
+        tag = PAM
+        value = 45
+    }
+}
+
+#禾果线控温延后灭PAU
 hgLHS_war_with_PAU = {
     allowed = {
         original_tag = LHS
@@ -2702,55 +2884,81 @@ hgLHS_war_with_PAU = {
     ai_strategy = {
         type = front_control
         tag = PAU
-        priority = 210
+        priority = 220
         ordertype = front
-        manual_attack = yes
+        manual_attack = no
         execution_type = careful
-        execute_order = yes
+        execute_order = no
     }
     ai_strategy = {
-        type = front_armor_score
-        id = PAU
-        value = 100
-    }
-    ai_strategy = {
-        type = spare_unit_factor
-        value = 20
+        type = front_unit_request
+        tag = PAU
+        value = 65
     }
     ai_strategy = {
         type = front_control
-        state_trigger = {
-            is_controlled_by = PAU
-            OR = {
-                is_coastal = yes
-                is_core_of = PAM
-            }
-        }
-        ratio = 0.2
-        priority = 220
+        tag = PAM
+        priority = 195
         ordertype = front
-        execution_type = rush
-        manual_attack = yes
+        manual_attack = no
+        execution_type = careful
+        execute_order = no
     }
     ai_strategy = {
-        type = force_defend_ally_borders
-        id = "MRB"
-        value = -1000
-    }
-    ai_strategy = {
-        type = force_defend_ally_borders
-        id = "MGC"
-        value = -1000
+        type = front_unit_request
+        tag = PAM
+        value = 55
     }
 }
 
-#禾果线CHL与莉兰迪亚和军团开战
+#禾果线到点速灭PAU
+hgLHS_war_with_PAU_finish = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        date > 1937.1.15
+        has_game_rule = {
+            rule = AH_LHS_ai_behavior_SELECTION
+            option = LHS_GAME_RULE_3
+        }
+        has_war_with = PAM
+        has_war_with = PAU
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = front_control
+        tag = PAU
+        priority = 240
+        ordertype = front
+        manual_attack = yes
+        execution_type = rush
+        execute_order = yes
+    }
+    ai_strategy = {
+        type = front_unit_request
+        tag = PAU
+        value = 110
+    }
+    ai_strategy = {
+        type = front_control
+        tag = PAM
+        priority = 195
+        ordertype = front
+        manual_attack = no
+        execution_type = careful
+        execute_order = no
+    }
+}
+
+#禾果线CHL控温协同
 heguo_CHL_LHS_war_with_PAU = {
     allowed = {
         original_tag = CHL
     }
     enable = {
-        date < 1937.2.20
+        date < 1937.1.16
         LHS = {
             has_game_rule = {
                 rule = AH_LHS_ai_behavior_SELECTION
@@ -2765,48 +2973,50 @@ heguo_CHL_LHS_war_with_PAU = {
     ai_strategy = {
         type = front_control
         tag = PAU
-        priority = 210
+        priority = 220
         ordertype = front
-        manual_attack = yes
+        manual_attack = no
         execution_type = careful
-        execute_order = yes
-    }
-    ai_strategy = {
-        type = front_armor_score
-        id = PAU
-        value = 100
-    }
-    ai_strategy = {
-        type = spare_unit_factor
-        value = 20
+        execute_order = no
     }
     ai_strategy = {
         type = front_control
-        state_trigger = {
-            is_controlled_by = PAU
-            OR = {
-                is_coastal = yes
-                is_core_of = PAM
-            }
-        }
-        ratio = 0.2
-        priority = 220
+        tag = PAM
+        priority = 195
         ordertype = front
-        execution_type = rush
-        manual_attack = yes
-    }
-    ai_strategy = {
-        type = force_defend_ally_borders
-        id = "MRB"
-        value = -1000
-    }
-    ai_strategy = {
-        type = force_defend_ally_borders
-        id = "MGC"
-        value = -1000
+        manual_attack = no
+        execution_type = careful
+        execute_order = no
     }
 }
 
+#统一前夕预留政治点
+LHS_save_pp_for_unification = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        NOT = { has_country_flag = LHS_nanmeitongyi }
+        NOT = { has_country_flag = LHS_mumian2 }
+        NOT = { country_exists = PAM }
+        NOT = { country_exists = PAU }
+        NOT = { country_exists = PAO }
+        NOT = { country_exists = ELF }
+        has_political_power < 220
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = pp_spend_amount
+        id = decision
+        value = 250
+    }
+    ai_strategy = {
+        type = pp_spend_priority
+        id = decision
+        value = 500
+    }
+}
 #单独与莉兰迪亚（PAM）开战
 LHS_war_with_PAM = {
     allowed = {
@@ -3205,7 +3415,7 @@ LHS_war_with_BRA = {
     }
     ai_strategy = {
         type = force_defend_ally_borders
-        id = "PA1"
+        id = "ROP"
         value = -1000
     }
 }
@@ -3477,7 +3687,7 @@ LHS_war1_with_PAQ = {
                 has_war_with = ELF
                 has_war_with = MGU
                 has_war_with = PAO
-                has_war_with = PA1
+                has_war_with = ROP
             }
         }
     }
@@ -3542,7 +3752,7 @@ LHS_war_with_PAQ = {
             has_war_with = ELF
             has_war_with = MGU
             has_war_with = PAO
-            has_war_with = PA1
+            has_war_with = ROP
         }
     }
     abort_when_not_enabled = yes
@@ -4011,8 +4221,8 @@ LHS_zhunbei_MS1 = {
     }
 }
 
-#提前准备攻打斯塔（PA1）
-LHS_zhunbei_PA1 = {
+#提前准备攻打斯塔（ROP）
+LHS_zhunbei_ROP = {
     allowed = {
         original_tag = LHS
     }
@@ -4023,17 +4233,17 @@ LHS_zhunbei_PA1 = {
         }
     }
     abort = {
-        NOT = { country_exists = PA1 }
+        NOT = { country_exists = ROP }
     }
 
     ai_strategy = {
         type = prepare_for_war
-        id = "PA1"
+        id = "ROP"
         value = 100
     }
     ai_strategy = {
         type = front_unit_request
-        tag = PA1
+        tag = ROP
         value = 200
     }
 }
@@ -4088,6 +4298,7 @@ LHS_zhunbei_PAO = {
         original_tag = LHS
     }
     enable = {
+        NOT = { has_country_flag = LHS_mumian2 }
         PAQ = {
             exists = no
         }
@@ -4104,16 +4315,9 @@ LHS_zhunbei_PAO = {
                 focus = LHS_nmwl
                 progress > 0
             }
-            focus_progress = {
-                focus = LHS_Smash_The_Black_Glass
-                progress > 0
-            }
         }
     }
-    abort = {
-        NOT = { country_exists = PAO }
-        NOT = { country_exists = MGU }
-    }
+    abort_when_not_enabled = yes
 
     ai_strategy = {
         type = prepare_for_war
@@ -4127,12 +4331,49 @@ LHS_zhunbei_PAO = {
     }
 }
 
+#木棉线单独备战MGU
+LHS_mumian_zhunbei_MGU = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_country_flag = LHS_mumian2
+        country_exists = MGU
+        OR = {
+            focus_progress = {
+                focus = LHS_Smash_The_Black_Glass
+                progress > 0
+            }
+            has_completed_focus = LHS_Smash_The_Black_Glass
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = prepare_for_war
+        id = "MGU"
+        value = 150
+    }
+    ai_strategy = {
+        type = prepare_for_war
+        id = "PAO"
+        value = -200
+    }
+    ai_strategy = {
+        type = befriend
+        id = "PAO"
+        value = 150
+    }
+}
+
 #备战PAO
 LHS_zhunbei_PAO1 = {
     allowed = {
         original_tag = LHS
     }
     enable = {
+        NOT = { has_country_flag = LHS_mumian2 }
+        country_exists = PAO
         OR = {
             focus_progress = {
                 focus = LHS_zhuiji
@@ -4148,9 +4389,7 @@ LHS_zhunbei_PAO1 = {
             }
         }
     }
-    abort = {
-        NOT = { country_exists = PAO }
-    }
+    abort_when_not_enabled = yes
 
     ai_strategy = {
         type = prepare_for_war
@@ -4224,8 +4463,25 @@ LHS_zhunbei_PAQ = {
     }
     enable = {
         OR = {
+            AND = {
+                has_completed_focus = LHS_zhuiji
+                PAO = {
+                    OR = {
+                        exists = no
+                        is_subject_of = LHS
+                    }
+                }
+            }
             focus_progress = {
-                focus = LHS_zhuiji
+                focus = LHS_guitu
+                progress > 0
+            }
+            focus_progress = {
+                focus = LHS_zfzl
+                progress > 0
+            }
+            focus_progress = {
+                focus = LHS_gmdl
                 progress > 0
             }
             focus_progress = {
@@ -4236,6 +4492,7 @@ LHS_zhunbei_PAQ = {
                 focus = LHS_Disease_Not_God
                 progress > 0
             }
+            has_war_with = PAQ
         }
     }
     abort = {
@@ -4892,9 +5149,14 @@ LHS_support_SOV = {
         original_tag = LHS
     }
     enable = {
-        OR = {
-            has_completed_focus = LHS_tuanjiesulian
-            has_completed_focus = LHS_zmtz
+        has_government = communism
+        SOV = {
+            exists = yes
+            NOT = { has_war_with = LHS }
+            OR = {
+                has_government = communism
+                any_enemy_country = { has_government = fascism }
+            }
         }
     }
     abort_when_not_enabled = yes
@@ -4902,7 +5164,7 @@ LHS_support_SOV = {
     ai_strategy = {
         type = send_volunteers_desire
         id = "SOV"
-        value = 1000
+        value = 2000
     }
 }
 
@@ -4952,15 +5214,17 @@ LHS_PRC_is_friend = {
     }
 }
 
-#统一南美后志愿PRC
+#志愿红色PRC
 LHS_support_PRC = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        has_country_flag = LHS_nanmeitongyi
+        has_government = communism
         PRC = {
             exists = yes
+            has_government = communism
+            NOT = { has_war_with = LHS }
         }
     }
     abort_when_not_enabled = yes
@@ -4972,24 +5236,43 @@ LHS_support_PRC = {
     }
 }
 
-#优先支援PRC
+#优先支援PRC（当CHI/ROC为非红且未在抗击法西斯，或正与PRC交战时屏蔽向CHI/ROC派志愿军）
 LHS_support_PRC_111 = {
     allowed = {
         original_tag = LHS
     }
     enable = {
-        OR = {
-            CHI = {
-                has_government = communism
-            }
-            ROC = {
-                has_government = communism
-            }
-        }
-        has_country_flag = LHS_nanmeitongyi
         PRC = {
             has_government = communism
             exists = yes
+        }
+        OR = {
+            CHI = {
+                exists = yes
+                OR = {
+                    NOT = { has_government = communism }
+                    has_war_with = PRC
+                }
+                NOT = {
+                    AND = {
+                        any_enemy_country = { has_government = fascism }
+                        NOT = { has_war_with = PRC }
+                    }
+                }
+            }
+            ROC = {
+                exists = yes
+                OR = {
+                    NOT = { has_government = communism }
+                    has_war_with = PRC
+                }
+                NOT = {
+                    AND = {
+                        any_enemy_country = { has_government = fascism }
+                        NOT = { has_war_with = PRC }
+                    }
+                }
+            }
         }
     }
     abort_when_not_enabled = yes
@@ -5026,40 +5309,129 @@ CHL_support_communism = {
     }
 }
 
-#向同意识形态国派志愿军
+#向同意识形态（红色）国家派志愿军
 LHS_support_communism = {
     reversed = yes
     allowed = {
         NOT = { original_tag = LHS }
-        NOT = { original_tag = PRC }
-        NOT = { original_tag = SOV }
     }
     enable_reverse = {
         LHS = {
+            exists = yes
             has_government = communism
             is_subject = no
-            is_major = yes
-            OR = {
-                AND = {
-                    has_cosmetic_tag = LHS_tongyi_communism
-                    has_completed_focus = LHS_renmintuanjie
-                }
-                has_cosmetic_tag = LHS_xftongyi_communism
-                has_cosmetic_tag = LHS_xgtongyi_communism
-                has_country_flag = LHS_nanmeitongyi
-            }
         }
     }
     enable = {
         has_government = communism
         NOT = { has_war_with = LHS }
+        NOT = {
+            any_enemy_country = {
+                has_government = communism
+                is_subject = no
+                OR = {
+                    tag = LHS
+                    tag = SOV
+                    tag = PRC
+                    is_in_faction_with = LHS
+                }
+            }
+        }
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = send_volunteers_desire
         id = "LHS"
-        value = 100
+        value = 2000
+    }
+}
+
+#向正在抗击法西斯的非红势力派志愿军（前提：自身非法西斯、且未与任何红色国家交战）
+LHS_support_anti_fascism = {
+    reversed = yes
+    allowed = {
+        NOT = { original_tag = LHS }
+        NOT = { original_tag = PAU }
+        NOT = { original_tag = PAO }
+        NOT = { original_tag = PAM }
+        NOT = { original_tag = PAQ }
+    }
+    enable_reverse = {
+        LHS = {
+            exists = yes
+            has_government = communism
+            is_subject = no
+        }
+    }
+    enable = {
+        NOT = { has_government = communism }
+        NOT = { has_government = fascism }
+        NOT = { has_war_with = LHS }
+        any_enemy_country = {
+            has_government = fascism
+        }
+        NOT = {
+            any_enemy_country = {
+                has_government = communism
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = send_volunteers_desire
+        id = "LHS"
+        value = 500
+    }
+}
+
+#严禁LHS向非红色且未抗击法西斯的威权主义/其他政权、法西斯政权或正与红色势力交战的国家派志愿军
+LHS_dont_send_volunteers_to_reactionaries = {
+    reversed = yes
+    allowed = {
+        NOT = { original_tag = LHS }
+    }
+    enable_reverse = {
+        LHS = {
+            exists = yes
+            has_government = communism
+        }
+    }
+    enable = {
+        OR = {
+            has_government = fascism
+            AND = {
+                NOT = { has_government = communism }
+                any_enemy_country = {
+                    has_government = communism
+                }
+            }
+            AND = {
+                NOT = { has_government = communism }
+                NOT = {
+                    any_enemy_country = {
+                        has_government = fascism
+                    }
+                }
+            }
+            original_tag = PAU
+            original_tag = PAO
+            original_tag = PAM
+            original_tag = PAQ
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = send_volunteers_desire
+        id = "LHS"
+        value = -10000
+    }
+    ai_strategy = {
+        type = support
+        id = "LHS"
+        value = -1000
     }
 }
 
@@ -5081,13 +5453,15 @@ LHS_diplomacy_with_PAU = {
     }
 }
 
-#日本（JAP）不红就干她
+#统一后征讨日本
 LHS_diplomacy_with_JAP = {
     allowed = {
         original_tag = LHS
     }
     enable = {
+        has_country_flag = LHS_nanmeitongyi
         has_war = no
+        num_of_military_factories > 80
         NOT = {
             has_dynamic_modifier = {
                 modifier = LHS_pbrm
@@ -5175,6 +5549,8 @@ LHS_diplomacy_with_GER = {
                 has_government = communism
             }
         }
+        has_country_flag = LHS_nanmeitongyi
+        has_completed_focus = LHS_renminxueyi
         is_in_faction_with = PAN
     }
     abort_when_not_enabled = yes
@@ -5235,12 +5611,14 @@ LHS_diplomacy_with_NFA = {
     }
 }
 
-#魔女之树（PAY）不红就干她
+#统一后进军魔女之树
 LHS_diplomacy_with_PAY = {
     allowed = {
         original_tag = LHS
     }
     enable = {
+        has_country_flag = LHS_nanmeitongyi
+        has_war = no
         NOT = {
             has_dynamic_modifier = {
                 modifier = LHS_pbrm
@@ -5689,5 +6067,240 @@ LHS_heguo_vs_ms1_endgame = {
     ai_strategy = {
         type = force_concentration_factor
         value = 15
+    }
+}
+
+#晓枫腹地亡灵预合围
+LHS_xiaofeng_pockets_contain = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_country_flag = xiaofeng
+        has_completed_focus = LHS_chetui
+        NOT = { has_completed_focus = LHS_xiaofengshengli }
+        NOT = { has_war_with = PAM }
+        country_exists = PAM
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = prepare_for_war
+        id = "PAM"
+        value = 300
+    }
+    ai_strategy = {
+        type = front_unit_request
+        state_trigger = {
+            is_controlled_by = LHS
+            any_neighbor_state = {
+                OR = {
+                    state = 508
+                    state = 874
+                    state = 1073
+                    state = 903
+                }
+                is_controlled_by = PAM
+            }
+        }
+        value = 200
+    }
+}
+
+#晓枫围歼腹地亡灵包
+LHS_xiaofeng_pockets_crush = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_country_flag = xiaofeng
+        has_completed_focus = LHS_chetui
+        NOT = { has_completed_focus = LHS_xiaofengshengli }
+        has_war_with = PAM
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = invade
+        id = "PAM"
+        value = -500
+    }
+    ai_strategy = {
+        type = front_control
+        state_trigger = {
+            is_controlled_by = PAM
+            OR = {
+                state = 508
+                state = 874
+                state = 1073
+                state = 903
+                is_coastal = no
+            }
+        }
+        priority = 280
+        ordertype = front
+        execution_type = rush
+        execute_order = yes
+        manual_attack = yes
+    }
+    ai_strategy = {
+        type = front_unit_request
+        state_trigger = {
+            is_controlled_by = PAM
+            OR = {
+                state = 508
+                state = 874
+                state = 1073
+                state = 903
+            }
+        }
+        value = 240
+    }
+    ai_strategy = {
+        type = force_concentration_factor
+        value = 25
+    }
+}
+
+#雪伊敌后孤军固守接应
+LHS_xueyi_pocket_relief_pao = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_country_flag = xueyi
+        OR = {
+            has_war_with = PAM
+            has_war_with = PAO
+        }
+        OR = {
+            controls_state = 303
+            controls_state = 901
+            controls_state = 301
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = front_control
+        state_trigger = {
+            OR = {
+                state = 303
+                state = 901
+                state = 301
+            }
+            is_controlled_by = LHS
+            NOT = {
+                any_neighbor_state = {
+                    is_controlled_by = LHS
+                    NOT = { state = 303 }
+                    NOT = { state = 901 }
+                    NOT = { state = 301 }
+                }
+            }
+        }
+        priority = 290
+        ordertype = front
+        execution_type = careful
+        execute_order = no
+        manual_attack = no
+    }
+    ai_strategy = {
+        type = front_control
+        state_trigger = {
+            controller = { has_war_with = LHS }
+            any_neighbor_state = { is_controlled_by = LHS }
+            any_neighbor_state = {
+                OR = {
+                    state = 303
+                    state = 901
+                    state = 301
+                }
+            }
+        }
+        priority = 260
+        ordertype = front
+        execution_type = rush_weak
+        execute_order = yes
+        manual_attack = yes
+    }
+    ai_strategy = {
+        type = front_unit_request
+        state_trigger = {
+            controller = { has_war_with = LHS }
+            any_neighbor_state = {
+                OR = {
+                    state = 303
+                    state = 901
+                    state = 301
+                }
+            }
+        }
+        value = 160
+    }
+}
+
+#小果子反攻白城斩首ZDW
+LHS_heguo_war_with_ZDW_white_city = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_country_flag = heguo
+        has_war_with = ZDW
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = conquer
+        id = "ZDW"
+        value = 400
+    }
+    ai_strategy = {
+        type = invasion_unit_request
+        state_trigger = {
+            is_controlled_by = ZDW
+            OR = {
+                state = 278
+                AND = {
+                    is_coastal = yes
+                    any_neighbor_state = { state = 278 }
+                }
+            }
+        }
+        value = 240
+    }
+    ai_strategy = {
+        type = front_control
+        tag = ZDW
+        priority = 250
+        ordertype = front
+        execution_type = balanced
+        execute_order = yes
+        manual_attack = yes
+    }
+    ai_strategy = {
+        type = front_control
+        state_trigger = {
+            is_controlled_by = ZDW
+            OR = {
+                state = 278
+                any_neighbor_state = { state = 278 }
+            }
+        }
+        priority = 290
+        ordertype = front
+        execution_type = rush_weak
+        execute_order = yes
+        manual_attack = yes
+    }
+    ai_strategy = {
+        type = front_unit_request
+        tag = ZDW
+        value = 200
+    }
+    ai_strategy = {
+        type = force_concentration_factor
+        value = 25
     }
 }

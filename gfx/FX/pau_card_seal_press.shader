@@ -56,14 +56,10 @@ PixelShader =
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
 			float2 uv = v.vTexCoord;
-			// Round medallion center sits at (29, 30) in 214x60 card with radius 23px
-			float2 rel = float2( uv.x * 214.0f - 29.0f, uv.y * 60.0f - 30.0f );
-			float inCircle = 1.0f - smoothstep( 22.0f, 24.5f, length( rel ) );
-			float2 liftUv = float2( uv.x, clamp( uv.y + 2.0f / 60.0f, 0.10f, 0.90f ) );
-			float4 OutColor = tex2D( MapTexture, lerp( uv, liftUv, inCircle ) );
-			float shimmer = 0.55f + 0.45f * sin( Time * 2.4f + ( uv.x + uv.y ) * 3.2f );
-			float topHighlight = 1.0f - smoothstep( 0.0f, 0.28f, uv.y );
-			OutColor.rgb += ( float3( 0.075f, 0.058f, 0.060f ) * shimmer + float3( 0.065f, 0.052f, 0.038f ) * topHighlight + float3( 0.05f, 0.04f, 0.03f ) * inCircle ) * OutColor.a;
+			float4 OutColor = tex2D( MapTexture, uv );
+			float shimmer = 0.60f + 0.40f * sin( Time * 2.2f + ( uv.x + uv.y ) * 2.8f );
+			float topHighlight = 1.0f - smoothstep( 0.0f, 0.32f, uv.y );
+			OutColor.rgb += ( float3( 0.048f, 0.036f, 0.038f ) * shimmer + float3( 0.042f, 0.034f, 0.024f ) * topHighlight ) * OutColor.a;
 			OutColor *= Color;
 			return OutColor;
 		}
@@ -74,12 +70,9 @@ PixelShader =
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
 			float2 uv = v.vTexCoord;
-			float2 rel = float2( uv.x * 214.0f - 29.0f, uv.y * 60.0f - 30.0f );
-			float inCircle = 1.0f - smoothstep( 22.0f, 24.5f, length( rel ) );
-			float2 downUv = float2( uv.x, clamp( uv.y - 2.0f / 60.0f, 0.10f, 0.90f ) );
-			float4 OutColor = tex2D( MapTexture, lerp( uv, downUv, inCircle ) );
-			float topInset = 1.0f - smoothstep( 0.0f, 0.26f, uv.y );
-			OutColor.rgb *= float3( 0.88f, 0.84f, 0.85f ) * ( 1.0f - saturate( topInset * 0.16f ) );
+			float4 OutColor = tex2D( MapTexture, uv );
+			float topInset = 1.0f - smoothstep( 0.0f, 0.28f, uv.y );
+			OutColor.rgb *= float3( 0.90f, 0.87f, 0.86f ) * ( 1.0f - saturate( topInset * 0.14f ) );
 			OutColor *= Color;
 			return OutColor;
 		}
