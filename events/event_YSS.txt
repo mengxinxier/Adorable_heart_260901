@@ -3209,14 +3209,14 @@ country_event = {
 		custom_effect_tooltip = YSS_GUARD.8001.a.tt
 		add_stability = -0.05
 		set_country_flag = YSS_dihua_went_to_front
-		# 动态授予荻花 4 级陆军元帅职务（2/5/4/4，总和 15；保留原 5 特质）
+		# 动态授予荻花 3 级陆军元帅职务（2/4/2/3，总和 11）
 		add_field_marshal_role = {
 			character = YSS_dihua
-			skill = 4
+			skill = 3
 			attack_skill = 2
-			defense_skill = 5
-			planning_skill = 4
-			logistics_skill = 4
+			defense_skill = 4
+			planning_skill = 2
+			logistics_skill = 3
 			traits = {
 				infantry_leader
 				urban_assault_specialist
@@ -9302,6 +9302,7 @@ country_event = {
 	trigger = {
 		tag = YSS
 		has_country_flag = YSS_win_war
+		NOT = { has_country_flag = YSS_tripartite_prewarning_fired }
 		NOT = { has_country_flag = YSS_tripartite_started }
 		NOT = { has_country_flag = YSS_tripartite_victory }
 		NOT = { has_global_flag = second_weltkrieg_has_started }
@@ -9312,12 +9313,31 @@ country_event = {
 		}
 	}
 
+	immediate = {
+		set_country_flag = YSS_tripartite_prewarning_fired
+		activate_mission = YSS_tripartite_prewarning_mission
+		every_country = {
+			limit = {
+				OR = {
+					tag = EGY
+					tag = ZIM
+					tag = YEM
+				}
+				exists = yes
+				NOT = { is_in_faction_with = YSS }
+				NOT = { has_war_with = YSS }
+			}
+			set_country_flag = YSS_tripartite_preparing
+			activate_decision = YSS_tripartite_ai_prepare_invasion
+		}
+	}
+
 	option = {
 		name = YSS_diplo.99.a
-		custom_effect_tooltip = YSS_tripartite_prewarning_tt
-		hidden_effect = {
-			country_event = { id = YSS_diplo.100 days = 15 }
+		effect_tooltip = {
+			activate_mission = YSS_tripartite_prewarning_mission
 		}
+		custom_effect_tooltip = YSS_tripartite_prewarning_tt
 		ai_chance = { base = 100 }
 	}
 }
@@ -9354,6 +9374,16 @@ country_event = {
 		set_variable = { YSS_tripartite_beaten_count = 0 }
 		set_variable = { YSS_tripartite_aid_count = 0 }
 		set_variable = { YSS_tripartite_prolong_count = 0 }
+		every_country = {
+			limit = {
+				OR = {
+					tag = EGY
+					tag = ZIM
+					tag = YEM
+				}
+			}
+			clr_country_flag = YSS_tripartite_preparing
+		}
 	}
 
 	option = {
@@ -9582,6 +9612,28 @@ country_event = {
 	}
 }
 
+# 隐藏辅助事件：延迟清理第一幕三国干涉军的临时部队模板（投降/白和当回合删模板会留下悬空单位指针）
+country_event = {
+	id = YSS_diplo.106
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_template = "东非抗战民兵旅" }
+			delete_unit_template_and_units = { division_template = "东非抗战民兵旅" }
+		}
+		if = {
+			limit = { has_template = "罗德西亚殖民干涉旅" }
+			delete_unit_template_and_units = { division_template = "罗德西亚殖民干涉旅" }
+		}
+		if = {
+			limit = { has_template = "也门红海边防旅" }
+			delete_unit_template_and_units = { division_template = "也门红海边防旅" }
+		}
+	}
+}
+
 # 第二幕：膨胀索取吉布提港最后通牒
 country_event = {
 	id = YSS_diplo.110
@@ -9661,8 +9713,79 @@ country_event = {
 				add_equipment_to_stockpile = { type = support_equipment_1 amount = 800 producer = ENG }
 				add_equipment_to_stockpile = { type = train_equipment_1 amount = 100 producer = ENG }
 				add_ideas = YSE_grail_support_idea
-				add_timed_idea = { idea = YSE_arrogant_army_1 days = 30 }
-				# 圣杯构装骑士机甲团与远征步炮师编制
+				if = {
+					limit = {
+						YSS = {
+							check_variable = { YSS_yse_escalation_level < 2 }
+						}
+					}
+					add_timed_idea = { idea = YSE_arrogant_army_1 days = 30 }
+				}
+				# 若玩家每拖延一年才索取吉布提，圣杯从大萧条中逐步恢复，YSE 获得额外军备与精锐编制升级
+				if = {
+					limit = {
+						YSS = {
+							check_variable = { YSS_yse_escalation_level > 0 }
+						}
+					}
+					add_manpower = 60000
+					add_equipment_to_stockpile = { type = construct_knight_equipment_1 amount = 1000 producer = ENG }
+					add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 1500 producer = ENG }
+					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 5000 producer = ENG }
+					add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 600 producer = ENG }
+					add_equipment_to_stockpile = { type = support_equipment_1 amount = 500 producer = ENG }
+					division_template = {
+						name = "圣杯构装骑士团"
+						is_locked = yes
+						priority = 2
+						regiments = {
+							motorized = { x = 0 y = 0 }
+							motorized = { x = 0 y = 1 }
+							motorized = { x = 0 y = 2 }
+							motorized = { x = 1 y = 0 }
+							motorized = { x = 1 y = 1 }
+							motorized = { x = 1 y = 2 }
+							grail_knight_units = { x = 2 y = 0 }
+							grail_knight_units = { x = 2 y = 1 }
+							grail_knight_units = { x = 2 y = 2 }
+							grail_knight_units = { x = 2 y = 3 }
+							grail_knight_units = { x = 3 y = 0 }
+							mot_artillery_brigade = { x = 3 y = 1 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							recon = { x = 0 y = 1 }
+							artillery = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							logistics_company = { x = 0 y = 4 }
+						}
+					}
+					division_template = {
+						name = "圣杯红海远征特遣师"
+						is_locked = yes
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							recon = { x = 0 y = 1 }
+							artillery = { x = 0 y = 2 }
+							logistics_company = { x = 0 y = 3 }
+						}
+					}
+				}
+				# 圣杯构装骑士机甲团与远征步炮师默认编制
 				if = {
 					limit = { NOT = { has_template = "圣杯构装骑士团" } }
 					division_template = {
@@ -9769,10 +9892,89 @@ country_event = {
 						create_unit = { division = "name = \"圣杯亚丁卫戍第11远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
 					}
 				}
+				# 按圣杯从大萧条恢复的年数（YSS_yse_escalation_level）在各滩头额外增派精锐师团
+				if = {
+					limit = {
+						YSS = { check_variable = { YSS_yse_escalation_level > 0 } }
+					}
+					if = {
+						limit = { controls_state = 268 }
+						268 = {
+							create_unit = { division = "name = \"圣杯卡美洛增援第6构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.65 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提增援第12远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+					if = {
+						limit = { controls_state = 550 }
+						550 = {
+							create_unit = { division = "name = \"圣杯马萨瓦增援第13远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+				}
+				if = {
+					limit = {
+						YSS = { check_variable = { YSS_yse_escalation_level > 1 } }
+					}
+					add_manpower = 60000
+					add_equipment_to_stockpile = { type = construct_knight_equipment_1 amount = 1000 producer = ENG }
+					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 5000 producer = ENG }
+					add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 600 producer = ENG }
+					if = {
+						limit = { controls_state = 550 }
+						550 = {
+							create_unit = { division = "name = \"圣杯卡美洛增援第7构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.75 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦增援第14远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+					if = {
+						limit = { controls_state = 970 }
+						970 = {
+							create_unit = { division = "name = \"圣杯蒙巴萨增援第15远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+				}
+				if = {
+					limit = {
+						YSS = { check_variable = { YSS_yse_escalation_level > 2 } }
+					}
+					add_manpower = 80000
+					add_equipment_to_stockpile = { type = construct_knight_equipment_1 amount = 1500 producer = ENG }
+					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 6000 producer = ENG }
+					add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 800 producer = ENG }
+					if = {
+						limit = { controls_state = 268 }
+						268 = {
+							create_unit = { division = "name = \"圣杯圆桌近卫第8构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.85 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提增援第16远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.75 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+					if = {
+						limit = { controls_state = 970 }
+						970 = {
+							create_unit = { division = "name = \"圣杯圆桌近卫第9构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.85 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨增援第17远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.75 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+				}
 			}
 			# 延后 1 天再由完全初始化完毕的 YSE 正式宣战并开启驱逐监听，避免复活同一帧宣战触发 create_war 失败
 			country_event = { id = YSS_diplo.118 days = 1 }
 		}
+		ai_chance = { base = 100 }
+	}
+}
+
+# 年度提醒事件：圣杯王国正逐步从大萧条中恢复，红海与亚丁驻军逐年增兵强化
+country_event = {
+	id = YSS_diplo.119
+	title = YSS_diplo.119.t
+	desc = YSS_diplo.119.d
+	picture = GFX_report_event_YSS_supply_wagons_coffee_sacks
+	is_triggered_only = yes
+
+	option = {
+		name = YSS_diplo.119.a
+		custom_effect_tooltip = YSS_yse_annual_escalation_tt
 		ai_chance = { base = 100 }
 	}
 }

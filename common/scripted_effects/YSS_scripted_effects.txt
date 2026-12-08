@@ -1245,29 +1245,31 @@ YSS_end_tripartite_cleanup = {
 			YSS_tripartite_prolonged_war_1_idea
 			YSS_tripartite_prolonged_war_2_idea
 		}
-		if = {
-			limit = { has_template = "东非抗战民兵旅" }
-			delete_unit_template_and_units = { division_template = "东非抗战民兵旅" }
-		}
+	}
+	# 临时干涉部队模板改为延迟 2 天清理：投降/白和当回合删模板会让引擎在战斗结算里留悬空单位指针（HourlyUpdate 空指针闪退），
+	# 统一交给隐藏事件 YSS_diplo.106 处理，重复触发无副作用。
+	YSS = { country_event = { id = YSS_diplo.106 days = 2 } }
+	if = {
+		limit = { country_exists = ZIM }
+		ZIM = { country_event = { id = YSS_diplo.106 days = 2 } }
 	}
 	if = {
-		limit = { ZIM = { has_template = "罗德西亚殖民干涉旅" } }
-		ZIM = { delete_unit_template_and_units = { division_template = "罗德西亚殖民干涉旅" } }
-	}
-	if = {
-		limit = { YEM = { has_template = "也门红海边防旅" } }
-		YEM = { delete_unit_template_and_units = { division_template = "也门红海边防旅" } }
+		limit = { country_exists = YEM }
+		YEM = { country_event = { id = YSS_diplo.106 days = 2 } }
 	}
 	every_country = {
 		limit = {
-			has_war_with = YSS
 			OR = {
 				tag = EGY
 				tag = ZIM
 				tag = YEM
 			}
 		}
-		white_peace = YSS
+		clr_country_flag = YSS_tripartite_preparing
+		if = {
+			limit = { has_war_with = YSS }
+			white_peace = YSS
+		}
 	}
 	EGY = { YSS_tripartite_restore_intervener = yes }
 	ZIM = { YSS_tripartite_restore_intervener = yes }
@@ -1283,7 +1285,7 @@ YSS_tripartite_check_separate_peace = {
 				NOT = { has_country_flag = YSS_tripartite_settled }
 			}
 		}
-		# 1. 埃及总督府：投降倾向 > 50%，或 YSS 同时控制卡萨拉-森纳尔(551，含喀土穆)与阿斯旺(456)
+		# 1. 埃及总督府：投降倾向 > 50%，或 YSS 攻占苏丹核心区（控制 551 卡萨拉-森纳尔/喀土穆，并控制 1007 努比亚或 2003 萨瓦金港）
 		if = {
 			limit = {
 				YSS = {
@@ -1294,7 +1296,10 @@ YSS_tripartite_check_separate_peace = {
 					EGY = { surrender_progress > 0.50 }
 					YSS = {
 						controls_state = 551
-						controls_state = 456
+						OR = {
+							controls_state = 1007
+							controls_province = 2003
+						}
 					}
 				}
 			}
@@ -1303,6 +1308,7 @@ YSS_tripartite_check_separate_peace = {
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
 			}
 			EGY = {
+				clr_country_flag = YSS_tripartite_preparing
 				white_peace = YSS
 				YSS_tripartite_restore_intervener = yes
 			}
@@ -1340,8 +1346,8 @@ YSS_tripartite_check_separate_peace = {
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
 			}
 			if = {
-				limit = { ZIM = { has_template = "罗德西亚殖民干涉旅" } }
-				ZIM = { delete_unit_template_and_units = { division_template = "罗德西亚殖民干涉旅" } }
+				limit = { country_exists = ZIM }
+				ZIM = { country_event = { id = YSS_diplo.106 days = 2 } }
 			}
 			ZIM = {
 				white_peace = YSS
@@ -1376,8 +1382,8 @@ YSS_tripartite_check_separate_peace = {
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
 			}
 			if = {
-				limit = { YEM = { has_template = "也门红海边防旅" } }
-				YEM = { delete_unit_template_and_units = { division_template = "也门红海边防旅" } }
+				limit = { country_exists = YEM }
+				YEM = { country_event = { id = YSS_diplo.106 days = 2 } }
 			}
 			YEM = {
 				white_peace = YSS
@@ -1467,24 +1473,8 @@ YSS_end_djibouti_crisis_cleanup = {
 	}
 	if = {
 		limit = { country_exists = YSE }
-		YSE = {
-			if = {
-				limit = { has_template = "圣杯构装骑士团" }
-				delete_unit_template_and_units = { division_template = "圣杯构装骑士团" }
-			}
-			if = {
-				limit = { has_template = "圣杯远征轻装甲旅" }
-				delete_unit_template_and_units = { division_template = "圣杯远征轻装甲旅" }
-			}
-			if = {
-				limit = { has_template = "圣杯远征摩托化突击旅" }
-				delete_unit_template_and_units = { division_template = "圣杯远征摩托化突击旅" }
-			}
-			if = {
-				limit = { has_template = "圣杯红海远征特遣师" }
-				delete_unit_template_and_units = { division_template = "圣杯红海远征特遣师" }
-			}
-		}
+		# YSE 的四个临时模板不再逐个删除：该国紧接着会被 YEM/ENG 吞并，单位随 annex（transfer_troops = no）一并处理，
+		# 当回合手动删模板反而会在战斗结算中留下悬空单位指针。
 		# 逐州按原主变量无损退还全部临时边境州（659/268/1007/551/549/965/546/548/1032）并清空 YSE
 		every_state = {
 			limit = {
@@ -1525,6 +1515,14 @@ YSS_end_djibouti_crisis_cleanup = {
 # ==================== 政治局内圈脚本效果 ====================
 # ==================== YSS 门柯思图政治局核心班子调度函数 ====================
 # 委员编号：1=荻花, 2=战争姬, 3=高海千歌, 4=国木田花丸, 5=阿明·阿诺德, 6=鹿角理亚
+
+YSS_inner_circle_set_ascension_cd = {
+	set_country_flag = {
+		flag = YSS_inner_circle_cd_flag
+		days = 70
+		value = 1
+	}
+}
 
 YSS_ic_recount_slots = {
 	set_variable = { YSS_ic_active_count = 0 }
