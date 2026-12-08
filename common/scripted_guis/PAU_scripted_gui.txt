@@ -93,6 +93,39 @@ scripted_gui = {
 
         effects = {
             btn_expand_reform_entry_click = {
+                if = {
+                    limit = { PAU_reform_desk_unlocked = yes }
+                    if = {
+                        limit = { has_country_flag = PAU_reform_desk_open }
+                        clr_country_flag = PAU_reform_desk_open
+                        clr_country_flag = PAU_desk_note_active
+                        clr_country_flag = PAU_desk_stamp_armed
+                        clear_variable = PAU_last_stamped_card
+                    }
+                    else = {
+                        set_country_flag = PAU_reform_desk_open
+                        if = {
+                            limit = {
+                                check_variable = { PAU_gui_char = 1 }
+                                NOT = { PAU_xfxy_reform_visible = yes }
+                            }
+                            set_variable = { PAU_gui_char = 0 }
+                        }
+                        if = {
+                            limit = {
+                                check_variable = { PAU_gui_char = 2 }
+                                NOT = { PAU_xy_reform_visible = yes }
+                            }
+                            set_variable = { PAU_gui_char = 0 }
+                        }
+                        PAU_sync_desk_plum_frame = yes
+                    }
+                }
+                else = {
+                    clr_country_flag = PAU_reform_entry_collapsed
+                }
+            }
+            btn_expand_reform_entry_right_click = {
                 clr_country_flag = PAU_reform_entry_collapsed
             }
         }
@@ -2565,7 +2598,7 @@ scripted_gui = {
                 check_variable = { PAU_baiye_plum_frame > 4 }
                 OR = {
                     has_country_flag = PAU_baiye_sakura_done
-                    check_variable = { PAU_baiye_story_stage > 4 }
+                    check_variable = { PAU_baiye_total_progress > 8 }
                 }
             }
             PAU_nb_stamp_burst_a_visible = {
@@ -2897,6 +2930,13 @@ scripted_gui = {
                 PAU_trigger_nb_stamp_burst = yes
             }
             PAU_baiye_flare_btn_click = {
+                if = {
+                    limit = { has_country_flag = PAU_baiye_human_form }
+                    scoped_sound_effect = "PAU_girl_voice"
+                }
+                else = {
+                    scoped_sound_effect = "PAU_cat_mew"
+                }
                 add_political_power = -15
                 add_command_power = -15
                 add_timed_idea = {
@@ -2952,6 +2992,13 @@ scripted_gui = {
                 }
             }
             PAU_baiye_peek_paw_btn_click = {
+                if = {
+                    limit = { has_country_flag = PAU_baiye_human_form }
+                    scoped_sound_effect = "PAU_girl_voice"
+                }
+                else = {
+                    scoped_sound_effect = "PAU_cat_mew"
+                }
                 PAU_trigger_nb_stamp_burst = yes
                 set_country_flag = PAU_nb_note_active
                 set_variable = { PAU_nb_last_egg = 2 }
@@ -3117,7 +3164,20 @@ scripted_gui = {
                         NOT = { has_completed_focus = PAU_zhyk }
                         check_variable = { PAU_grail_rations < 30 }
                     }
-                    scoped_sound_effect = "PAU_cat_hungry"
+                    if = {
+                        limit = { has_country_flag = PAU_baiye_human_form }
+                        scoped_sound_effect = "PAU_girl_hungry"
+                    }
+                    else = {
+                        scoped_sound_effect = "PAU_cat_hungry"
+                    }
+                }
+                else_if = {
+                    limit = { has_country_flag = PAU_baiye_human_form }
+                    scoped_sound_effect = "PAU_girl_voice"
+                }
+                else = {
+                    scoped_sound_effect = "PAU_cat_mew"
                 }
                 if = {
                     limit = { NOT = { has_variable = PAU_baiye_pet_mood_idx } }
@@ -3168,6 +3228,33 @@ scripted_gui = {
         ai_enabled = { always = no }
         effects = {
             PAU_baiye_pet_expand_btn_click = {
+                if = {
+                    limit = { has_country_flag = PAU_baiye_human_form }
+                    scoped_sound_effect = "PAU_girl_voice"
+                }
+                else = {
+                    scoped_sound_effect = "PAU_cat_mew"
+                }
+                if = {
+                    limit = { has_country_flag = PAU_baiye_notebook_open }
+                    clr_country_flag = PAU_baiye_notebook_open
+                    clr_country_flag = PAU_nb_note_active
+                    clr_country_flag = PAU_nb_stamp_armed
+                    set_variable = { PAU_nb_bookmark_streak = 0 }
+                }
+                else = {
+                    set_country_flag = PAU_baiye_notebook_open
+                    PAU_sync_baiye_gui_vars = yes
+                }
+            }
+            PAU_baiye_pet_expand_btn_right_click = {
+                if = {
+                    limit = { has_country_flag = PAU_baiye_human_form }
+                    scoped_sound_effect = "PAU_girl_voice"
+                }
+                else = {
+                    scoped_sound_effect = "PAU_cat_mew"
+                }
                 clr_country_flag = PAU_baiye_pet_collapsed
             }
         }
@@ -5522,10 +5609,7 @@ scripted_gui = {
                 has_country_flag = PAU_sent_joint_brigades_flag
             }
             dot_factory_visible = {
-                OR = {
-                    has_idea = PAU_joint_wartime_factory_pact
-                    has_idea = PAU_joint_wartime_factory_pact_member
-                }
+                PAU_has_any_wartime_factory_pact = yes
             }
             dot_coop_visible = {
                 has_country_flag = PAU_receiving_coop_flag
@@ -5706,8 +5790,7 @@ scripted_gui = {
                 var:PAU_council_selected_member = {
                     has_capitulated = no
                     num_of_factories > 9
-                    NOT = { has_idea = PAU_joint_wartime_factory_pact }
-                    NOT = { has_idea = PAU_joint_wartime_factory_pact_member }
+                    NOT = { PAU_has_any_wartime_factory_pact = yes }
                     NOT = { has_country_flag = PAU_factory_req_pending }
                 }
             }
@@ -5725,8 +5808,7 @@ scripted_gui = {
                         var:PAU_council_selected_member = {
                             has_capitulated = no
                             num_of_factories > 9
-                            NOT = { has_idea = PAU_joint_wartime_factory_pact }
-                            NOT = { has_idea = PAU_joint_wartime_factory_pact_member }
+                            NOT = { PAU_has_any_wartime_factory_pact = yes }
                             NOT = { has_country_flag = PAU_factory_req_pending }
                         }
                     }
@@ -5933,8 +6015,7 @@ scripted_gui = {
                         var:PAU_council_selected_member = {
                             has_capitulated = no
                             num_of_factories > 9
-                            NOT = { has_idea = PAU_joint_wartime_factory_pact }
-                            NOT = { has_idea = PAU_joint_wartime_factory_pact_member }
+                            NOT = { PAU_has_any_wartime_factory_pact = yes }
                             NOT = { has_country_flag = PAU_factory_req_pending }
                         }
                     }
@@ -6068,54 +6149,54 @@ scripted_gui = {
             voters_lbl_opt_8_visible = { check_variable = { global.PAU_vote_opt_8_voters^num > 0 } }
             no_voters_opt_8_visible = { check_variable = { global.PAU_vote_opt_8_voters^num < 1 } }
 
-            badge_active_opt_1_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 1 } } }
-            badge_active_txt_opt_1_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 1 } } }
-            badge_leading_opt_1_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 1 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } }
-            badge_leading_txt_opt_1_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 1 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } }
-            badge_rec_opt_1_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 1 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } } } check_variable = { PAU_staff_recommended_opt = 1 } }
-            badge_rec_txt_opt_1_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 1 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } } } check_variable = { PAU_staff_recommended_opt = 1 } }
-            badge_active_opt_2_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 2 } } }
-            badge_active_txt_opt_2_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 2 } } }
-            badge_leading_opt_2_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 2 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } }
-            badge_leading_txt_opt_2_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 2 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } }
-            badge_rec_opt_2_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 2 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } } } check_variable = { PAU_staff_recommended_opt = 2 } }
-            badge_rec_txt_opt_2_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 2 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } } } check_variable = { PAU_staff_recommended_opt = 2 } }
-            badge_active_opt_3_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 3 } } }
-            badge_active_txt_opt_3_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 3 } } }
-            badge_leading_opt_3_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 3 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } }
-            badge_leading_txt_opt_3_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 3 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } }
-            badge_rec_opt_3_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 3 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } } } check_variable = { PAU_staff_recommended_opt = 3 } }
-            badge_rec_txt_opt_3_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 3 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } } } check_variable = { PAU_staff_recommended_opt = 3 } }
-            badge_active_opt_4_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 4 } } }
-            badge_active_txt_opt_4_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 4 } } }
-            badge_leading_opt_4_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 4 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } }
-            badge_leading_txt_opt_4_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 4 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } }
-            badge_rec_opt_4_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 4 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } } } check_variable = { PAU_staff_recommended_opt = 4 } }
-            badge_rec_txt_opt_4_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 4 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } } } check_variable = { PAU_staff_recommended_opt = 4 } }
-            badge_active_opt_5_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 5 } } }
-            badge_active_txt_opt_5_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 5 } } }
-            badge_leading_opt_5_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 5 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } }
-            badge_leading_txt_opt_5_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 5 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } }
-            badge_rec_opt_5_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 5 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } } } check_variable = { PAU_staff_recommended_opt = 5 } }
-            badge_rec_txt_opt_5_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 5 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } } } check_variable = { PAU_staff_recommended_opt = 5 } }
-            badge_active_opt_6_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 6 } } }
-            badge_active_txt_opt_6_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 6 } } }
-            badge_leading_opt_6_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 6 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } }
-            badge_leading_txt_opt_6_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 6 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } }
-            badge_rec_opt_6_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 6 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } } } check_variable = { PAU_staff_recommended_opt = 6 } }
-            badge_rec_txt_opt_6_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 6 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } } } check_variable = { PAU_staff_recommended_opt = 6 } }
-            badge_active_opt_7_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 7 } } }
-            badge_active_txt_opt_7_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 7 } } }
-            badge_leading_opt_7_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 7 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } }
-            badge_leading_txt_opt_7_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 7 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } }
-            badge_rec_opt_7_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 7 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } } } check_variable = { PAU_staff_recommended_opt = 7 } }
-            badge_rec_txt_opt_7_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 7 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } } } check_variable = { PAU_staff_recommended_opt = 7 } }
-            badge_active_opt_8_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 8 } } }
-            badge_active_txt_opt_8_visible = { PAU = { check_variable = { PAU_winning_doctrine_opt = 8 } } }
-            badge_leading_opt_8_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 8 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } }
-            badge_leading_txt_opt_8_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 8 } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } }
-            badge_rec_opt_8_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 8 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } } } check_variable = { PAU_staff_recommended_opt = 8 } }
-            badge_rec_txt_opt_8_visible = { PAU = { NOT = { check_variable = { PAU_winning_doctrine_opt = 8 } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } } } check_variable = { PAU_staff_recommended_opt = 8 } }
+            badge_active_opt_1_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 1 } } }
+            badge_active_txt_opt_1_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 1 } } }
+            badge_leading_opt_1_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 1 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } }
+            badge_leading_txt_opt_1_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 1 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } }
+            badge_rec_opt_1_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 1 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } } } check_variable = { PAU_staff_recommended_opt = 1 } }
+            badge_rec_txt_opt_1_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 1 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 1 } } } } check_variable = { PAU_staff_recommended_opt = 1 } }
+            badge_active_opt_2_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 2 } } }
+            badge_active_txt_opt_2_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 2 } } }
+            badge_leading_opt_2_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 2 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } }
+            badge_leading_txt_opt_2_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 2 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } }
+            badge_rec_opt_2_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 2 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } } } check_variable = { PAU_staff_recommended_opt = 2 } }
+            badge_rec_txt_opt_2_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 2 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 2 } } } } check_variable = { PAU_staff_recommended_opt = 2 } }
+            badge_active_opt_3_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 3 } } }
+            badge_active_txt_opt_3_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 3 } } }
+            badge_leading_opt_3_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 3 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } }
+            badge_leading_txt_opt_3_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 3 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } }
+            badge_rec_opt_3_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 3 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } } } check_variable = { PAU_staff_recommended_opt = 3 } }
+            badge_rec_txt_opt_3_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 3 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 3 } } } } check_variable = { PAU_staff_recommended_opt = 3 } }
+            badge_active_opt_4_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 4 } } }
+            badge_active_txt_opt_4_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 4 } } }
+            badge_leading_opt_4_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 4 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } }
+            badge_leading_txt_opt_4_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 4 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } }
+            badge_rec_opt_4_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 4 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } } } check_variable = { PAU_staff_recommended_opt = 4 } }
+            badge_rec_txt_opt_4_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 4 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 4 } } } } check_variable = { PAU_staff_recommended_opt = 4 } }
+            badge_active_opt_5_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 5 } } }
+            badge_active_txt_opt_5_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 5 } } }
+            badge_leading_opt_5_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 5 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } }
+            badge_leading_txt_opt_5_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 5 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } }
+            badge_rec_opt_5_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 5 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } } } check_variable = { PAU_staff_recommended_opt = 5 } }
+            badge_rec_txt_opt_5_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 5 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 5 } } } } check_variable = { PAU_staff_recommended_opt = 5 } }
+            badge_active_opt_6_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 6 } } }
+            badge_active_txt_opt_6_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 6 } } }
+            badge_leading_opt_6_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 6 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } }
+            badge_leading_txt_opt_6_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 6 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } }
+            badge_rec_opt_6_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 6 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } } } check_variable = { PAU_staff_recommended_opt = 6 } }
+            badge_rec_txt_opt_6_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 6 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 6 } } } } check_variable = { PAU_staff_recommended_opt = 6 } }
+            badge_active_opt_7_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 7 } } }
+            badge_active_txt_opt_7_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 7 } } }
+            badge_leading_opt_7_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 7 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } }
+            badge_leading_txt_opt_7_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 7 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } }
+            badge_rec_opt_7_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 7 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } } } check_variable = { PAU_staff_recommended_opt = 7 } }
+            badge_rec_txt_opt_7_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 7 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 7 } } } } check_variable = { PAU_staff_recommended_opt = 7 } }
+            badge_active_opt_8_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 8 } } }
+            badge_active_txt_opt_8_visible = { PAU = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 8 } } }
+            badge_leading_opt_8_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 8 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } }
+            badge_leading_txt_opt_8_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 8 } } } check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } }
+            badge_rec_opt_8_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 8 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } } } check_variable = { PAU_staff_recommended_opt = 8 } }
+            badge_rec_txt_opt_8_visible = { PAU = { NOT = { AND = { has_country_flag = PAU_staff_meeting_cd_flag check_variable = { PAU_winning_doctrine_opt = 8 } } } NOT = { AND = { check_variable = { PAU_leading_vote_count > 0 } check_variable = { PAU_leading_doctrine_opt = 8 } } } } check_variable = { PAU_staff_recommended_opt = 8 } }
 
             btn_confirm_doctrine_vote_click_enabled = {
                 PAU = {
@@ -6214,7 +6295,7 @@ scripted_gui = {
                         set_variable = { PAU_staff_meeting_cd_days = 180 }
                         if = {
                             limit = { check_variable = { PAU_south_america_development < 200 } }
-                            add_to_variable = { var = PAU_south_america_development value = 5 }
+                            add_to_variable = { var = PAU_south_america_development value = 12 }
                         }
                         PAU_refresh_south_america_development = yes
                     }

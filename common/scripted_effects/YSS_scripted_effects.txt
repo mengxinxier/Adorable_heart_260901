@@ -1966,3 +1966,137 @@ YSS_check_sov_defeat_peace = {
 		clr_country_flag = YSS_sov_capitulating_now
 	}
 }
+
+# ==================== 非洲阵线经济共同体（eco_African_Front） ====================
+
+### 计算非洲阵线领袖动态修正 ###
+African_Front_leader_modifier_effect = {
+	set_variable = { global.African_Front_leader_research_speed_factor = global.num_of_African_Front }
+	divide_variable = { global.African_Front_leader_research_speed_factor = 200 }
+	set_variable = { global.African_Front_leader_global_building_slots_factor = global.num_of_African_Front }
+	divide_variable = { global.African_Front_leader_global_building_slots_factor = 100 }
+	set_variable = { global.African_Front_leader_local_resources_factor = global.num_of_African_Front }
+	divide_variable = { global.African_Front_leader_local_resources_factor = 100 }
+}
+
+### 非洲阵线成员与GDP重算 ###
+African_Front_effect = {
+	clear_array = global.African_Front_member
+	set_variable = { global.num_of_African_Front = 0 }
+	every_country = {
+		limit = { check_variable = { THIS.economy_faction_var = token:eco_African_Front } }
+		add_to_array = { global.African_Front_member = THIS }
+		add_to_variable = { global.num_of_African_Front = 1 }
+	}
+	African_Front_leader_modifier_effect = yes
+	compute_global_gdp = yes
+}
+
+### 加入非洲阵线经济共同体（单国助手） ###
+join_African_Front_economy_faction = {
+	if = { limit = { has_idea = ENG_idea_wto } remove_ideas = ENG_idea_wto }
+	if = { limit = { has_idea = GER_Vienna_Convention_idea } remove_ideas = GER_Vienna_Convention_idea }
+	if = { limit = { has_idea = GER_Vienna_Convention_idea_1 } remove_ideas = GER_Vienna_Convention_idea_1 }
+	if = { limit = { has_idea = GER_Customs_Union_idea } remove_ideas = GER_Customs_Union_idea }
+	if = { limit = { has_idea = FRA_WSDO_idea } remove_ideas = FRA_WSDO_idea }
+	if = { limit = { has_idea = generic_economy_faction_idea } remove_ideas = generic_economy_faction_idea }
+	if = { limit = { has_idea = SOV_comecon_buff } remove_ideas = SOV_comecon_buff }
+	if = { limit = { has_idea = SOV_comecon_buff2 } remove_ideas = SOV_comecon_buff2 }
+	if = { limit = { has_idea = DVL_Berlin_Economic_Agreement } remove_ideas = DVL_Berlin_Economic_Agreement }
+	if = { limit = { has_idea = DVL_Berlin_Economic_Agreement_1 } remove_ideas = DVL_Berlin_Economic_Agreement_1 }
+	if = { limit = { has_idea = GEU_Rose_International_idea } remove_ideas = GEU_Rose_International_idea }
+	if = { limit = { has_idea = NFA_American_Economic_Union_idea } remove_ideas = NFA_American_Economic_Union_idea }
+	if = { limit = { has_idea = NFA_American_Economic_Union_idea_1 } remove_ideas = NFA_American_Economic_Union_idea_1 }
+	if = { limit = { has_idea = AH_ankara_agreement_idea } remove_ideas = AH_ankara_agreement_idea }
+	if = { limit = { has_idea = ELF_FourSeasons_idea } remove_ideas = ELF_FourSeasons_idea }
+	if = { limit = { has_idea = Shanghai_Cooperation_Organization_idea } remove_ideas = Shanghai_Cooperation_Organization_idea }
+	if = { limit = { has_idea = JAP_Greater_East_Asia_Coprosperity_Sphere_idea } remove_ideas = JAP_Greater_East_Asia_Coprosperity_Sphere_idea }
+	if = { limit = { has_idea = Friendship_mutual_aid_faction_idea } remove_ideas = Friendship_mutual_aid_faction_idea }
+	if = { limit = { has_idea = onm_eco_system_idea } remove_ideas = onm_eco_system_idea }
+	if = { limit = { has_idea = European_Community_eco_idea } remove_ideas = European_Community_eco_idea }
+	if = { limit = { has_idea = European_Community_eco_idea_1 } remove_ideas = European_Community_eco_idea_1 }
+	if = { limit = { has_idea = CTS_Imperial_Tributary_idea } remove_ideas = CTS_Imperial_Tributary_idea }
+	if = { limit = { has_idea = CTS_Imperial_Province_idea } remove_ideas = CTS_Imperial_Province_idea }
+	if = { limit = { has_idea = CTS_Imperial_Domain_idea } remove_ideas = CTS_Imperial_Domain_idea }
+	if = { limit = { has_idea = CTS_Imperial_Duhufu_idea } remove_ideas = CTS_Imperial_Duhufu_idea }
+	if = { limit = { has_idea = CTS_Imperial_Vassal_idea } remove_ideas = CTS_Imperial_Vassal_idea }
+	set_variable = { economy_faction_var = token:eco_African_Front }
+	if = {
+		limit = { has_global_flag = African_Front_eco_upgraded }
+		if = {
+			limit = { NOT = { has_idea = YSS_African_Front_eco_idea_1 } }
+			add_ideas = YSS_African_Front_eco_idea_1
+		}
+		if = {
+			limit = { has_idea = YSS_African_Front_eco_idea }
+			remove_ideas = YSS_African_Front_eco_idea
+		}
+	}
+	else = {
+		if = {
+			limit = { NOT = { has_idea = YSS_African_Front_eco_idea } }
+			add_ideas = YSS_African_Front_eco_idea
+		}
+	}
+	if = {
+		limit = {
+			has_country_flag = YSS_African_Front_economy_leader
+			NOT = { has_dynamic_modifier = { modifier = YSS_African_Front_leader } }
+		}
+		add_dynamic_modifier = { modifier = YSS_African_Front_leader }
+	}
+}
+
+### 成立非洲阵线经济共同体（《亚的斯亚贝巴宪章》） ###
+found_African_Front_economy_faction = {
+	set_country_flag = YSS_African_Front_economy_leader
+	set_global_flag = African_Front_eco_founded
+	join_African_Front_economy_faction = yes
+	every_allied_country = { join_African_Front_economy_faction = yes }
+	every_subject_country = { join_African_Front_economy_faction = yes }
+	African_Front_effect = yes
+}
+
+### 升级非洲阵线经济共同体（《非洲索维耶特联邦》） ###
+upgrade_African_Front_economy_faction = {
+	set_global_flag = African_Front_eco_upgraded
+	if = {
+		limit = { NOT = { has_country_flag = YSS_African_Front_economy_leader } }
+		set_country_flag = YSS_African_Front_economy_leader
+		set_global_flag = African_Front_eco_founded
+	}
+	every_country = {
+		limit = {
+			OR = {
+				tag = ROOT
+				check_variable = { THIS.economy_faction_var = token:eco_African_Front }
+				is_in_faction_with = ROOT
+				is_subject_of = ROOT
+			}
+			NOT = { has_war_with = ROOT }
+		}
+		join_African_Front_economy_faction = yes
+	}
+	African_Front_effect = yes
+}
+
+### 月度同步非洲阵线经济共同体成员与附庸 ###
+sync_African_Front_faction_members = {
+	set_temp_variable = { af_sync_added = 0 }
+	every_other_country = {
+		limit = {
+			NOT = { check_variable = { THIS.economy_faction_var = token:eco_African_Front } }
+			NOT = { has_war_with = PREV }
+			OR = {
+				is_subject_of = PREV
+				is_in_faction_with = PREV
+			}
+		}
+		join_African_Front_economy_faction = yes
+		add_to_temp_variable = { af_sync_added = 1 }
+	}
+	if = {
+		limit = { check_variable = { af_sync_added > 0 } }
+		African_Front_effect = yes
+	}
+}
