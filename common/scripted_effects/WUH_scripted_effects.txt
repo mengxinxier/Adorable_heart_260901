@@ -198,5 +198,315 @@ WUH_expel_warlords_and_tiandimeng = {
 	else = {
 		WUH_purge_old_warlord_characters = yes
 		WUH_purge_legacy_beiyang_warlords = yes
+		# 北边已无接应政权，改由湖广收束旧督军府余波。
+		if = {
+			limit = { NOT = { country_exists = CHI } }
+			hidden_effect = { country_event = { id = wuhan.105 days = 2 } }
+		}
+	}
+}
+
+# 四姓议事立约：已接触四家的开局额外获得五点初始支持，只初始化一次。
+WUH_init_four_clans_council = {
+	if = {
+		limit = { NOT = { has_country_flag = WUH_four_clans_active } }
+		set_country_flag = WUH_four_clans_active
+		set_temp_variable = { WUH_clan_initial_support = 60 }
+		if = {
+			limit = { has_completed_focus = WUH_open_contact_four_clans }
+			set_temp_variable = { WUH_clan_initial_support = 65 }
+		}
+		set_variable = { var = WUH_clan_beiming_support value = WUH_clan_initial_support }
+		set_variable = { var = WUH_clan_ximen_support value = WUH_clan_initial_support }
+		set_variable = { var = WUH_clan_murong_support value = WUH_clan_initial_support }
+		set_variable = { var = WUH_clan_dongfang_support value = WUH_clan_initial_support }
+	}
+}
+
+# 四家支持度统一限制在零至一百之间。
+WUH_clamp_clan_supports = {
+	clamp_variable = { var = WUH_clan_beiming_support min = 0 max = 100 }
+	clamp_variable = { var = WUH_clan_ximen_support min = 0 max = 100 }
+	clamp_variable = { var = WUH_clan_murong_support min = 0 max = 100 }
+	clamp_variable = { var = WUH_clan_dongfang_support min = 0 max = 100 }
+}
+
+# 检查四家支持度，排队时即记录旗标，避免重复触发。
+WUH_check_clan_bonuses = {
+	WUH_clamp_clan_supports = yes
+	# 北冥家达到七十五支持度时安排一次奖励事件。
+	if = {
+		limit = {
+			check_variable = { var = WUH_clan_beiming_support value = 75 compare = greater_than_or_equals }
+			NOT = { has_country_flag = WUH_clan_beiming_75_fired }
+		}
+		set_country_flag = WUH_clan_beiming_75_fired
+		country_event = { id = wuhan.316 days = 1 }
+	}
+	# 西门家达到七十五支持度时安排一次奖励事件。
+	if = {
+		limit = {
+			check_variable = { var = WUH_clan_ximen_support value = 75 compare = greater_than_or_equals }
+			NOT = { has_country_flag = WUH_clan_ximen_75_fired }
+		}
+		set_country_flag = WUH_clan_ximen_75_fired
+		country_event = { id = wuhan.317 days = 1 }
+	}
+	# 慕容家达到七十五支持度时安排一次奖励事件。
+	if = {
+		limit = {
+			check_variable = { var = WUH_clan_murong_support value = 75 compare = greater_than_or_equals }
+			NOT = { has_country_flag = WUH_clan_murong_75_fired }
+		}
+		set_country_flag = WUH_clan_murong_75_fired
+		country_event = { id = wuhan.319 days = 1 }
+	}
+	# 东方家达到七十五支持度时安排一次奖励事件。
+	if = {
+		limit = {
+			check_variable = { var = WUH_clan_dongfang_support value = 75 compare = greater_than_or_equals }
+			NOT = { has_country_flag = WUH_clan_dongfang_75_fired }
+		}
+		set_country_flag = WUH_clan_dongfang_75_fired
+		country_event = { id = wuhan.320 days = 1 }
+	}
+}
+
+# 神兵炼心：按继任路线初始化信念和腐败，只执行一次。
+WUH_init_refining_heart = {
+	if = {
+		limit = { NOT = { has_country_flag = WUH_refining_heart_active } }
+		set_country_flag = WUH_refining_heart_active
+		if = {
+			limit = { has_country_flag = WUH_sb_route_wenya }
+			set_variable = { WUH_leader_conviction = 70 }
+			set_variable = { WUH_regime_corruption = 30 }
+		}
+		else_if = {
+			limit = { has_country_flag = WUH_sb_route_tiexin }
+			set_variable = { WUH_leader_conviction = 60 }
+			set_variable = { WUH_regime_corruption = 25 }
+		}
+		else = {
+			set_variable = { WUH_leader_conviction = 65 }
+			set_variable = { WUH_regime_corruption = 35 }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = WUH_dm_shenbing_heart } } }
+			add_dynamic_modifier = { modifier = WUH_dm_shenbing_heart }
+		}
+		WUH_refresh_refining_heart = yes
+	}
+}
+
+# 神兵炼心：限制双轴范围，避免溢出。
+WUH_clamp_heart_vars = {
+	clamp_variable = { var = WUH_leader_conviction min = 0 max = 100 }
+	clamp_variable = { var = WUH_regime_corruption min = 0 max = 100 }
+}
+
+# 神兵炼心：同步总分、界面帧和动态修正数值。
+WUH_refresh_refining_heart = {
+	hidden_effect = {
+		WUH_clamp_heart_vars = yes
+		set_variable = { var = WUH_heart_score value = WUH_leader_conviction }
+		subtract_from_variable = { var = WUH_heart_score value = WUH_regime_corruption }
+
+		# 进度条每五点一格，帧号从一开始。
+		set_variable = { var = WUH_conviction_bar_frame value = WUH_leader_conviction }
+		divide_variable = { WUH_conviction_bar_frame = 5 }
+		round_variable = WUH_conviction_bar_frame
+		add_to_variable = { WUH_conviction_bar_frame = 1 }
+		clamp_variable = { var = WUH_conviction_bar_frame min = 1 max = 21 }
+		set_variable = { var = WUH_corruption_bar_frame value = WUH_regime_corruption }
+		divide_variable = { WUH_corruption_bar_frame = 5 }
+		round_variable = WUH_corruption_bar_frame
+		add_to_variable = { WUH_corruption_bar_frame = 1 }
+		clamp_variable = { var = WUH_corruption_bar_frame min = 1 max = 21 }
+
+		# 浊气侵锋
+		if = {
+			limit = {
+				OR = {
+					check_variable = { var = WUH_regime_corruption value = 65 compare = greater_than_or_equals }
+					check_variable = { var = WUH_leader_conviction value = 25 compare = less_than_or_equals }
+					check_variable = { var = WUH_heart_score value = -15 compare = less_than_or_equals }
+				}
+			}
+			set_variable = { WUH_heart_tier = 0 }
+			set_variable = { WUH_heart_tier_frame = 1 }
+			set_variable = { WUH_heart_vg_atk = -0.15 }
+			set_variable = { WUH_heart_vg_def = 0 }
+			set_variable = { WUH_heart_vg_org = -0.10 }
+			set_variable = { WUH_heart_vg_spd = 0 }
+			set_variable = { WUH_heart_sf_cap = 0 }
+			set_variable = { WUH_heart_stab = -0.10 }
+			set_variable = { WUH_heart_cg = 0.10 }
+			# 先记录排队状态，避免重复安排同一事件。
+			if = {
+				limit = { NOT = { has_country_flag = WUH_heart_backlash_361_fired } }
+				set_country_flag = WUH_heart_backlash_361_fired
+				country_event = { id = wuhan.361 days = 1 }
+			}
+		}
+
+		# 天晶无垢
+		else_if = {
+			limit = {
+				check_variable = { var = WUH_leader_conviction value = 90 compare = greater_than_or_equals }
+				check_variable = { var = WUH_regime_corruption value = 10 compare = less_than_or_equals }
+				check_variable = { var = WUH_heart_score value = 80 compare = greater_than_or_equals }
+			}
+			set_variable = { WUH_heart_tier = 4 }
+			set_variable = { WUH_heart_tier_frame = 5 }
+			set_variable = { WUH_heart_vg_atk = 0.20 }
+			set_variable = { WUH_heart_vg_def = 0.20 }
+			set_variable = { WUH_heart_vg_org = 0.15 }
+			set_variable = { WUH_heart_vg_spd = 0.10 }
+			set_variable = { WUH_heart_sf_cap = 0.25 }
+			set_variable = { WUH_heart_stab = 0.10 }
+			set_variable = { WUH_heart_cg = -0.10 }
+			# 先记录排队状态，避免重复安排同一事件。
+			if = {
+				limit = { NOT = { has_country_flag = WUH_heart_pure_362_fired } }
+				set_country_flag = WUH_heart_pure_362_fired
+				country_event = { id = wuhan.362 days = 1 }
+			}
+		}
+
+		# 剑心通透
+		else_if = {
+			limit = {
+				check_variable = { var = WUH_leader_conviction value = 75 compare = greater_than_or_equals }
+				check_variable = { var = WUH_regime_corruption value = 20 compare = less_than_or_equals }
+				check_variable = { var = WUH_heart_score value = 55 compare = greater_than_or_equals }
+			}
+			set_variable = { WUH_heart_tier = 3 }
+			set_variable = { WUH_heart_tier_frame = 4 }
+			set_variable = { WUH_heart_vg_atk = 0.15 }
+			set_variable = { WUH_heart_vg_def = 0.15 }
+			set_variable = { WUH_heart_vg_org = 0.10 }
+			set_variable = { WUH_heart_vg_spd = 0.10 }
+			set_variable = { WUH_heart_sf_cap = 0.15 }
+			set_variable = { WUH_heart_stab = 0 }
+			set_variable = { WUH_heart_cg = -0.05 }
+		}
+
+		# 百炼澄明
+		else_if = {
+			limit = {
+				check_variable = { var = WUH_leader_conviction value = 55 compare = greater_than_or_equals }
+				check_variable = { var = WUH_regime_corruption value = 35 compare = less_than_or_equals }
+				check_variable = { var = WUH_heart_score value = 20 compare = greater_than_or_equals }
+			}
+			set_variable = { WUH_heart_tier = 2 }
+			set_variable = { WUH_heart_tier_frame = 3 }
+			set_variable = { WUH_heart_vg_atk = 0.10 }
+			set_variable = { WUH_heart_vg_def = 0.10 }
+			set_variable = { WUH_heart_vg_org = 0.05 }
+			set_variable = { WUH_heart_vg_spd = 0 }
+			set_variable = { WUH_heart_sf_cap = 0.10 }
+			set_variable = { WUH_heart_stab = 0 }
+			set_variable = { WUH_heart_cg = 0 }
+		}
+
+		# 凡铁初铸
+		else = {
+			set_variable = { WUH_heart_tier = 1 }
+			set_variable = { WUH_heart_tier_frame = 2 }
+			set_variable = { WUH_heart_vg_atk = 0.05 }
+			set_variable = { WUH_heart_vg_def = 0.05 }
+			set_variable = { WUH_heart_vg_org = 0 }
+			set_variable = { WUH_heart_vg_spd = 0 }
+			set_variable = { WUH_heart_sf_cap = 0 }
+			set_variable = { WUH_heart_stab = 0 }
+			set_variable = { WUH_heart_cg = 0 }
+		}
+	}
+}
+
+# 神兵炼心：补齐前置科技并授予一次性首编奖励。
+WUH_unlock_shenbing_vanguard_corps = {
+	if = {
+		limit = { NOT = { has_tech = magic_weapons1 } }
+		set_technology = { magic_weapons1 = 1 }
+	}
+	if = {
+		limit = { NOT = { has_tech = WUH_shenbing_special_units_tech } }
+		set_technology = { WUH_shenbing_special_units_tech = 1 }
+	}
+	if = {
+		limit = { NOT = { has_country_flag = WUH_shenbing_vanguard_unlocked } }
+		set_country_flag = WUH_shenbing_vanguard_unlocked
+		add_equipment_to_stockpile = { type = magic_assault_equipment amount = 400 producer = WUH }
+		add_equipment_to_stockpile = { type = support_equipment amount = 100 producer = WUH }
+		division_template = {
+			name = "天晶神兵师"
+			priority = 2
+
+			# 六个天晶先锋营和一个神兵兽支援连。
+			regiments = {
+				WUH_shenbing_vanguard = { x = 0 y = 0 }
+				WUH_shenbing_vanguard = { x = 0 y = 1 }
+				WUH_shenbing_vanguard = { x = 0 y = 2 }
+				WUH_shenbing_vanguard = { x = 1 y = 0 }
+				WUH_shenbing_vanguard = { x = 1 y = 1 }
+				WUH_shenbing_vanguard = { x = 1 y = 2 }
+			}
+			support = { WUH_shenbing_beasts_support = { x = 0 y = 0 } }
+		}
+		capital_scope = {
+			create_unit = {
+				division = "name = \"第一天晶神兵师\" division_template = \"天晶神兵师\" start_experience_factor = 0.5 start_equipment_factor = 1.0"
+				owner = ROOT
+			}
+		}
+	}
+}
+
+# 激活对中国各路军阀与争雄势力的进攻/劝降决议
+WUH_activate_china_warlord_decisions = {
+	custom_effect_tooltip = WUH_activate_china_warlord_decisions_tt
+	hidden_effect = {
+		every_other_country = {
+			limit = {
+				is_chinese_country = yes
+				has_country_flag = Participate_in_the_competition_for_China_reunification
+				is_subject = no
+				NOT = {
+					OR = {
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+						has_war_with = ROOT
+					}
+				}
+			}
+			ROOT = {
+				activate_targeted_decision = {
+					target = PREV
+					decision = CHI_generic_attck_FROM
+				}
+			}
+		}
+		every_other_country = {
+			limit = {
+				is_chinese_country = yes
+				NOT = { has_country_flag = Participate_in_the_competition_for_China_reunification }
+				is_subject = no
+				NOT = {
+					OR = {
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+						has_war_with = ROOT
+					}
+				}
+			}
+			ROOT = {
+				activate_targeted_decision = {
+					target = PREV
+					decision = CHI_generic_Ask_FROM_for_submission
+				}
+			}
+		}
 	}
 }
