@@ -1,0 +1,97 @@
+# 神兵炼心：将五阶炉徽、双轴进度和行动绑定到决议界面。
+scripted_gui = {
+	WUH_Refining_Heart_Window = {
+		context_type = decision_category
+		window_name = "WUH_Refining_Heart_Window"
+		ai_enabled = { always = no }
+
+		# 炉徽和进度条使用各自的帧变量。
+		properties = {
+			WUH_heart_furnace_icon = { frame = WUH_heart_tier_frame }
+			WUH_heart_conviction_bar = { frame = WUH_conviction_bar_frame }
+			WUH_heart_corruption_bar = { frame = WUH_corruption_bar_frame }
+		}
+
+		# 校验资源和冷却状态；初次整编和追加整编使用不同门槛。
+		triggers = {
+			WUH_heart_btn_temper_click_enabled = {
+				command_power > 24
+				NOT = { has_country_flag = WUH_heart_temper_cd }
+			}
+			WUH_heart_btn_purge_click_enabled = {
+				has_political_power > 34
+				NOT = { has_country_flag = WUH_heart_purge_cd }
+			}
+			WUH_heart_btn_meditate_click_enabled = {
+				has_political_power > 24
+				NOT = { has_country_flag = WUH_heart_meditate_cd }
+			}
+			WUH_heart_btn_organize_click_enabled = {
+				OR = {
+					AND = {
+						NOT = { has_country_flag = WUH_shenbing_vanguard_unlocked }
+						command_power > 19
+					}
+					AND = {
+						has_country_flag = WUH_shenbing_vanguard_unlocked
+						command_power > 39
+						NOT = { has_country_flag = WUH_heart_organize_cd }
+					}
+				}
+			}
+		}
+
+		effects = {
+			# 淬炼神兵：消耗指挥点，增强信念并补充装备。
+			WUH_heart_btn_temper_click = {
+				add_command_power = -25
+				set_country_flag = { flag = WUH_heart_temper_cd days = 60 value = 1 }
+				add_to_variable = { WUH_leader_conviction = 5 }
+				add_equipment_to_stockpile = { type = magic_assault_equipment amount = 100 producer = WUH }
+				WUH_refresh_refining_heart = yes
+			}
+			# 清查腐败：满穗入阁时加大清查力度。
+			WUH_heart_btn_purge_click = {
+				add_political_power = -35
+				set_country_flag = { flag = WUH_heart_purge_cd days = 60 value = 1 }
+				add_to_variable = { WUH_regime_corruption = -10 }
+				if = {
+					limit = { has_country_flag = WUH_mansui_spring_recruited }
+					add_to_variable = { WUH_regime_corruption = -5 }
+				}
+				WUH_refresh_refining_heart = yes
+			}
+			# 静心悟剑：低腐败时额外获得稳定度。
+			WUH_heart_btn_meditate_click = {
+				add_political_power = -25
+				set_country_flag = { flag = WUH_heart_meditate_cd days = 60 value = 1 }
+				add_to_variable = { WUH_leader_conviction = 10 }
+				if = {
+					limit = { check_variable = { var = WUH_regime_corruption value = 30 compare = less_than_or_equals } }
+					add_stability = 0.05
+				}
+				WUH_refresh_refining_heart = yes
+			}
+			# 首次整编授予科技与初始编制，其后每九十天追加一师。
+			WUH_heart_btn_organize_click = {
+				if = {
+					limit = { NOT = { has_country_flag = WUH_shenbing_vanguard_unlocked } }
+					add_command_power = -20
+					WUH_unlock_shenbing_vanguard_corps = yes
+				}
+				else = {
+					add_command_power = -40
+					add_equipment_to_stockpile = { type = magic_assault_equipment amount = 200 producer = WUH }
+					army_experience = 15
+					capital_scope = {
+						create_unit = {
+							division = "division_template = \"天晶神兵师\" start_experience_factor = 0.5 start_equipment_factor = 1.0"
+							owner = ROOT
+						}
+					}
+				}
+				set_country_flag = { flag = WUH_heart_organize_cd days = 90 value = 1 }
+			}
+		}
+	}
+}
