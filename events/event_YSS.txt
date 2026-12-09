@@ -9183,10 +9183,10 @@ country_event = {
 			}
 			clr_country_flag = YSS_tripartite_preparing
 		}
-		# 不脱傀儡、不退阵营，仅挂 cannot_call_ally 与 can_decline_call_to_war = yes 防止二战前拉入圣杯及盟国
-		EGY = { YSS_tripartite_detach_intervener = yes }
-		ZIM = { YSS_tripartite_detach_intervener = yes }
-		YEM = { YSS_tripartite_detach_intervener = yes }
+		# 方案2：战中全程保留 EGY/ZIM/YEM 原阵营与原附庸关系，仅挂隔离标记阻止拉入圣杯本体及盟友参战
+		EGY = { YSS_tripartite_isolate_intervener = yes }
+		ZIM = { YSS_tripartite_isolate_intervener = yes }
+		YEM = { YSS_tripartite_isolate_intervener = yes }
 		# 给兵力薄弱的罗德西亚与也门补充临时干涉旅，确保有仗打（停战时自动解散）
 		if = {
 			limit = { ZIM = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
@@ -9295,7 +9295,7 @@ country_event = {
 	}
 }
 
-# 第一幕胜利（守满期限或提前逐一逼退三方）：白和结算并按击退家数发放分级奖励
+# 第一幕胜利（守满期限或提前击溃三线）：immediate 当帧执行同帧闪退白和还原，防止点选项前夕引擎弹出和平会议
 country_event = {
 	id = YSS_diplo.101
 	title = YSS_diplo.101.t
@@ -9304,11 +9304,14 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	option = {
-		name = YSS_diplo.101.a
+	immediate = {
 		set_country_flag = YSS_tripartite_victory
 		set_country_flag = YSS_tripartite_settled
 		YSS_end_tripartite_cleanup = yes
+	}
+
+	option = {
+		name = YSS_diplo.101.a
 		if = {
 			limit = { check_variable = { YSS_tripartite_beaten_count > 1 } }
 			army_experience = 75
@@ -9344,7 +9347,7 @@ country_event = {
 	}
 }
 
-# 第一幕失守首都止损：赔款白和
+# 第一幕失守首都止损：赔款白和（immediate 当帧同帧闪退白和还原）
 country_event = {
 	id = YSS_diplo.102
 	title = YSS_diplo.102.t
@@ -9353,10 +9356,13 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	option = {
-		name = YSS_diplo.102.a
+	immediate = {
 		set_country_flag = YSS_tripartite_settled
 		YSS_end_tripartite_cleanup = yes
+	}
+
+	option = {
+		name = YSS_diplo.102.a
 		add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
 		add_stability = -0.05
 		ai_chance = { base = 100 }
@@ -9429,6 +9435,27 @@ country_event = {
 		if = {
 			limit = { has_template = "也门红海边防旅" }
 			delete_unit_template_and_units = { division_template = "也门红海边防旅" }
+		}
+	}
+}
+
+# 隐藏辅助事件：第一幕终战次日兜底确认停火并无损还原回原宗主与原阵营（圣杯同萌）
+country_event = {
+	id = YSS_diplo.107
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				has_war_with = YSS
+				YSS = { NOT = { has_country_flag = YSS_tripartite_active } }
+			}
+			YSS_tripartite_force_peace_with_YSS = yes
+		}
+		if = {
+			limit = { NOT = { has_war_with = YSS } }
+			YSS_tripartite_restore_intervener = yes
 		}
 	}
 }

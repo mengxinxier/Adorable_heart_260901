@@ -76,7 +76,7 @@ on_actions = {
 					country_event = { id = YSS_diplo.117 }
 				}
 			}
-			# 第一幕防和会与单方逼退兜底：EGY/ZIM/YEM 投降时先走单方逼退计数再兜底白和
+			# 第一幕防和会与单线击溃兜底：EGY/ZIM/YEM 投降时记为该线击溃，若全部参战方均已投降则同帧触发终战停火防止弹出和平会议
 			if = {
 				limit = {
 					FROM = { tag = YSS }
@@ -94,12 +94,24 @@ on_actions = {
 					limit = {
 						YSS = {
 							has_country_flag = YSS_tripartite_active
-							has_war_with = ROOT
+							NOT = { has_country_flag = YSS_tripartite_settled }
+						}
+						NOT = {
+							any_country = {
+								OR = {
+									tag = EGY
+									tag = ZIM
+									tag = YEM
+								}
+								has_war_with = YSS
+								has_capitulated = no
+							}
 						}
 					}
 					YSS = {
-						white_peace = ROOT
-						ROOT = { YSS_tripartite_restore_intervener = yes }
+						clr_country_flag = YSS_tripartite_just_started
+						set_country_flag = YSS_tripartite_settled
+						country_event = { id = YSS_diplo.101 }
 					}
 				}
 			}
@@ -436,6 +448,27 @@ on_actions = {
 			YSS_init_djibouti_state_modifiers = yes
 			# 第一幕每周兜底检查单方投降倾向逼退（防零 VP 格子未触发州控权整州易手）
 			YSS_tripartite_check_separate_peace = yes
+			# 第一幕结束后的归还与减益清除兜底：任何已和平且仍携带脱钩/隔离标记或溃败减益的干涉国立即无损归还原宗主与圣杯同萌
+			if = {
+				limit = { NOT = { has_country_flag = YSS_tripartite_active } }
+				every_country = {
+					limit = {
+						OR = {
+							tag = EGY
+							tag = ZIM
+							tag = YEM
+						}
+						exists = yes
+						NOT = { has_war_with = YSS }
+						OR = {
+							has_country_flag = YSS_tripartite_detached
+							has_country_flag = YSS_tripartite_isolated
+							has_idea = YSS_tripartite_front_collapsed_idea
+						}
+					}
+					YSS_tripartite_restore_intervener = yes
+				}
+			}
 			# 三国干涉胜利后，若玩家迟迟未点《乘胜索取吉布提港》或《稳固边界，潜心种田》，每过一年（1937/1938/1939+）强化圣杯东非远征军编制并弹窗提醒圣杯正逐步从大萧条中恢复
 			if = {
 				limit = {
