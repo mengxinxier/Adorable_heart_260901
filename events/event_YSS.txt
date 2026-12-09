@@ -22,7 +22,7 @@ country_event = {
 	fire_only_once = yes
 	immediate = {
 		YSS = {
-			set_country_flag = jindu3_has_more
+			YSS_update_report_building_counts = yes
 		}
 	}
 }
@@ -8203,6 +8203,30 @@ country_event = {
 			}
 			transfer_state_to = YSS
 		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					state = 549
+					state = 862
+					state = 1010
+					state = 1011
+				}
+			}
+			transfer_state_to = YSS
+			add_core_of = YSS
+		}
+		YSS = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						state = 551
+						state = 1007
+					}
+					NOT = { is_core_of = YSS }
+				}
+				enable_state_integration_80_compliance = yes
+			}
+		}
 		diplomatic_relation = {
 			country = YSS
 			relation = non_aggression_pact
@@ -8230,6 +8254,30 @@ country_event = {
 		name = YSS_diplo.32.a
 		add_political_power = 50
 		add_stability = 0.05
+		effect_tooltip = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						state = 551
+						state = 1007
+					}
+					NOT = { is_core_of = YSS }
+				}
+				enable_state_integration_80_tooltip = yes
+			}
+		}
+		hidden_effect = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						state = 551
+						state = 1007
+					}
+					NOT = { is_core_of = YSS }
+				}
+				enable_state_integration_80_compliance = yes
+			}
+		}
 		ai_chance = { base = 100 }
 	}
 }
@@ -8269,6 +8317,7 @@ country_event = {
 		name = YSS_diplo.40.a
 		YSS = {
 			transfer_state = 268
+			YSS_init_djibouti_state_modifiers = yes
 			country_event = { id = YSS_diplo.41 days = 2 }
 		}
 		add_timed_idea = {
@@ -8991,6 +9040,40 @@ country_event = {
 }
 
 # 第一幕前哨急报：三面边境出现联军集结征兆，给玩家留出 15 天调兵布防缓冲
+# 外交人民委员黑泽黛雅自动推进《国际变局评估报告》（35日完成）
+country_event = {
+	id = YSS_diplo.97
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		clr_country_flag = YSS_dia_report_in_progress_flag
+		if = {
+			limit = {
+				NOT = { has_completed_focus = YSS_report_on_international_changes }
+			}
+			complete_national_focus = YSS_report_on_international_changes
+		}
+	}
+}
+
+# 外交人民委员黑泽黛雅自动接力推进《应对三国联合干涉》（35日完成）
+country_event = {
+	id = YSS_diplo.98
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		clr_country_flag = YSS_dia_nile_in_progress_flag
+		if = {
+			limit = {
+				NOT = { has_completed_focus = YSS_nile_headwaters_question }
+			}
+			complete_national_focus = YSS_nile_headwaters_question
+		}
+	}
+}
+
 country_event = {
 	id = YSS_diplo.99
 	title = YSS_diplo.99.t
@@ -9015,6 +9098,8 @@ country_event = {
 
 	immediate = {
 		clr_country_flag = YSS_tripartite_countdown_active
+		clr_country_flag = YSS_dia_report_in_progress_flag
+		clr_country_flag = YSS_dia_nile_in_progress_flag
 		set_country_flag = YSS_tripartite_prewarning_fired
 		if = {
 			limit = { NOT = { has_completed_focus = YSS_report_on_international_changes } }
@@ -9081,7 +9166,6 @@ country_event = {
 
 	immediate = {
 		set_country_flag = YSS_tripartite_started
-		set_country_flag = YSS_tripartite_active
 		clr_country_flag = YSS_tripartite_settled
 		clr_country_flag = YSS_tripartite_beaten_EGY
 		clr_country_flag = YSS_tripartite_beaten_ZIM
@@ -9099,114 +9183,114 @@ country_event = {
 			}
 			clr_country_flag = YSS_tripartite_preparing
 		}
+		# 不脱傀儡、不退阵营，仅挂 cannot_call_ally 与 can_decline_call_to_war = yes 防止二战前拉入圣杯及盟国
+		EGY = { YSS_tripartite_detach_intervener = yes }
+		ZIM = { YSS_tripartite_detach_intervener = yes }
+		YEM = { YSS_tripartite_detach_intervener = yes }
+		# 给兵力薄弱的罗德西亚与也门补充临时干涉旅，确保有仗打（停战时自动解散）
+		if = {
+			limit = { ZIM = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
+			ZIM = {
+				if = {
+					limit = { NOT = { has_template = "罗德西亚殖民干涉旅" } }
+					division_template = {
+						name = "罗德西亚殖民干涉旅"
+						is_locked = yes
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+						}
+					}
+				}
+				if = {
+					limit = { controls_state = 548 }
+					548 = {
+						create_unit = { division = "name = \"罗德西亚第1干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第2干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第3干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第4干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第5干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+					}
+				}
+				else_if = {
+					limit = { controls_state = 965 }
+					965 = {
+						create_unit = { division = "name = \"罗德西亚第1干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第2干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第3干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第4干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第5干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+					}
+				}
+				else = {
+					capital_scope = {
+						create_unit = { division = "name = \"罗德西亚第1干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第2干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第3干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第4干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+						create_unit = { division = "name = \"罗德西亚第5干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
+					}
+				}
+				declare_war_on = { target = YSS type = topple_government }
+			}
+		}
+		if = {
+			limit = { YEM = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
+			YEM = {
+				if = {
+					limit = { NOT = { has_template = "也门红海边防旅" } }
+					division_template = {
+						name = "也门红海边防旅"
+						is_locked = yes
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+				}
+				if = {
+					limit = { controls_state = 268 }
+					268 = {
+						create_unit = { division = "name = \"也门红海第1边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
+						create_unit = { division = "name = \"也门红海第2边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
+						create_unit = { division = "name = \"也门红海第3边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
+					}
+				}
+				else = {
+					capital_scope = {
+						create_unit = { division = "name = \"也门红海第1边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
+						create_unit = { division = "name = \"也门红海第2边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
+						create_unit = { division = "name = \"也门红海第3边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
+					}
+				}
+				declare_war_on = { target = YSS type = topple_government }
+			}
+		}
+		if = {
+			limit = { EGY = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
+			EGY = {
+				declare_war_on = { target = YSS type = topple_government }
+			}
+		}
+		activate_mission = YSS_tripartite_defense_mission
+		set_country_flag = YSS_tripartite_active
+		set_country_flag = { flag = YSS_tripartite_just_started days = 5 value = 1 }
 	}
 
 	option = {
 		name = YSS_diplo.100.a
 		custom_effect_tooltip = YSS_tripartite_war_start_tt
-		hidden_effect = {
-			# 不脱傀儡、不退阵营，仅挂 cannot_call_ally 与 can_decline_call_to_war = yes 防止二战前拉入圣杯及盟国
-			EGY = { YSS_tripartite_detach_intervener = yes }
-			ZIM = { YSS_tripartite_detach_intervener = yes }
-			YEM = { YSS_tripartite_detach_intervener = yes }
-			# 给兵力薄弱的罗德西亚与也门补充临时干涉旅，确保有仗打（停战时自动解散）
-			if = {
-				limit = { ZIM = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
-				ZIM = {
-					if = {
-						limit = { NOT = { has_template = "罗德西亚殖民干涉旅" } }
-						division_template = {
-							name = "罗德西亚殖民干涉旅"
-							is_locked = yes
-							regiments = {
-								infantry = { x = 0 y = 0 }
-								infantry = { x = 0 y = 1 }
-								infantry = { x = 0 y = 2 }
-								infantry = { x = 1 y = 0 }
-								infantry = { x = 1 y = 1 }
-								infantry = { x = 1 y = 2 }
-							}
-							support = {
-								engineer = { x = 0 y = 0 }
-							}
-						}
-					}
-					if = {
-						limit = { controls_state = 548 }
-						548 = {
-							create_unit = { division = "name = \"罗德西亚第1干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第2干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第3干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第4干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第5干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-						}
-					}
-					else_if = {
-						limit = { controls_state = 965 }
-						965 = {
-							create_unit = { division = "name = \"罗德西亚第1干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第2干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第3干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第4干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第5干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-						}
-					}
-					else = {
-						capital_scope = {
-							create_unit = { division = "name = \"罗德西亚第1干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第2干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第3干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第4干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-							create_unit = { division = "name = \"罗德西亚第5干涉旅\" division_template = \"罗德西亚殖民干涉旅\" start_experience_factor = 0.15 start_equipment_factor = 1" owner = ZIM }
-						}
-					}
-					declare_war_on = { target = YSS type = topple_government }
-				}
-			}
-			if = {
-				limit = { YEM = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
-				YEM = {
-					if = {
-						limit = { NOT = { has_template = "也门红海边防旅" } }
-						division_template = {
-							name = "也门红海边防旅"
-							is_locked = yes
-							regiments = {
-								infantry = { x = 0 y = 0 }
-								infantry = { x = 0 y = 1 }
-								infantry = { x = 0 y = 2 }
-								infantry = { x = 1 y = 0 }
-								infantry = { x = 1 y = 1 }
-								infantry = { x = 1 y = 2 }
-							}
-						}
-					}
-					if = {
-						limit = { controls_state = 268 }
-						268 = {
-							create_unit = { division = "name = \"也门红海第1边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
-							create_unit = { division = "name = \"也门红海第2边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
-							create_unit = { division = "name = \"也门红海第3边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
-						}
-					}
-					else = {
-						capital_scope = {
-							create_unit = { division = "name = \"也门红海第1边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
-							create_unit = { division = "name = \"也门红海第2边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
-							create_unit = { division = "name = \"也门红海第3边防旅\" division_template = \"也门红海边防旅\" start_experience_factor = 0.10 start_equipment_factor = 1" owner = YEM }
-						}
-					}
-					declare_war_on = { target = YSS type = topple_government }
-				}
-			}
-			if = {
-				limit = { EGY = { exists = yes NOT = { is_in_faction_with = YSS } NOT = { is_subject_of = YSS } } }
-				EGY = {
-					declare_war_on = { target = YSS type = topple_government }
-				}
-			}
-			activate_mission = YSS_tripartite_defense_mission
-		}
 		ai_chance = { base = 100 }
 	}
 }
@@ -9806,6 +9890,7 @@ country_event = {
 			limit = { 268 = { NOT = { is_owned_by = YSS } } }
 			transfer_state = 268
 		}
+		YSS_init_djibouti_state_modifiers = yes
 		add_popularity = {
 			ideology = communism
 			popularity = 0.15
@@ -9869,6 +9954,7 @@ country_event = {
 			limit = { 268 = { NOT = { is_owned_by = YSS } } }
 			transfer_state = 268
 		}
+		YSS_init_djibouti_state_modifiers = yes
 		add_popularity = {
 			ideology = communism
 			popularity = 0.15
@@ -9902,9 +9988,12 @@ country_event = {
 		name = YSS_diplo.120.a
 		add_stability = 0.05
 		add_political_power = 50
+		add_ideas = YSS_blue_nile_dam_idea
 		if = {
 			limit = { controls_state = 920 }
 			920 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
 				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 			}
 		}
@@ -10058,6 +10147,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_dihua NOT = { has_completed_focus = YSS_ic_dihua_f1 } }
+			clr_country_flag = YSS_ic_dihua_f1_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_dihua_f1 use_side_message = yes originator_name = YSS_dihua }
 			YSS_ic_start_dihua_next = yes
 		}
@@ -10070,6 +10160,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_dihua NOT = { has_completed_focus = YSS_ic_dihua_f2 } }
+			clr_country_flag = YSS_ic_dihua_f2_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_dihua_f2 use_side_message = yes originator_name = YSS_dihua }
 			YSS_ic_start_dihua_next = yes
 		}
@@ -10082,6 +10173,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_dihua NOT = { has_completed_focus = YSS_ic_dihua_f3 } }
+			clr_country_flag = YSS_ic_dihua_f3_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_dihua_f3 use_side_message = yes originator_name = YSS_dihua }
 			YSS_ic_start_dihua_next = yes
 		}
@@ -10094,6 +10186,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_dihua NOT = { has_completed_focus = YSS_ic_dihua_f4 } }
+			clr_country_flag = YSS_ic_dihua_f4_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_dihua_f4 use_side_message = yes originator_name = YSS_dihua }
 		}
 	}
@@ -10107,6 +10200,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_zhanzhengji NOT = { has_completed_focus = YSS_ic_zhanzhengji_f1 } }
+			clr_country_flag = YSS_ic_zhanzhengji_f1_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_zhanzhengji_f1 use_side_message = yes originator_name = YSS_Zhanzhengji }
 			YSS_ic_start_zhanzhengji_next = yes
 		}
@@ -10119,6 +10213,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_zhanzhengji NOT = { has_completed_focus = YSS_ic_zhanzhengji_f2 } }
+			clr_country_flag = YSS_ic_zhanzhengji_f2_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_zhanzhengji_f2 use_side_message = yes originator_name = YSS_Zhanzhengji }
 			YSS_ic_start_zhanzhengji_next = yes
 		}
@@ -10131,6 +10226,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_zhanzhengji NOT = { has_completed_focus = YSS_ic_zhanzhengji_f3 } }
+			clr_country_flag = YSS_ic_zhanzhengji_f3_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_zhanzhengji_f3 use_side_message = yes originator_name = YSS_Zhanzhengji }
 			YSS_ic_start_zhanzhengji_next = yes
 		}
@@ -10143,6 +10239,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_zhanzhengji NOT = { has_completed_focus = YSS_ic_zhanzhengji_f4 } }
+			clr_country_flag = YSS_ic_zhanzhengji_f4_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_zhanzhengji_f4 use_side_message = yes originator_name = YSS_Zhanzhengji }
 		}
 	}
@@ -10156,6 +10253,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_chika NOT = { has_completed_focus = YSS_ic_chika_f1 } }
+			clr_country_flag = YSS_ic_chika_f1_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_chika_f1 use_side_message = yes originator_name = YSS_byner }
 			YSS_ic_start_chika_next = yes
 		}
@@ -10168,6 +10266,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_chika NOT = { has_completed_focus = YSS_ic_chika_f2 } }
+			clr_country_flag = YSS_ic_chika_f2_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_chika_f2 use_side_message = yes originator_name = YSS_byner }
 			YSS_ic_start_chika_next = yes
 		}
@@ -10180,6 +10279,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_chika NOT = { has_completed_focus = YSS_ic_chika_f3 } }
+			clr_country_flag = YSS_ic_chika_f3_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_chika_f3 use_side_message = yes originator_name = YSS_byner }
 			YSS_ic_start_chika_next = yes
 		}
@@ -10192,6 +10292,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_chika NOT = { has_completed_focus = YSS_ic_chika_f4 } }
+			clr_country_flag = YSS_ic_chika_f4_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_chika_f4 use_side_message = yes originator_name = YSS_byner }
 		}
 	}
@@ -10205,6 +10306,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_hanamaru NOT = { has_completed_focus = YSS_ic_hanamaru_f1 } }
+			clr_country_flag = YSS_ic_hanamaru_f1_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_hanamaru_f1 use_side_message = yes originator_name = YSS_Kunikida_Hanamaru }
 			YSS_ic_start_hanamaru_next = yes
 		}
@@ -10217,6 +10319,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_hanamaru NOT = { has_completed_focus = YSS_ic_hanamaru_f2 } }
+			clr_country_flag = YSS_ic_hanamaru_f2_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_hanamaru_f2 use_side_message = yes originator_name = YSS_Kunikida_Hanamaru }
 			YSS_ic_start_hanamaru_next = yes
 		}
@@ -10229,6 +10332,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_hanamaru NOT = { has_completed_focus = YSS_ic_hanamaru_f3 } }
+			clr_country_flag = YSS_ic_hanamaru_f3_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_hanamaru_f3 use_side_message = yes originator_name = YSS_Kunikida_Hanamaru }
 			YSS_ic_start_hanamaru_next = yes
 		}
@@ -10241,6 +10345,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_hanamaru NOT = { has_completed_focus = YSS_ic_hanamaru_f4 } }
+			clr_country_flag = YSS_ic_hanamaru_f4_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_hanamaru_f4 use_side_message = yes originator_name = YSS_Kunikida_Hanamaru }
 		}
 	}
@@ -10254,6 +10359,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_armin NOT = { has_completed_focus = YSS_ic_armin_f1 } }
+			clr_country_flag = YSS_ic_armin_f1_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_armin_f1 use_side_message = yes originator_name = YSS_Armin_Arlert }
 			YSS_ic_start_armin_next = yes
 		}
@@ -10266,6 +10372,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_armin NOT = { has_completed_focus = YSS_ic_armin_f2 } }
+			clr_country_flag = YSS_ic_armin_f2_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_armin_f2 use_side_message = yes originator_name = YSS_Armin_Arlert }
 			YSS_ic_start_armin_next = yes
 		}
@@ -10278,6 +10385,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_armin NOT = { has_completed_focus = YSS_ic_armin_f3 } }
+			clr_country_flag = YSS_ic_armin_f3_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_armin_f3 use_side_message = yes originator_name = YSS_Armin_Arlert }
 			YSS_ic_start_armin_next = yes
 		}
@@ -10290,6 +10398,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_armin NOT = { has_completed_focus = YSS_ic_armin_f4 } }
+			clr_country_flag = YSS_ic_armin_f4_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_armin_f4 use_side_message = yes originator_name = YSS_Armin_Arlert }
 		}
 	}
@@ -10303,6 +10412,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_leah NOT = { has_completed_focus = YSS_ic_leah_f1 } }
+			clr_country_flag = YSS_ic_leah_f1_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_leah_f1 use_side_message = yes originator_name = YSS_Kazuno_Leah }
 			YSS_ic_start_leah_next = yes
 		}
@@ -10315,6 +10425,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_leah NOT = { has_completed_focus = YSS_ic_leah_f2 } }
+			clr_country_flag = YSS_ic_leah_f2_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_leah_f2 use_side_message = yes originator_name = YSS_Kazuno_Leah }
 			YSS_ic_start_leah_next = yes
 		}
@@ -10327,6 +10438,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_leah NOT = { has_completed_focus = YSS_ic_leah_f3 } }
+			clr_country_flag = YSS_ic_leah_f3_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_leah_f3 use_side_message = yes originator_name = YSS_Kazuno_Leah }
 			YSS_ic_start_leah_next = yes
 		}
@@ -10339,6 +10451,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { has_country_flag = YSS_ic_active_leah NOT = { has_completed_focus = YSS_ic_leah_f4 } }
+			clr_country_flag = YSS_ic_leah_f4_in_progress_flag
 			complete_national_focus = { focus = YSS_ic_leah_f4 use_side_message = yes originator_name = YSS_Kazuno_Leah }
 		}
 	}
