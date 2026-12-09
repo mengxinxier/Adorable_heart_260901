@@ -1502,6 +1502,37 @@ LHS_urbanization_decision_cate = {
             FROM = {
                 increase_state_category_by_one_level = yes
             }
+            if = {
+                limit = {
+                    has_country_flag = LHS_xueyitongyi
+                    check_variable = { LHS_xueyi_urbanization_count < 10 }
+                }
+                if = {
+                    limit = {
+                        NOT = {
+                            has_dynamic_modifier = {
+                                modifier = LHS_xueyi_five_year_plan
+                            }
+                        }
+                    }
+                    add_dynamic_modifier = {
+                        modifier = LHS_xueyi_five_year_plan
+                    }
+                }
+                add_to_variable = {
+                    LHS_xueyi_urbanization_count = 1
+                }
+                add_to_variable = {
+                    LHS_fyp_slots = 0.01
+                }
+                add_to_variable = {
+                    LHS_fyp_build_speed = 0.01
+                }
+                add_to_variable = {
+                    LHS_fyp_factory_output = 0.01
+                }
+                custom_effect_tooltip = LHS_xueyi_urbanization_bonus_tt
+            }
         }
         ai_will_do = {
             base = 40
@@ -1530,7 +1561,7 @@ LHS_urbanization_decision_cate = {
             FROM = {
                 is_core_of = ROOT
                 is_fully_controlled_by = ROOT
-                or = {
+                OR = {
                     has_state_category = zero_island
                     has_state_category = zero
                     has_state_category = one
@@ -1538,15 +1569,49 @@ LHS_urbanization_decision_cate = {
                     has_state_category = three
                     has_state_category = four
                     has_state_category = five
+                    has_state_category = six
+                    has_state_category = seven
+                    has_state_category = eight
                 }
             }
         }
         target_array = owned_states
         cost = 100
-        days_remove = 120
+        days_remove = 60
         remove_effect = {
             FROM = {
                 increase_state_category_by_one_level = yes
+            }
+            if = {
+                limit = {
+                    has_country_flag = LHS_xueyitongyi
+                    check_variable = { LHS_xueyi_urbanization_count < 10 }
+                }
+                if = {
+                    limit = {
+                        NOT = {
+                            has_dynamic_modifier = {
+                                modifier = LHS_xueyi_five_year_plan
+                            }
+                        }
+                    }
+                    add_dynamic_modifier = {
+                        modifier = LHS_xueyi_five_year_plan
+                    }
+                }
+                add_to_variable = {
+                    LHS_xueyi_urbanization_count = 1
+                }
+                add_to_variable = {
+                    LHS_fyp_slots = 0.01
+                }
+                add_to_variable = {
+                    LHS_fyp_build_speed = 0.01
+                }
+                add_to_variable = {
+                    LHS_fyp_factory_output = 0.01
+                }
+                custom_effect_tooltip = LHS_xueyi_urbanization_bonus_tt
             }
         }
         ai_will_do = {
@@ -4578,23 +4643,30 @@ LHS_luhuoweiji = {
                         option = LHS_GAME_RULE_2
                     }
                     is_ai = yes
-                    or = {
+                    OR = {
                         tag = LHS
                         is_subject_of = LHS
-
-
-
                         AND = {
                             is_in_faction_with = LHS
-                            not = {
+                            NOT = {
                                 is_in_faction_with = PAM
                             }
                         }
                     }
                 }
                 add_ideas = LHS_lianhegongshi2
-                PAU =  {
-                    transfer_units_fraction= {
+            }
+            if = {
+                limit = {
+                    has_game_rule = {
+                        rule = AH_LHS_ai_behavior_SELECTION
+                        option = LHS_GAME_RULE_2
+                    }
+                    LHS = { is_ai = yes }
+                    PAU = { is_ai = yes }
+                }
+                PAU = {
+                    transfer_units_fraction = {
                         target = LHS
                         size = 1
                         stockpile_ratio = 1
@@ -4603,8 +4675,6 @@ LHS_luhuoweiji = {
                         }
                     }
                 }
-
-
             }
 
             hidden_effect = {
@@ -4661,72 +4731,55 @@ LHS_luhuoweiji = {
                     }
 
                     512 = {
-                        CONTROLLER = {
+                        OWNER = {
                             diplomatic_relation = {
                                 country = PAM
                                 relation = military_access
                                 active = no
                             }
-                        }
-                        PAM = {
-                            diplomatic_relation = {
-                                country = PREV
-                                relation = military_access
-                                active = no
+                            PAM = {
+                                diplomatic_relation = {
+                                    country = PREV
+                                    relation = military_access
+                                    active = no
+                                }
+                                declare_war_on = { target = PREV type = annex_everything }
                             }
-                            declare_war_on = { target = PREV type = annex_everything}
-
                         }
                     }
-
-
-
-
-
                 }
 
                 if = {
                     limit = {
-                        and = {
+                        AND = {
                             279 = {
                                 owner = {
-
-
-                                    not = {is_subject_of = PAM}
-
-
+                                    NOT = { is_subject_of = PAM }
                                 }
                             }
-
                             279 = {
                                 owner = {
-
-                                    not = {tag = PAM}
-
-
+                                    NOT = { tag = PAM }
                                 }
                             }
-
-
                         }
                     }
 
                     279 = {
-                        CONTROLLER = {
+                        OWNER = {
                             diplomatic_relation = {
                                 country = PAM
                                 relation = military_access
                                 active = no
                             }
-                        }
-                        PAM = {
-                            diplomatic_relation = {
-                                country = PREV
-                                relation = military_access
-                                active = no
+                            PAM = {
+                                diplomatic_relation = {
+                                    country = PREV
+                                    relation = military_access
+                                    active = no
+                                }
+                                declare_war_on = { target = PREV type = annex_everything }
                             }
-                            declare_war_on = { target = PREV type = annex_everything}
-
                         }
                     }
 
@@ -4772,26 +4825,21 @@ LHS_luhuoweiji = {
             }
         }
         selectable_mission = no
-        # 如果设置，会将任务转换为玩家必须选择按钮的任务。
-
         is_good = no
-
-        war_with_on_timeout = LHS
-        #可选，将使游戏假设任务在其范围内将向指定国家宣战。这用于让AI为宣战做准备并在边境集结军队,这也将向目标及其所有盟友发出通知。
-
 
         timeout_effect = {
             clr_country_flag = anxijingong
             set_country_flag = zhanzhengkaishi3
             mark_focus_tree_layout_dirty = yes
             ZDW = {
-                declare_war_on = { target = LHS type = annex_everything}
+                declare_war_on = { target = LHS type = annex_everything }
             }
-            hidden_effect ={
+            hidden_effect = {
                 every_country = {
                     limit = {
-                        or = {
+                        OR = {
                             is_in_faction_with = ELF
+                            tag = LHS
                             tag = PAQ
                             tag = CHL
                             tag = MGU
@@ -4846,12 +4894,7 @@ LHS_luhuoweiji = {
 
         }
         selectable_mission = no
-        # 如果设置，会将任务转换为玩家必须选择按钮的任务。
-
         is_good = no
-
-        war_with_on_timeout = LHS
-        #可选，将使游戏假设任务在其范围内将向指定国家宣战。这用于让AI为宣战做准备并在边境集结军队,这也将向目标及其所有盟友发出通知。
 
 
         timeout_effect = {
@@ -5090,28 +5133,32 @@ LHS_luhuoweiji = {
             tag = LHS
         }
         available = {
-
+            controls_state = 279
             custom_trigger_tooltip = {
-                tooltip =LHS_zhaojixianzhi
+                tooltip = LHS_zhaojixianzhi
                 check_variable = { LHS_zhaojixianzhi > 0 }
             }
         }
         visible = {
             has_country_flag = LHS_zhaoji
-            not = {has_completed_focus = LHS_hebing}
+            NOT = { has_completed_focus = LHS_hebing }
             custom_trigger_tooltip = {
-                tooltip =LHS_zhaojixianzhi
+                tooltip = LHS_zhaojixianzhi
                 check_variable = { LHS_zhaojixianzhi > 0 }
             }
         }
         custom_cost_text = decision_cost_CP_20
         custom_cost_trigger = {
-            command_power > 20
-
+            NOT = { command_power < 20 }
         }
         complete_effect = {
             hidden_effect = {
                 add_command_power = -20
+            }
+        }
+        cancel_trigger = {
+            NOT = {
+                controls_state = 279
             }
         }
         ai_will_do = {
@@ -5177,7 +5224,7 @@ LHS_luhuoweiji = {
         }
         custom_cost_text = decision_cost_CP_20
         custom_cost_trigger = {
-            command_power > 20
+            NOT = { command_power < 20 }
         }
         complete_effect = {
 
@@ -5315,12 +5362,16 @@ LHS_luhuoweiji = {
             }
             if = {
                 limit = {
-                    has_country_leader = {
-                        ruling_only = yes
-                        character = LHS_xueyi
+                    OR = {
+                        has_country_flag = xueyi
+                        has_country_leader = {
+                            ruling_only = yes
+                            character = LHS_xueyi
+                        }
                     }
                 }
 
+                set_country_flag = LHS_xueyitongyi
                 set_cosmetic_tag = LHS_tongyi_communism
                 set_capital = {state = 279}
                 if = {
@@ -5328,6 +5379,65 @@ LHS_luhuoweiji = {
                         is_faction_leader = yes
                     }
                     set_faction_name = "人民团结阵线"
+                }
+                add_stability = 0.1
+                if = {
+                    limit = {
+                        NOT = {
+                            has_dynamic_modifier = {
+                                modifier = LHS_xueyi_five_year_plan
+                            }
+                        }
+                    }
+                    set_variable = {
+                        LHS_fyp_slots = 0.05
+                    }
+                    set_variable = {
+                        LHS_fyp_build_speed = 0.05
+                    }
+                    add_dynamic_modifier = {
+                        modifier = LHS_xueyi_five_year_plan
+                    }
+                    custom_effect_tooltip = LHS_xueyi_fyp_unlock_tt
+                }
+                if = {
+                    limit = {
+                        controls_state = 279
+                    }
+                    279 = {
+                        add_extra_state_shared_building_slots = 1
+                        add_building_construction = {
+                            type = industrial_complex
+                            level = 1
+                            instant_build = yes
+                        }
+                    }
+                }
+                random_owned_controlled_state = {
+                    limit = {
+                        is_core_of = ROOT
+                        is_on_continent = south_america
+                        NOT = { state = 279 }
+                    }
+                    add_extra_state_shared_building_slots = 1
+                    add_building_construction = {
+                        type = industrial_complex
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+                random_owned_controlled_state = {
+                    limit = {
+                        is_core_of = ROOT
+                        is_on_continent = south_america
+                        NOT = { state = 279 }
+                    }
+                    add_extra_state_shared_building_slots = 1
+                    add_building_construction = {
+                        type = industrial_complex
+                        level = 1
+                        instant_build = yes
+                    }
                 }
             }
             if = {
@@ -5463,10 +5573,6 @@ LHS_luhuoweiji = {
                         transfer_troops = yes
                     }
                     annex_country = {
-                        target = ELF
-                        transfer_troops = yes
-                    }
-                    annex_country = {
                         target = ELW
                         transfer_troops = yes
                     }
@@ -5502,11 +5608,18 @@ LHS_luhuoweiji = {
                         target = MGR
                         transfer_troops = yes
                     }
+                    annex_country = {
+                        target = MRB
+                        transfer_troops = yes
+                    }
                     if = {
                         limit = {
-                            has_country_leader = {
-                                ruling_only = yes
-                                character = LHS_xueyi
+                            OR = {
+                                has_country_flag = xueyi
+                                has_country_leader = {
+                                    ruling_only = yes
+                                    character = LHS_xueyi
+                                }
                             }
                         }
                         set_country_flag = LHS_xueyitongyi
@@ -5672,6 +5785,34 @@ LHS_luhuoweiji = {
                         transfer_troops = yes
                     }
                     annex_country = {
+                        target = ELW
+                        transfer_troops = yes
+                    }
+                    annex_country = {
+                        target = ELG
+                        transfer_troops = yes
+                    }
+                    annex_country = {
+                        target = EWW
+                        transfer_troops = yes
+                    }
+                    annex_country = {
+                        target = EFC
+                        transfer_troops = yes
+                    }
+                    annex_country = {
+                        target = EDW
+                        transfer_troops = yes
+                    }
+                    annex_country = {
+                        target = EBS
+                        transfer_troops = yes
+                    }
+                    annex_country = {
+                        target = SAJ
+                        transfer_troops = yes
+                    }
+                    annex_country = {
                         target = MGC
                         transfer_troops = yes
                     }
@@ -5679,11 +5820,18 @@ LHS_luhuoweiji = {
                         target = MGR
                         transfer_troops = yes
                     }
+                    annex_country = {
+                        target = MRB
+                        transfer_troops = yes
+                    }
                     if = {
                         limit = {
-                            has_country_leader = {
-                                ruling_only = yes
-                                character = LHS_xueyi
+                            OR = {
+                                has_country_flag = xueyi
+                                has_country_leader = {
+                                    ruling_only = yes
+                                    character = LHS_xueyi
+                                }
                             }
                         }
                         set_country_flag = LHS_xueyitongyi
@@ -5694,6 +5842,13 @@ LHS_luhuoweiji = {
                                 army = { small = "gfx/leaders/LHS/small/xueyi3_small.png" }
                                 civilian = { large = "gfx/leaders/LHS/xueyi3.png" }
                                 civilian = { small = "gfx/leaders/LHS/small/xueyi3_small.png" }
+                            }
+                        }
+                        every_country = {
+                            limit = { is_ai = no }
+                            news_event = {
+                                id = LHS_news.4
+                                days = 1
                             }
                         }
                     }
@@ -5773,198 +5928,122 @@ LHS_luhuoweiji = {
             TAG = LHS
             has_country_flag = payyihe
             has_war_with = PAY
-            not = {
+            NOT = {
                 has_country_flag = LHS_mumian2
+                has_country_flag = LHS_xueyitongyi
             }
         }
 
         available = {
             has_war_with = PAY
-            not={has_country_flag = LHS_xueyitongyi}
+            NOT = { has_country_flag = LHS_xueyitongyi }
             custom_trigger_tooltip = {
                 tooltip = quzhumonv
-
-
-                #and = {
-                #    any_state = {
-                #        is_core_of = PAQ
-                #        not = {
-                #            is_controlled_by = PAY
-                #        }
-                #    }
-                #    not = {
-                #        PAQ = {
-                #            is_subject_of = PAY
-                #        }
-                #    }
-                #}
-
-
                 NOT = {
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = PAQ
-                                is_controlled_by = PAY
-                            }
-                            PAQ = {is_subject_of = PAY}
+                    PAQ = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-
-
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = ELF
-                                is_controlled_by = PAY
-                            }
-                            ELF = {is_subject_of = PAY}
+                    ELF = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = MGU
-                                is_controlled_by = PAY
-                            }
-                            MGU = {is_subject_of = PAY}
+                    MGU = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = PAO
-                                is_controlled_by = PAY
-                            }
-                            PAO = {is_subject_of = PAY}
+                    PAO = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = PAM
-                                is_controlled_by = PAY
-                            }
-                            PAM = {is_subject_of = PAY}
+                    PAM = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = PAU
-                                is_controlled_by = PAY
-                            }
-                            PAU = {is_subject_of = PAY}
+                    PAU = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-                    any_state = {
-                        or = {
-                            AND = {
-                                is_core_of = PGM
-                                is_controlled_by = PAY
-                            }
-                            PGM = {is_subject_of = PAY}
+                    PGM = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-
-                    any_state = {
-
-                        or = {
-                            AND = {
-                                is_core_of = ROP
-                                is_controlled_by = PAY
-                            }
-                            ROP = {is_subject_of = PAY}
+                    ROP = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
                     }
-
                 }
             }
         }
         cancel_trigger = {
             custom_trigger_tooltip = {
                 tooltip = weiquzhumonv
-
-
-
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = PAQ
-                            is_controlled_by = PAY
+                OR = {
+                    PAQ = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
                         }
-                        PAQ = {is_subject_of = PAY}
+                    }
+                    ELF = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
+                    }
+                    MGU = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
+                    }
+                    PAO = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
+                    }
+                    PAM = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
+                    }
+                    PAU = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
+                    }
+                    PGM = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
+                    }
+                    ROP = {
+                        OR = {
+                            is_subject_of = PAY
+                            any_core_state = { is_controlled_by = PAY }
+                        }
                     }
                 }
-
-
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = ELF
-                            is_controlled_by = PAY
-                        }
-                        ELF = {is_subject_of = PAY}
-                    }
-                }
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = MGU
-                            is_controlled_by = PAY
-                        }
-                        MGU = {is_subject_of = PAY}
-                    }
-                }
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = PAO
-                            is_controlled_by = PAY
-                        }
-                        PAO = {is_subject_of = PAY}
-                    }
-                }
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = PAM
-                            is_controlled_by = PAY
-                        }
-                        PAM = {is_subject_of = PAY}
-                    }
-                }
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = PAU
-                            is_controlled_by = PAY
-                        }
-                        PAU = {is_subject_of = PAY}
-                    }
-                }
-                any_state = {
-                    or = {
-                        AND = {
-                            is_core_of = PGM
-                            is_controlled_by = PAY
-                        }
-                        PGM = {is_subject_of = PAY}
-                    }
-                }
-
-                any_state = {
-
-                    or = {
-                        AND = {
-                            is_core_of = ROP
-                            is_controlled_by = PAY
-                        }
-                        ROP = {is_subject_of = PAY}
-                    }
-                }
-
-
             }
         }
         cost = 100
@@ -5976,9 +6055,38 @@ LHS_luhuoweiji = {
             white_peace = {
                 tag = PAY
             }
-            ROP = {
-                transfer_state = 853
-                transfer_state = 493
+            if = {
+                limit = {
+                    country_exists = ROP
+                }
+                ROP = {
+                    if = {
+                        limit = {
+                            853 = { is_owned_by = PAY }
+                        }
+                        transfer_state = 853
+                    }
+                    if = {
+                        limit = {
+                            493 = { is_owned_by = PAY }
+                        }
+                        transfer_state = 493
+                    }
+                }
+            }
+            else = {
+                if = {
+                    limit = {
+                        853 = { is_owned_by = PAY }
+                    }
+                    transfer_state = 853
+                }
+                if = {
+                    limit = {
+                        493 = { is_owned_by = PAY }
+                    }
+                    transfer_state = 493
+                }
             }
         }
 
@@ -6020,13 +6128,13 @@ LHS_luhuoweiji = {
                     }
                 }
                 AND = {
-                    date < 1945.1.1
-                    not = { has_country_flag = engyihe }
-                    or = {
+                    NOT = { has_country_flag = engyihe }
+                    OR = {
                         has_war_with = NGD
                         has_war_with = USA
                         has_war_with = FRG
                         has_war_with = NFA
+                        has_war_with = LSA
                         has_completed_focus = LHS_qsjz
                         has_completed_focus = LHS_cgyl
                         has_completed_focus = LHS_quzhushengbei
@@ -6074,25 +6182,31 @@ LHS_luhuoweiji = {
                 }
                 AND = {
                     NFA = {
-                        or = {
+                        OR = {
+                            has_capitulated = yes
+                            exists = no
+                        }
+                    }
+                    LSA = {
+                        OR = {
                             has_capitulated = yes
                             exists = no
                         }
                     }
                     FRG = {
-                        or = {
+                        OR = {
                             has_capitulated = yes
                             exists = no
                         }
                     }
                     USA = {
-                        or = {
+                        OR = {
                             has_capitulated = yes
                             exists = no
                         }
                     }
                     NGD = {
-                        or = {
+                        OR = {
                             has_capitulated = yes
                             exists = no
                         }
@@ -6199,16 +6313,16 @@ LHS_luhuoweiji = {
             always = no
         }
         available = {
+            NOT = {
+                has_country_flag = LHS_war_plan_going_on
+            }
             FROM = {
-                not = {
-                    or = {
+                NOT = {
+                    OR = {
                         has_war_with = ROOT
                         is_in_faction_with = ROOT
                         is_subject_of = ROOT
                     }
-                }
-                not = {
-                    has_country_flag = LHS_war_plan_going_on
                 }
             }
         }
@@ -6220,42 +6334,32 @@ LHS_luhuoweiji = {
                 }
                 has_war = no
                 add = 100
-
             }
             modifier = {
-                FROM = {is_in_faction_with = ENG
-                has_war = no}
-
+                FROM = {
+                    is_in_faction_with = ENG
+                    has_war = no
+                }
                 add = -100
-
             }
             modifier = {
-                has_war = yes
-                add = -100
-
-            }
-            modifier = {
-                FROM = {TAG = PAY}
+                FROM = { TAG = PAY }
                 has_war = no
                 add = 1000
-
             }
-
             modifier = {
                 has_war = yes
                 add = -10000
-
             }
             modifier = {
                 has_dynamic_modifier = {
                     modifier = LHS_pbrm
                 }
                 add = -10000
-
             }
-            modifier = { #防止prc和其他cn区域的国家在一起时进行了宣战
+            modifier = {
                 FROM = {
-                    or = {
+                    OR = {
                         tag = CHI
                         tag = ROC
                         tag = MON
@@ -6286,26 +6390,32 @@ LHS_luhuoweiji = {
                     }
                 }
                 add = -1000
-
             }
         }
 
         complete_effect = {
+            set_country_flag = LHS_war_plan_going_on
             FROM_country_is_defender_and_ROOT_is_accacker = yes
         }
         remove_effect = {
             if = {
-
                 limit = {
                     date > 1939.1.1
-                    has_country_leader = {
-                        ruling_only = yes
-                        character = LHS_xueyi
+                    OR = {
+                        has_country_flag = xueyi
+                        has_country_leader = {
+                            ruling_only = yes
+                            character = LHS_xueyi
+                        }
                     }
                 }
-
                 every_country = {
-                    limit = { is_in_faction_with = LHS }
+                    limit = {
+                        OR = {
+                            tag = LHS
+                            is_in_faction_with = LHS
+                        }
+                    }
                     hidden_effect = {
                         remove_ideas = LHS_jiefangsita
                     }
@@ -6316,7 +6426,6 @@ LHS_luhuoweiji = {
                 }
             }
             if = {
-
                 limit = {
                     date > 1939.1.1
                     has_country_leader = {
@@ -6324,9 +6433,13 @@ LHS_luhuoweiji = {
                         character = LHS_Nymph
                     }
                 }
-
                 every_country = {
-                    limit = { is_in_faction_with = LHS }
+                    limit = {
+                        OR = {
+                            tag = LHS
+                            is_in_faction_with = LHS
+                        }
+                    }
                     hidden_effect = {
                         remove_ideas = LHS_gemingdaolai
                     }
@@ -6340,7 +6453,7 @@ LHS_luhuoweiji = {
             if = {
                 limit = {
                     has_country_flag = heguo
-                    not = { has_country_flag = noyihe }
+                    NOT = { has_country_flag = noyihe }
                     FROM = {
                         OR = {
                             tag = ENG
@@ -6367,10 +6480,17 @@ LHS_luhuoweiji = {
             clr_country_flag = LHS_war_plan_going_on
         }
         cancel_trigger = {
-
+            FROM = {
+                OR = {
+                    exists = no
+                    has_war_with = ROOT
+                    is_in_faction_with = ROOT
+                    is_subject_of = ROOT
+                }
+            }
         }
         cancel_effect = {
-
+            clr_country_flag = LHS_war_plan_going_on
         }
     }
 }
@@ -7468,6 +7588,488 @@ LHS_infrastructure_decisions_category = {
             custom_effect_tooltip = LHS_get_kapok_industry_dec2_tt
             add_to_variable = { kapok_conversion_point = 5 }
             custom_effect_tooltip = LHS.220.c_tt2
+        }
+    }
+}
+
+#雪伊建设与资源互助
+LHS_xueyi_construction_cate = {
+    #扩展资源互助协会
+    LHS_hhjj_reinvite_communists = {
+        icon = GFX_hhjj
+        allowed = {
+            original_tag = LHS
+        }
+        visible = {
+            has_country_flag = LHS_xueyitongyi
+            has_completed_focus = LHS_hhjj
+        }
+        available = {
+            any_other_country = {
+                has_government = communism
+                NOT = {
+                    has_war_with = ROOT
+                    has_dynamic_modifier = {
+                        modifier = LHS_hhjj
+                    }
+                    has_country_flag = ziyuanhuzhu
+                }
+            }
+        }
+        cost = 25
+        days_re_enable = 180
+        complete_effect = {
+            every_other_country = {
+                limit = {
+                    has_government = communism
+                    NOT = {
+                        has_war_with = ROOT
+                        has_dynamic_modifier = {
+                            modifier = LHS_hhjj
+                        }
+                        has_country_flag = ziyuanhuzhu
+                    }
+                }
+                country_event = {
+                    id = LHS.20
+                    days = 1
+                }
+            }
+            custom_effect_tooltip = LHS_hhjj_reinvite_tt
+        }
+        ai_will_do = {
+            base = 20
+        }
+    }
+    #协会联合地质勘探
+    LHS_hhjj_joint_prospecting = {
+        icon = GFX_nanmeiziyuan
+        allowed = {
+            original_tag = LHS
+        }
+        visible = {
+            has_country_flag = LHS_xueyitongyi
+            has_completed_focus = LHS_hhjj
+            check_variable = { LHS_hhjj_prospect_count < 4 }
+        }
+        available = {
+            num_of_civilian_factories_available_for_projects > 4
+        }
+        cost = 50
+        days_remove = 60
+        modifier = {
+            civilian_factory_use = 5
+        }
+        remove_effect = {
+            if = {
+                limit = {
+                    NOT = {
+                        has_dynamic_modifier = {
+                            modifier = LHS_xueyi_five_year_plan
+                        }
+                    }
+                }
+                add_dynamic_modifier = {
+                    modifier = LHS_xueyi_five_year_plan
+                }
+            }
+            add_to_variable = {
+                LHS_hhjj_prospect_count = 1
+            }
+            add_to_variable = {
+                LHS_fyp_resources = 0.05
+            }
+            if = {
+                limit = {
+                    check_variable = { LHS_hhjj_prospect_count = 1 }
+                }
+                random_owned_controlled_state = {
+                    limit = {
+                        is_core_of = ROOT
+                        is_on_continent = south_america
+                    }
+                    add_resource = {
+                        type = oil
+                        amount = 12
+                    }
+                }
+            }
+            else_if = {
+                limit = {
+                    check_variable = { LHS_hhjj_prospect_count = 2 }
+                }
+                random_owned_controlled_state = {
+                    limit = {
+                        is_core_of = ROOT
+                        is_on_continent = south_america
+                    }
+                    add_resource = {
+                        type = rubber
+                        amount = 12
+                    }
+                }
+            }
+            else_if = {
+                limit = {
+                    check_variable = { LHS_hhjj_prospect_count = 3 }
+                }
+                random_owned_controlled_state = {
+                    limit = {
+                        is_core_of = ROOT
+                        is_on_continent = south_america
+                    }
+                    add_resource = {
+                        type = tungsten
+                        amount = 16
+                    }
+                }
+            }
+            else = {
+                random_owned_controlled_state = {
+                    limit = {
+                        is_core_of = ROOT
+                        is_on_continent = south_america
+                    }
+                    add_resource = {
+                        type = chromium
+                        amount = 16
+                    }
+                }
+            }
+            custom_effect_tooltip = LHS_hhjj_prospect_tt
+        }
+        ai_will_do = {
+            base = 0
+            modifier = {
+                num_of_civilian_factories_available_for_projects > 14
+                add = 20
+            }
+        }
+    }
+    #互助协会联合科研会
+    LHS_hhjj_tech_exchange = {
+        icon = GFX_ziyuan
+        allowed = {
+            original_tag = LHS
+        }
+        visible = {
+            has_country_flag = LHS_xueyitongyi
+            has_completed_focus = LHS_hhjj
+            check_variable = { LHS_hhjj_tech_count < 2 }
+        }
+        available = {
+            check_variable = { LHS_hhjj_local_resources_factor > 0.015 }
+            num_of_civilian_factories_available_for_projects > 4
+        }
+        cost = 75
+        days_remove = 70
+        modifier = {
+            civilian_factory_use = 5
+        }
+        remove_effect = {
+            if = {
+                limit = {
+                    NOT = {
+                        has_dynamic_modifier = {
+                            modifier = LHS_xueyi_five_year_plan
+                        }
+                    }
+                }
+                add_dynamic_modifier = {
+                    modifier = LHS_xueyi_five_year_plan
+                }
+            }
+            add_to_variable = {
+                LHS_hhjj_tech_count = 1
+            }
+            add_to_variable = {
+                LHS_fyp_research = 0.05
+            }
+            if = {
+                limit = {
+                    check_variable = { LHS_hhjj_tech_count = 1 }
+                }
+                add_tech_bonus = {
+                    name = LHS_tech_bonus_industry
+                    bonus = 1.0
+                    uses = 1
+                    category = industry
+                }
+            }
+            else = {
+                add_tech_bonus = {
+                    name = LHS_tech_bonus_electronics
+                    bonus = 1.0
+                    uses = 1
+                    category = electronics
+                }
+            }
+            every_other_country = {
+                limit = {
+                    has_dynamic_modifier = {
+                        modifier = LHS_hhjj
+                    }
+                    NOT = {
+                        has_war_with = ROOT
+                    }
+                }
+                add_political_power = 25
+            }
+            custom_effect_tooltip = LHS_hhjj_tech_tt
+        }
+        ai_will_do = {
+            base = 0
+            modifier = {
+                num_of_civilian_factories_available_for_projects > 14
+                add = 25
+            }
+        }
+    }
+    #重点民生示范区
+    LHS_fyp_civilian_hub = {
+        icon = GFX_minshengjihua
+        allowed = {
+            original_tag = LHS
+        }
+        visible = {
+            has_country_flag = LHS_xueyitongyi
+            has_completed_focus = LHS_minshengjihua
+            check_variable = { LHS_fyp_civ_count < 2 }
+        }
+        available = {
+            num_of_civilian_factories_available_for_projects > 4
+        }
+        cost = 60
+        days_remove = 60
+        modifier = {
+            civilian_factory_use = 5
+        }
+        remove_effect = {
+            if = {
+                limit = {
+                    NOT = {
+                        has_dynamic_modifier = {
+                            modifier = LHS_xueyi_five_year_plan
+                        }
+                    }
+                }
+                add_dynamic_modifier = {
+                    modifier = LHS_xueyi_five_year_plan
+                }
+            }
+            add_to_variable = {
+                LHS_fyp_civ_count = 1
+            }
+            add_to_variable = {
+                LHS_fyp_slots = 0.05
+            }
+            add_to_variable = {
+                LHS_fyp_build_speed = 0.05
+            }
+            random_owned_controlled_state = {
+                limit = {
+                    is_core_of = ROOT
+                    is_on_continent = south_america
+                }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 2
+                    instant_build = yes
+                }
+                if = {
+                    limit = {
+                        infrastructure < 5
+                    }
+                    add_building_construction = {
+                        type = infrastructure
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+            }
+            random_owned_controlled_state = {
+                limit = {
+                    is_core_of = ROOT
+                    is_on_continent = south_america
+                }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 2
+                    instant_build = yes
+                }
+                if = {
+                    limit = {
+                        infrastructure < 5
+                    }
+                    add_building_construction = {
+                        type = infrastructure
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+            }
+            custom_effect_tooltip = LHS_fyp_civ_tt
+        }
+        ai_will_do = {
+            base = 0
+            modifier = {
+                num_of_civilian_factories_available_for_projects > 14
+                add = 25
+            }
+        }
+    }
+    #人民军工联合体
+    LHS_fyp_defense_complex = {
+        icon = GFX_guofangjihua
+        allowed = {
+            original_tag = LHS
+        }
+        visible = {
+            has_country_flag = LHS_xueyitongyi
+            has_completed_focus = LHS_guofangjihua
+            check_variable = { LHS_fyp_mil_count < 2 }
+        }
+        available = {
+            num_of_civilian_factories_available_for_projects > 4
+        }
+        cost = 60
+        days_remove = 60
+        modifier = {
+            civilian_factory_use = 5
+        }
+        remove_effect = {
+            if = {
+                limit = {
+                    NOT = {
+                        has_dynamic_modifier = {
+                            modifier = LHS_xueyi_five_year_plan
+                        }
+                    }
+                }
+                add_dynamic_modifier = {
+                    modifier = LHS_xueyi_five_year_plan
+                }
+            }
+            add_to_variable = {
+                LHS_fyp_mil_count = 1
+            }
+            add_to_variable = {
+                LHS_fyp_factory_output = 0.05
+            }
+            random_owned_controlled_state = {
+                limit = {
+                    is_core_of = ROOT
+                    is_on_continent = south_america
+                }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = arms_factory
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            random_owned_controlled_state = {
+                limit = {
+                    is_core_of = ROOT
+                    is_on_continent = south_america
+                }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = arms_factory
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = LHS_fyp_mil_tt
+        }
+        ai_will_do = {
+            base = 0
+            modifier = {
+                num_of_civilian_factories_available_for_projects > 14
+                add = 25
+            }
+        }
+    }
+    #红海军骨干船厂
+    LHS_fyp_naval_base = {
+        icon = GFX_haiyangjihua
+        allowed = {
+            original_tag = LHS
+        }
+        visible = {
+            has_country_flag = LHS_xueyitongyi
+            has_completed_focus = LHS_haiyangjihua
+            check_variable = { LHS_fyp_nav_count < 2 }
+        }
+        available = {
+            num_of_civilian_factories_available_for_projects > 4
+            any_owned_state = {
+                is_core_of = ROOT
+                is_controlled_by = ROOT
+                is_coastal = yes
+                is_on_continent = south_america
+            }
+        }
+        cost = 60
+        days_remove = 60
+        modifier = {
+            civilian_factory_use = 5
+        }
+        remove_effect = {
+            if = {
+                limit = {
+                    NOT = {
+                        has_dynamic_modifier = {
+                            modifier = LHS_xueyi_five_year_plan
+                        }
+                    }
+                }
+                add_dynamic_modifier = {
+                    modifier = LHS_xueyi_five_year_plan
+                }
+            }
+            add_to_variable = {
+                LHS_fyp_nav_count = 1
+            }
+            add_to_variable = {
+                LHS_fyp_dockyard_output = 0.1
+            }
+            random_owned_controlled_state = {
+                limit = {
+                    is_core_of = ROOT
+                    is_coastal = yes
+                    is_on_continent = south_america
+                }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = dockyard
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            random_owned_controlled_state = {
+                limit = {
+                    is_core_of = ROOT
+                    is_coastal = yes
+                    is_on_continent = south_america
+                }
+                add_extra_state_shared_building_slots = 2
+                add_building_construction = {
+                    type = dockyard
+                    level = 2
+                    instant_build = yes
+                }
+            }
+            custom_effect_tooltip = LHS_fyp_nav_tt
+        }
+        ai_will_do = {
+            base = 0
+            modifier = {
+                num_of_civilian_factories_available_for_projects > 14
+                add = 20
+            }
         }
     }
 }
