@@ -91,6 +91,25 @@ WUH_unlock_mansui_cabinet = {
 	set_country_flag = WUH_mansui_cabinet_unlocked
 }
 
+# 湖广易帜独立：若仍处于附庸状态则立即解除宗主关系并退出旧阵营
+WUH_declare_independence_from_overlord = {
+	if = {
+		limit = { is_subject = yes }
+		end_puppet_this = yes
+		if = {
+			limit = { is_in_faction = yes }
+			leave_faction = yes
+		}
+	}
+	else_if = {
+		limit = {
+			is_in_faction = yes
+			CHI = { is_in_faction_with = ROOT }
+		}
+		leave_faction = yes
+	}
+}
+
 # 【洞庭暗流】将五项危机指标钳位在 [0, 100]
 WUH_clamp_dongting_vars = {
 	clamp_variable = {
@@ -505,6 +524,382 @@ WUH_activate_china_warlord_decisions = {
 				activate_targeted_decision = {
 					target = PREV
 					decision = CHI_generic_Ask_FROM_for_submission
+				}
+			}
+		}
+	}
+}
+
+# 初始化铁幕霸权，保留已启用路线的变量进度。
+WUH_init_tdm_dominion = {
+	if = {
+		limit = { NOT = { has_country_flag = WUH_tdm_dominion_active } }
+		set_country_flag = WUH_tdm_dominion_active
+		set_variable = { WUH_tdm_dread = 50 }
+		set_variable = { WUH_tdm_faction_balance = 60 }
+		add_dynamic_modifier = { modifier = WUH_dm_tdm_dominion }
+		WUH_refresh_tdm_dominion = yes
+	}
+}
+
+# 将铁幕霸权两项变量限制在各自的有效区间内。
+WUH_clamp_tdm_vars = {
+	clamp_variable = { var = WUH_tdm_dread min = 0 max = 100 }
+	clamp_variable = { var = WUH_tdm_faction_balance min = 0 max = 100 }
+}
+
+# 重算铁幕霸权全部六项修正并立即刷新面板。
+WUH_refresh_tdm_dominion = {
+	WUH_clamp_tdm_vars = yes
+	# 威慑度先决定陆军攻击、工厂产出和基础稳定度。
+	if = {
+		limit = { check_variable = { var = WUH_tdm_dread value = 75 compare = greater_than_or_equals } }
+		set_variable = { WUH_tdm_mod_atk = 0.1 }
+		set_variable = { WUH_tdm_mod_fac = 0.1 }
+		set_variable = { WUH_tdm_mod_stab = -0.05 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_tdm_dread value = 40 compare = greater_than_or_equals } }
+		set_variable = { WUH_tdm_mod_atk = 0.05 }
+		set_variable = { WUH_tdm_mod_fac = 0.05 }
+		set_variable = { WUH_tdm_mod_stab = 0 }
+	}
+	else = {
+		set_variable = { WUH_tdm_mod_atk = 0 }
+		set_variable = { WUH_tdm_mod_fac = 0 }
+		set_variable = { WUH_tdm_mod_stab = -0.05 }
+	}
+	# 堂口平衡决定政务效率，随后叠加制衡或高压的收益。
+	if = {
+		limit = { check_variable = { var = WUH_tdm_faction_balance value = 40 compare = less_than } }
+		set_variable = { WUH_tdm_mod_pp = 0.15 }
+		set_variable = { WUH_tdm_mod_eff = 0.1 }
+		set_variable = { WUH_tdm_mod_cg = -0.05 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_tdm_faction_balance value = 61 compare = greater_than_or_equals } }
+		set_variable = { WUH_tdm_mod_pp = 0.05 }
+		set_variable = { WUH_tdm_mod_eff = 0 }
+		set_variable = { WUH_tdm_mod_cg = 0 }
+		add_to_variable = { WUH_tdm_mod_atk = 0.05 }
+	}
+	else = {
+		set_variable = { WUH_tdm_mod_pp = 0.1 }
+		set_variable = { WUH_tdm_mod_eff = 0.05 }
+		set_variable = { WUH_tdm_mod_cg = 0 }
+		add_to_variable = { WUH_tdm_mod_stab = 0.05 }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# 初始化百八十一子棋盘，保留已启用路线的变量进度。
+WUH_init_wang_chessboard = {
+	if = {
+		limit = { NOT = { has_country_flag = WUH_wang_chessboard_active } }
+		set_country_flag = WUH_wang_chessboard_active
+		set_variable = { WUH_wang_stones = 36 }
+		set_variable = { WUH_wang_thickness = 45 }
+		add_dynamic_modifier = { modifier = WUH_dm_wang_chessboard }
+		WUH_refresh_wang_chessboard = yes
+	}
+}
+
+# 将百八十一子棋盘两项变量限制在各自的有效区间内。
+WUH_clamp_wang_vars = {
+	clamp_variable = { var = WUH_wang_stones min = 0 max = 181 }
+	clamp_variable = { var = WUH_wang_thickness min = 0 max = 100 }
+}
+
+# 重算百八十一子棋盘全部六项修正并立即刷新面板。
+WUH_refresh_wang_chessboard = {
+	WUH_clamp_wang_vars = yes
+	# 按落子数计算计划速度、陆军组织度和破译。
+	if = {
+		limit = { check_variable = { var = WUH_wang_stones value = 181 compare = greater_than_or_equals } }
+		set_variable = { WUH_wang_mod_plan = 0.2 }
+		set_variable = { WUH_wang_mod_org = 0.1 }
+		set_variable = { WUH_wang_mod_intel = 0.2 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_wang_stones value = 120 compare = greater_than_or_equals } }
+		set_variable = { WUH_wang_mod_plan = 0.15 }
+		set_variable = { WUH_wang_mod_org = 0.1 }
+		set_variable = { WUH_wang_mod_intel = 0.15 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_wang_stones value = 70 compare = greater_than_or_equals } }
+		set_variable = { WUH_wang_mod_plan = 0.1 }
+		set_variable = { WUH_wang_mod_org = 0.05 }
+		set_variable = { WUH_wang_mod_intel = 0.1 }
+	}
+	else = {
+		set_variable = { WUH_wang_mod_plan = 0.05 }
+		set_variable = { WUH_wang_mod_org = 0 }
+		set_variable = { WUH_wang_mod_intel = 0.05 }
+	}
+	# 棋厚决定稳定度、政治点数与生产效率上限。
+	if = {
+		limit = { check_variable = { var = WUH_wang_thickness value = 75 compare = greater_than_or_equals } }
+		set_variable = { WUH_wang_mod_stab = 0.1 }
+		set_variable = { WUH_wang_mod_pp = 0.15 }
+		set_variable = { WUH_wang_mod_eff = 0.1 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_wang_thickness value = 45 compare = greater_than_or_equals } }
+		set_variable = { WUH_wang_mod_stab = 0.05 }
+		set_variable = { WUH_wang_mod_pp = 0.1 }
+		set_variable = { WUH_wang_mod_eff = 0.05 }
+	}
+	else = {
+		set_variable = { WUH_wang_mod_stab = 0 }
+		set_variable = { WUH_wang_mod_pp = 0.05 }
+		set_variable = { WUH_wang_mod_eff = 0 }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# 初始化穗火燎原，保留已启用路线的变量进度。
+WUH_init_sui_suihuo = {
+	if = {
+		limit = { NOT = { has_country_flag = WUH_sui_suihuo_active } }
+		set_country_flag = WUH_sui_suihuo_active
+		set_variable = { WUH_sui_grain_relief = 35 }
+		set_variable = { WUH_sui_vengeance = 55 }
+		add_dynamic_modifier = { modifier = WUH_dm_sui_suihuo }
+	}
+	# 两位指挥官只在穗火路线取得军职。
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_country_flag = WUH_mansui_cabinet_unlocked } }
+			WUH_unlock_mansui_cabinet = yes
+		}
+		if = {
+			limit = { WUH_Liang = { is_unit_leader = no } }
+			add_field_marshal_role = {
+				character = WUH_Liang
+				traits = { logistics_wizard }
+				skill = 3
+				attack_skill = 3
+				defense_skill = 2
+				planning_skill = 2
+				logistics_skill = 3
+			}
+		}
+		if = {
+			limit = { WUH_Hongniangzi = { is_unit_leader = no } }
+			add_corps_commander_role = {
+				character = WUH_Hongniangzi
+				traits = { infantry_officer }
+				skill = 3
+				attack_skill = 3
+				defense_skill = 2
+				planning_skill = 2
+				logistics_skill = 3
+			}
+		}
+	}
+	WUH_refresh_sui_suihuo = yes
+}
+
+# 将穗火燎原两项变量限制在各自的有效区间内。
+WUH_clamp_sui_vars = {
+	clamp_variable = { var = WUH_sui_grain_relief min = 0 max = 100 }
+	clamp_variable = { var = WUH_sui_vengeance min = 0 max = 100 }
+}
+
+# 重算穗火燎原全部六项修正并立即刷新面板。
+WUH_refresh_sui_suihuo = {
+	WUH_clamp_sui_vars = yes
+
+	set_variable = { WUH_sui_grain_bar_frame = WUH_sui_grain_relief }
+	set_temp_variable = { WUH_sui_bar_remainder = WUH_sui_grain_bar_frame }
+	modulo_temp_variable = { var = WUH_sui_bar_remainder value = 5 }
+	subtract_from_variable = { WUH_sui_grain_bar_frame = WUH_sui_bar_remainder }
+	divide_variable = { WUH_sui_grain_bar_frame = 5 }
+	round_variable = WUH_sui_grain_bar_frame
+	add_to_variable = { WUH_sui_grain_bar_frame = 1 }
+	clamp_variable = { var = WUH_sui_grain_bar_frame min = 1 max = 21 }
+	set_variable = { WUH_sui_vengeance_bar_frame = WUH_sui_vengeance }
+	set_temp_variable = { WUH_sui_bar_remainder = WUH_sui_vengeance_bar_frame }
+	modulo_temp_variable = { var = WUH_sui_bar_remainder value = 5 }
+	subtract_from_variable = { WUH_sui_vengeance_bar_frame = WUH_sui_bar_remainder }
+	divide_variable = { WUH_sui_vengeance_bar_frame = 5 }
+	round_variable = WUH_sui_vengeance_bar_frame
+	add_to_variable = { WUH_sui_vengeance_bar_frame = 1 }
+	clamp_variable = { var = WUH_sui_vengeance_bar_frame min = 1 max = 21 }
+
+	if = {
+		limit = { OR = { has_country_flag = WUH_sui_anarchy_path check_variable = { var = WUH_sui_vengeance value = 75 compare = greater_than_or_equals } } }
+		set_variable = { WUH_sui_emblem_frame = 5 }
+	}
+	else_if = {
+		limit = { has_completed_focus = WUH_sui_red_confluence }
+		set_variable = { WUH_sui_emblem_frame = 4 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_sui_grain_relief value = 75 compare = greater_than_or_equals } }
+		set_variable = { WUH_sui_emblem_frame = 3 }
+	}
+	else_if = {
+		limit = { OR = { check_variable = { var = WUH_sui_grain_relief value = 45 compare = greater_than_or_equals } check_variable = { var = WUH_sui_vengeance value = 45 compare = greater_than_or_equals } } }
+		set_variable = { WUH_sui_emblem_frame = 2 }
+	}
+	else = { set_variable = { WUH_sui_emblem_frame = 1 } }
+	# 济民粮度先决定基础稳定度、工厂产出和消费品负担。
+	if = {
+		limit = { check_variable = { var = WUH_sui_grain_relief value = 75 compare = greater_than_or_equals } }
+		set_variable = { WUH_sui_mod_stab = 0.1 }
+		set_variable = { WUH_sui_mod_fac = 0.1 }
+		set_variable = { WUH_sui_mod_cg = -0.05 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_sui_grain_relief value = 45 compare = greater_than_or_equals } }
+		set_variable = { WUH_sui_mod_stab = 0.05 }
+		set_variable = { WUH_sui_mod_fac = 0.05 }
+		set_variable = { WUH_sui_mod_cg = 0 }
+	}
+	else = {
+		set_variable = { WUH_sui_mod_stab = 0 }
+		set_variable = { WUH_sui_mod_fac = 0 }
+		set_variable = { WUH_sui_mod_cg = 0 }
+	}
+	# 焚恨烈度提高作战能力与战争支持度，并扣除相应稳定度。
+	if = {
+		limit = { check_variable = { var = WUH_sui_vengeance value = 75 compare = greater_than_or_equals } }
+		set_variable = { WUH_sui_mod_atk = 0.15 }
+		set_variable = { WUH_sui_mod_spd = 0.1 }
+		set_variable = { WUH_sui_mod_ws = 0.1 }
+		add_to_variable = { WUH_sui_mod_stab = -0.1 }
+	}
+	else_if = {
+		limit = { check_variable = { var = WUH_sui_vengeance value = 45 compare = greater_than_or_equals } }
+		set_variable = { WUH_sui_mod_atk = 0.1 }
+		set_variable = { WUH_sui_mod_spd = 0.05 }
+		set_variable = { WUH_sui_mod_ws = 0.05 }
+		add_to_variable = { WUH_sui_mod_stab = -0.05 }
+	}
+	else = {
+		set_variable = { WUH_sui_mod_atk = 0.05 }
+		set_variable = { WUH_sui_mod_spd = 0 }
+		set_variable = { WUH_sui_mod_ws = 0 }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# 国策结算与事件共用入口，防止重复拆解和安排重生。
+WUH_begin_china_anarchy = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_global_flag = WUH_china_anarchy_happened } }
+			set_country_flag = no_government_situation
+			set_country_flag = WUH_sui_anarchy_ended
+			set_global_flag = WUH_china_anarchy_happened
+			clr_global_flag = CHI_REUNIT
+			set_cosmetic_tag = WUH_china_anarchy
+			add_ideas = WUH_central_plains_anarchy
+			remove_dynamic_modifier = { modifier = WUH_dm_sui_suihuo }
+			every_country = {
+				limit = { is_subject_of = ROOT }
+				overlord = { end_puppet = PREV }
+			}
+			if = { limit = { is_faction_leader = yes } dismantle_faction = yes }
+			if = { limit = { is_in_faction = yes } leave_faction = yes }
+			every_state = { ROOT = { delete_unit = { state = PREV disband = no } } }
+			every_owned_state = { set_demilitarized_zone = yes }
+			load_focus_tree = { tree = WUH_anarchy_empty_focus keep_completed = no }
+			scoped_play_song = "死别"
+			country_event = { id = wuhan.523 days = 7 }
+		}
+	}
+}
+
+# 在转交州的同时撤销其无政府非军事区。
+WUH_restore_prc_state = {
+	transfer_state_to = PRC
+	add_core_of = PRC
+	set_demilitarized_zone = no
+}
+
+# 并行重整行动共享同一结算，只有最后一州收复时才开启终章。
+PRC_check_anarchy_reunification = {
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = { any_state = { is_owned_by = WUH } }
+				NOT = { has_country_flag = PRC_anarchy_reunified }
+			}
+			country_event = { id = wuhan.525 }
+		}
+	}
+}
+
+# 无论玩家是否切换国家，都用同一套重生配置。
+WUH_rebuild_prc_from_anarchy = {
+	hidden_effect = {
+		if = {
+			limit = { PRC = { NOT = { has_country_flag = PRC_rebirth_from_anarchy } } }
+			622 = { if = { limit = { is_owned_by = WUH } WUH_restore_prc_state = yes } }
+			744 = { if = { limit = { is_owned_by = WUH } WUH_restore_prc_state = yes } }
+			788 = { if = { limit = { is_owned_by = WUH } WUH_restore_prc_state = yes } }
+			if = {
+				limit = { NOT = { any_state = { is_owned_by = PRC } } }
+				for_loop_effect = {
+					start = 0
+					end = 3
+					WUH = { random_owned_state = { WUH_restore_prc_state = yes } }
+				}
+			}
+			PRC = {
+				if = {
+					limit = { exists = yes }
+					if = { limit = { owns_state = 622 } set_capital = { state = 622 remember_old_capital = no } }
+					else_if = { limit = { owns_state = 744 } set_capital = { state = 744 remember_old_capital = no } }
+					else_if = { limit = { owns_state = 788 } set_capital = { state = 788 remember_old_capital = no } }
+					set_politics = { ruling_party = communism elections_allowed = no }
+					add_popularity = { ideology = communism popularity = 0.85 }
+					set_country_flag = PRC_rebirth_from_anarchy
+					clr_country_flag = no_government_situation
+					drop_cosmetic_tag = yes
+					add_country_leader_role = {
+						character = PRC_Mao_Anying
+						promote_leader = yes
+						country_leader = {
+							ideology = Maoist_subideology
+							traits = { PRC_leader_ember_of_hope }
+						}
+					}
+					add_ideas = PRC_liu_shaoqi_deputy_idea
+					set_variable = { another_country_leader_group = 1 }
+					add_political_power = 200
+					add_stability = 0.20
+					add_war_support = 0.15
+					add_manpower = 150000
+					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 8000 producer = PRC }
+					add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 200 producer = PRC }
+					add_equipment_to_stockpile = { type = support_equipment amount = 400 producer = PRC }
+					division_template = {
+						name = "延安重建支队"
+						division_names_group = PRC_INF_01
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+					capital_scope = {
+						for_loop_effect = {
+							start = 0
+							end = 6
+							create_unit = {
+								division = "division_template = \"延安重建支队\" start_equipment_factor = 1.0"
+								owner = PRC
+							}
+						}
+					}
+					country_event = { id = wuhan.524 days = 1 }
 				}
 			}
 		}

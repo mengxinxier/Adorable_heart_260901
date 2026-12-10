@@ -274,7 +274,29 @@ on_actions = {
 		}
 	}
 
-	# ── 原 on_daily_YSS 已清空：内战胜利改由投降/停战/吞并/和谈钩子触发，大清洗善后改由 YSS_purge_aftermath 事件链推进，低稳定度崩溃已移入 on_monthly_YSS ──
+	# ── 轻量日检：仅在「撤换地方干部」50天抉择倒计时期间同步顶部警报剩余天数 ──
+	on_daily_YSS = {
+		effect = {
+			if = {
+				limit = { has_country_flag = YSS_purge_major_choice_pending }
+				if = {
+					limit = {
+						OR = {
+							has_completed_focus = YSS_expand_investigation_scope
+							has_completed_focus = YSS_curb_nkvd_authority
+						}
+					}
+					clr_country_flag = YSS_purge_major_choice_pending
+					clr_country_flag = YSS_purge_choice_alert_dismissed
+					clear_variable = YSS_purge_choice_days_left
+				}
+				else_if = {
+					limit = { check_variable = { YSS_purge_choice_days_left > 0 } }
+					subtract_from_variable = { YSS_purge_choice_days_left = 1 }
+				}
+			}
+		}
+	}
 
 	# ── YSS 非洲革命内战胜利结算 ──
 	on_civil_war_end = {
@@ -437,6 +459,32 @@ on_actions = {
 				set_variable = { YSS_gy_upkeep_total = 0 }
 				add_to_variable = { YSS_gy_upkeep_total = { value = YSS_gy_upkeep_hard } }
 				add_to_variable = { YSS_gy_upkeep_total = { value = YSS_gy_upkeep_soft } }
+			}
+			# 罗德西亚起义实时判定：只要占领索尔兹伯里（10929 格或 545 州），当天立即赢得起义胜利
+			if = {
+				limit = {
+					ZIM = { has_country_flag = YSS_uprising_active }
+					YJB = {
+						exists = yes
+						has_war_with = ZIM
+						NOT = { has_country_flag = YSS_revoluntion_victory }
+					}
+					OR = {
+						YJB = { controls_province = 10929 }
+						YSS = { controls_province = 10929 }
+						545 = {
+							controller = {
+								OR = {
+									tag = YJB
+									tag = YSS
+									is_in_faction_with = YSS
+									is_in_faction_with = YJB
+								}
+							}
+						}
+					}
+				}
+				YJB = { YSS_complete_africa_uprising_victory = yes }
 			}
 		}
 	}
@@ -612,6 +660,32 @@ on_actions = {
 			YSS_init_djibouti_state_modifiers = yes
 			# 第一幕实时检查：攻占指定州或打穿 50% 投降倾向时立即单家白和退场
 			YSS_tripartite_check_separate_peace = yes
+			# 罗德西亚起义即时检查：夺占索尔兹伯里立即胜利
+			if = {
+				limit = {
+					ZIM = { has_country_flag = YSS_uprising_active }
+					YJB = {
+						exists = yes
+						has_war_with = ZIM
+						NOT = { has_country_flag = YSS_revoluntion_victory }
+					}
+					OR = {
+						YJB = { controls_province = 10929 }
+						YSS = { controls_province = 10929 }
+						545 = {
+							controller = {
+								OR = {
+									tag = YJB
+									tag = YSS
+									is_in_faction_with = YSS
+									is_in_faction_with = YJB
+								}
+							}
+						}
+					}
+				}
+				YJB = { YSS_complete_africa_uprising_victory = yes }
+			}
 			if = {
 				limit = {
 					YSS = {
