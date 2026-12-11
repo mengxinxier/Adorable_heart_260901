@@ -1,0 +1,79 @@
+# KMS 帝国海军部事件钩子（轻量化，避免全图轮询）
+on_actions = {
+	on_daily_KMS = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = no
+					OR = {
+						has_country_flag = KMS_baltic_unity_unlocked
+						has_completed_focus = KMS_secure_memel_bridgehead
+						has_country_flag = KMS_baltic_unity_window_open
+					}
+				}
+				KMS_daily_baltic_cd_tick_effect = yes
+			}
+		}
+	}
+	on_monthly_KMS = {
+		effect = {
+			if = {
+				limit = { KMS_is_player_route_active = yes }
+				KMS_monthly_smuggling_decay_effect = yes
+				KMS_update_baltic_deutschtum_effect = yes
+			}
+		}
+	}
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { ROOT = { tag = KMS } }
+				if = {
+					limit = { FROM.FROM = { KMS_is_baltic_target_state = yes } }
+					ROOT = { add_to_variable = { KMS_baltic_ui_dirty = 1 } }
+				}
+				# 首次控制东普鲁士（5）触发登陆皮劳湾事件
+				if = {
+					limit = {
+						FROM.FROM = { state = 5 }
+						ROOT = {
+							is_ai = no
+							NOT = { has_country_flag = KMS_pillau_landing_fired }
+						}
+					}
+					ROOT = {
+						set_country_flag = KMS_pillau_landing_fired
+						country_event = { id = kms.10 days = 1 }
+					}
+				}
+				# 首次控制梅梅尔（188）触发梅梅尔交割事件
+				if = {
+					limit = {
+						FROM.FROM = { state = 188 }
+						ROOT = {
+							is_ai = no
+							NOT = { has_country_flag = KMS_memel_handover_fired }
+						}
+					}
+					ROOT = {
+						set_country_flag = KMS_memel_handover_fired
+						country_event = { id = kms.11 days = 2 }
+					}
+				}
+			}
+		}
+	}
+	on_annex = {
+		effect = {
+			# 腓特烈大帝决裂线吞并 GER 后关闭 GER 残余流亡决议
+			if = {
+				limit = {
+					ROOT = { tag = KMS }
+					FROM = { tag = GER }
+				}
+				set_global_flag = GER_REBUILD_ALREADY
+				set_global_flag = AUS_GER_REBUILD
+			}
+		}
+	}
+}

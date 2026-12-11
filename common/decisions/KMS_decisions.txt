@@ -1,0 +1,1285 @@
+KMS_island_supply_decisions = {
+	KMS_monthly_fleet_upkeep_mission = {
+		icon = GFX_decision_oil
+		allowed = { original_tag = KMS }
+		available = { has_country_flag = KMS_logistics_promoted_flag }
+		activation = {
+			original_tag = KMS
+			is_ai = no
+			has_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier }
+			NOT = { has_country_flag = KMS_logistics_promoted_flag }
+		}
+		cancel_trigger = {
+			OR = {
+				has_country_flag = KMS_logistics_promoted_flag
+				NOT = { has_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier } }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 30
+		timeout_effect = {
+			KMS_monthly_supply_tick_effect = yes
+			custom_effect_tooltip = KMS_monthly_fleet_upkeep_mission_tt
+		}
+	}
+
+	KMS_request_vienna_remittance = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		available = {
+			is_in_faction_with = GER
+			NOT = { has_war_with = GER }
+			NOT = { has_country_flag = KMS_route_friedrich }
+		}
+		visible = {
+			has_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier }
+			NOT = { has_country_flag = KMS_route_friedrich }
+		}
+		cost = 35
+		days_re_enable = 60
+		complete_effect = {
+			add_fuel = 6000
+			add_to_variable = { KMS_supply_strain = -10 }
+			add_to_variable = { KMS_fleet_stance = -5 }
+			KMS_update_supply_modifier_effect = yes
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_request_vienna_remittance_tt
+		}
+		ai_will_do = { base = 5 }
+	}
+
+	KMS_request_vienna_manpower = {
+		icon = GFX_decision_generic_army_support
+		visible = {
+			GER = { exists = yes }
+			NOT = { has_war_with = GER }
+			NOT = { has_country_flag = KMS_route_friedrich }
+		}
+		available = {
+			is_in_faction_with = GER
+			NOT = { has_war_with = GER }
+			GER = { has_manpower > 20000 }
+		}
+		cost = 25
+		days_re_enable = 90
+		complete_effect = {
+			add_manpower = 25000
+			GER = { add_manpower = -15000 }
+			add_to_variable = { KMS_fleet_stance = 5 }
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_request_vienna_manpower_tt
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 5
+				has_manpower < 30000
+			}
+		}
+	}
+
+	KMS_smuggle_baltic_fuel = {
+		icon = GFX_decision_oil
+		visible = { has_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier } }
+		cost = 25
+		days_remove = 45
+		days_re_enable = 60
+		modifier = { civilian_factory_use = 1 }
+		remove_effect = {
+			add_fuel = 8000
+			add_to_variable = { KMS_supply_strain = -10 }
+			add_to_variable = { KMS_fleet_stance = -5 }
+			KMS_update_supply_modifier_effect = yes
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_smuggle_baltic_fuel_tt
+		}
+		ai_will_do = { base = 4 }
+	}
+
+	KMS_mothball_reserve_destroyers = {
+		icon = GFX_decision_generic_naval
+		visible = { has_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier } }
+		cost = 15
+		days_re_enable = 120
+		complete_effect = {
+			add_timed_idea = { idea = KMS_fleet_rationing_idea days = 90 }
+			add_to_variable = { KMS_supply_strain = -15 }
+			KMS_update_supply_modifier_effect = yes
+			custom_effect_tooltip = KMS_mothball_reserve_destroyers_tt
+		}
+		ai_will_do = { base = 3 }
+	}
+
+	KMS_expand_visby_oil_depots = {
+		icon = GFX_decision_generic_construction
+		available = { controls_state = 124 }
+		visible = { controls_state = 124 }
+		cost = 40
+		fire_only_once = yes
+		complete_effect = {
+			124 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = fuel_silo level = 1 instant_build = yes }
+				add_building_construction = { type = dockyard level = 1 instant_build = yes }
+			}
+			add_to_variable = { KMS_supply_strain = -10 }
+			KMS_update_supply_modifier_effect = yes
+			custom_effect_tooltip = KMS_expand_visby_oil_depots_tt
+		}
+		ai_will_do = { base = 10 }
+	}
+
+	KMS_swedish_iron_oil_barter = {
+		icon = GFX_decision_steel
+		available = {
+			SWE = { exists = yes }
+			NOT = { has_war_with = SWE }
+			OR = {
+				has_idea = KMS_treaty_of_gotland_idea
+				has_idea = KMS_gotland_treaty_renewed
+			}
+			controls_state = 124
+		}
+		visible = {
+			SWE = { exists = yes }
+			NOT = { has_war_with = SWE }
+		}
+		cost = 30
+		days_remove = 120
+		days_re_enable = 90
+		complete_effect = {
+			add_fuel = 10000
+			124 = { add_resource = { type = steel amount = 4 } }
+			add_to_variable = { KMS_supply_strain = -15 }
+			KMS_update_supply_modifier_effect = yes
+			custom_effect_tooltip = KMS_swedish_iron_oil_barter_tt
+		}
+		remove_effect = {
+			124 = { add_resource = { type = steel amount = -4 } }
+		}
+		ai_will_do = { base = 6 }
+	}
+
+	KMS_break_swedish_blockade = {
+		icon = GFX_decision_generic_naval
+		visible = { has_idea = SWE_Blockade_of_Swedish_Navy }
+		available = {
+			has_idea = SWE_Blockade_of_Swedish_Navy
+			OR = {
+				ships_in_area = { area = 9 size > 15 }
+				controls_state = 5
+				controls_state = 188
+			}
+		}
+		custom_cost_trigger = {
+			command_power > 24
+			has_political_power > 24
+		}
+		custom_cost_text = KMS_cost_25pp_25cp
+		fire_only_once = yes
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -25
+				add_command_power = -25
+			}
+			set_country_flag = KMS_broke_swedish_blockade
+			remove_ideas = SWE_Blockade_of_Swedish_Navy
+			clr_country_flag = cannot_call_ally
+			add_to_variable = { KMS_supply_strain = -20 }
+			add_to_variable = { KMS_admiralty_authority = 10 }
+			KMS_update_supply_modifier_effect = yes
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_break_swedish_blockade_tt
+		}
+		ai_will_do = { base = 100 }
+	}
+}
+
+KMS_fleet_authority_decisions = {
+	KMS_reaffirm_vienna_oath = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			NOT = { has_country_flag = KMS_route_bismarck }
+			NOT = { has_country_flag = KMS_route_friedrich }
+		}
+		cost = 30
+		days_re_enable = 45
+		complete_effect = {
+			add_to_variable = { KMS_fleet_stance = 15 }
+			add_to_variable = { KMS_admiralty_authority = 5 }
+			add_popularity = { ideology = fascism popularity = 0.05 }
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_reaffirm_vienna_oath_tt
+		}
+		ai_will_do = { base = 2 }
+	}
+
+	KMS_empower_carrier_advocates = {
+		icon = GFX_decision_generic_naval
+		visible = {
+			NOT = { has_country_flag = KMS_route_bismarck }
+			NOT = { has_country_flag = KMS_route_friedrich }
+		}
+		cost = 30
+		days_re_enable = 45
+		complete_effect = {
+			add_to_variable = { KMS_fleet_stance = -15 }
+			navy_experience = 15
+			air_experience = 10
+			add_popularity = { ideology = neutrality popularity = 0.05 }
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_empower_carrier_advocates_tt
+		}
+		ai_will_do = { base = 1 }
+	}
+
+	KMS_appease_kuromorimine_corps = {
+		icon = GFX_decision_generic_army_support
+		custom_cost_trigger = {
+			has_political_power > 24
+			command_power > 14
+		}
+		custom_cost_text = KMS_cost_25pp_15cp
+		days_re_enable = 60
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -25
+				add_command_power = -15
+			}
+			add_to_variable = { KMS_admiralty_authority = 10 }
+			add_timed_idea = { idea = KMS_kuromorimine_morale_idea days = 90 }
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_appease_kuromorimine_corps_tt
+		}
+		ai_will_do = { base = 3 }
+	}
+
+	KMS_joint_fleet_maneuvers = {
+		icon = GFX_decision_generic_operation
+		custom_cost_trigger = {
+			command_power > 19
+			has_fuel > 2999
+		}
+		custom_cost_text = KMS_cost_20cp_3000fuel
+		days_re_enable = 75
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -20
+				add_fuel = -3000
+			}
+			add_to_variable = { KMS_admiralty_authority = 10 }
+			navy_experience = 20
+			KMS_update_fleet_stance_modifier_effect = yes
+			custom_effect_tooltip = KMS_joint_fleet_maneuvers_tt
+		}
+		ai_will_do = { base = 3 }
+	}
+
+	KMS_appoint_shiho_deputy = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			has_completed_focus = KMS_joint_staff_modernization
+			OR = {
+				has_country_flag = KMS_route_bismarck
+				has_country_flag = KMS_route_friedrich
+			}
+		}
+		cost = 50
+		days_re_enable = 180
+		complete_effect = {
+			if = {
+				limit = { check_variable = { deputy_country_leader_var = token:KMS_zhisui_deputy } }
+				remove_ideas = KMS_zhisui_deputy
+				if = {
+					limit = { has_country_flag = KMS_route_friedrich }
+					add_ideas = KMS_Ulrich_deputy
+				}
+				else = { add_ideas = KMS_Tirpitz_deputy }
+			}
+			else = {
+				if = {
+					limit = { has_idea = KMS_Tirpitz_deputy }
+					remove_ideas = KMS_Tirpitz_deputy
+				}
+				if = {
+					limit = { has_idea = KMS_Ulrich_deputy }
+					remove_ideas = KMS_Ulrich_deputy
+				}
+				add_ideas = KMS_zhisui_deputy
+			}
+			custom_effect_tooltip = KMS_appoint_shiho_deputy_tt
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	KMS_relocate_capital_to_riga = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			owns_state = 842
+			controls_state = 842
+			842 = { is_capital = no }
+		}
+		available = {
+			owns_state = 842
+			controls_state = 842
+			842 = { is_capital = no }
+		}
+		cost = 15
+		days_re_enable = 180
+		complete_effect = {
+			set_capital = {
+				state = 842
+				remember_old_capital = no
+			}
+			add_stability = 0.05
+			add_political_power = 25
+		}
+		ai_will_do = { base = 0 }
+	}
+}
+
+KMS_baltic_german_unity_category = {
+	KMS_exchange_german_cores_for_ostland = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			has_country_flag = KMS_route_bismarck
+			GER = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+			OR = {
+				has_completed_focus = KMS_march_into_berlin_north
+				has_country_flag = KMS_berlin_liberated_loyalist_flag
+				has_country_flag = KMS_loyalist_ostland_charter
+			}
+		}
+		available = {
+			GER = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+			OR = {
+				NOT = { has_country_flag = KMS_loyalist_ostland_charter }
+				KMS_owns_any_returnable_german_core = yes
+				GER = {
+					any_owned_state = {
+						KMS_is_ostland_charter_state = yes
+					}
+				}
+			}
+		}
+		cost = 0
+		days_re_enable = 30
+		complete_effect = {
+			KMS_loyalist_exchange_german_cores_for_ostland = yes
+			custom_effect_tooltip = KMS_loyalist_exchange_german_cores_for_ostland_tt
+		}
+		ai_will_do = { base = 100 }
+	}
+
+	KMS_integrate_heartland_german_states = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			has_completed_focus = KMS_integrate_heartland_germany
+			any_owned_state = {
+				has_state_flag = L_GER
+				NOT = { is_core_of = ROOT }
+				NOT = { has_variable = can_integrate_@ROOT }
+			}
+		}
+		available = {
+			any_owned_state = {
+				has_state_flag = L_GER
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_variable = can_integrate_@ROOT }
+			}
+		}
+		cost = 25
+		days_remove = 15
+		days_re_enable = 10
+		remove_effect = {
+			every_owned_state = {
+				limit = {
+					has_state_flag = L_GER
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { has_variable = can_integrate_@ROOT }
+				}
+				if = {
+					limit = { has_resistance = yes }
+					set_variable = { global.previous_compliance = compliance }
+				}
+				if = {
+					limit = { NOT = { is_claimed_by = ROOT } }
+					add_claim_by = ROOT
+				}
+				enable_state_integration_50_compliance = yes
+			}
+		}
+		ai_will_do = { base = 50 }
+	}
+
+	KMS_integrate_greater_german_states = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			has_completed_focus = KMS_reabsorb_danube_fleet
+			any_owned_state = {
+				has_state_flag = G_GER
+				NOT = { is_core_of = ROOT }
+				NOT = { has_variable = can_integrate_@ROOT }
+			}
+		}
+		available = {
+			any_owned_state = {
+				has_state_flag = G_GER
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_variable = can_integrate_@ROOT }
+			}
+		}
+		cost = 35
+		days_remove = 15
+		days_re_enable = 15
+		remove_effect = {
+			every_owned_state = {
+				limit = {
+					has_state_flag = G_GER
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { has_variable = can_integrate_@ROOT }
+				}
+				if = {
+					limit = { has_resistance = yes }
+					set_variable = { global.previous_compliance = compliance }
+				}
+				if = {
+					limit = { NOT = { is_claimed_by = ROOT } }
+					add_claim_by = ROOT
+				}
+				enable_state_integration_50_compliance = yes
+			}
+		}
+		ai_will_do = { base = 50 }
+	}
+
+	KMS_invite_to_hanseatic_iron_league = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		target_root_trigger = {
+			has_completed_focus = KMS_found_hanseatic_iron_league
+		}
+		target_array = allies
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+				OR = {
+					is_in_faction_with = ROOT
+					is_subject_of = ROOT
+				}
+				NOT = { check_variable = { economy_faction_var = token:eco_Hanseatic_Iron_League } }
+			}
+		}
+		visible = {
+			has_completed_focus = KMS_found_hanseatic_iron_league
+			check_variable = { economy_faction_var = token:eco_Hanseatic_Iron_League }
+		}
+		cost = 15
+		days_re_enable = 30
+		complete_effect = {
+			FROM = {
+				set_variable = { economy_faction_var = token:eco_Hanseatic_Iron_League }
+				add_ideas = KMS_Hanseatic_Iron_League_idea
+			}
+			AHES_compute_global_gdp = yes
+		}
+		ai_will_do = { base = 20 }
+	}
+}
+
+KMS_smuggling_and_raiding_category = {
+	KMS_smuggle_refined_oil = {
+		icon = GFX_decision_oil
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KMS_tt_need_4_escorts
+				OR = {
+					has_navy_size = { unit = destroyer size > 3 }
+					has_navy_size = { unit = light_cruiser size > 3 }
+				}
+			}
+			has_equipment = { convoy > 9 }
+		}
+		custom_cost_trigger = {
+			has_political_power > 14
+			check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+		}
+		custom_cost_text = KMS_cost_40ubs_15pp
+		days_remove = 21
+		days_re_enable = 45
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -15
+				add_to_variable = { ubs_save = -40 }
+			}
+		}
+		remove_effect = {
+			add_fuel = 6000
+			add_to_variable = { KMS_supply_strain = -10 }
+			add_to_variable = { KMS_contraband_stock = 15 }
+			if = {
+				limit = { has_country_flag = KMS_free_port_network_flag }
+				add_fuel = 1500
+				add_to_variable = { KMS_contraband_stock = 5 }
+			}
+			if = {
+				limit = { has_completed_focus = KMS_baltic_wolfpack_tactics }
+				add_to_variable = { KMS_smuggling_heat = 8 }
+			}
+			else = { add_to_variable = { KMS_smuggling_heat = 10 } }
+			KMS_update_smuggling_heat_effect = yes
+			KMS_update_supply_modifier_effect = yes
+			custom_effect_tooltip = KMS_smuggle_refined_oil_tt
+		}
+	}
+
+	KMS_smuggle_originium_crates = {
+		icon = GFX_decision_generic_research
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KMS_tt_need_4_escorts
+				OR = {
+					has_navy_size = { unit = destroyer size > 3 }
+					has_navy_size = { unit = light_cruiser size > 3 }
+				}
+			}
+			has_equipment = { convoy > 9 }
+		}
+		custom_cost_trigger = {
+			has_political_power > 14
+			check_variable = { var = ubs_save value = 60 compare = greater_than_or_equals }
+		}
+		custom_cost_text = KMS_cost_60ubs_15pp
+		days_remove = 30
+		days_re_enable = 60
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -15
+				add_to_variable = { ubs_save = -60 }
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = { has_tech = KMS_wisdom_cube_tech_1 }
+				add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = 35 producer = KMS }
+				if = {
+					limit = { has_country_flag = KMS_free_port_network_flag }
+					add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = 10 producer = KMS }
+				}
+			}
+			else = {
+				add_fuel = 4000
+				add_to_variable = { KMS_contraband_stock = 10 }
+			}
+			add_to_variable = { KMS_contraband_stock = 15 }
+			if = {
+				limit = { has_completed_focus = KMS_baltic_wolfpack_tactics }
+				add_to_variable = { KMS_smuggling_heat = 12 }
+			}
+			else = { add_to_variable = { KMS_smuggling_heat = 15 } }
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_smuggle_originium_crates_tt
+		}
+	}
+
+	KMS_sell_obsolete_blueprints = {
+		icon = GFX_decision_steel
+		available = { has_navy_experience > 14 }
+		custom_cost_trigger = {
+			has_political_power > 9
+			has_navy_experience > 14
+		}
+		custom_cost_text = KMS_cost_15navxp_10pp
+		days_remove = 21
+		days_re_enable = 60
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -10
+				navy_experience = -15
+			}
+		}
+		remove_effect = {
+			add_to_variable = { ubs_save = 80 }
+			add_timed_idea = { idea = KMS_smuggled_metals_idea days = 120 }
+			add_to_variable = { KMS_contraband_stock = 20 }
+			if = {
+				limit = { has_country_flag = KMS_free_port_network_flag }
+				add_to_variable = { ubs_save = 20 }
+				add_to_variable = { KMS_contraband_stock = 5 }
+			}
+			if = {
+				limit = { has_completed_focus = KMS_baltic_wolfpack_tactics }
+				add_to_variable = { KMS_smuggling_heat = 8 }
+			}
+			else = { add_to_variable = { KMS_smuggling_heat = 10 } }
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_sell_obsolete_blueprints_tt
+		}
+	}
+
+	KMS_smuggle_den_machinery = {
+		icon = GFX_decision_generic_industry
+		visible = { check_variable = { KMS_den_machinery_count < 2 } }
+		available = {
+			DEN = { exists = yes }
+			NOT = { has_war_with = DEN }
+		}
+		custom_cost_trigger = {
+			has_political_power > 14
+			check_variable = { var = ubs_save value = 50 compare = greater_than_or_equals }
+		}
+		custom_cost_text = KMS_cost_50ubs_15pp
+		days_remove = 30
+		days_re_enable = 60
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -15
+				add_to_variable = { ubs_save = -50 }
+			}
+		}
+		remove_effect = {
+			add_to_variable = { KMS_den_machinery_count = 1 }
+			add_equipment_to_stockpile = { type = infantry_equipment amount = 300 producer = KMS }
+			add_equipment_to_stockpile = { type = support_equipment amount = 100 producer = KMS }
+			add_tech_bonus = {
+				name = KMS_smuggle_den_machinery
+				bonus = 0.50
+				uses = 1
+				category = industry
+				category = electronics
+			}
+			add_to_variable = { KMS_contraband_stock = 15 }
+			if = {
+				limit = { has_completed_focus = KMS_baltic_wolfpack_tactics }
+				add_to_variable = { KMS_smuggling_heat = 8 }
+			}
+			else = { add_to_variable = { KMS_smuggling_heat = 10 } }
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_smuggle_den_machinery_tt
+		}
+	}
+
+	KMS_raid_dvl_contraband_ships = {
+		icon = GFX_decision_generic_naval
+		visible = {
+			DVL = {
+				exists = yes
+				NOT = { is_in_faction_with = ROOT }
+			}
+		}
+		available = {
+			DVL = {
+				exists = yes
+				NOT = { has_truce_with = ROOT }
+				NOT = { is_in_faction_with = ROOT }
+			}
+			OR = {
+				has_navy_size = { unit = submarine size > 3 }
+				has_navy_size = { unit = light_cruiser size > 1 }
+				has_navy_size = { unit = heavy_cruiser size > 1 }
+			}
+		}
+		cost = 15
+		days_remove = 25
+		days_re_enable = 50
+		remove_effect = {
+			add_fuel = 3500
+			add_equipment_to_stockpile = { type = convoy amount = 15 producer = KMS }
+			add_equipment_to_stockpile = { type = infantry_equipment amount = 300 producer = KMS }
+			add_to_variable = { KMS_supply_strain = -5 }
+			add_to_variable = { KMS_contraband_stock = 15 }
+			DVL = { add_equipment_to_stockpile = { type = convoy amount = -15 } }
+			if = {
+				limit = { ships_in_area = { area = 9 size > 3 } }
+				add_fuel = 1500
+				add_to_variable = { KMS_contraband_stock = 10 }
+				random_list = {
+					35 = {
+						modifier = {
+							factor = 0
+							NOT = { has_tech = KMS_wisdom_cube_tech_1 }
+						}
+						modifier = {
+							add = 15
+							has_tech = KMS_wisdom_cube_tech_1
+							has_completed_focus = KMS_baltic_wolfpack_tactics
+						}
+						add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = 25 producer = KMS }
+					}
+					65 = {
+						modifier = {
+							add = -15
+							has_tech = KMS_wisdom_cube_tech_1
+							has_completed_focus = KMS_baltic_wolfpack_tactics
+						}
+						add_equipment_to_stockpile = { type = convoy amount = 10 producer = KMS }
+					}
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						has_country_flag = KMS_free_port_network_flag
+						has_completed_focus = KMS_cruiser_raider_squadrons
+					}
+				}
+				add_fuel = 1000
+				add_to_variable = { KMS_contraband_stock = 5 }
+			}
+			KMS_update_smuggling_heat_effect = yes
+			KMS_update_supply_modifier_effect = yes
+			custom_effect_tooltip = KMS_raid_dvl_contraband_ships_tt
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	KMS_raid_baltic_enemy_convoys = {
+		icon = GFX_decision_generic_operation
+		visible = {
+			KMS_has_valid_war_raiding_target_baltic = yes
+		}
+		available = {
+			KMS_has_valid_war_raiding_target_baltic = yes
+			OR = {
+				has_navy_size = { unit = destroyer size > 3 }
+				has_navy_size = { unit = light_cruiser size > 3 }
+				has_navy_size = { unit = submarine size > 3 }
+			}
+		}
+		cost = 15
+		days_remove = 25
+		days_re_enable = 45
+		remove_effect = {
+			add_fuel = 5000
+			add_equipment_to_stockpile = { type = convoy amount = 25 producer = KMS }
+			add_to_variable = { ubs_save = 60 }
+			add_to_variable = { KMS_contraband_stock = 20 }
+			if = {
+				limit = { has_war_with = PRE }
+				PRE = { add_equipment_to_stockpile = { type = convoy amount = -20 } }
+			}
+			if = {
+				limit = { has_war_with = BAL }
+				BAL = { add_equipment_to_stockpile = { type = convoy amount = -20 } }
+			}
+			if = {
+				limit = { has_war_with = POL }
+				POL = { add_equipment_to_stockpile = { type = convoy amount = -20 } }
+			}
+			if = {
+				limit = { has_war_with = SWE }
+				SWE = { add_equipment_to_stockpile = { type = convoy amount = -20 } }
+			}
+			if = {
+				limit = { has_war_with = FIN }
+				FIN = { add_equipment_to_stockpile = { type = convoy amount = -20 } }
+			}
+			if = {
+				limit = { ships_in_area = { area = 9 size > 5 } }
+				add_fuel = 2000
+				add_to_variable = { KMS_contraband_stock = 10 }
+			}
+			if = {
+				limit = {
+					OR = {
+						has_country_flag = KMS_free_port_network_flag
+						has_completed_focus = KMS_cruiser_raider_squadrons
+					}
+				}
+				add_to_variable = { ubs_save = 20 }
+				add_to_variable = { KMS_contraband_stock = 5 }
+			}
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_raid_baltic_enemy_convoys_tt
+		}
+	}
+
+	KMS_raid_north_sea_wolfpack = {
+		icon = GFX_decision_generic_operation
+		visible = {
+			has_completed_focus = KMS_cruiser_raider_squadrons
+			KMS_has_valid_war_raiding_target_north_sea = yes
+		}
+		available = {
+			KMS_has_valid_war_raiding_target_north_sea = yes
+			OR = {
+				has_navy_size = { unit = submarine size > 7 }
+				has_navy_size = { unit = heavy_cruiser size > 1 }
+			}
+		}
+		cost = 20
+		days_remove = 30
+		days_re_enable = 50
+		remove_effect = {
+			add_fuel = 8000
+			add_equipment_to_stockpile = { type = convoy amount = 35 producer = KMS }
+			add_equipment_to_stockpile = { type = artillery_equipment amount = 100 producer = KMS }
+			add_equipment_to_stockpile = { type = support_equipment amount = 100 producer = KMS }
+			add_to_variable = { ubs_save = 100 }
+			add_to_variable = { KMS_contraband_stock = 30 }
+			if = {
+				limit = { has_war_with = SOV }
+				SOV = { add_equipment_to_stockpile = { type = convoy amount = -30 } }
+			}
+			if = {
+				limit = { has_war_with = ENG }
+				ENG = { add_equipment_to_stockpile = { type = convoy amount = -30 } }
+			}
+			if = {
+				limit = { has_war_with = FRA }
+				FRA = { add_equipment_to_stockpile = { type = convoy amount = -30 } }
+			}
+			if = {
+				limit = { has_war_with = DEN }
+				DEN = { add_equipment_to_stockpile = { type = convoy amount = -30 } }
+			}
+			if = {
+				limit = {
+					OR = {
+						ships_in_area = { area = 16 size > 3 }
+						ships_in_area = { area = 173 size > 3 }
+						ships_in_area = { area = 46 size > 3 }
+					}
+				}
+				add_fuel = 2500
+				add_to_variable = { ubs_save = 40 }
+				add_to_variable = { KMS_contraband_stock = 10 }
+			}
+			if = {
+				limit = { has_country_flag = KMS_free_port_network_flag }
+				add_fuel = 2000
+				add_to_variable = { KMS_contraband_stock = 10 }
+			}
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_raid_north_sea_wolfpack_tt
+		}
+	}
+
+	KMS_contraband_fuel_infusion = {
+		icon = GFX_decision_oil
+		cost = 0
+		days_re_enable = 30
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KMS_tt_contraband_25
+				check_variable = { var = KMS_contraband_stock value = 25 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { KMS_contraband_stock = -25 }
+			add_fuel = 5000
+			add_to_variable = { KMS_supply_strain = -10 }
+			KMS_update_supply_modifier_effect = yes
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_contraband_fuel_infusion_tt
+		}
+	}
+
+	KMS_contraband_prize_salvage = {
+		icon = GFX_decision_generic_construction
+		cost = 0
+		days_remove = 120
+		days_re_enable = 30
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KMS_tt_contraband_30
+				check_variable = { var = KMS_contraband_stock value = 30 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { KMS_contraband_stock = -30 }
+			add_timed_idea = { idea = KMS_prize_salvage_idea days = 120 }
+			add_offsite_building = { type = dockyard level = 1 }
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_contraband_prize_salvage_tt
+		}
+		remove_effect = {
+			add_offsite_building = { type = dockyard level = -1 }
+		}
+	}
+
+	KMS_contraband_refine_cubes = {
+		icon = GFX_decision_generic_research
+		cost = 0
+		days_re_enable = 30
+		visible = { has_completed_focus = KMS_shipgirl_rigging_doctrine }
+		available = {
+			has_tech = KMS_wisdom_cube_tech_1
+			custom_trigger_tooltip = {
+				tooltip = KMS_tt_contraband_35
+				check_variable = { var = KMS_contraband_stock value = 35 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { KMS_contraband_stock = -35 }
+			add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = 40 producer = KMS }
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_contraband_refine_cubes_tt
+		}
+	}
+
+	KMS_contraband_cash_out = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		cost = 0
+		days_re_enable = 45
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KMS_tt_contraband_30
+				check_variable = { var = KMS_contraband_stock value = 30 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { KMS_contraband_stock = -30 }
+			add_to_variable = { ubs_save = 100 }
+			add_timed_idea = { idea = KMS_contraband_liquidation_idea days = 90 }
+			KMS_update_smuggling_heat_effect = yes
+			custom_effect_tooltip = KMS_contraband_cash_out_tt
+		}
+	}
+
+	KMS_bribe_port_customs = {
+		icon = GFX_decision_eng_trade_unions_support
+		visible = { check_variable = { KMS_smuggling_heat > 0 } }
+		custom_cost_trigger = {
+			has_political_power > 14
+			check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+		}
+		custom_cost_text = KMS_cost_40ubs_15pp
+		days_re_enable = 45
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -15
+				add_to_variable = { ubs_save = -40 }
+			}
+			add_to_variable = { KMS_smuggling_heat = -25 }
+			KMS_update_smuggling_heat_effect = yes
+			if = {
+				limit = {
+					check_variable = { KMS_smuggling_heat < 70 }
+					has_idea = KMS_customs_crackdown_idea
+				}
+				remove_ideas = KMS_customs_crackdown_idea
+			}
+			custom_effect_tooltip = KMS_bribe_port_customs_tt
+		}
+	}
+}
+
+KMS_wisdom_cube_category = {
+	KMS_cube_construct_bismarck_class = {
+		icon = GFX_decision_generic_naval
+		visible = {
+			has_completed_focus = KMS_high_seas_battleship_plan
+			check_variable = { KMS_cube_bb_count < 2 }
+		}
+		available = {
+			has_tech = KMS_wisdom_cube_tech_1
+			has_equipment = { KMS_wisdom_cube_equipment > 79 }
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 90
+		complete_effect = {
+			add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = -80 }
+		}
+		remove_effect = {
+			add_to_variable = { KMS_cube_bb_count = 1 }
+			if = {
+				limit = { has_tech = KMS_wisdom_cube_tech_2 }
+				if = {
+					limit = { NOT = { has_country_flag = KMS_variant_wisdom_capital_mk2_created } }
+					set_country_flag = KMS_variant_wisdom_capital_mk2_created
+					create_equipment_variant = {
+						name = "KMS Wisdom Capital Mk.II"
+						type = ship_hull_heavy_2
+						name_group = GER_BB_HISTORICAL
+						parent_version = 0
+						allow_without_tech = yes
+						modules = {
+							fixed_ship_battery_slot = ship_heavy_battery_2
+							fixed_ship_anti_air_slot = ship_anti_air_1
+							fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+							fixed_ship_radar_slot = empty
+							fixed_ship_engine_slot = heavy_ship_engine_2
+							fixed_ship_secondaries_slot = ship_secondaries_1
+							fixed_ship_armor_slot = ship_armor_bb_1
+							front_1_custom_slot = ship_anti_air_1
+							mid_1_custom_slot = KMS_kansen_core_capital_2
+							mid_2_custom_slot = ship_secondaries_1
+							rear_1_custom_slot = ship_heavy_battery_2
+						}
+					}
+				}
+				create_ship = {
+					type = ship_hull_heavy_2
+					equipment_variant = "KMS Wisdom Capital Mk.II"
+					creator = KMS
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = KMS_variant_wisdom_capital_mk1_created } }
+					set_country_flag = KMS_variant_wisdom_capital_mk1_created
+					create_equipment_variant = {
+						name = "KMS Wisdom Capital Mk.I"
+						type = ship_hull_heavy_2
+						name_group = GER_BB_HISTORICAL
+						parent_version = 0
+						allow_without_tech = yes
+						modules = {
+							fixed_ship_battery_slot = ship_heavy_battery_2
+							fixed_ship_anti_air_slot = ship_anti_air_1
+							fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+							fixed_ship_radar_slot = empty
+							fixed_ship_engine_slot = heavy_ship_engine_2
+							fixed_ship_secondaries_slot = ship_secondaries_1
+							fixed_ship_armor_slot = ship_armor_bb_1
+							front_1_custom_slot = ship_anti_air_1
+							mid_1_custom_slot = KMS_kansen_core_capital_1
+							mid_2_custom_slot = ship_secondaries_1
+							rear_1_custom_slot = ship_heavy_battery_2
+						}
+					}
+				}
+				create_ship = {
+					type = ship_hull_heavy_2
+					equipment_variant = "KMS Wisdom Capital Mk.I"
+					creator = KMS
+				}
+			}
+			custom_effect_tooltip = KMS_cube_construct_bismarck_class_tt
+		}
+	}
+
+	KMS_cube_construct_zeppelin_class = {
+		icon = GFX_decision_generic_naval
+		visible = {
+			has_completed_focus = KMS_graf_zeppelin_carrier_wing
+			check_variable = { KMS_cube_cv_count < 2 }
+		}
+		available = {
+			has_tech = KMS_wisdom_cube_tech_1
+			has_equipment = { KMS_wisdom_cube_equipment > 79 }
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 90
+		complete_effect = {
+			add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = -80 }
+		}
+		remove_effect = {
+			add_to_variable = { KMS_cube_cv_count = 1 }
+			if = {
+				limit = { NOT = { has_tech = basic_ship_hull_carrier } }
+				set_technology = {
+					early_ship_hull_carrier = 1
+					basic_ship_hull_carrier = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { has_tech = KMS_wisdom_cube_tech_2 }
+				if = {
+					limit = { NOT = { has_country_flag = KMS_variant_wisdom_carrier_mk2_created } }
+					set_country_flag = KMS_variant_wisdom_carrier_mk2_created
+					create_equipment_variant = {
+						name = "KMS Wisdom Carrier Mk.II"
+						type = ship_hull_carrier_1
+						name_group = GER_CV_HISTORICAL
+						parent_version = 0
+						allow_without_tech = yes
+						modules = {
+							fixed_ship_deck_slot_1 = ship_deck_space
+							fixed_ship_deck_slot_2 = ship_deck_space
+							fixed_ship_anti_air_slot = ship_anti_air_1
+							fixed_ship_radar_slot = empty
+							fixed_ship_engine_slot = carrier_ship_engine_2
+							fixed_ship_secondaries_slot = ship_secondaries_1
+							front_1_custom_slot = ship_deck_space
+							mid_1_custom_slot = KMS_kansen_core_carrier_2
+						}
+					}
+				}
+				create_ship = {
+					type = ship_hull_carrier_1
+					equipment_variant = "KMS Wisdom Carrier Mk.II"
+					creator = KMS
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = KMS_variant_wisdom_carrier_mk1_created } }
+					set_country_flag = KMS_variant_wisdom_carrier_mk1_created
+					create_equipment_variant = {
+						name = "KMS Wisdom Carrier Mk.I"
+						type = ship_hull_carrier_1
+						name_group = GER_CV_HISTORICAL
+						parent_version = 0
+						allow_without_tech = yes
+						modules = {
+							fixed_ship_deck_slot_1 = ship_deck_space
+							fixed_ship_deck_slot_2 = ship_deck_space
+							fixed_ship_anti_air_slot = ship_anti_air_1
+							fixed_ship_radar_slot = empty
+							fixed_ship_engine_slot = carrier_ship_engine_2
+							fixed_ship_secondaries_slot = ship_secondaries_1
+							front_1_custom_slot = ship_deck_space
+							mid_1_custom_slot = KMS_kansen_core_carrier_1
+						}
+					}
+				}
+				create_ship = {
+					type = ship_hull_carrier_1
+					equipment_variant = "KMS Wisdom Carrier Mk.I"
+					creator = KMS
+				}
+			}
+			custom_effect_tooltip = KMS_cube_construct_zeppelin_class_tt
+		}
+	}
+
+	KMS_cube_construct_agir_class = {
+		icon = GFX_decision_generic_naval
+		visible = {
+			has_completed_focus = KMS_cruiser_raider_squadrons
+			check_variable = { KMS_cube_ca_count < 2 }
+		}
+		available = {
+			has_tech = KMS_wisdom_cube_tech_1
+			has_equipment = { KMS_wisdom_cube_equipment > 59 }
+		}
+		cost = 20
+		days_remove = 45
+		days_re_enable = 75
+		complete_effect = {
+			add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = -60 }
+		}
+		remove_effect = {
+			add_to_variable = { KMS_cube_ca_count = 1 }
+			if = {
+				limit = { has_tech = KMS_wisdom_cube_tech_2 }
+				if = {
+					limit = { NOT = { has_country_flag = KMS_variant_wisdom_cruiser_mk2_created } }
+					set_country_flag = KMS_variant_wisdom_cruiser_mk2_created
+					create_equipment_variant = {
+						name = "KMS Wisdom Cruiser Mk.II"
+						type = ship_hull_cruiser_2
+						name_group = GER_CA_HISTORICAL
+						parent_version = 0
+						allow_without_tech = yes
+						modules = {
+							fixed_ship_battery_slot = ship_medium_battery_2
+							fixed_ship_anti_air_slot = ship_anti_air_1
+							fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+							fixed_ship_radar_slot = empty
+							fixed_ship_engine_slot = cruiser_ship_engine_2
+							fixed_ship_armor_slot = ship_armor_cruiser_2
+							front_1_custom_slot = ship_anti_air_1
+							mid_1_custom_slot = KMS_kansen_core_screen_2
+							mid_2_custom_slot = ship_airplane_launcher_1
+							rear_1_custom_slot = ship_medium_battery_2
+						}
+					}
+				}
+				create_ship = {
+					type = ship_hull_cruiser_2
+					equipment_variant = "KMS Wisdom Cruiser Mk.II"
+					creator = KMS
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = KMS_variant_wisdom_cruiser_mk1_created } }
+					set_country_flag = KMS_variant_wisdom_cruiser_mk1_created
+					create_equipment_variant = {
+						name = "KMS Wisdom Cruiser Mk.I"
+						type = ship_hull_cruiser_2
+						name_group = GER_CA_HISTORICAL
+						parent_version = 0
+						allow_without_tech = yes
+						modules = {
+							fixed_ship_battery_slot = ship_medium_battery_2
+							fixed_ship_anti_air_slot = ship_anti_air_1
+							fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+							fixed_ship_radar_slot = empty
+							fixed_ship_engine_slot = cruiser_ship_engine_2
+							fixed_ship_armor_slot = ship_armor_cruiser_2
+							front_1_custom_slot = ship_anti_air_1
+							mid_1_custom_slot = KMS_kansen_core_screen_1
+							mid_2_custom_slot = ship_airplane_launcher_1
+							rear_1_custom_slot = ship_medium_battery_2
+						}
+					}
+				}
+				create_ship = {
+					type = ship_hull_cruiser_2
+					equipment_variant = "KMS Wisdom Cruiser Mk.I"
+					creator = KMS
+				}
+			}
+			custom_effect_tooltip = KMS_cube_construct_agir_class_tt
+		}
+	}
+
+	KMS_fleet_cube_overclock = {
+		icon = GFX_decision_generic_operation
+		visible = {
+			OR = {
+				has_completed_focus = KMS_joint_staff_modernization
+				has_completed_focus = KMS_iron_blood_armada_peak
+			}
+		}
+		available = {
+			has_tech = KMS_wisdom_cube_tech_1
+			has_equipment = { KMS_wisdom_cube_equipment > 99 }
+			NOT = { has_idea = KMS_cube_overclock_idea }
+		}
+		cost = 25
+		days_re_enable = 180
+		complete_effect = {
+			add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = -100 }
+			add_timed_idea = { idea = KMS_cube_overclock_idea days = 180 }
+			custom_effect_tooltip = KMS_fleet_cube_overclock_tt
+		}
+	}
+
+	KMS_raise_kansen_marine_division = {
+		icon = GFX_decision_generic_army_support
+		visible = {
+			has_completed_focus = KMS_shipgirl_rigging_doctrine
+			check_variable = { KMS_cube_div_count < 2 }
+		}
+		available = {
+			has_tech = KMS_wisdom_cube_tech_1
+			has_equipment = { KMS_wisdom_cube_equipment > 119 }
+		}
+		custom_cost_trigger = {
+			command_power > 14
+			has_equipment = { KMS_wisdom_cube_equipment > 119 }
+		}
+		custom_cost_text = KMS_cost_120cubes_15cp
+		days_remove = 30
+		days_re_enable = 60
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -15
+				add_equipment_to_stockpile = { type = KMS_wisdom_cube_equipment amount = -120 }
+			}
+		}
+		remove_effect = {
+			add_to_variable = { KMS_cube_div_count = 1 }
+			KMS_spawn_kansen_marine_division_effect = yes
+			custom_effect_tooltip = KMS_raise_kansen_marine_division_tt
+		}
+	}
+}
