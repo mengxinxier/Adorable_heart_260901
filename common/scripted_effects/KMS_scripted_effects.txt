@@ -1,0 +1,1230 @@
+# KMS 帝国海军部核心脚本效应
+
+# ==============================================================================
+# 1. 开局初始化（由 GER_on_actions.txt on_startup 调用，幂等）
+# ==============================================================================
+KMS_init_startup_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = KMS_startup_initialized } }
+		set_country_flag = KMS_startup_initialized
+
+		# 初始化波罗的海德裔目标州初始联络度与标签
+		KMS_init_baltic_states_effect = yes
+
+		# 玩家操控 KMS 时启用孤岛求生与双线系统；AI-KMS 保留 AUS_Imperial_Admiralty 维持原版生态
+		if = {
+			limit = { is_ai = no }
+			remove_ideas = AUS_Imperial_Admiralty
+			add_ideas = KMS_imperial_admiralty_remnant
+			add_ideas = KMS_treaty_of_gotland_idea
+			add_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier }
+			add_dynamic_modifier = { modifier = KMS_fleet_stance_modifier }
+			add_dynamic_modifier = { modifier = KMS_baltic_deutschtum_modifier }
+			add_dynamic_modifier = { modifier = KMS_smuggling_heat_modifier }
+			KMS_update_supply_modifier_effect = yes
+			KMS_update_fleet_stance_modifier_effect = yes
+			KMS_update_baltic_deutschtum_effect = yes
+			KMS_update_smuggling_heat_effect = yes
+			country_event = { id = kms.1 days = 5 }
+		}
+		else = {
+			# AI-KMS 仍同步基础变量防空值
+			KMS_update_baltic_deutschtum_effect = yes
+		}
+	}
+}
+
+# ==============================================================================
+# 2. 系统一：孤岛补给压力与波海舰队后勤网
+# ==============================================================================
+KMS_update_supply_modifier_effect = {
+	clamp_variable = {
+		var = KMS_supply_strain
+		min = 0
+		max = 100
+	}
+
+	# 满足条件时由孤岛压力转正为波海舰队后勤网
+	if = {
+		limit = {
+			has_completed_focus = KMS_continental_logistics_link
+			check_variable = { KMS_supply_strain < 25 }
+			NOT = { has_country_flag = KMS_logistics_promoted_flag }
+		}
+		set_country_flag = KMS_logistics_promoted_flag
+		if = {
+			limit = { has_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier } }
+			remove_dynamic_modifier = { modifier = KMS_isolated_fleet_modifier }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = KMS_baltic_fleet_logistics_modifier } } }
+			add_dynamic_modifier = { modifier = KMS_baltic_fleet_logistics_modifier }
+		}
+		set_variable = { KMS_logistics_fuel_gain = 0.10 }
+		set_variable = { KMS_logistics_navy_fuel_consumption = -0.10 }
+		set_variable = { KMS_logistics_naval_speed = 0.05 }
+		set_variable = { KMS_logistics_dockyard_output = 0.15 }
+		set_variable = { KMS_logistics_repair_speed = 0.15 }
+		set_variable = { KMS_logistics_consumer_goods = -0.05 }
+		set_variable = { KMS_logistics_research_speed = 0 }
+		if = {
+			limit = { has_completed_focus = KMS_synthetic_fuel_program }
+			add_to_variable = { KMS_logistics_fuel_gain = 0.10 }
+		}
+		if = {
+			limit = { has_completed_focus = KMS_riga_port_modernization }
+			add_to_variable = { KMS_logistics_repair_speed = 0.10 }
+		}
+		if = {
+			limit = { has_completed_focus = KMS_danzig_shipyard_revival }
+			add_to_variable = { KMS_logistics_dockyard_output = 0.10 }
+		}
+		if = {
+			limit = { has_completed_focus = KMS_albertina_tech_academy }
+			add_to_variable = { KMS_logistics_research_speed = 0.05 }
+		}
+	}
+
+	# 刷新孤岛补给压力四档阶梯（全 5 倍数）
+	if = {
+		limit = {
+			check_variable = {
+				var = KMS_supply_strain
+				value = 75
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_supply_fuel_gain = -0.35 }
+		set_variable = { KMS_supply_navy_fuel_consumption = 0.25 }
+		set_variable = { KMS_supply_naval_speed = -0.15 }
+		set_variable = { KMS_supply_dockyard_output = -0.25 }
+		set_variable = { KMS_supply_consumer_goods = 0.15 }
+		set_variable = { KMS_supply_exoutcome_monthly = 10 }
+	}
+	else_if = {
+		limit = {
+			check_variable = {
+				var = KMS_supply_strain
+				value = 50
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_supply_fuel_gain = -0.25 }
+		set_variable = { KMS_supply_navy_fuel_consumption = 0.15 }
+		set_variable = { KMS_supply_naval_speed = -0.10 }
+		set_variable = { KMS_supply_dockyard_output = -0.15 }
+		set_variable = { KMS_supply_consumer_goods = 0.10 }
+		set_variable = { KMS_supply_exoutcome_monthly = 5 }
+	}
+	else_if = {
+		limit = {
+			check_variable = {
+				var = KMS_supply_strain
+				value = 25
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_supply_fuel_gain = -0.10 }
+		set_variable = { KMS_supply_navy_fuel_consumption = 0.05 }
+		set_variable = { KMS_supply_naval_speed = 0 }
+		set_variable = { KMS_supply_dockyard_output = -0.05 }
+		set_variable = { KMS_supply_consumer_goods = 0.05 }
+		set_variable = { KMS_supply_exoutcome_monthly = 0 }
+	}
+	else = {
+		set_variable = { KMS_supply_fuel_gain = 0 }
+		set_variable = { KMS_supply_navy_fuel_consumption = 0 }
+		set_variable = { KMS_supply_naval_speed = 0 }
+		set_variable = { KMS_supply_dockyard_output = 0 }
+		set_variable = { KMS_supply_consumer_goods = 0 }
+		set_variable = { KMS_supply_exoutcome_monthly = 0 }
+	}
+	add_to_variable = { KMS_baltic_ui_dirty = 1 }
+}
+
+# 每 30 天孤岛压力结算（供决议倒计时任务调用）
+KMS_monthly_supply_tick_effect = {
+	if = {
+		limit = {
+			NOT = { has_completed_focus = KMS_continental_logistics_link }
+		}
+		if = {
+			limit = { NOT = { controls_state = 5 } }
+			add_to_variable = { KMS_supply_strain = 5 }
+		}
+		else_if = {
+			limit = {
+				controls_state = 5
+				controls_state = 188
+			}
+			add_to_variable = { KMS_supply_strain = -5 }
+			if = {
+				limit = {
+					OR = {
+						controls_state = 842
+						controls_state = 776
+					}
+				}
+				add_to_variable = { KMS_supply_strain = -5 }
+			}
+		}
+		if = {
+			limit = { has_idea = SWE_Blockade_of_Swedish_Navy }
+			add_to_variable = { KMS_supply_strain = 10 }
+		}
+		KMS_update_supply_modifier_effect = yes
+
+		# 油库见底警报（>= 90）
+		if = {
+			limit = {
+				check_variable = {
+					var = KMS_supply_strain
+					value = 90
+					compare = greater_than_or_equals
+				}
+			}
+			add_stability = -0.10
+			add_to_variable = { KMS_admiralty_authority = -10 }
+			add_to_variable = { KMS_fleet_stance = -10 }
+			set_variable = { KMS_supply_strain = 80 }
+			KMS_update_supply_modifier_effect = yes
+			KMS_update_fleet_stance_modifier_effect = yes
+			country_event = { id = kms.4 days = 1 }
+		}
+	}
+	else = {
+		# 已贯通大陆补给网后持续回落直至转正
+		if = {
+			limit = { check_variable = { KMS_supply_strain > 0 } }
+			add_to_variable = { KMS_supply_strain = -10 }
+			KMS_update_supply_modifier_effect = yes
+		}
+	}
+}
+
+# ==============================================================================
+# 3. 系统二：舰队权威与路线倾向动态修正
+# ==============================================================================
+KMS_update_fleet_stance_modifier_effect = {
+	clamp_variable = {
+		var = KMS_fleet_stance
+		min = -100
+		max = 100
+	}
+	clamp_variable = {
+		var = KMS_admiralty_authority
+		min = 0
+		max = 100
+	}
+
+	# 主轴：路线倾向
+	if = {
+		limit = {
+			check_variable = {
+				var = KMS_fleet_stance
+				value = 50
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_stance_pp_factor = 0.10 }
+		set_variable = { KMS_stance_stability_factor = 0.05 }
+		set_variable = { KMS_stance_war_support_factor = 0 }
+		set_variable = { KMS_stance_sortie_efficiency = 0 }
+		set_variable = { KMS_stance_capital_defence = 0.10 }
+		set_variable = { KMS_stance_capital_attack = 0 }
+	}
+	else_if = {
+		limit = {
+			check_variable = {
+				var = KMS_fleet_stance
+				value = -50
+				compare = less_than_or_equals
+			}
+		}
+		set_variable = { KMS_stance_pp_factor = 0 }
+		set_variable = { KMS_stance_stability_factor = -0.05 }
+		set_variable = { KMS_stance_war_support_factor = 0.10 }
+		set_variable = { KMS_stance_sortie_efficiency = 0.10 }
+		set_variable = { KMS_stance_capital_defence = 0 }
+		set_variable = { KMS_stance_capital_attack = 0.10 }
+	}
+	else = {
+		set_variable = { KMS_stance_pp_factor = -0.05 }
+		set_variable = { KMS_stance_stability_factor = -0.05 }
+		set_variable = { KMS_stance_war_support_factor = 0 }
+		set_variable = { KMS_stance_sortie_efficiency = 0 }
+		set_variable = { KMS_stance_capital_defence = 0 }
+		set_variable = { KMS_stance_capital_attack = 0 }
+	}
+
+	# 辅轴：舰队凝聚度
+	if = {
+		limit = {
+			check_variable = {
+				var = KMS_admiralty_authority
+				value = 75
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_authority_army_org = 0.05 }
+		set_variable = { KMS_authority_max_cp = 20 }
+		set_variable = { KMS_authority_naval_coordination = 0.10 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { KMS_admiralty_authority < 35 }
+		}
+		set_variable = { KMS_authority_army_org = -0.10 }
+		set_variable = { KMS_authority_max_cp = -15 }
+		set_variable = { KMS_authority_naval_coordination = -0.10 }
+	}
+	else = {
+		set_variable = { KMS_authority_army_org = 0 }
+		set_variable = { KMS_authority_max_cp = 0 }
+		set_variable = { KMS_authority_naval_coordination = 0 }
+	}
+	add_to_variable = { KMS_baltic_ui_dirty = 1 }
+}
+
+# ==============================================================================
+# 4. 系统三：波罗的海德裔团结与 4 圈核心化
+# ==============================================================================
+KMS_init_baltic_states_effect = {
+	# 第一圈：东普鲁士复兴区（初始联络度 50）
+	5 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 1 }
+		set_variable = { KMS_baltic_german_ties = 50 }
+	}
+	188 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 1 }
+		set_variable = { KMS_baltic_german_ties = 50 }
+	}
+	# 第二圈：西普鲁士与但泽（初始联络度 35）
+	776 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 2 }
+		set_variable = { KMS_baltic_german_ties = 35 }
+	}
+	777 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 2 }
+		set_variable = { KMS_baltic_german_ties = 35 }
+	}
+	86 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 2 }
+		set_variable = { KMS_baltic_german_ties = 35 }
+	}
+	# 第三圈沿海：里加 / 库尔兰 / 南利沃尼亚 / 塔林（初始联络度 25）
+	842 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 25 }
+	}
+	190 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 25 }
+	}
+	12 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 25 }
+	}
+	13 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 25 }
+	}
+	# 第三圈内陆：北利沃尼亚 / 考纳斯 / 萨莫吉希亚 / 德文斯克（初始联络度 10）
+	191 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 10 }
+	}
+	11 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 10 }
+	}
+	189 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 10 }
+	}
+	880 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 3 }
+		set_variable = { KMS_baltic_german_ties = 10 }
+	}
+	# 第四圈：北境德裔回流区（初始联络度 35）
+	782 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 4 }
+		set_variable = { KMS_baltic_german_ties = 35 }
+	}
+	58 = {
+		set_state_flag = KMS_baltic_target_state
+		set_variable = { KMS_baltic_ring = 4 }
+		set_variable = { KMS_baltic_german_ties = 35 }
+	}
+}
+
+# 刷新波罗的海四圈动态修正与已核心化计数
+KMS_update_baltic_deutschtum_effect = {
+	set_variable = { KMS_baltic_cored_count = 0 }
+	every_state = {
+		limit = {
+			KMS_is_baltic_target_state = yes
+			is_core_of = KMS
+		}
+		KMS = { add_to_variable = { KMS_baltic_cored_count = 1 } }
+	}
+
+	set_variable = { KMS_baltic_conscription = 0 }
+	set_variable = { KMS_baltic_factory = 0 }
+	set_variable = { KMS_baltic_pop = 0 }
+	set_variable = { KMS_baltic_stab = 0 }
+
+	# 第一圈全核心化
+	if = {
+		limit = { KMS_has_baltic_ring_1_cored = yes }
+		add_to_variable = { KMS_baltic_conscription = 0.05 }
+		add_to_variable = { KMS_baltic_factory = 0.05 }
+		add_to_variable = { KMS_baltic_pop = 0.10 }
+	}
+	# 第二圈全核心化
+	if = {
+		limit = { KMS_has_baltic_ring_2_cored = yes }
+		add_to_variable = { KMS_baltic_conscription = 0.05 }
+		add_to_variable = { KMS_baltic_factory = 0.05 }
+		add_to_variable = { KMS_baltic_pop = 0.10 }
+	}
+	# 第三圈沿海 4 州全核心化
+	if = {
+		limit = { KMS_has_baltic_ring_3_coastal_cored = yes }
+		add_to_variable = { KMS_baltic_conscription = 0.05 }
+		add_to_variable = { KMS_baltic_pop = 0.10 }
+	}
+	# 第三圈内陆 4 州全核心化
+	if = {
+		limit = { KMS_has_baltic_ring_3_inland_cored = yes }
+		add_to_variable = { KMS_baltic_factory = 0.05 }
+		add_to_variable = { KMS_baltic_stab = 0.05 }
+	}
+	# 第四圈全核心化
+	if = {
+		limit = { KMS_has_baltic_ring_4_cored = yes }
+		add_to_variable = { KMS_baltic_conscription = 0.05 }
+		add_to_variable = { KMS_baltic_factory = 0.05 }
+		add_to_variable = { KMS_baltic_pop = 0.10 }
+		add_to_variable = { KMS_baltic_stab = 0.05 }
+	}
+	add_to_variable = { KMS_baltic_ui_dirty = 1 }
+}
+
+# 州作用域：汉萨市政自治
+KMS_baltic_hansa_autonomy_state_effect = {
+	add_to_variable = { KMS_baltic_german_ties = 25 }
+	clamp_variable = {
+		var = KMS_baltic_german_ties
+		min = 0
+		max = 100
+	}
+	add_compliance = 10
+	add_resistance_target = {
+		amount = -10
+		days = 180
+		tooltip = KMS_baltic_hansa_autonomy_resistance_tt
+	}
+	if = {
+		limit = {
+			state = 11
+			655 = {
+				is_controlled_by = KMS
+				NOT = { is_core_of = KMS }
+			}
+		}
+		655 = {
+			add_compliance = 10
+			add_resistance_target = {
+				amount = -10
+				days = 180
+				tooltip = KMS_baltic_hansa_autonomy_resistance_tt
+			}
+		}
+	}
+	set_state_flag = { flag = KMS_baltic_state_action_cd days = 45 value = 1 }
+	set_variable = { KMS_baltic_state_cd_days = 45 }
+	KMS = { add_to_variable = { KMS_baltic_ui_dirty = 1 } }
+}
+
+# 州作用域：海军部军屯移民
+KMS_baltic_military_settlement_state_effect = {
+	if = {
+		limit = { KMS = { has_country_flag = KMS_route_friedrich } }
+		add_to_variable = { KMS_baltic_german_ties = 30 }
+	}
+	else = {
+		add_to_variable = { KMS_baltic_german_ties = 25 }
+	}
+	clamp_variable = {
+		var = KMS_baltic_german_ties
+		min = 0
+		max = 100
+	}
+	add_compliance = 5
+	add_resistance = 5
+	if = {
+		limit = {
+			state = 11
+			655 = {
+				is_controlled_by = KMS
+				NOT = { is_core_of = KMS }
+			}
+		}
+		655 = {
+			add_compliance = 5
+		}
+	}
+	set_state_flag = KMS_baltic_military_settled_flag
+	set_state_flag = { flag = KMS_baltic_state_action_cd days = 45 value = 1 }
+	set_variable = { KMS_baltic_state_cd_days = 45 }
+	KMS = { add_to_variable = { KMS_baltic_ui_dirty = 1 } }
+}
+
+# 州作用域：颁布公民令纳入顺从度整合（顺从度达 50% 自动核心化）
+KMS_baltic_core_selected_state_effect = {
+	if = {
+		limit = { has_resistance = yes }
+		set_variable = { global.previous_compliance = compliance }
+	}
+	if = {
+		limit = {
+			NOT = { is_core_of = KMS }
+			NOT = { is_claimed_by = KMS }
+		}
+		add_claim_by = KMS
+	}
+	enable_state_integration_50_compliance = yes
+	set_state_flag = KMS_eastern_fief_state
+	if = {
+		limit = {
+			state = 11
+			655 = {
+				is_controlled_by = KMS
+				NOT = { is_core_of = KMS }
+				NOT = { has_variable = can_integrate_@KMS }
+			}
+		}
+		655 = {
+			if = {
+				limit = { has_resistance = yes }
+				set_variable = { global.previous_compliance = compliance }
+			}
+			if = {
+				limit = { NOT = { is_claimed_by = KMS } }
+				add_claim_by = KMS
+			}
+			enable_state_integration_50_compliance = yes
+			set_state_flag = KMS_eastern_fief_state
+		}
+	}
+	if = {
+		limit = { has_state_flag = KMS_baltic_military_settled_flag }
+		clr_state_flag = KMS_baltic_military_settled_flag
+		add_manpower = 15000
+		if = {
+			limit = { is_coastal = yes }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = dockyard
+				level = 1
+				instant_build = yes
+			}
+		}
+		else = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+	KMS = { KMS_update_baltic_deutschtum_effect = yes }
+}
+
+# 国家作用域：北境难民归乡船队
+KMS_baltic_refugee_convoy_effect = {
+	add_to_variable = { KMS_baltic_refugee_runs = 1 }
+	if = {
+		limit = { controls_state = 842 }
+		842 = { add_manpower = 25000 }
+	}
+	else_if = {
+		limit = { controls_state = 5 }
+		5 = { add_manpower = 25000 }
+	}
+	else = {
+		124 = { add_manpower = 25000 }
+	}
+	every_controlled_state = {
+		limit = { KMS_is_baltic_target_state = yes }
+		add_to_variable = { KMS_baltic_german_ties = 10 }
+		clamp_variable = {
+			var = KMS_baltic_german_ties
+			min = 0
+			max = 100
+		}
+	}
+	if = {
+		limit = { has_completed_focus = KMS_evacuate_nordic_refugees }
+		set_country_flag = { flag = KMS_baltic_refugee_cd days = 45 value = 1 }
+		set_variable = { KMS_baltic_refugee_cd_days = 45 }
+	}
+	else = {
+		set_country_flag = { flag = KMS_baltic_refugee_cd days = 90 value = 1 }
+		set_variable = { KMS_baltic_refugee_cd_days = 90 }
+	}
+	if = {
+		limit = {
+			NOT = { has_country_flag = KMS_riga_bakery_event_fired }
+			OR = {
+				controls_state = 842
+				check_variable = {
+					var = KMS_baltic_refugee_runs
+					value = 3
+					compare = greater_than_or_equals
+				}
+			}
+		}
+		set_country_flag = KMS_riga_bakery_event_fired
+		country_event = { id = kms.70 days = 3 }
+	}
+	add_to_variable = { KMS_baltic_ui_dirty = 1 }
+}
+
+# 国家作用域：同步当前选中州冷却倒计时与进度条帧数（1..21）
+KMS_sync_selected_state_cd_effect = {
+	set_variable = { KMS_selected_state_cd_days = 0 }
+	if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 5 } }
+		5 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 188 } }
+		188 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 776 } }
+		776 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 777 } }
+		777 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 86 } }
+		86 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 842 } }
+		842 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 190 } }
+		190 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 12 } }
+		12 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 13 } }
+		13 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 191 } }
+		191 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 11 } }
+		11 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 189 } }
+		189 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 880 } }
+		880 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 782 } }
+		782 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_selected_baltic_state = 58 } }
+		58 = {
+			if = {
+				limit = { has_state_flag = KMS_baltic_state_action_cd }
+				set_variable = { KMS.KMS_selected_state_cd_days = KMS_baltic_state_cd_days }
+			}
+		}
+	}
+	clamp_variable = {
+		var = KMS_selected_state_cd_days
+		min = 0
+		max = 45
+	}
+	if = {
+		limit = { check_variable = { KMS_selected_state_cd_days > 0 } }
+		set_variable = { KMS_selected_state_cd_bar_frame = KMS_selected_state_cd_days }
+		multiply_variable = { KMS_selected_state_cd_bar_frame = 20 }
+		divide_variable = { KMS_selected_state_cd_bar_frame = 45 }
+		round_variable = KMS_selected_state_cd_bar_frame
+		add_to_variable = { KMS_selected_state_cd_bar_frame = 1 }
+		clamp_variable = {
+			var = KMS_selected_state_cd_bar_frame
+			min = 2
+			max = 21
+		}
+	}
+	else = {
+		set_variable = { KMS_selected_state_cd_bar_frame = 1 }
+	}
+}
+
+# 国家作用域：每日轻量递减波海核心化冷却计数并刷新弹窗
+KMS_daily_baltic_cd_tick_effect = {
+	if = {
+		limit = { has_country_flag = KMS_baltic_refugee_cd }
+		if = {
+			limit = { check_variable = { KMS_baltic_refugee_cd_days > 1 } }
+			add_to_variable = { KMS_baltic_refugee_cd_days = -1 }
+		}
+		else = {
+			set_variable = { KMS_baltic_refugee_cd_days = 1 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { KMS_baltic_refugee_cd_days > 0 } }
+		set_variable = { KMS_baltic_refugee_cd_days = 0 }
+	}
+	every_controlled_state = {
+		limit = { KMS_is_baltic_target_state = yes }
+		if = {
+			limit = { has_state_flag = KMS_baltic_state_action_cd }
+			if = {
+				limit = { check_variable = { KMS_baltic_state_cd_days > 1 } }
+				add_to_variable = { KMS_baltic_state_cd_days = -1 }
+			}
+			else = {
+				set_variable = { KMS_baltic_state_cd_days = 1 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { KMS_baltic_state_cd_days > 0 } }
+			set_variable = { KMS_baltic_state_cd_days = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = KMS_baltic_unity_window_open }
+		KMS_sync_selected_state_cd_effect = yes
+		add_to_variable = { KMS_baltic_ui_dirty = 1 }
+	}
+}
+
+# ==============================================================================
+# 5. 系统五：波海暗线走私热度与暗仓结算
+# ==============================================================================
+KMS_update_smuggling_heat_effect = {
+	clamp_variable = {
+		var = KMS_smuggling_heat
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = KMS_contraband_stock
+		min = 0
+		max = 100
+	}
+
+	# 三档查缉热度后果（全 5 倍数）
+	if = {
+		limit = {
+			check_variable = {
+				var = KMS_smuggling_heat
+				value = 70
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_smuggling_trade_opinion = -0.10 }
+		if = {
+			limit = { NOT = { has_country_flag = KMS_customs_crackdown_cd } }
+			set_country_flag = { flag = KMS_customs_crackdown_cd days = 120 value = 1 }
+			add_timed_idea = {
+				idea = KMS_customs_crackdown_idea
+				days = 90
+			}
+			country_event = { id = kms.63 days = 2 }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = {
+				var = KMS_smuggling_heat
+				value = 40
+				compare = greater_than_or_equals
+			}
+		}
+		set_variable = { KMS_smuggling_trade_opinion = -0.10 }
+	}
+	else = {
+		set_variable = { KMS_smuggling_trade_opinion = 0 }
+	}
+
+	# 维斯比暗仓首超 60 风味事件
+	if = {
+		limit = {
+			NOT = { has_country_flag = KMS_contraband_event_62_fired }
+			check_variable = {
+				var = KMS_contraband_stock
+				value = 60
+				compare = greater_than_or_equals
+			}
+		}
+		set_country_flag = KMS_contraband_event_62_fired
+		country_event = { id = kms.62 days = 2 }
+	}
+	add_to_variable = { KMS_baltic_ui_dirty = 1 }
+}
+
+KMS_monthly_smuggling_decay_effect = {
+	if = {
+		limit = { check_variable = { KMS_smuggling_heat > 0 } }
+		if = {
+			limit = {
+				has_country_flag = KMS_route_bismarck
+				has_completed_focus = KMS_vienna_baltic_customs
+			}
+			add_to_variable = { KMS_smuggling_heat = -10 }
+		}
+		else = {
+			add_to_variable = { KMS_smuggling_heat = -5 }
+		}
+		KMS_update_smuggling_heat_effect = yes
+	}
+}
+
+# ==============================================================================
+# 6. 忠臣线「德土换东方领核心」机制（用户拍板 #22）与双线 Endtag
+# ==============================================================================
+KMS_loyalist_exchange_german_cores_for_ostland = {
+	set_country_flag = KMS_loyalist_ostland_charter
+	set_country_flag = KMS_autonomous_fief_flag
+
+	# 第一步：反向移交——若 GER 或其非 KMS 附庸（如 GIN）持有任意 20 个东方领州，划交 KMS
+	if = {
+		limit = {
+			GER = {
+				exists = yes
+				NOT = { has_war_with = KMS }
+			}
+		}
+		every_state = {
+			limit = {
+				KMS_is_ostland_charter_state = yes
+				owner = {
+					NOT = { tag = KMS }
+					OR = {
+						tag = GER
+						is_subject_of = GER
+					}
+				}
+			}
+			KMS = { transfer_state = PREV }
+		}
+
+		# 第二步：交还 KMS 持有的德国本土核心州给 GER（硬保护：确保至少保留 124 或任一东方领州，绝不自吞灭国）
+		if = {
+			limit = {
+				any_owned_state = {
+					OR = {
+						state = 124
+						KMS_is_ostland_charter_state = yes
+					}
+				}
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = GER
+						has_state_flag = L_GER
+					}
+					NOT = { state = 124 }
+					NOT = { has_state_flag = Baltic_Reichskommissariat }
+					NOT = { KMS_is_ostland_charter_state = yes }
+				}
+				remove_core_of = KMS
+				GER = { transfer_state = PREV }
+			}
+		}
+	}
+
+	# 第三步：核心授封——对全部 20 个东方领州授予 KMS 核心
+	# 10 个 Baltic_Reichskommissariat 州（11/12/13/189/190/191/208/209/842/880）
+	every_state = {
+		limit = { has_state_flag = Baltic_Reichskommissariat }
+		add_core_of = KMS
+		set_state_flag = KMS_eastern_fief_state
+	}
+	11 = { add_core_of = KMS }
+	12 = { add_core_of = KMS }
+	13 = { add_core_of = KMS }
+	189 = { add_core_of = KMS }
+	190 = { add_core_of = KMS }
+	191 = { add_core_of = KMS }
+	208 = { add_core_of = KMS }
+	209 = { add_core_of = KMS }
+	842 = { add_core_of = KMS }
+	880 = { add_core_of = KMS }
+	# 10 个明文东方领州（对齐 GER_FIN_CREATE）
+	96 = { add_core_of = KMS }
+	94 = { add_core_of = KMS }
+	207 = { add_core_of = KMS }
+	204 = { add_core_of = KMS }
+	206 = { add_core_of = KMS }
+	655 = { add_core_of = KMS }
+	210 = { add_core_of = KMS }
+	755 = { add_core_of = KMS }
+	1087 = { add_core_of = KMS }
+	243 = { add_core_of = KMS }
+
+	# 第四步：若拥有里加（842）则迁都里加，否则维持原首都
+	if = {
+		limit = { owns_state = 842 }
+		set_capital = {
+			state = 842
+			remember_old_capital = no
+		}
+	}
+
+	KMS_update_baltic_deutschtum_effect = yes
+}
+
+# 忠臣线终局：建立波罗的德意志骑士团
+KMS_establish_baltic_teutonic_order_effect = {
+	set_country_flag = KMS_autonomous_fief_flag
+	set_cosmetic_tag = KMS_baltic_teutonic_order
+	KMS_loyalist_exchange_german_cores_for_ostland = yes
+}
+
+# 决裂线终局：建立德意志帝国（白底德二海军旗）
+KMS_establish_german_empire_effect = {
+	set_country_flag = KMS_autonomous_fief_flag
+	if = {
+		limit = { is_in_faction_with = GER }
+		leave_faction = yes
+	}
+	if = {
+		limit = { is_in_tech_sharing_group = AXIS_Vienna_Society }
+		remove_from_tech_sharing_group = AXIS_Vienna_Society
+	}
+	set_cosmetic_tag = KMS_german_empire
+	if = {
+		limit = { owns_state = 64 }
+		set_capital = {
+			state = 64
+			remember_old_capital = no
+		}
+	}
+}
+
+# 统一德国 6 科研槽兜底（腓特烈线国策 51 / 忠臣线 GER 亡国独力复德）
+KMS_grant_sixth_research_slot_effect = {
+	if = {
+		limit = {
+			amount_research_slots < 6
+			NOT = { has_country_flag = KMS_sixth_research_slot_granted }
+		}
+		set_country_flag = KMS_sixth_research_slot_granted
+		add_research_slot = 1
+	}
+}
+
+# ==============================================================================
+# 7. 角色移籍、软禁中转（运行期零 recruit_character）与经济阵营/超事件/结语
+# ==============================================================================
+
+# 安全移籍维也纳三舰娘（欧根亲王 / 美因茨 / Z23）归建 KMS
+KMS_transfer_vienna_shipgirls_effect = {
+	every_possible_country = {
+		every_character = {
+			limit = {
+				OR = {
+					is_character = GER_Hermann_Boehm
+					is_character = GER_Wilhelm_Marschall
+					is_character = GER_z23
+				}
+			}
+			set_nationality = KMS
+		}
+	}
+}
+
+# 决裂线软禁俾斯麦（使用 flag + AHM 中转，保留召回可能）
+KMS_detain_bismarck_effect = {
+	every_character = {
+		limit = { is_character = KMS_Bismarck }
+		set_character_flag = KMS_bismarck_detained
+		set_nationality = AHM
+	}
+}
+
+# 决裂线国策 52 重召俾斯麦（与可能随姐离队的提尔比茨）
+KMS_restore_bismarck_effect = {
+	every_possible_country = {
+		every_character = {
+			limit = {
+				OR = {
+					is_character = KMS_Bismarck
+					is_character = KMS_Tirpitz
+				}
+			}
+			clr_character_flag = KMS_bismarck_detained
+			clr_character_flag = KMS_suspended
+			set_nationality = KMS
+		}
+	}
+}
+
+# 忠臣线低凝聚暂卸腓特烈与胡滕（AHM 中转，待国策 28 特赦）
+KMS_suspend_innovators_effect = {
+	every_character = {
+		limit = {
+			OR = {
+				is_character = KMS_Friedrich
+				is_character = KMS_Ulrich
+			}
+		}
+		set_character_flag = KMS_suspended
+		set_nationality = AHM
+	}
+}
+
+# 忠臣线国策 28 特赦复职腓特烈与胡滕
+KMS_reconcile_innovators_effect = {
+	every_possible_country = {
+		every_character = {
+			limit = {
+				OR = {
+					is_character = KMS_Friedrich
+					is_character = KMS_Ulrich
+				}
+			}
+			clr_character_flag = KMS_suspended
+			set_nationality = KMS
+		}
+	}
+}
+
+# 忠臣线接入新版经济阵营：维也纳互助公约
+KMS_join_vienna_convention_effect = {
+	set_variable = { economy_faction_var = token:eco_Vienna_Convention }
+	if = {
+		limit = { NOT = { has_idea = GER_Vienna_Convention_idea } }
+		add_ideas = GER_Vienna_Convention_idea
+	}
+	Vienna_Convention_effect = yes
+	AHES_compute_global_gdp = yes
+}
+
+# 决裂线创立新版经济阵营：铁血汉萨同盟
+KMS_found_hanseatic_iron_league_effect = {
+	set_variable = { economy_faction_var = token:eco_Hanseatic_Iron_League }
+	if = {
+		limit = { NOT = { has_idea = KMS_Hanseatic_Iron_League_idea } }
+		add_ideas = KMS_Hanseatic_Iron_League_idea
+	}
+	AHES_compute_global_gdp = yes
+}
+
+# 忠臣线普通世界新闻广播（不触发超事件，避免与德国本土超事件冲突）
+KMS_fire_loyalist_news_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = KMS_loyalist_news_fired } }
+		set_global_flag = KMS_loyalist_news_fired
+		save_global_event_target_as = KMS_loyalist_news_origin
+		hidden_effect = {
+			every_country = {
+				limit = { is_ai = no }
+				news_event = { id = kms_news.1 days = 1 }
+			}
+		}
+	}
+}
+
+# 联机安全广播超事件 180《铁旗北来》（腓特烈大帝决裂线·德意志帝国，配乐 das_Deutschlandlied.ogg；major = no + every_country is_ai = no，立即置位防 1 日竞态）
+KMS_fire_superevent_friedrich_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = KMS_se_180_fired } }
+		set_global_flag = KMS_se_180_fired
+		save_global_event_target_as = KMS_se_180_origin
+		hidden_effect = {
+			every_country = {
+				limit = { is_ai = no }
+				news_event = { id = kms_news.2 days = 1 }
+			}
+		}
+	}
+}
+
+# 新版结语 UI（忠臣线 1 / 决裂线 2，决裂线附带超事件 180 幂等兜底）
+KMS_show_ending_ui_loyalist_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = KMS_ending_ui_shown_flag } }
+		set_country_flag = KMS_ending_ui_shown_flag
+		set_variable = { end_ui_var = 1 }
+	}
+}
+
+KMS_show_ending_ui_friedrich_effect = {
+	KMS_fire_superevent_friedrich_effect = yes
+	if = {
+		limit = { NOT = { has_country_flag = KMS_ending_ui_shown_flag } }
+		set_country_flag = KMS_ending_ui_shown_flag
+		set_variable = { end_ui_var = 2 }
+	}
+}
+
+# 编练并刷出 1 支铁血舰装突击师（供国策 71 与心智魔方决议调用）
+KMS_spawn_kansen_marine_division_effect = {
+	if = {
+		limit = { NOT = { has_template = "铁血舰装突击师" } }
+		set_country_flag = KMS_kansen_template_created
+		division_template = {
+			name = "铁血舰装突击师"
+			division_names_group = GER_MAR_01
+			priority = 2
+			regiments = {
+				KMS_kansen_marine_battalion = { x = 0 y = 0 }
+				KMS_kansen_marine_battalion = { x = 0 y = 1 }
+				KMS_kansen_marine_battalion = { x = 0 y = 2 }
+				KMS_kansen_marine_battalion = { x = 1 y = 0 }
+				KMS_kansen_marine_battalion = { x = 1 y = 1 }
+				KMS_kansen_marine_battalion = { x = 1 y = 2 }
+			}
+			support = {
+				KMS_kansen_rigging_support = { x = 0 y = 0 }
+				engineer = { x = 0 y = 1 }
+				artillery = { x = 0 y = 2 }
+			}
+		}
+	}
+	if = {
+		limit = {
+			owns_state = 5
+			controls_state = 5
+		}
+		5 = {
+			create_unit = {
+				division = "division_template = \"铁血舰装突击师\" start_experience_factor = 0.8 start_equipment_factor = 1.0 start_manpower_factor = 1.0"
+				owner = ROOT
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			owns_state = 124
+			controls_state = 124
+		}
+		124 = {
+			create_unit = {
+				division = "division_template = \"铁血舰装突击师\" start_experience_factor = 0.8 start_equipment_factor = 1.0 start_manpower_factor = 1.0"
+				owner = ROOT
+			}
+		}
+	}
+	else = {
+		capital_scope = {
+			create_unit = {
+				division = "division_template = \"铁血舰装突击师\" start_experience_factor = 0.8 start_equipment_factor = 1.0 start_manpower_factor = 1.0"
+				owner = ROOT
+			}
+		}
+	}
+}

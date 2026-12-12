@@ -1,0 +1,256 @@
+on_actions = {
+	#开战即时检测（仅AI魔导国自动起手，玩家魔导国走主动施法决议）
+	on_declare_war = {
+		effect = {
+			if = {
+				limit = {
+					DVL_super_magic_system_enabled = yes
+					DVL = { is_ai = yes NOT = { has_idea = DVL_sm_magic_backlash_idea } }
+				}
+				#AI魔导国马奇诺定向爆破
+				if = {
+					limit = {
+						NOT = { has_global_flag = DVL_maginot_super_magic_used }
+						28 = { is_controlled_by = FRA }
+						FRA = { is_ai = yes }
+						OR = {
+							AND = { ROOT = { tag = DVL } FROM = { tag = FRA } }
+							AND = { FROM = { tag = DVL } ROOT = { tag = FRA } }
+						}
+					}
+					DVL_sm_schedule_maginot_strike = yes
+				}
+				#AI魔导国开战《天空坠落》
+				if = {
+					limit = {
+						NOT = { DVL = { any_enemy_country = { has_country_flag = DVL_super_magic_warning_active } } }
+						ROOT = { tag = DVL }
+						FROM = {
+							OR = { is_ai = no is_major = yes }
+							DVL_is_frontline_engaged_target = yes
+							NOT = { has_country_flag = DVL_super_magic_fallen_cd }
+							NOT = { has_country_flag = DVL_super_magic_warning_active }
+						}
+					}
+					set_temp_variable = { temp_dvl_sm_target = FROM.id }
+					set_temp_variable = { temp_dvl_sm_mode = 0 }
+					DVL_sm_start_warning = yes
+				}
+				else_if = {
+					limit = {
+						NOT = { DVL = { any_enemy_country = { has_country_flag = DVL_super_magic_warning_active } } }
+						FROM = { tag = DVL }
+						ROOT = {
+							OR = { is_ai = no is_major = yes }
+							DVL_is_frontline_engaged_target = yes
+							NOT = { has_country_flag = DVL_super_magic_fallen_cd }
+							NOT = { has_country_flag = DVL_super_magic_warning_active }
+						}
+					}
+					set_temp_variable = { temp_dvl_sm_target = ROOT.id }
+					set_temp_variable = { temp_dvl_sm_mode = 0 }
+					DVL_sm_start_warning = yes
+				}
+			}
+		}
+	}
+
+	#参战/拉盟友入战检测（仅AI魔导国自动起手）
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					DVL_super_magic_system_enabled = yes
+					DVL = { is_ai = yes NOT = { has_idea = DVL_sm_magic_backlash_idea } }
+				}
+				if = {
+					limit = {
+						NOT = { has_global_flag = DVL_maginot_super_magic_used }
+						28 = { is_controlled_by = FRA }
+						FRA = { is_ai = yes }
+						OR = {
+							AND = { ROOT = { tag = DVL } FROM = { tag = FRA } }
+							AND = { FROM = { tag = DVL } ROOT = { tag = FRA } }
+						}
+					}
+					DVL_sm_schedule_maginot_strike = yes
+				}
+				if = {
+					limit = {
+						NOT = { DVL = { any_enemy_country = { has_country_flag = DVL_super_magic_warning_active } } }
+						ROOT = { tag = DVL }
+						FROM = {
+							OR = { is_ai = no is_major = yes }
+							DVL_is_frontline_engaged_target = yes
+							NOT = { has_country_flag = DVL_super_magic_fallen_cd }
+							NOT = { has_country_flag = DVL_super_magic_warning_active }
+						}
+					}
+					set_temp_variable = { temp_dvl_sm_target = FROM.id }
+					set_temp_variable = { temp_dvl_sm_mode = 0 }
+					DVL_sm_start_warning = yes
+				}
+				else_if = {
+					limit = {
+						NOT = { DVL = { any_enemy_country = { has_country_flag = DVL_super_magic_warning_active } } }
+						FROM = { tag = DVL }
+						ROOT = {
+							OR = { is_ai = no is_major = yes }
+							DVL_is_frontline_engaged_target = yes
+							NOT = { has_country_flag = DVL_super_magic_fallen_cd }
+							NOT = { has_country_flag = DVL_super_magic_warning_active }
+						}
+					}
+					set_temp_variable = { temp_dvl_sm_target = ROOT.id }
+					set_temp_variable = { temp_dvl_sm_mode = 0 }
+					DVL_sm_start_warning = yes
+				}
+			}
+		}
+	}
+
+	#战线变动实时检测（前线推进干扰 + 逐出本土降级 + AI魔导国应急巡检）
+	on_state_control_changed = {
+		effect = {
+			#1.预警期间反推魔导国领土提升干扰度（玩家/AI魔导国均生效）
+			if = {
+				limit = {
+					FROM = { tag = DVL }
+					ROOT = {
+						has_country_flag = DVL_super_magic_warning_active
+						NOT = { has_country_flag = DVL_sm_homeland_uncounterable }
+					}
+				}
+				ROOT = {
+					if = {
+						limit = {
+							OR = {
+								FROM.FROM = { is_capital = yes }
+								AND = {
+									has_variable = DVL_sm_enemy_cap_st
+									FROM.FROM = { check_variable = { THIS.id = ROOT.DVL_sm_enemy_cap_st } }
+								}
+							}
+						}
+						set_variable = { DVL_sm_disrupt_front = 100 }
+					}
+					else_if = {
+						limit = { FROM.FROM = { is_core_of = DVL } }
+						add_to_variable = { DVL_sm_disrupt_front = 25 }
+						clamp_variable = { var = DVL_sm_disrupt_front min = 0 max = 50 }
+					}
+					else = {
+						add_to_variable = { DVL_sm_disrupt_front = 15 }
+						clamp_variable = { var = DVL_sm_disrupt_front min = 0 max = 50 }
+					}
+					DVL_sm_recalc_disrupt = yes
+				}
+			}
+			#2.若被锁3天不可反制的敌军已撤出/被逐出固有本土，自动降级为14天可反制
+			if = {
+				limit = {
+					DVL_super_magic_system_enabled = yes
+					OR = {
+						FROM = { tag = DVL }
+						ROOT = {
+							OR = {
+								tag = DVL
+								is_in_faction_with = DVL
+								is_subject_of = DVL
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						FROM = {
+							has_country_flag = DVL_sm_homeland_uncounterable
+							NOT = { DVL_enemy_occupies_homeland = yes }
+						}
+					}
+					FROM = {
+						clr_country_flag = DVL_sm_homeland_uncounterable
+						set_variable = { DVL_sm_desp_mode = 1 }
+						if = {
+							limit = { has_active_mission = DVL_super_magic_homeland_mission }
+							remove_mission = DVL_super_magic_homeland_mission
+							activate_mission = DVL_super_magic_shub_mission
+						}
+						DVL_sm_recalc_disrupt = yes
+					}
+				}
+				DVL = {
+					if = {
+						limit = { is_ai = yes }
+						DVL_sm_check_ai_war_warning = yes
+						DVL_sm_check_ai_desperate_cast = yes
+					}
+				}
+			}
+		}
+	}
+
+	#每周刷新预警干扰度、统计前线交战周数、清理残留3D实体与AI巡检
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { has_country_flag = DVL_super_magic_warning_active }
+				DVL_sm_recalc_disrupt = yes
+			}
+			if = {
+				limit = {
+					has_global_flag = DVL_sm_any_fx_active
+					NOT = { has_global_flag = DVL_sm_linger_sweep_cd }
+				}
+				set_global_flag = { flag = DVL_sm_linger_sweep_cd days = 6 value = 1 }
+				DVL_sm_sync_lingering_fx = yes
+			}
+			if = {
+				limit = {
+					has_variable = DVL_front_war_weeks
+					NOT = { has_war_with = DVL }
+				}
+				clear_variable = DVL_front_war_weeks
+			}
+			if = {
+				limit = {
+					tag = DVL
+					DVL_super_magic_system_enabled = yes
+				}
+				if = {
+					limit = { has_war = yes }
+					every_enemy_country = {
+						limit = {
+							DVL_sm_is_valid_target = yes
+							OR = {
+								is_neighbor_of = DVL
+								any_controlled_state = { is_core_of = DVL }
+							}
+						}
+						add_to_variable = { DVL_front_war_weeks = 1 }
+					}
+				}
+				if = {
+					limit = { is_ai = yes }
+					DVL_sm_check_ai_war_warning = yes
+					DVL_sm_check_ai_desperate_cast = yes
+				}
+			}
+		}
+	}
+
+	#每月AI兜底补发与巡检
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					tag = DVL
+					is_ai = yes
+					DVL_super_magic_system_enabled = yes
+				}
+				DVL_sm_check_ai_war_warning = yes
+				DVL_sm_check_ai_desperate_cast = yes
+			}
+		}
+	}
+}
