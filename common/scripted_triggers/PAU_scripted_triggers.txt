@@ -315,6 +315,7 @@ PAU_council_has_ready_action = {
 
 #战时批量志愿支队检查
 PAU_can_batch_brigade = {
+    PAU = { has_country_flag = PAU_south_america_super_fired }
     OR = {
         tag = PAU
         is_in_faction_with = PAU
@@ -371,6 +372,9 @@ PAU_has_any_wartime_factory_pact = {
 
 #战时批量产线互助检查
 PAU_can_batch_factory = {
+    PAU = { has_country_flag = PAU_south_america_super_fired }
+    NOT = { PAU_has_any_wartime_factory_pact = yes }
+    NOT = { has_country_flag = PAU_factory_req_pending }
     OR = {
         tag = PAU
         is_in_faction_with = PAU
@@ -383,7 +387,52 @@ PAU_can_batch_factory = {
         has_capitulated = no
         num_of_factories > 9
         NOT = { PAU_has_any_wartime_factory_pact = yes }
+        NOT = { has_idea = PAU_wartime_workshop_coord }
         NOT = { has_country_flag = PAU_factory_req_pending }
+    }
+}
+
+#表决期可投票或改投检查
+PAU_can_cast_or_change_doctrine_vote = {
+    PAU = {
+        has_country_flag = PAU_south_america_super_fired
+        has_country_flag = PAU_vote_session_active
+    }
+    OR = {
+        tag = PAU
+        is_in_faction_with = PAU
+        is_subject_of = PAU
+    }
+    check_variable = { PAU_vote_ui_selected_opt > 0 }
+    OR = {
+        NOT = { has_country_flag = PAU_vote_cast_this_session }
+        NOT = { check_variable = { PAU_member_voted_option = PAU_vote_ui_selected_opt } }
+    }
+}
+
+#表决期存在可游说改投对象
+PAU_has_lobbyable_voter = {
+    any_country = {
+        is_ai = yes
+        has_capitulated = no
+        has_country_flag = PAU_vote_cast_this_session
+        NOT = { has_country_flag = PAU_lobby_locked_this_session }
+        NOT = { check_variable = { PAU_member_voted_option = ROOT.PAU_vote_ui_selected_opt } }
+        OR = {
+            tag = PAU
+            is_in_faction_with = PAU
+            is_subject_of = PAU
+        }
+        NOT = {
+            OR = {
+                tag = EFC
+                tag = EWW
+                tag = ELW
+                tag = ELG
+                tag = EDW
+                tag = EBS
+            }
+        }
     }
 }
 
