@@ -1,0 +1,119 @@
+#魔导国超位魔法触发器
+
+#超位魔法系统总启用判定（三档开局规则 + 政权护栏 + 兼容子模组超级骨头旗标）
+DVL_super_magic_system_enabled = {
+	NOT = {
+		has_game_rule = {
+			rule = DVL_super_magic_rule
+			option = DISABLED
+		}
+	}
+	DVL = {
+		exists = yes
+		is_subject = no
+		has_capitulated = no
+		has_country_leader = {
+			character = DVL_Ainz_Ooal_Gown
+			ruling_only = yes
+		}
+		OR = {
+			is_ai = no
+			has_game_rule = {
+				rule = DVL_super_magic_rule
+				option = ENABLED
+			}
+			has_country_flag = flower_super_gutou_enabled
+		}
+	}
+}
+
+#有效超位打击目标（排除魔导国自身及1936德意志内战三邦 SHL/BAY/RHI）
+DVL_sm_is_valid_target = {
+	exists = yes
+	has_war_with = DVL
+	NOT = { tag = DVL }
+	NOT = { tag = SHL }
+	NOT = { tag = BAY }
+	NOT = { tag = RHI }
+	any_controlled_state = { always = yes }
+}
+
+#前线直接交战目标判定（接壤、阵营接壤、互占核心或欧洲首都）
+DVL_is_frontline_engaged_target = {
+	DVL_sm_is_valid_target = yes
+	OR = {
+		is_neighbor_of = DVL
+		any_controlled_state = {
+			any_neighbor_state = {
+				controller = {
+					OR = {
+						tag = DVL
+						is_in_faction_with = DVL
+						is_subject_of = DVL
+					}
+				}
+			}
+		}
+		any_controlled_state = {
+			is_core_of = DVL
+		}
+		DVL = {
+			any_controlled_state = {
+				is_core_of = PREV.PREV
+			}
+		}
+		capital_scope = {
+			is_on_continent = europe
+		}
+	}
+}
+
+#魔导国1936固有本土18州判定（不含后期扩张区）
+DVL_is_homeland_state = {
+	OR = {
+		state = 51
+		state = 55
+		state = 56
+		state = 57
+		state = 59
+		state = 60
+		state = 61
+		state = 62
+		state = 63
+		state = 64
+		state = 65
+		state = 66
+		state = 67
+		state = 68
+		state = 147
+		state = 1158
+		state = 1163
+		state = 1222
+	}
+}
+
+#当前敌国是否正占领魔导国固有本土州（已排除德意志内战三邦）
+DVL_enemy_occupies_homeland = {
+	DVL_sm_is_valid_target = yes
+	any_controlled_state = {
+		DVL_is_homeland_state = yes
+	}
+}
+
+#魔导国固有本土是否正遭有效敌军入侵
+DVL_homeland_invaded = {
+	DVL = {
+		exists = yes
+		has_war = yes
+		any_enemy_country = {
+			DVL_enemy_occupies_homeland = yes
+		}
+	}
+}
+
+#AI魔导国二阶段《黑山羊》节奏门控（兼容子模组超级骨头一阶段旗标）
+DVL_sm_shub_ai_phase_ready = {
+	DVL = {
+		NOT = { has_country_flag = flower_super_gutou_phase1_lock }
+	}
+}
