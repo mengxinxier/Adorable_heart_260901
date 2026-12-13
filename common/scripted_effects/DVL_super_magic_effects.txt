@@ -292,6 +292,10 @@ DVL_sm_recalc_disrupt = {
 			limit = { has_deployed_air_force_size = { size > 1000 } }
 			add_to_variable = { DVL_sm_disrupt_passive = 5 }
 		}
+		if = {
+			limit = { is_ai = yes tag = SOV has_country_flag = flower_super_sov_enabled }
+			add_to_variable = { DVL_sm_disrupt_passive = 25 }
+		}
 		clamp_variable = { var = DVL_sm_disrupt_passive min = 0 max = 35 }
 
 		set_variable = { DVL_sm_disrupt = DVL_sm_disrupt_passive }
@@ -588,8 +592,11 @@ DVL_sm_clear_strike_entities = {
 #马奇诺超位蓄力预约
 DVL_sm_schedule_maginot_strike = {
 	set_global_flag = DVL_maginot_super_magic_used
-	FRA = { set_country_flag = { flag = DVL_super_magic_fallen_cd days = 180 value = 1 } }
 	28 = {
+		controller = {
+			set_variable = { global.DVL_sm_maginot_victim = THIS.id }
+			set_country_flag = { flag = DVL_super_magic_fallen_cd days = 180 value = 1 }
+		}
 		if = { limit = { has_global_flag = DVL_sm_maginot_chant_on } destroy_entity = 90448 }
 		set_global_flag = DVL_sm_maginot_chant_on
 		set_global_flag = DVL_sm_any_fx_active
@@ -619,8 +626,45 @@ DVL_sm_execute_maginot_strike = {
 	}
 	if = {
 		limit = {
-			DVL = { exists = yes has_war_with = FRA }
-			28 = { is_controlled_by = FRA }
+			NOT = { has_variable = global.DVL_sm_maginot_victim }
+		}
+		28 = {
+			controller = {
+				set_variable = { global.DVL_sm_maginot_victim = THIS.id }
+			}
+		}
+	}
+	if = {
+		limit = {
+			DVL = { exists = yes }
+			OR = {
+				var:global.DVL_sm_maginot_victim = {
+					exists = yes
+					has_war_with = DVL
+				}
+				28 = {
+					controller = {
+						NOT = { tag = DVL }
+						NOT = { is_in_faction_with = DVL }
+						has_war_with = DVL
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				var:global.DVL_sm_maginot_victim = {
+					OR = {
+						exists = no
+						NOT = { has_war_with = DVL }
+					}
+				}
+			}
+			28 = {
+				controller = {
+					set_variable = { global.DVL_sm_maginot_victim = THIS.id }
+				}
+			}
 		}
 		every_country = {
 			limit = { is_ai = no }
@@ -628,10 +672,10 @@ DVL_sm_execute_maginot_strike = {
 		}
 		set_temp_variable = { temp_dvl_alert_id = 24 }
 		set_temp_variable = { temp_dvl_alert_tag1 = DVL }
-		set_temp_variable = { temp_dvl_alert_tag2 = FRA }
+		set_temp_variable = { temp_dvl_alert_tag2 = global.DVL_sm_maginot_victim }
 		set_temp_variable = { temp_dvl_alert_sfx = 1 }
 		DVL_sm_broadcast_alert_to_players = yes
-		FRA = {
+		var:global.DVL_sm_maginot_victim = {
 			add_war_support = -0.25
 			add_stability = -0.10
 			add_manpower = -50000
@@ -653,7 +697,7 @@ DVL_sm_execute_maginot_strike = {
 			set_global_flag = DVL_sm_any_fx_active
 			set_variable = { global.DVL_sm_scar_st_4 = 28 }
 			set_temp_variable = { t_dvl_fx_state = THIS }
-			create_entity = { entity = DVL_sm_scar_lingering_entity id = 90444 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+			create_entity = { entity = DVL_sm_scar_lingering_entity id = 90444 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 			controller = { country_event = { id = DVL_super_magic.5 days = 181 } }
 		}
 		DVL = {
@@ -671,32 +715,20 @@ DVL_sm_execute_maginot_strike = {
 			}
 			set_global_flag = DVL_sm_maginot_fx_on
 			set_global_flag = DVL_sm_any_fx_active
-			set_global_flag = { flag = DVL_sm_strike_fx_ttl days = 25 value = 1 }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90431 province = 9559 z = 1 scale = 0.72 min_zoom = 1800.0 }
+			set_global_flag = { flag = DVL_sm_strike_fx_ttl days = 20 value = 1 }
+			create_entity = { entity = DVL_sm_fallen_down_entity id = 90431 province = 15850 z = 1 scale = 0.80 min_zoom = 1800.0 }
+			create_entity = { entity = DVL_sm_fallen_sub_pillar_entity id = 90432 province = 9559 z = 1 scale = 0.52 min_zoom = 1800.0 }
+			create_entity = { entity = DVL_sm_fallen_sub_pillar_entity id = 90433 province = 549 z = 1 scale = 0.52 min_zoom = 1800.0 }
+			create_entity = { entity = DVL_sm_fallen_sub_pillar_entity id = 90434 province = 678 z = 1 scale = 0.52 min_zoom = 1800.0 }
 			damage_units = { province = 9559 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90432 province = 11502 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 11502 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90433 province = 3629 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 3629 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90434 province = 1346 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 1346 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90435 province = 549 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 549 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90436 province = 9503 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 9503 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90437 province = 6529 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 6529 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			create_entity = { entity = DVL_sm_fallen_down_entity id = 90438 province = 678 z = 1 scale = 0.72 min_zoom = 1800.0 }
 			damage_units = { province = 678 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			if = {
-				limit = { ATA = { exists = yes } }
-				create_entity = { entity = DVL_sm_fallen_down_entity id = 90439 province = 15850 z = 1 scale = 0.72 min_zoom = 1800.0 }
-				damage_units = { province = 15850 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			}
-			else = {
-				create_entity = { entity = DVL_sm_fallen_down_entity id = 90439 province = 10779 z = 1 scale = 0.72 min_zoom = 1800.0 }
-				damage_units = { province = 10779 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
-			}
+			damage_units = { province = 15850 limit = { NOT = { tag = DVL } NOT = { is_in_faction_with = DVL } } org_damage = 0.95 str_damage = 0.85 ratio = yes army = yes }
 			28 = {
 				damage_building = { type = bunker province = 9559 damage = 10 }
 				damage_building = { type = bunker province = 11502 damage = 10 }
@@ -707,7 +739,7 @@ DVL_sm_execute_maginot_strike = {
 				damage_building = { type = bunker province = 6529 damage = 10 }
 				damage_building = { type = bunker province = 678 damage = 10 }
 			}
-			country_event = { id = DVL_super_magic.4 days = 25 }
+			country_event = { id = DVL_super_magic.4 days = 20 }
 		}
 	}
 }
@@ -1073,8 +1105,8 @@ DVL_sm_fire_nuke_at_hit_state = {
 				var:DVL_sm_hit_st_id = {
 					set_temp_variable = { t_dvl_fx_state = THIS }
 					set_variable = { global.DVL_sm_blight_st_1 = THIS.id }
-					create_entity = { entity = DVL_sm_shub_entity id = 90421 state = var:t_dvl_fx_state z = 1 scale = 1.10 min_zoom = 1800.0 }
-					create_entity = { entity = DVL_sm_blight_lingering_entity id = 90445 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+					create_entity = { entity = DVL_sm_shub_entity id = 90421 state = var:t_dvl_fx_state z = 1 scale = 0.90 min_zoom = 1800.0 }
+					create_entity = { entity = DVL_sm_blight_lingering_entity id = 90445 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 				}
 			}
 			else = {
@@ -1083,8 +1115,8 @@ DVL_sm_fire_nuke_at_hit_state = {
 				var:DVL_sm_hit_st_id = {
 					set_temp_variable = { t_dvl_fx_state = THIS }
 					set_variable = { global.DVL_sm_scar_st_1 = THIS.id }
-					create_entity = { entity = DVL_sm_fallen_down_entity id = 90421 state = var:t_dvl_fx_state z = 1 scale = 1.10 min_zoom = 1800.0 }
-					create_entity = { entity = DVL_sm_scar_lingering_entity id = 90441 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+					create_entity = { entity = DVL_sm_fallen_down_entity id = 90421 state = var:t_dvl_fx_state z = 1 scale = 0.90 min_zoom = 1800.0 }
+					create_entity = { entity = DVL_sm_scar_lingering_entity id = 90441 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 				}
 			}
 		}
@@ -1099,8 +1131,8 @@ DVL_sm_fire_nuke_at_hit_state = {
 				var:DVL_sm_hit_st_id = {
 					set_temp_variable = { t_dvl_fx_state = THIS }
 					set_variable = { global.DVL_sm_blight_st_2 = THIS.id }
-					create_entity = { entity = DVL_sm_shub_entity id = 90422 state = var:t_dvl_fx_state z = 1 scale = 1.10 min_zoom = 1800.0 }
-					create_entity = { entity = DVL_sm_blight_lingering_entity id = 90446 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+					create_entity = { entity = DVL_sm_shub_entity id = 90422 state = var:t_dvl_fx_state z = 1 scale = 0.90 min_zoom = 1800.0 }
+					create_entity = { entity = DVL_sm_blight_lingering_entity id = 90446 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 				}
 			}
 			else = {
@@ -1109,8 +1141,8 @@ DVL_sm_fire_nuke_at_hit_state = {
 				var:DVL_sm_hit_st_id = {
 					set_temp_variable = { t_dvl_fx_state = THIS }
 					set_variable = { global.DVL_sm_scar_st_2 = THIS.id }
-					create_entity = { entity = DVL_sm_fallen_down_entity id = 90422 state = var:t_dvl_fx_state z = 1 scale = 1.10 min_zoom = 1800.0 }
-					create_entity = { entity = DVL_sm_scar_lingering_entity id = 90442 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+					create_entity = { entity = DVL_sm_fallen_down_entity id = 90422 state = var:t_dvl_fx_state z = 1 scale = 0.90 min_zoom = 1800.0 }
+					create_entity = { entity = DVL_sm_scar_lingering_entity id = 90442 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 				}
 			}
 		}
@@ -1124,8 +1156,8 @@ DVL_sm_fire_nuke_at_hit_state = {
 				var:DVL_sm_hit_st_id = {
 					set_temp_variable = { t_dvl_fx_state = THIS }
 					set_variable = { global.DVL_sm_blight_st_3 = THIS.id }
-					create_entity = { entity = DVL_sm_shub_entity id = 90423 state = var:t_dvl_fx_state z = 1 scale = 1.10 min_zoom = 1800.0 }
-					create_entity = { entity = DVL_sm_blight_lingering_entity id = 90447 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+					create_entity = { entity = DVL_sm_shub_entity id = 90423 state = var:t_dvl_fx_state z = 1 scale = 0.90 min_zoom = 1800.0 }
+					create_entity = { entity = DVL_sm_blight_lingering_entity id = 90447 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 				}
 			}
 			else = {
@@ -1134,8 +1166,8 @@ DVL_sm_fire_nuke_at_hit_state = {
 				var:DVL_sm_hit_st_id = {
 					set_temp_variable = { t_dvl_fx_state = THIS }
 					set_variable = { global.DVL_sm_scar_st_3 = THIS.id }
-					create_entity = { entity = DVL_sm_fallen_down_entity id = 90423 state = var:t_dvl_fx_state z = 1 scale = 1.10 min_zoom = 1800.0 }
-					create_entity = { entity = DVL_sm_scar_lingering_entity id = 90443 state = var:t_dvl_fx_state z = 1 scale = 0.92 min_zoom = 1600.0 }
+					create_entity = { entity = DVL_sm_fallen_down_entity id = 90423 state = var:t_dvl_fx_state z = 1 scale = 0.90 min_zoom = 1800.0 }
+					create_entity = { entity = DVL_sm_scar_lingering_entity id = 90443 state = var:t_dvl_fx_state z = 1 scale = 0.85 min_zoom = 1600.0 }
 				}
 			}
 		}
@@ -1273,7 +1305,7 @@ DVL_sm_summon_dark_young = {
 				}
 				add_manpower = 5000
 				add_equipment_to_stockpile = { type = DVL_dark_young_equipment_0 amount = 250 }
-				add_equipment_to_stockpile = { type = support_equipment amount = 120 }
+				add_equipment_to_stockpile = { type = support_equipment_1 amount = 120 }
 				add_equipment_to_stockpile = { type = motorized_equipment amount = 30 }
 				add_equipment_to_stockpile = { type = infantry_equipment amount = 100 }
 				if = {
@@ -1373,6 +1405,10 @@ DVL_sm_execute_strike = {
 			else_if = {
 				limit = { has_deployed_air_force_size = { size > 1000 } }
 				add_to_variable = { DVL_sm_disrupt_passive = 5 }
+			}
+			if = {
+				limit = { is_ai = yes tag = SOV has_country_flag = flower_super_sov_enabled }
+				add_to_variable = { DVL_sm_disrupt_passive = 25 }
 			}
 			clamp_variable = { var = DVL_sm_disrupt_passive min = 0 max = 35 }
 			set_variable = { DVL_sm_disrupt = DVL_sm_disrupt_passive }
@@ -1622,10 +1658,10 @@ DVL_sm_execute_strike = {
 						clear_variable = DVL_sm_last_cam_st
 					}
 				}
-				set_global_flag = { flag = DVL_sm_strike_fx_ttl days = 25 value = 1 }
+				set_global_flag = { flag = DVL_sm_strike_fx_ttl days = 20 value = 1 }
 				if = {
 					limit = { DVL = { exists = yes } }
-					DVL = { country_event = { id = DVL_super_magic.4 days = 25 } }
+					DVL = { country_event = { id = DVL_super_magic.4 days = 20 } }
 				}
 				country_event = { id = DVL_super_magic.5 days = 181 }
 				clear_variable = DVL_sm_camera_st_id
