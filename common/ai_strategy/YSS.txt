@@ -1,3 +1,76 @@
+# =========================================================
+# 内战前与内战期间前线集中策略：优先将部队布防到阿克苏姆(ETH)与东非(AOI)前线
+# =========================================================
+YSS_civil_war_front_priorities = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		NOT = { has_country_flag = YSS_win_war }
+		OR = {
+			ETH = {
+				exists = yes
+				NOT = { is_subject_of = YSS }
+			}
+			AOI = {
+				exists = yes
+				NOT = { is_subject_of = YSS }
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = prepare_for_war
+		id = "ETH"
+		value = 200
+	}
+	ai_strategy = {
+		type = prepare_for_war
+		id = "AOI"
+		value = 200
+	}
+	ai_strategy = {
+		type = front_unit_request
+		tag = ETH
+		value = 140
+	}
+	ai_strategy = {
+		type = front_unit_request
+		tag = AOI
+		value = 110
+	}
+}
+
+YSS_civil_war_avoid_idle_borders = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		NOT = { has_country_flag = YSS_win_war }
+		NOT = { has_war_with = EGY }
+		NOT = { has_war_with = ZIM }
+		NOT = { has_war_with = YEM }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_unit_request
+		tag = EGY
+		value = -60
+	}
+	ai_strategy = {
+		type = front_unit_request
+		tag = ZIM
+		value = -60
+	}
+	ai_strategy = {
+		type = front_unit_request
+		tag = YEM
+		value = -60
+	}
+}
+
 YSS_do_not_declare_on_DVL_before_leader = {
 	allowed = {
 		original_tag = YSS
@@ -38,3 +111,809 @@ YSS_do_not_declare_on_DVL_before_leader = {
 		value = -500
 	}
 }
+
+# =========================================================
+# YSS 基础 AI 偏好：角色清理、经验/科研引导、装备生产与禁用冗余重装备
+# =========================================================
+YSS_ai_core_priorities = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+
+	# 清零通用陆军角色权重，避免与 YSS_red_army / YSS_guards / YSS_guards_armor 混编
+	ai_strategy = { type = role_ratio id = infantry value = 0 }
+	ai_strategy = { type = role_ratio id = garrison value = 0 }
+	ai_strategy = { type = role_ratio id = armor value = 0 }
+	ai_strategy = { type = role_ratio id = cavalry value = 0 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 0 }
+	ai_strategy = { type = role_ratio id = mountaineer value = 0 }
+	ai_strategy = { type = role_ratio id = marines value = 0 }
+	ai_strategy = { type = role_ratio id = marine value = 0 }
+	ai_strategy = { type = role_ratio id = paratroopers value = 0 }
+	ai_strategy = { type = role_ratio id = suppression value = 0 }
+	ai_strategy = { type = role_ratio id = magic_assault value = 0 }
+
+	# 减少无意义后方驻军
+	ai_strategy = {
+		type = garrison
+		value = -80
+	}
+
+	# 禁止生产浪费产线的超重火炮与支援车
+	ai_strategy = { type = equipment_production_min_factories_archetype id = super_heavy_artillery_equipment value = -99 }
+	ai_strategy = { type = equipment_variant_production_factor id = super_heavy_artillery_equipment value = -99 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = self_propelled_super_heavy_artillery_equipment value = -99 }
+	ai_strategy = { type = equipment_variant_production_factor id = self_propelled_super_heavy_artillery_equipment value = -99 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = armored_support_vehicle value = -99 }
+	ai_strategy = { type = equipment_variant_production_factor id = armored_support_vehicle value = -99 }
+
+	# 核心科研顺序倾斜：前期优先工业、电子计算、陆军步炮与支援连
+	# 工业与电子计算
+	ai_strategy = { type = research_weight_factor id = basic_machine_tools value = 800 }
+	ai_strategy = { type = research_weight_factor id = improved_machine_tools value = 700 }
+	ai_strategy = { type = research_weight_factor id = advanced_machine_tools value = 600 }
+	ai_strategy = { type = research_weight_factor id = concentrated_industry value = 750 }
+	ai_strategy = { type = research_weight_factor id = concentrated_industry2 value = 650 }
+	ai_strategy = { type = research_weight_factor id = concentrated_industry3 value = 550 }
+	ai_strategy = { type = research_weight_factor id = construction1 value = 750 }
+	ai_strategy = { type = research_weight_factor id = construction2 value = 650 }
+	ai_strategy = { type = research_weight_factor id = construction3 value = 550 }
+	ai_strategy = { type = research_weight_factor id = excavation1 value = 400 }
+	ai_strategy = { type = research_weight_factor id = excavation2 value = 350 }
+	ai_strategy = { type = research_weight_factor id = electronic_mechanical_engineering value = 700 }
+	ai_strategy = { type = research_weight_factor id = mechanical_computing value = 650 }
+	ai_strategy = { type = research_weight_factor id = computing_machine value = 550 }
+	ai_strategy = { type = research_weight_factor id = radio value = 500 }
+
+	# 陆军步炮与防空反坦
+	ai_strategy = { type = research_weight_factor id = infantry_weapons1 value = 900 }
+	ai_strategy = { type = research_weight_factor id = infantry_weapons2 value = 800 }
+	ai_strategy = { type = research_weight_factor id = improved_infantry_weapons value = 800 }
+	ai_strategy = { type = research_weight_factor id = support_weapons value = 600 }
+	ai_strategy = { type = research_weight_factor id = support_weapons2 value = 500 }
+	ai_strategy = { type = research_weight_factor id = interwar_artillery value = 850 }
+	ai_strategy = { type = research_weight_factor id = artillery1 value = 750 }
+	ai_strategy = { type = research_weight_factor id = artillery2 value = 650 }
+	ai_strategy = { type = research_weight_factor id = interwar_antiair value = 750 }
+	ai_strategy = { type = research_weight_factor id = antiair1 value = 500 }
+	ai_strategy = { type = research_weight_factor id = interwar_antitank value = 700 }
+	ai_strategy = { type = research_weight_factor id = antitank1 value = 450 }
+
+	# 支援连
+	ai_strategy = { type = research_weight_factor id = tech_support value = 1200 }
+	ai_strategy = { type = research_weight_factor id = tech_engineers value = 850 }
+	ai_strategy = { type = research_weight_factor id = tech_engineers2 value = 500 }
+	ai_strategy = { type = research_weight_factor id = tech_recon value = 800 }
+	ai_strategy = { type = research_weight_factor id = tech_recon2 value = 450 }
+	ai_strategy = { type = research_weight_factor id = tech_logistics_company value = 600 }
+	ai_strategy = { type = research_weight_factor id = tech_field_hospital value = 550 }
+
+	# 基础地面装备生产倾斜
+	ai_strategy = { type = equipment_production_factor id = infantry value = 60 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 50 }
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 25 }
+}
+
+# =========================================================
+# 压低海军与空军科研倾向（1942 前强压海空科研，把科研槽留给工业、陆军、支援连与中坦）
+# =========================================================
+YSS_deprioritize_naval_and_air_research_early = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		date < 1942.1.1
+	}
+	abort_when_not_enabled = yes
+
+	# 压低海军船体、舰炮、鱼雷、损管、水雷科技（MTG 与非 MTG 双覆盖）
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_light value = -850 }
+	ai_strategy = { type = research_weight_factor id = improved_ship_hull_light value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_cruiser value = -850 }
+	ai_strategy = { type = research_weight_factor id = improved_ship_hull_cruiser value = -850 }
+	ai_strategy = { type = research_weight_factor id = early_ship_hull_heavy value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_heavy value = -850 }
+	ai_strategy = { type = research_weight_factor id = early_ship_hull_carrier value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_carrier value = -850 }
+	ai_strategy = { type = research_weight_factor id = early_ship_hull_submarine value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_submarine value = -850 }
+	ai_strategy = { type = research_weight_factor id = improved_ship_hull_submarine value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_cruiser_armor_scheme value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_heavy_armor_scheme value = -850 }
+	ai_strategy = { type = research_weight_factor id = smoke_generator value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_depth_charges value = -850 }
+	ai_strategy = { type = research_weight_factor id = sonar value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_light_battery value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_light_shell value = -850 }
+	ai_strategy = { type = research_weight_factor id = improved_light_battery value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_heavy_battery value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_heavy_shell value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_dp_light_battery value = -850 }
+	ai_strategy = { type = research_weight_factor id = magnetic_detonator value = -850 }
+	ai_strategy = { type = research_weight_factor id = improved_ship_torpedo_launcher value = -850 }
+	ai_strategy = { type = research_weight_factor id = damage_control_1 value = -850 }
+	ai_strategy = { type = research_weight_factor id = fire_control_methods_1 value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_naval_mines value = -850 }
+	ai_strategy = { type = research_weight_factor id = submarine_mine_laying value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_destroyer value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_light_cruiser value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_heavy_cruiser value = -850 }
+	ai_strategy = { type = research_weight_factor id = early_battleship value = -850 }
+	ai_strategy = { type = research_weight_factor id = early_carrier value = -850 }
+	ai_strategy = { type = research_weight_factor id = landing_craft value = -750 }
+
+	# 压低空军机身、航炮、炸弹、引擎与魔法航空科技
+	ai_strategy = { type = research_weight_factor id = iw_small_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_small_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = improved_small_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = iw_medium_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_medium_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = iw_large_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = basic_large_airframe value = -850 }
+	ai_strategy = { type = research_weight_factor id = early_bombs value = -850 }
+	ai_strategy = { type = research_weight_factor id = heavy_bombs value = -850 }
+	ai_strategy = { type = research_weight_factor id = air_torpedoe_1 value = -850 }
+	ai_strategy = { type = research_weight_factor id = aa_lmg value = -850 }
+	ai_strategy = { type = research_weight_factor id = aa_hmg value = -850 }
+	ai_strategy = { type = research_weight_factor id = aa_cannon_1 value = -850 }
+	ai_strategy = { type = research_weight_factor id = engines_1 value = -850 }
+	ai_strategy = { type = research_weight_factor id = engines_2 value = -850 }
+	ai_strategy = { type = research_weight_factor id = range_improvements value = -850 }
+	ai_strategy = { type = research_weight_factor id = aircraft_construction value = -850 }
+	ai_strategy = { type = research_weight_factor id = survivability_studies value = -850 }
+	ai_strategy = { type = research_weight_factor id = bba_early_transport_plane value = -850 }
+	ai_strategy = { type = research_weight_factor id = strike_unit1 value = -850 }
+}
+
+# 1942 后依然保持海军低科研优先级（陆权国家优先维持陆军与工业迭代）
+YSS_deprioritize_naval_research_late = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		date > 1941.12.31
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_light value = -450 }
+	ai_strategy = { type = research_weight_factor id = improved_ship_hull_light value = -450 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_cruiser value = -450 }
+	ai_strategy = { type = research_weight_factor id = early_ship_hull_heavy value = -550 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_heavy value = -550 }
+	ai_strategy = { type = research_weight_factor id = early_ship_hull_carrier value = -550 }
+	ai_strategy = { type = research_weight_factor id = basic_ship_hull_carrier value = -550 }
+	ai_strategy = { type = research_weight_factor id = basic_naval_mines value = -450 }
+	ai_strategy = { type = research_weight_factor id = submarine_mine_laying value = -450 }
+}
+
+# =========================================================
+# 1939 年至少开始点中坦：1938 年中起强推中坦底盘与配套摩步，1940 年跟进改进型中坦
+# =========================================================
+YSS_medium_tank_research_from_1939 = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		date > 1938.6.1
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = research_weight_factor id = gwtank_chassis value = 900 }
+	ai_strategy = { type = research_weight_factor id = basic_medium_tank_chassis value = 1200 }
+	ai_strategy = { type = research_weight_factor id = motorised_infantry value = 650 }
+	ai_strategy = { type = research_weight_factor id = basic_heavy_tank_chassis value = -600 }
+}
+
+YSS_improved_medium_tank_research_from_1940 = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		date > 1939.10.1
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = research_weight_factor id = improved_medium_tank_chassis value = 1000 }
+	ai_strategy = { type = research_weight_factor id = armor_tech_1 value = 550 }
+	ai_strategy = { type = research_weight_factor id = engine_tech_1 value = 550 }
+	ai_strategy = { type = research_weight_factor id = mechanised_infantry value = 450 }
+}
+
+# =========================================================
+# 降低联盟海军使用倾向：常驻提高巡逻/破交/护航阈值，和平期严禁舰队出海巡逻烧油
+# =========================================================
+YSS_low_navy_usage_always = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = dockyard_to_military_factory_ratio value = -20 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_PATROL value = 500 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_RAIDING value = 400 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_ESCORT value = 300 }
+}
+
+YSS_peacetime_navy_fuel_conservation = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_war = no
+	}
+	abort_when_not_enabled = yes
+
+	# 和平期将海军任务阈值拉至极高，并避开东非周边及印度洋/地中海海域，杜绝非交战舰队出港巡逻烧油
+	ai_strategy = { type = naval_mission_threshold id = MISSION_PATROL value = 5000 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_RAIDING value = 5000 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_ESCORT value = 5000 }
+	ai_strategy = { type = naval_avoid_region id = 100 value = 600 } # 红海
+	ai_strategy = { type = naval_avoid_region id = 102 value = 600 } # 东非海岸
+	ai_strategy = { type = naval_avoid_region id = 103 value = 600 } # 莫桑比克海峡
+	ai_strategy = { type = naval_avoid_region id = 104 value = 600 } # 阿拉伯海
+	ai_strategy = { type = naval_avoid_region id = 60 value = 600 }  # 西印度洋
+	ai_strategy = { type = naval_avoid_region id = 85 value = 600 }  # 西南印度洋
+	ai_strategy = { type = naval_avoid_region id = 240 value = 600 } # 波斯湾
+	ai_strategy = { type = naval_avoid_region id = 69 value = 600 }  # 东地中海
+	ai_strategy = { type = naval_avoid_region id = 29 value = 600 }  # 中地中海
+	ai_strategy = { type = naval_avoid_region id = 68 value = 600 }  # 西地中海
+}
+
+# =========================================================
+# 阶段零（内战前与内战期间）：保住开局原编不退役、不花经验改模板，新兵全造 7 步红军
+# =========================================================
+YSS_army_composition_civil_war = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		NOT = { has_country_flag = YSS_win_war }
+	}
+	abort_when_not_enabled = yes
+
+	# 强负值压过 default.txt(+100) 与引擎基线，高 cutoff(>500上限)彻底禁止引擎克隆/改建 1936A~F 型编制
+	ai_strategy = { type = land_xp_spend_priority id = division_template value = -10000 }
+	ai_strategy = { type = land_xp_spend_priority id = upgrade_xp_cutoff value = 1000 }
+
+	ai_strategy = { type = role_ratio id = militia value = 45 }
+	ai_strategy = { type = role_ratio id = YSS_red_army value = 35 }
+	ai_strategy = { type = role_ratio id = YSS_guards value = 20 }
+	ai_strategy = { type = role_ratio id = YSS_guards_armor value = 0 }
+
+	ai_strategy = { type = template_prio id = militia value = 0 }
+	ai_strategy = { type = template_prio id = YSS_red_army value = 100 }
+	ai_strategy = { type = template_prio id = YSS_guards value = 0 }
+	ai_strategy = { type = build_army id = militia value = 0 }
+	ai_strategy = { type = build_army id = YSS_red_army value = 100 }
+	ai_strategy = { type = build_army id = YSS_guards value = 0 }
+}
+
+# =========================================================
+# 阶段一（战后前期）：民兵归零，即刻起步整编红军(65%)与近卫军主力(35%)，封死引擎自行克隆模板
+# =========================================================
+YSS_army_composition_early = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_win_war
+		OR = {
+			NOT = { has_tech = tech_support }
+			num_of_military_factories < 15
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = land_xp_spend_priority id = division_template value = -10000 }
+	ai_strategy = { type = land_xp_spend_priority id = upgrade_xp_cutoff value = 1000 }
+
+	ai_strategy = { type = role_ratio id = militia value = 0 }
+	ai_strategy = { type = role_ratio id = YSS_red_army value = 65 }
+	ai_strategy = { type = role_ratio id = YSS_guards value = 35 }
+	ai_strategy = { type = role_ratio id = YSS_guards_armor value = 0 }
+
+	ai_strategy = { type = template_prio id = YSS_red_army value = 75 }
+	ai_strategy = { type = template_prio id = YSS_guards value = 100 }
+	ai_strategy = { type = build_army id = YSS_red_army value = 65 }
+	ai_strategy = { type = build_army id = YSS_guards value = 100 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 55 }
+}
+
+# =========================================================
+# 阶段二（中期，1941 前或尚未组建近卫坦克军）：60% 普通红军 + 40% 近卫军主力
+# =========================================================
+YSS_army_composition_mid = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_win_war
+		has_tech = tech_support
+		num_of_military_factories > 14
+		OR = {
+			date < 1941.1.1
+			NOT = { has_country_flag = YSS_ai_armor_lv1 }
+			num_of_military_factories < 25
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = land_xp_spend_priority id = division_template value = -10000 }
+	ai_strategy = { type = land_xp_spend_priority id = upgrade_xp_cutoff value = 1000 }
+
+	ai_strategy = { type = role_ratio id = militia value = 0 }
+	ai_strategy = { type = role_ratio id = YSS_red_army value = 60 }
+	ai_strategy = { type = role_ratio id = YSS_guards value = 40 }
+	ai_strategy = { type = role_ratio id = YSS_guards_armor value = 0 }
+
+	ai_strategy = { type = template_prio id = YSS_red_army value = 65 }
+	ai_strategy = { type = template_prio id = YSS_guards value = 100 }
+	ai_strategy = { type = build_army id = YSS_red_army value = 55 }
+	ai_strategy = { type = build_army id = YSS_guards value = 120 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 4 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 60 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 25 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 20 }
+}
+
+# =========================================================
+# 阶段三（1941 后全编制）：50% 普通红军 + 40% 近卫军 + 10% 近卫坦克
+# =========================================================
+YSS_army_composition_late = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		date > 1941.1.1
+		has_country_flag = YSS_win_war
+		has_tech = tech_support
+		has_country_flag = YSS_ai_armor_lv1
+		num_of_military_factories > 24
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = land_xp_spend_priority id = division_template value = -10000 }
+	ai_strategy = { type = land_xp_spend_priority id = upgrade_xp_cutoff value = 1000 }
+
+	ai_strategy = { type = role_ratio id = militia value = 0 }
+	ai_strategy = { type = role_ratio id = YSS_red_army value = 50 }
+	ai_strategy = { type = role_ratio id = YSS_guards value = 40 }
+	ai_strategy = { type = role_ratio id = YSS_guards_armor value = 10 }
+
+	ai_strategy = { type = template_prio id = YSS_red_army value = 55 }
+	ai_strategy = { type = template_prio id = YSS_guards value = 95 }
+	ai_strategy = { type = template_prio id = YSS_guards_armor value = 100 }
+	ai_strategy = { type = build_army id = YSS_red_army value = 50 }
+	ai_strategy = { type = build_army id = YSS_guards value = 110 }
+	ai_strategy = { type = build_army id = YSS_guards_armor value = 100 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 5 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 60 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 25 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 20 }
+	ai_strategy = { type = equipment_production_min_factories id = armor value = 4 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 60 }
+}
+
+# =========================================================
+# 扩军与防删师保护（禁止按瞬时步枪库存反复开关，杜绝「招募→扣库存→取消→再招募」死循环）
+# =========================================================
+YSS_maintain_and_expand_army = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		num_divisions < 140
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = ai_wanted_divisions_factor
+		value = 110
+	}
+	ai_strategy = {
+		type = force_build_armies
+		value = 40
+	}
+}
+
+# =========================================================
+# 特殊科研设施与陆战科学家：推动 AI 研究「高原拆解式轻型山地炮」
+# =========================================================
+YSS_build_land_facility_for_mountain_artillery = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		OR = {
+			has_country_flag = YSS_unlock_sp_mountain_artillery
+			has_country_flag = YSS_unlock_sp_highland_logistics
+		}
+		num_of_civilian_factories > 8
+		land_facility < 1
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_building
+		id = land_facility
+		value = 1000
+	}
+}
+
+YSS_recruit_land_scientist = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		land_facility > 0
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = recruit_scientist
+		id = specialization_land
+		value = 1000
+	}
+}
+
+# =========================================================
+# 空军与海运基础保障（脱离 default.txt 后防止零空军/零运输船）
+# =========================================================
+YSS_air_and_convoy_production = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		num_of_military_factories > 20
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = unit_ratio id = fighter value = 200 }
+	ai_strategy = { type = equipment_production_factor id = fighter value = 15 }
+	ai_strategy = { type = equipment_production_min_factories id = fighter value = 2 }
+	ai_strategy = { type = unit_ratio id = cas value = 30 }
+	ai_strategy = { type = equipment_production_factor id = cas value = 10 }
+	ai_strategy = { type = unit_ratio id = convoy value = 25 }
+}
+
+# =========================================================
+# 圣杯东非干涉军(YSE)跨海两栖进攻策略：防止在亚丁(659)挂机
+# =========================================================
+YSE_red_sea_naval_invasion_strategy = {
+	allowed = {
+		tag = YSE
+	}
+	enable = {
+		has_war_with = YSS
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = naval_invasion_focus value = 900 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 80 }
+	ai_strategy = { type = invade id = "YSS" value = 400 }
+	ai_strategy = { type = invade id = "YSD" value = 250 }
+	ai_strategy = { type = invade id = "YEA" value = 250 }
+}
+
+# =========================================================
+# 三国联合干涉战争期间（预警告期 + 战时）：
+#   1. 开战前与攻占吉布提(YEM)前：优先集中兵力快速打下吉布提；
+#   2. 吉布提(YEM)单线白和退场后：吉布提前线权重降为 0，优先支援埃及(EGY)前线固守；
+#   3. 埃及(EGY)与罗德西亚(ZIM)战线以固守为主
+# =========================================================
+YSS_tripartite_prewarning_prep_YEM = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_tripartite_prewarning_fired
+		NOT = { has_country_flag = YSS_tripartite_active }
+		NOT = { has_country_flag = YSS_tripartite_settled }
+		YEM = {
+			exists = yes
+			NOT = { is_in_faction_with = YSS }
+			NOT = { is_subject_of = YSS }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_unit_request
+		tag = YEM
+		value = 120
+	}
+}
+
+YSS_tripartite_war_push_YEM = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_tripartite_active
+		NOT = { has_country_flag = YSS_tripartite_settled }
+		NOT = { has_country_flag = YSS_tripartite_beaten_YEM }
+		has_war_with = YEM
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_unit_request
+		tag = YEM
+		value = 120
+	}
+	ai_strategy = {
+		type = front_control
+		tag = YEM
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		priority = 300
+	}
+}
+
+YSS_tripartite_war_withdraw_from_YEM = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_tripartite_active
+		NOT = { has_country_flag = YSS_tripartite_settled }
+		OR = {
+			NOT = { has_war_with = YEM }
+			has_country_flag = YSS_tripartite_beaten_YEM
+		}
+		OR = {
+			has_war_with = EGY
+			has_war_with = ZIM
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_unit_request
+		tag = YEM
+		value = 0
+	}
+	ai_strategy = {
+		type = front_unit_request
+		tag = EGY
+		value = 120
+	}
+}
+
+YSS_tripartite_war_hold_EGY = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_tripartite_active
+		NOT = { has_country_flag = YSS_tripartite_settled }
+		NOT = { has_country_flag = YSS_tripartite_beaten_EGY }
+		has_war_with = EGY
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_control
+		tag = EGY
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		priority = 200
+	}
+}
+
+YSS_tripartite_war_hold_ZIM = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_country_flag = YSS_tripartite_active
+		NOT = { has_country_flag = YSS_tripartite_settled }
+		NOT = { has_country_flag = YSS_tripartite_beaten_ZIM }
+		has_war_with = ZIM
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_control
+		tag = ZIM
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		priority = 200
+	}
+}
+
+# =========================================================
+# 国际纵队志愿军倾向：向所有处于战争中的共产主义国家派出最大上限志愿军
+# =========================================================
+YSS_send_volunteers_to_all_communist_wars = {
+	reversed = yes
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_government = communism
+		has_war = yes
+		NOT = { has_war_with = YSS }
+		NOT = { is_in_faction_with = YSS }
+		NOT = {
+			tag = MGC
+			tag = LAO
+			tag = CAM
+			tag = VIN
+			tag = ROV
+			tag = SIA
+			tag = PAW
+			tag = XYK
+			tag = BRM
+			tag = RMC
+			tag = DPR
+			tag = KOR
+		}
+		YSS = {
+			has_government = communism
+			has_war = no
+			OR = {
+				has_completed_focus = YSS_international_volunteers_bureau
+				has_idea = International_columns_gravity
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = "YSS"
+		value = 1000
+	}
+}
+
+YSS_never_send_volunteers_to_blocked_reds = {
+	reversed = yes
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		OR = {
+			tag = MGC
+			tag = LAO
+			tag = CAM
+			tag = VIN
+			tag = ROV
+			tag = SIA
+			tag = PAW
+			tag = XYK
+			tag = BRM
+			tag = RMC
+			tag = DPR
+			tag = KOR
+		}
+		YSS = {
+			is_ai = yes
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = "YSS"
+		value = -2000
+	}
+}
+
+YSS_spare_units_for_volunteers = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_government = communism
+		has_war = no
+		OR = {
+			has_completed_focus = YSS_international_volunteers_bureau
+			has_idea = International_columns_gravity
+		}
+		any_country = {
+			has_government = communism
+			has_war = yes
+			NOT = { has_war_with = YSS }
+			NOT = { is_in_faction_with = YSS }
+			NOT = {
+				tag = MGC
+				tag = LAO
+				tag = CAM
+				tag = VIN
+				tag = ROV
+				tag = SIA
+				tag = PAW
+				tag = XYK
+				tag = BRM
+				tag = RMC
+				tag = DPR
+				tag = KOR
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = spare_unit_factor
+		value = 100
+	}
+}
+
+# =========================================================
+# 支援黎博利（MOR）伊比利亚内战：禁止志愿军在北非对 LIB 边境摆烂，强推跨海赴伊比利亚前线参战
+# =========================================================
+YSS_volunteers_push_iberia_for_MOR = {
+	allowed = {
+		original_tag = YSS
+	}
+	enable = {
+		has_war = no
+		MOR = {
+			exists = yes
+			has_war = yes
+			has_volunteers_amount_from = {
+				tag = YSS
+				count > 0
+			}
+			OR = {
+				has_war_with = NPT
+				has_war_with = BLA
+				has_war_with = ARF
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = area_priority id = europe value = 300 }
+	ai_strategy = { type = area_priority id = north_africa value = -250 }
+
+	ai_strategy = { type = front_unit_request tag = LIB value = -300 }
+	ai_strategy = { type = front_unit_request tag = NPT value = 250 }
+	ai_strategy = { type = front_unit_request tag = BLA value = 250 }
+	ai_strategy = { type = front_unit_request tag = ARF value = 250 }
+
+	ai_strategy = {
+		type = front_control
+		tag = NPT
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		priority = 300
+	}
+	ai_strategy = {
+		type = front_control
+		tag = BLA
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		priority = 300
+	}
+	ai_strategy = {
+		type = front_control
+		tag = ARF
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		priority = 300
+	}
+}
+
