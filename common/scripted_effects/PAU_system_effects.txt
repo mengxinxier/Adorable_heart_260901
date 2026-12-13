@@ -8339,8 +8339,6 @@ PAU_tick_automation_cds_daily = {
     if = { limit = { check_variable = { PAU_auto_bombard_cd > 0 } } subtract_from_variable = { PAU_auto_bombard_cd = 1 } }
     if = { limit = { check_variable = { PAU_auto_barrage_cd > 0 } } subtract_from_variable = { PAU_auto_barrage_cd = 1 } }
     if = { limit = { check_variable = { PAU_auto_bop_boiler_cd > 0 } } subtract_from_variable = { PAU_auto_bop_boiler_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_civic_div_cd > 0 } } subtract_from_variable = { PAU_auto_civic_div_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_war_fervor_cd > 0 } } subtract_from_variable = { PAU_auto_war_fervor_cd = 1 } }
     #议事厅冷却同步
     set_temp_variable = { pau_cd_dirty = 0 }
     if = {
@@ -8703,33 +8701,60 @@ PAU_auto_bop_balance_step = {
     }
 }
 
-#政治增益自动续杯
-PAU_auto_political_buffs_step = {
+#航线观察国检测
+PAU_check_harbor_trade_observers = {
     if = {
-        limit = {
-            is_ai = no
-            has_country_flag = PAU_auto_civic_dividend
-            has_stability > 0.85
-            NOT = { has_decision = PAU_civic_livelihood_dividend }
-            NOT = { check_variable = { PAU_auto_civic_div_cd > 0 } }
-            PAU_auto_can_spend_pp_15 = yes
+        limit = { has_country_flag = PAU_auto_lane_active }
+        if = {
+            limit = {
+                NOT = { has_country_flag = has_wto }
+                ENG = {
+                    has_completed_focus = ENG_27_tbjsxd
+                    exists = yes
+                    is_subject = no
+                }
+            }
+            if = {
+                limit = { NOT = { has_idea = pau_wto_observer_state } }
+                add_ideas = pau_wto_observer_state
+            }
+            set_country_flag = has_wto
         }
-        add_political_power = -15
-        set_variable = { PAU_auto_civic_div_cd = 120 }
-        activate_decision = PAU_civic_livelihood_dividend
+        if = {
+            limit = {
+                NOT = { has_country_flag = has_com }
+                SOV = {
+                    has_completed_focus = SOV_Establish_Council_for_Mutual_Economic_Assistance
+                    exists = yes
+                    is_subject = no
+                }
+            }
+            if = {
+                limit = { NOT = { has_idea = pau_comecon_observer_state } }
+                add_ideas = pau_comecon_observer_state
+            }
+            set_country_flag = has_com
+        }
     }
+}
+
+#航线与中立光环同步
+PAU_sync_harbor_and_neutrality_auras = {
+    PAU_check_harbor_trade_observers = yes
     if = {
         limit = {
-            is_ai = no
-            has_country_flag = PAU_auto_war_fervor
-            has_war_support > 0.85
-            NOT = { has_decision = PAU_war_fervor_mobilization }
-            NOT = { check_variable = { PAU_auto_war_fervor_cd > 0 } }
-            PAU_auto_can_spend_pp_15 = yes
+            has_country_flag = PAU_armed_neutrality
+            is_in_faction = yes
         }
-        add_political_power = -15
-        set_variable = { PAU_auto_war_fervor_cd = 120 }
-        activate_decision = PAU_war_fervor_mobilization
+        every_other_country = {
+            limit = {
+                is_in_faction_with = PAU
+                is_subject = no
+                NOT = { has_war_with = PAU }
+                NOT = { has_idea = PAU_armed_neutrality_alert }
+            }
+            add_ideas = PAU_armed_neutrality_alert
+        }
     }
 }
 
@@ -9079,7 +9104,6 @@ PAU_weekly_player_automation_tick = {
         PAU_auto_undead_support_step = yes
         PAU_auto_baiye_buffs_step = yes
         PAU_auto_bop_balance_step = yes
-        PAU_auto_political_buffs_step = yes
         PAU_auto_dispatch_coop_step = yes
         PAU_auto_hydro_dam_step = yes
         if = {
@@ -9140,9 +9164,6 @@ PAU_auto_ops_enable_all = {
         set_country_flag = PAU_auto_hydro_dam
         PAU_auto_hydro_dam_step = yes
     }
-    set_country_flag = PAU_auto_civic_dividend
-    set_country_flag = PAU_auto_war_fervor
-    PAU_auto_political_buffs_step = yes
 }
 
 #内政托管一键全关
@@ -9152,6 +9173,4 @@ PAU_auto_ops_disable_all = {
     clr_country_flag = PAU_auto_harbor
     clr_country_flag = PAU_auto_bop_balance
     clr_country_flag = PAU_auto_hydro_dam
-    clr_country_flag = PAU_auto_civic_dividend
-    clr_country_flag = PAU_auto_war_fervor
 }
