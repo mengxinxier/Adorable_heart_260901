@@ -11080,7 +11080,7 @@ country_event = {
 	}
 }
 
-# 60 天倒计时结束：圣杯东非干涉军(YSE)正式从亚丁发起跨海反扑（不牵连英国本土 ENG）
+# 60 天倒计时结束：圣杯东非干涉军(YSE)以亚丁(659)为指挥部，同步突袭厄立特里亚(550)、吉布提(268)与蒙巴萨(970)三处港口滩头（不牵连英国本土 ENG）
 country_event = {
 	id = YSS_diplo.126
 	title = YSS_diplo.126.t
@@ -11099,26 +11099,32 @@ country_event = {
 		add_ideas = YSS_red_sea_blockade_idea
 		custom_effect_tooltip = YSS_eng_djibouti_war_start_tt
 		hidden_effect = {
-			if = {
+			# 复用三港突袭机制：接管 3 个非洲港口滩头（北港 550 厄立特里亚、中港 268 吉布提、南港 970 蒙巴萨）+ 1 个亚丁指挥部（659）
+			every_state = {
 				limit = {
-					659 = {
-						NOT = { is_owned_by = YSS }
-						owner = { NOT = { is_in_faction_with = YSS } NOT = { tag = YSE } }
+					OR = {
+						state = 659
+						state = 268
+						state = 550
+						state = 970
+					}
+					owner = {
+						NOT = { tag = YSE }
 					}
 				}
-				659 = {
-					set_variable = { YSS_yse_orig_owner = owner }
-					set_state_flag = YSS_yse_temp_state
-					add_core_of = YSE
-					YSE = { transfer_state = PREV }
-				}
+				set_variable = { YSS_yse_orig_owner = owner }
+				set_state_flag = YSS_yse_temp_state
+				add_core_of = YSE
+				YSE = { transfer_state = PREV }
 			}
 			YSE = {
-				set_capital = { state = 659 }
+				if = {
+					limit = { owns_state = 659 }
+					set_capital = { state = 659 }
+				}
 				set_variable = { ubs_save = 300 }
 				add_fuel = 80000
 				add_ideas = YSE_grail_support_idea
-				add_ideas = YSE_red_sea_assault_idea
 				division_template = {
 					name = "圣杯构装骑士团"
 					is_locked = yes
@@ -11166,70 +11172,14 @@ country_event = {
 						engineer = { x = 0 y = 0 }
 						recon = { x = 0 y = 1 }
 						artillery = { x = 0 y = 2 }
+						logistics_company = { x = 0 y = 3 }
 					}
 				}
-				# 海军及跨海登陆科技 + 亚丁红海护航分舰队（兼容 MTG / 非 MTG）
-				if = {
-					limit = { has_dlc = "Man the Guns" }
-					set_technology = {
-						mtg_transport = 1
-						early_ship_hull_light = 1
-						early_ship_hull_cruiser = 1
-						basic_battery = 1
-						basic_torpedo = 1
-						popup = no
-					}
-					if = {
-						limit = { NOT = { has_country_flag = YSE_aden_navy_variants_created } }
-						set_country_flag = YSE_aden_navy_variants_created
-						create_equipment_variant = {
-							name = "亚丁护航驱逐级"
-							type = ship_hull_light_1
-							name_group = ENG_DD_HISTORICAL
-							parent_version = 0
-							modules = {
-								fixed_ship_battery_slot = ship_light_battery_1
-								fixed_ship_anti_air_slot = empty
-								fixed_ship_fire_control_system_slot = ship_fire_control_system_0
-								fixed_ship_radar_slot = empty
-								fixed_ship_engine_slot = light_ship_engine_1
-								fixed_ship_torpedo_slot = ship_torpedo_1
-								mid_1_custom_slot = empty
-								rear_1_custom_slot = empty
-							}
-						}
-						create_equipment_variant = {
-							name = "红海巡洋级"
-							type = ship_hull_cruiser_1
-							name_group = ENG_CL_HISTORICAL
-							parent_version = 0
-							modules = {
-								fixed_ship_battery_slot = ship_light_medium_battery_1
-								fixed_ship_anti_air_slot = empty
-								fixed_ship_fire_control_system_slot = ship_fire_control_system_0
-								fixed_ship_radar_slot = empty
-								fixed_ship_engine_slot = cruiser_ship_engine_1
-								fixed_ship_armor_slot = ship_armor_cruiser_1
-								mid_1_custom_slot = ship_torpedo_1
-								mid_2_custom_slot = empty
-								rear_1_custom_slot = empty
-							}
-						}
-					}
-				}
-				else = {
-					set_technology = {
-						transport = 1
-						early_destroyer = 1
-						early_light_cruiser = 1
-						popup = no
-					}
-				}
-				# 按玩家三国战所获地盘/政权数(1/2/3)分三阶升级圣杯东非干涉军兵力、舰队、装备与《骄傲的军队》
+				# 按玩家三国战所获地盘/政权数(1/2/3)分三阶部署至三处非洲港口滩头与亚丁卫戍
 				if = {
 					limit = { YSS = { check_variable = { YSS_tripartite_claim_count > 2 } } }
 					add_manpower = 220000
-					add_equipment_to_stockpile = { type = convoy amount = 700 producer = ENG }
+					add_equipment_to_stockpile = { type = convoy amount = 500 producer = ENG }
 					add_equipment_to_stockpile = { type = construct_knight_equipment_1 amount = 3800 producer = ENG }
 					add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 6500 producer = ENG }
 					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 18000 producer = ENG }
@@ -11237,61 +11187,53 @@ country_event = {
 					add_equipment_to_stockpile = { type = support_equipment_1 amount = 1600 producer = ENG }
 					add_equipment_to_stockpile = { type = train_equipment_1 amount = 120 producer = ENG }
 					add_timed_idea = { idea = YSE_arrogant_army_1 days = 30 }
+					# 北港滩头：厄立特里亚（550）—— 3 构装骑士团 + 3 远征师
 					if = {
-						limit = { has_dlc = "Man the Guns" }
-						create_ship = { type = ship_hull_cruiser_1 equipment_variant = "红海巡洋级" creator = YSE }
-						create_ship = { type = ship_hull_cruiser_1 equipment_variant = "红海巡洋级" creator = YSE }
-						create_ship = { type = ship_hull_cruiser_1 equipment_variant = "红海巡洋级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
+						limit = { controls_state = 550 }
+						550 = {
+							create_unit = { division = "name = \"圣杯北路第1构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯北路第2构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯北路第3构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第1远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第2远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第3远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+						}
 					}
-					else = {
-						create_ship = { type = light_cruiser_1 creator = YSE }
-						create_ship = { type = light_cruiser_1 creator = YSE }
-						create_ship = { type = light_cruiser_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
+					# 中港滩头：吉布提（268）—— 2 构装骑士团 + 3 远征师
+					if = {
+						limit = { controls_state = 268 }
+						268 = {
+							create_unit = { division = "name = \"圣杯红海第4构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯红海第5构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第4远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第5远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第6远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+						}
 					}
+					# 南港滩头：蒙巴萨（970）—— 2 构装骑士团 + 3 远征师
+					if = {
+						limit = { controls_state = 970 }
+						970 = {
+							create_unit = { division = "name = \"圣杯南路第6构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯南路第7构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨第7远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨第8远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨第9远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+					# 跨海总指挥部：亚丁（659）—— 2 远征师卫戍
 					if = {
 						limit = { controls_state = 659 }
 						659 = {
-							create_unit = { division = "name = \"圣杯红海第1构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第2构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第3构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第4构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第5构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第6构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第7构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.60 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第1远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第2远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第3远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第4远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第5远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第6远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第7远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第8远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第9远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第10远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第11远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯亚丁卫戍第10远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯亚丁卫戍第11远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.55 start_equipment_factor = 1" owner = YSE }
 						}
 					}
 				}
 				else_if = {
 					limit = { YSS = { check_variable = { YSS_tripartite_claim_count = 2 } } }
 					add_manpower = 170000
-					add_equipment_to_stockpile = { type = convoy amount = 550 producer = ENG }
+					add_equipment_to_stockpile = { type = convoy amount = 400 producer = ENG }
 					add_equipment_to_stockpile = { type = construct_knight_equipment_1 amount = 2800 producer = ENG }
 					add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 5000 producer = ENG }
 					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 13500 producer = ENG }
@@ -11299,50 +11241,48 @@ country_event = {
 					add_equipment_to_stockpile = { type = support_equipment_1 amount = 1250 producer = ENG }
 					add_equipment_to_stockpile = { type = train_equipment_1 amount = 100 producer = ENG }
 					add_timed_idea = { idea = YSE_arrogant_army_2 days = 30 }
+					# 北港滩头：厄立特里亚（550）—— 2 构装骑士团 + 3 远征师
 					if = {
-						limit = { has_dlc = "Man the Guns" }
-						create_ship = { type = ship_hull_cruiser_1 equipment_variant = "红海巡洋级" creator = YSE }
-						create_ship = { type = ship_hull_cruiser_1 equipment_variant = "红海巡洋级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
+						limit = { controls_state = 550 }
+						550 = {
+							create_unit = { division = "name = \"圣杯北路第1构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯北路第2构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第1远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第2远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第3远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+						}
 					}
-					else = {
-						create_ship = { type = light_cruiser_1 creator = YSE }
-						create_ship = { type = light_cruiser_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
+					# 中港滩头：吉布提（268）—— 2 构装骑士团 + 2 远征师
+					if = {
+						limit = { controls_state = 268 }
+						268 = {
+							create_unit = { division = "name = \"圣杯红海第3构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯红海第4构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第4远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第5远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+						}
 					}
+					# 南港滩头：蒙巴萨（970）—— 1 构装骑士团 + 2 远征师
+					if = {
+						limit = { controls_state = 970 }
+						970 = {
+							create_unit = { division = "name = \"圣杯南路第5构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨第6远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨第7远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+					# 跨海总指挥部：亚丁（659）—— 2 远征师卫戍
 					if = {
 						limit = { controls_state = 659 }
 						659 = {
-							create_unit = { division = "name = \"圣杯红海第1构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第2构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第3构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第4构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第5构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.50 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第1远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第2远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第3远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第4远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第5远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第6远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第7远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第8远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第9远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯亚丁卫戍第8远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯亚丁卫戍第9远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.45 start_equipment_factor = 1" owner = YSE }
 						}
 					}
 				}
 				else = {
 					add_manpower = 120000
-					add_equipment_to_stockpile = { type = convoy amount = 400 producer = ENG }
+					add_equipment_to_stockpile = { type = convoy amount = 300 producer = ENG }
 					add_equipment_to_stockpile = { type = construct_knight_equipment_1 amount = 1800 producer = ENG }
 					add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 3400 producer = ENG }
 					add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 9500 producer = ENG }
@@ -11350,37 +11290,52 @@ country_event = {
 					add_equipment_to_stockpile = { type = support_equipment_1 amount = 950 producer = ENG }
 					add_equipment_to_stockpile = { type = train_equipment_1 amount = 80 producer = ENG }
 					add_timed_idea = { idea = YSE_arrogant_army_3 days = 30 }
+					# 北港滩头：厄立特里亚（550）—— 1 构装骑士团 + 2 远征师
 					if = {
-						limit = { has_dlc = "Man the Guns" }
-						create_ship = { type = ship_hull_cruiser_1 equipment_variant = "红海巡洋级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
-						create_ship = { type = ship_hull_light_1 equipment_variant = "亚丁护航驱逐级" creator = YSE }
+						limit = { controls_state = 550 }
+						550 = {
+							create_unit = { division = "name = \"圣杯北路第1构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.40 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第1远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯马萨瓦第2远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+						}
 					}
-					else = {
-						create_ship = { type = light_cruiser_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
-						create_ship = { type = destroyer_1 creator = YSE }
+					# 中港滩头：吉布提（268）—— 1 构装骑士团 + 2 远征师
+					if = {
+						limit = { controls_state = 268 }
+						268 = {
+							create_unit = { division = "name = \"圣杯红海第2构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.40 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第3远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯吉布提第4远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+						}
 					}
+					# 南港滩头：蒙巴萨（970）—— 1 构装骑士团 + 1 远征师
+					if = {
+						limit = { controls_state = 970 }
+						970 = {
+							create_unit = { division = "name = \"圣杯南路第3构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.40 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯蒙巴萨第5远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+						}
+					}
+					# 跨海总指挥部：亚丁（659）—— 2 远征师卫戍
 					if = {
 						limit = { controls_state = 659 }
 						659 = {
-							create_unit = { division = "name = \"圣杯红海第1构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.40 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第2构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.40 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯红海第3构装骑士团\" division_template = \"圣杯构装骑士团\" start_experience_factor = 0.40 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第1远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第2远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第3远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第4远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第5远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第6远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
-							create_unit = { division = "name = \"圣杯亚丁第7远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯亚丁卫戍第6远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
+							create_unit = { division = "name = \"圣杯亚丁卫戍第7远征师\" division_template = \"圣杯红海远征特遣师\" start_experience_factor = 0.35 start_equipment_factor = 1" owner = YSE }
 						}
 					}
 				}
+			}
+			# 与非联盟阵营的周边圣杯体系国家互通军通，滩头转进与补给更顺畅
+			every_country = {
+				limit = {
+					OR = { tag = EGY tag = ZIM tag = YEM tag = ENG }
+					exists = yes
+					NOT = { is_in_faction_with = YSS }
+					NOT = { has_war_with = YSE }
+				}
+				give_military_access = YSE
+				YSE = { give_military_access = PREV }
 			}
 			YSS = {
 				country_event = { id = YSS_diplo.129 days = 1 }
@@ -11390,7 +11345,7 @@ country_event = {
 	}
 }
 
-# 隐藏辅助事件：延后 1 天由圣杯东非干涉军(YSE)正式对 YSS 宣战并激活 180 天守土任务（避免与成军/AI规划同帧冲突）
+# 隐藏辅助事件：延后 1 天由圣杯东非干涉军(YSE)正式对 YSS 宣战并开启三港清剿监听与 270 天反攻任务（避免与建国划地同帧误判）
 country_event = {
 	id = YSS_diplo.129
 	hidden = yes
@@ -11401,6 +11356,7 @@ country_event = {
 			limit = {
 				has_country_flag = YSS_eng_djibouti_war_active
 				NOT = { has_country_flag = YSS_eng_djibouti_war_ended }
+				YSE = { exists = yes }
 			}
 			YSE = {
 				if = {
@@ -11408,6 +11364,7 @@ country_event = {
 					declare_war_on = { target = YSS type = annex_everything }
 				}
 			}
+			set_country_flag = YSS_eng_djibouti_front_ready
 			activate_mission = YSS_eng_djibouti_defense_mission
 		}
 	}
