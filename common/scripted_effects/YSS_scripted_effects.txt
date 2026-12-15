@@ -488,56 +488,79 @@ YSS_return_button_effect_0 = {
 			set_variable = { YSS_africa_ui_feedback = 5 }
 		}
 	}
-	#获得针对某个国家的政治渗透修正
+	#获得针对某个国家的政治渗透修正（或从静默待命手动重新唤起举事请示）
 	else_if = {
 		limit = {
 			var:YSS_chosen_array^0 = {
 				NOT = { tag = LIB }
 				NOT = { has_country_flag = YSS_launch_the_civil_war }
-				has_idea = the_influence_of_YSS
+				OR = {
+					has_idea = the_influence_of_YSS
+					has_country_flag = YSS_uprising_standby
+				}
 			}
 		}
 
-		var:YSS_chosen_array^0 = {
-			clr_country_flag = YSS_propaganda_withdrawn
-			set_country_flag = {
-				flag = YSS_prepare_support
-				days = 31
-				value = 1
-			}
-		}
 		if = {
 			limit = {
 				var:YSS_chosen_array^0 = {
-					YSS_eng_will_intervene_africa_propaganda = yes
+					has_country_flag = YSS_uprising_standby
 				}
 			}
 			var:YSS_chosen_array^0 = {
-				save_global_event_target_as = YSS_eng_warn_target_country
+				clr_country_flag = YSS_uprising_standby
+				clr_country_flag = YSS_propaganda_withdrawn
+				set_country_flag = {
+					flag = YSS_prepare_support
+					days = 31
+					value = 1
+				}
+				country_event = YSS.1004
+			}
+			set_variable = { YSS_africa_ui_feedback = 6 }
+		}
+		else = {
+			var:YSS_chosen_array^0 = {
+				clr_country_flag = YSS_propaganda_withdrawn
+				set_country_flag = {
+					flag = YSS_prepare_support
+					days = 31
+					value = 1
+				}
 			}
 			if = {
-				limit = { NOT = { has_country_flag = YSS_eng_africa_propaganda_warned } }
-				set_country_flag = YSS_eng_africa_propaganda_warned
-				ENG = { country_event = { id = YSS.1007 days = 1 } }
-				set_variable = { YSS_africa_ui_feedback = 36 }
+				limit = {
+					var:YSS_chosen_array^0 = {
+						YSS_eng_will_intervene_africa_propaganda = yes
+					}
+				}
+				var:YSS_chosen_array^0 = {
+					save_global_event_target_as = YSS_eng_warn_target_country
+				}
+				if = {
+					limit = { NOT = { has_country_flag = YSS_eng_africa_propaganda_warned } }
+					set_country_flag = YSS_eng_africa_propaganda_warned
+					ENG = { country_event = { id = YSS.1007 days = 1 } }
+					set_variable = { YSS_africa_ui_feedback = 36 }
+				}
+				else = {
+					var:YSS_chosen_array^0 = {
+						country_event = YSS.1004
+					}
+					if = {
+						limit = { NOT = { has_country_flag = YSS_eng_africa_war_triggered } }
+						set_country_flag = YSS_eng_africa_war_triggered
+						ENG = { country_event = { id = YSS.1011 days = 1 } }
+					}
+					set_variable = { YSS_africa_ui_feedback = 37 }
+				}
 			}
 			else = {
 				var:YSS_chosen_array^0 = {
 					country_event = YSS.1004
 				}
-				if = {
-					limit = { NOT = { has_country_flag = YSS_eng_africa_war_triggered } }
-					set_country_flag = YSS_eng_africa_war_triggered
-					ENG = { country_event = { id = YSS.1011 days = 1 } }
-				}
-				set_variable = { YSS_africa_ui_feedback = 37 }
+				set_variable = { YSS_africa_ui_feedback = 6 }
 			}
-		}
-		else = {
-			var:YSS_chosen_array^0 = {
-				country_event = YSS.1004
-			}
-			set_variable = { YSS_africa_ui_feedback = 6 }
 		}
 	}
 	else_if = {
