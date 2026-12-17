@@ -127,6 +127,7 @@ PAU_trigger_desk_stamp_burst = {
     else = {
         set_country_flag = PAU_desk_stamp_parity
     }
+    PAU_sync_reform_alert_cache = yes
 }
 
 PAU_trigger_nb_stamp_burst = {
@@ -772,30 +773,53 @@ PAU_sync_south_america_all = {
 
 #刷新白夜同盟联席议事厅成员列表与进度条帧数
 PAU_refresh_council_members = {
-    clear_array = PAU_council_members_array
-    every_other_country = {
-        limit = {
-            has_capitulated = no
-            OR = {
-                tag = PAU
-                is_in_faction_with = PAU
-                is_subject_of = PAU
-                is_in_faction_with = PREV
-                is_subject_of = PREV
-            }
-            NOT = {
+    PAU_build_council_roster = yes
+    PAU_apply_council_members_from_roster = yes
+}
+
+#收集白夜同盟成员花名册
+PAU_build_council_roster = {
+    PAU = {
+        clear_array = PAU_council_roster_array
+        if = {
+            limit = { has_capitulated = no }
+            add_to_array = { PAU_council_roster_array = THIS }
+        }
+        every_other_country = {
+            limit = {
+                has_capitulated = no
                 OR = {
-                    tag = EFC
-                    tag = EWW
-                    tag = ELW
-                    tag = ELG
-                    tag = EDW
-                    tag = EBS
+                    is_in_faction_with = PAU
+                    is_subject_of = PAU
+                }
+                NOT = {
+                    OR = {
+                        tag = EFC
+                        tag = EWW
+                        tag = ELW
+                        tag = ELG
+                        tag = EDW
+                        tag = EBS
+                    }
                 }
             }
+            PAU = {
+                add_to_array = { PAU_council_roster_array = PREV }
+            }
         }
-        PREV = {
-            add_to_array = { PAU_council_members_array = PREV }
+    }
+}
+
+#从成员花名册同步当前国议事厅列表
+PAU_apply_council_members_from_roster = {
+    clear_array = PAU_council_members_array
+    for_each_loop = {
+        array = PAU.PAU_council_roster_array
+        value = pau_inner_cm_v
+        index = pau_inner_cm_i
+        if = {
+            limit = { NOT = { check_variable = { pau_inner_cm_v = THIS } } }
+            add_to_array = { PAU_council_members_array = pau_inner_cm_v }
         }
     }
     set_variable = { PAU_council_progress_frame = PAU.PAU_south_america_development }
@@ -914,19 +938,20 @@ PAU_refresh_south_america_development = {
             }
         }
     }
+    if = {
+        limit = { PAU = { has_country_flag = PAU_south_america_super_fired } }
     PAU_sync_south_america_all = yes
+    PAU_build_council_roster = yes
     PAU = {
-        PAU_refresh_council_members = yes
-        every_other_country = {
-            limit = {
-                OR = {
-                    is_in_faction_with = PAU
-                    is_subject_of = PAU
-                }
-                NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
+        PAU_apply_council_members_from_roster = yes
+        for_each_scope_loop = {
+            array = PAU_council_roster_array
+            if = {
+                limit = { NOT = { tag = PAU } }
+                PAU_apply_council_members_from_roster = yes
             }
-            PAU_refresh_council_members = yes
         }
+    }
     }
 }
 
@@ -2104,6 +2129,21 @@ PAU_daily_reform_tick = {
         }
     }
     }
+    if = {
+        limit = { is_ai = no }
+        PAU_sync_reform_alert_cache = yes
+    }
+}
+
+#刷新改革红点缓存
+PAU_sync_reform_alert_cache = {
+    if = {
+        limit = { PAU_has_actionable_reform_card = yes }
+        set_country_flag = PAU_has_actionable_reform_cache
+    }
+    else = {
+        clr_country_flag = PAU_has_actionable_reform_cache
+    }
 }
 #雇佣系统：记录既有敌国
 PAU_record_pre_mercenary_wars = {
@@ -2485,7 +2525,7 @@ PAU_clear_mercenary_tracking = {
 }
 PAU_reduce_mil_focus_cost_step = {
     if = {
-        limit = { check_variable = { PAU_mil_focus_reduced_days < 28 } }
+        limit = { check_variable = { PAU_mil_focus_reduced_days < 21 } }
         add_to_variable = { var = PAU_mil_focus_reduced_days value = 1 }
         reduce_focus_completion_cost = {
             focus = PAM_xbhm
@@ -2521,27 +2561,14 @@ PAU_check_baiye_byq_credit_bonus = {
     #巡游里程碑经济奖励
     if = {
         limit = {
-            check_variable = { PAU_baiye_patrol_count > 11 }
+            check_variable = { PAU_baiye_patrol_count > 17 }
             NOT = { has_country_flag = PAU_baiye_credit_tier_1 }
         }
         set_country_flag = PAU_baiye_credit_tier_1
         custom_effect_tooltip = PAU_mainline_append_tt
         add_to_variable = {
             var = PAU_ml_raw_global_building_slots_factor
-            value = 0.02
-            tooltip = global_building_slots_factor_tt
-        }
-    }
-    if = {
-        limit = {
-            check_variable = { PAU_baiye_patrol_count > 23 }
-            NOT = { has_country_flag = PAU_baiye_credit_tier_2 }
-        }
-        set_country_flag = PAU_baiye_credit_tier_2
-        custom_effect_tooltip = PAU_mainline_append_tt
-        add_to_variable = {
-            var = PAU_ml_raw_global_building_slots_factor
-            value = 0.03
+            value = 0.05
             tooltip = global_building_slots_factor_tt
         }
     }
@@ -2616,7 +2643,7 @@ PAU_check_baiye_snack_overflow = {
 }
 PAU_reduce_eco_focus_cost_step = {
     if = {
-        limit = { check_variable = { PAU_eco_focus_reduced_days < 28 } }
+        limit = { check_variable = { PAU_eco_focus_reduced_days < 21 } }
         add_to_variable = { var = PAU_eco_focus_reduced_days value = 1 }
         reduce_focus_completion_cost = {
             focus = PAM_bxsb
@@ -2950,6 +2977,10 @@ PAU_apply_baiye_form_portraits = {
                         small = "gfx/leaders/PAU/small/baiye4_small.png"
                     }
                 }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_PAU_baiye = yes
+                    set_character_flag = AH_lp_PAU_baiye_baiye4
+                }
             }
         }
         else_if = {
@@ -2964,6 +2995,10 @@ PAU_apply_baiye_form_portraits = {
                         large = "gfx/leaders/PAU/baiye2.png"
                         small = "gfx/leaders/PAU/small/baiye2_small.png"
                     }
+                }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_PAU_baiye = yes
+                    set_character_flag = AH_lp_PAU_baiye_baiye2
                 }
             }
         }
@@ -2980,6 +3015,10 @@ PAU_apply_baiye_form_portraits = {
                         small = "gfx/leaders/PAU/small/baiye3_small.png"
                     }
                 }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_PAU_baiye = yes
+                    set_character_flag = AH_lp_PAU_baiye_baiye3
+                }
             }
         }
         else = {
@@ -2993,6 +3032,10 @@ PAU_apply_baiye_form_portraits = {
                         large = "gfx/leaders/PAU/baiye.png"
                         small = "gfx/leaders/PAU/small/baiye_small.png"
                     }
+                }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_PAU_baiye = yes
+                    set_character_flag = AH_lp_PAU_baiye_default
                 }
             }
         }
@@ -3129,6 +3172,18 @@ PAU_sync_baiye_gui_vars = {
         limit = { check_variable = { PAU_baiye_total_progress > 0 } }
         set_variable = { PAU_baiye_plum_frame = 2 }
     }
+    set_variable = { PAU_baiye_body_state = 0 }
+    if = {
+        limit = { has_character = PAU_baiye }
+        if = {
+            limit = { PAU_baiye = { has_trait = PAU_baiye_chubby } }
+            set_variable = { PAU_baiye_body_state = 1 }
+        }
+        else_if = {
+            limit = { PAU_baiye = { has_trait = PAU_baiye_fit } }
+            set_variable = { PAU_baiye_body_state = 2 }
+        }
+    }
 }
 
 PAU_daily_baiye_tick = {
@@ -3160,6 +3215,7 @@ PAU_daily_baiye_tick = {
                     add_logistics = 1
                 }
                 PAU_apply_baiye_form_portraits = yes
+                PAU_sync_baiye_gui_vars = yes
             }
             country_event = { id = PAU.7013 }
         }
@@ -3225,7 +3281,15 @@ PAU_daily_baiye_tick = {
 
     if = {
         limit = { is_ai = no }
-        PAU_sync_baiye_gui_vars = yes
+        if = {
+            limit = {
+                OR = {
+                    has_country_flag = PAU_baiye_notebook_open
+                    NOT = { has_variable = PAU_baiye_body_state }
+                }
+            }
+            PAU_sync_baiye_gui_vars = yes
+        }
         #白夜副官播报
         if = {
             limit = {
@@ -3246,10 +3310,119 @@ PAU_daily_baiye_tick = {
                 set_variable = { PAU_baiye_pet_bubble_timer = 15 }
             }
             else_if = {
+                limit = {
+                    has_war = yes
+                    fuel_ratio < 0.18
+                    has_fuel < 4000
+                    NOT = { has_country_flag = PAU_baiye_quick_fuel_cd }
+                }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 30 value = 1 }
+                set_variable = { PAU_baiye_pet_egg_mode = 17 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+            }
+            else_if = {
+                limit = {
+                    PAU_has_baiye_gear_deficit = yes
+                    NOT = { has_country_flag = PAU_baiye_quick_gear_cd }
+                }
+                if = {
+                    limit = { has_equipment = { infantry_equipment < -499 } }
+                    set_variable = { PAU_baiye_gear_deficit_type = 1 }
+                }
+                else_if = {
+                    limit = { has_equipment = { artillery_equipment < -79 } }
+                    set_variable = { PAU_baiye_gear_deficit_type = 2 }
+                }
+                else_if = {
+                    limit = { has_equipment = { support_equipment < -79 } }
+                    set_variable = { PAU_baiye_gear_deficit_type = 3 }
+                }
+                else_if = {
+                    limit = { has_equipment = { motorized_equipment < -49 } }
+                    set_variable = { PAU_baiye_gear_deficit_type = 4 }
+                }
+                else = {
+                    set_variable = { PAU_baiye_gear_deficit_type = 5 }
+                }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 35 value = 1 }
+                set_variable = { PAU_baiye_pet_egg_mode = 16 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+            }
+            else_if = {
+                limit = {
+                    has_war = yes
+                    command_power > 84
+                    NOT = { has_country_flag = PAU_baiye_quick_cp_cd }
+                }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 30 value = 1 }
+                set_variable = { PAU_baiye_pet_egg_mode = 15 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+            }
+            else_if = {
+                limit = { num_of_available_military_factories > 0 }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 40 value = 1 }
+                set_variable = { PAU_baiye_pet_egg_mode = 18 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 14 }
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = PAU_auto_infra_unlocked
+                    NOT = { has_country_flag = PAU_auto_infra_repair }
+                    num_of_civilian_factories_available_for_projects > 2
+                }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 40 value = 1 }
+                set_variable = { PAU_baiye_pet_egg_mode = 19 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+            }
+            else_if = {
                 limit = { PAU_has_actionable_reform_card = yes }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 45 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 9 }
                 set_variable = { PAU_baiye_pet_bubble_timer = 15 }
+            }
+            else_if = {
+                limit = {
+                    has_political_power > 349
+                    PAU_has_any_unlocked_auto_ops = yes
+                    OR = {
+                        AND = {
+                            has_country_flag = PAU_undead_war
+                            NOT = { has_country_flag = PAU_undead_defeated }
+                            NOT = { has_country_flag = PAU_auto_undead_support }
+                        }
+                        AND = {
+                            has_country_flag = PAU_grail_camp
+                            NOT = { has_completed_focus = PAU_zhyk }
+                            NOT = { has_country_flag = PAU_auto_grail_fishing }
+                        }
+                        AND = {
+                            has_country_flag = PAU_safe_harbor_unlocked
+                            check_variable = { PAU_harbor_dev < 6 }
+                            any_controlled_state = { has_state_flag = PAU_safe_harbor }
+                            NOT = { has_country_flag = PAU_auto_harbor }
+                        }
+                        AND = {
+                            has_completed_focus = PAU_tyzz
+                            NOT = { has_country_flag = PAU_auto_bop_balance }
+                        }
+                        AND = {
+                            OR = {
+                                has_country_flag = PAU_eco_reform_dam_early_unlocked
+                                has_country_flag = PAU_eco_reform_cap_reward_claimed
+                            }
+                            check_variable = { PAU_built_dams_count < 6 }
+                            NOT = { has_country_flag = PAU_auto_hydro_dam }
+                        }
+                        AND = {
+                            has_country_flag = PAU_auto_infra_unlocked
+                            NOT = { has_country_flag = PAU_auto_infra_repair }
+                        }
+                    }
+                }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 45 value = 1 }
+                set_variable = { PAU_baiye_pet_egg_mode = 20 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+                PAU_sync_auto_ops_rows = yes
             }
         }
     }
@@ -4384,11 +4557,11 @@ PAU_sync_allies_overseas_coop = {
 			limit = {
 				is_ai = yes
 				NOT = { original_tag = PAU }
-				capital_scope = { is_on_continent = south_america }
 				OR = {
 					is_in_faction_with = PAU
 					is_subject_of = PAU
 				}
+				capital_scope = { is_on_continent = south_america }
 			}
 			if = {
 				limit = {
@@ -7999,7 +8172,7 @@ PAU_apply_winning_doctrine_rewards = {
                 add_daily_mastery = { amount = 0.20 days = 180 name = PAU_sa_study_armor folder = land track = armor }
             }
             else = {
-                add_daily_mastery = { amount = 0.12 days = 180 name = PAU_sa_study_armor_member folder = land track = armor }
+                add_daily_mastery = { amount = 0.10 days = 180 name = PAU_sa_study_armor_member folder = land track = armor }
             }
         }
         else_if = {
@@ -8023,7 +8196,7 @@ PAU_apply_winning_doctrine_rewards = {
                 add_daily_mastery = { amount = 0.20 days = 180 name = PAU_sa_study_combat_support folder = land track = combat_support }
             }
             else = {
-                add_daily_mastery = { amount = 0.12 days = 180 name = PAU_sa_study_combat_support_member folder = land track = combat_support }
+                add_daily_mastery = { amount = 0.10 days = 180 name = PAU_sa_study_combat_support_member folder = land track = combat_support }
             }
         }
         else_if = {
@@ -8038,7 +8211,7 @@ PAU_apply_winning_doctrine_rewards = {
             }
             add_doctrine_cost_reduction = {
                 name = "PAU_south_america_joint_logistics"
-                cost_reduction = 0.35
+                cost_reduction = 0.50
                 uses = 1
                 category = land_doctrine
             }
@@ -8047,7 +8220,7 @@ PAU_apply_winning_doctrine_rewards = {
                 add_daily_mastery = { amount = 0.20 days = 180 name = PAU_sa_study_infantry folder = land track = infantry }
             }
             else = {
-                add_daily_mastery = { amount = 0.12 days = 180 name = PAU_sa_study_infantry_member folder = land track = infantry }
+                add_daily_mastery = { amount = 0.10 days = 180 name = PAU_sa_study_infantry_member folder = land track = infantry }
             }
         }
         else_if = {
@@ -8072,7 +8245,7 @@ PAU_apply_winning_doctrine_rewards = {
                 add_daily_mastery = { amount = 0.20 days = 180 name = PAU_sa_study_operations folder = land track = operations }
             }
             else = {
-                add_daily_mastery = { amount = 0.12 days = 180 name = PAU_sa_study_operations_member folder = land track = operations }
+                add_daily_mastery = { amount = 0.10 days = 180 name = PAU_sa_study_operations_member folder = land track = operations }
             }
         }
         else_if = {
@@ -8096,7 +8269,7 @@ PAU_apply_winning_doctrine_rewards = {
                 add_daily_mastery = { amount = 0.20 days = 180 name = PAU_sa_study_air folder = air }
             }
             else = {
-                add_daily_mastery = { amount = 0.12 days = 180 name = PAU_sa_study_air_member folder = air }
+                add_daily_mastery = { amount = 0.10 days = 180 name = PAU_sa_study_air_member folder = air }
             }
         }
         else_if = {
@@ -8120,7 +8293,7 @@ PAU_apply_winning_doctrine_rewards = {
                 add_daily_mastery = { amount = 0.20 days = 180 name = PAU_sa_study_naval folder = naval }
             }
             else = {
-                add_daily_mastery = { amount = 0.12 days = 180 name = PAU_sa_study_naval_member folder = naval }
+                add_daily_mastery = { amount = 0.10 days = 180 name = PAU_sa_study_naval_member folder = naval }
             }
         }
         else_if = {
@@ -8207,6 +8380,7 @@ PAU_apply_voter_outcome_bonus = {
         else_if = {
             limit = { check_variable = { PAU_member_voted_option = 4 } }
             add_doctrine_cost_reduction = { name = "PAU_south_america_development_fund" cost_reduction = 0.50 uses = 1 category = land_doctrine }
+            add_mastery = { amount = 50 folder = land }
         }
         else_if = {
             limit = { check_variable = { PAU_member_voted_option = 5 } }
@@ -8339,6 +8513,14 @@ PAU_tick_automation_cds_daily = {
     if = { limit = { check_variable = { PAU_auto_bombard_cd > 0 } } subtract_from_variable = { PAU_auto_bombard_cd = 1 } }
     if = { limit = { check_variable = { PAU_auto_barrage_cd > 0 } } subtract_from_variable = { PAU_auto_barrage_cd = 1 } }
     if = { limit = { check_variable = { PAU_auto_bop_boiler_cd > 0 } } subtract_from_variable = { PAU_auto_bop_boiler_cd = 1 } }
+    if = { limit = { check_variable = { PAU_auto_infra_cd > 0 } } subtract_from_variable = { PAU_auto_infra_cd = 1 } }
+    if = {
+        limit = {
+            is_ai = no
+            has_country_flag = PAU_auto_ops_panel_open
+        }
+        PAU_sync_auto_ops_rows = yes
+    }
     #议事厅冷却同步
     set_temp_variable = { pau_cd_dirty = 0 }
     if = {
@@ -8603,6 +8785,25 @@ PAU_auto_undead_support_step = {
                 set_variable = { PAU_auto_barrage_cd = 45 }
                 activate_decision = PAU_undead_rolling_barrage
             }
+            if = {
+                limit = {
+                    OR = {
+                        has_completed_focus = PAU_zmxx
+                        has_country_flag = has_PAU_xiaoyao
+                    }
+                    has_war_with = ZDW
+                    NOT = { check_variable = { PAU_baiye_flare_active > 0 } }
+                    NOT = { check_variable = { PAU_baiye_flare_cooldown > 0 } }
+                    command_power > 19
+                    PAU_auto_can_spend_pp_15 = yes
+                }
+                add_political_power = -15
+                add_command_power = -15
+                add_timed_idea = { idea = PAU_baiye_mist_flare_idea days = 20 }
+                ZDW = { add_timed_idea = { idea = ZDW_mist_cleared_debuff days = 20 } }
+                set_variable = { PAU_baiye_flare_active = 20 }
+                set_variable = { PAU_baiye_flare_cooldown = 25 }
+            }
         }
     }
 }
@@ -8746,9 +8947,8 @@ PAU_sync_harbor_and_neutrality_auras = {
             has_country_flag = PAU_armed_neutrality
             is_in_faction = yes
         }
-        every_other_country = {
+        every_allied_country = {
             limit = {
-                is_in_faction_with = PAU
                 is_subject = no
                 NOT = { has_war_with = PAU }
                 NOT = { has_idea = PAU_armed_neutrality_alert }
@@ -9106,6 +9306,7 @@ PAU_weekly_player_automation_tick = {
         PAU_auto_bop_balance_step = yes
         PAU_auto_dispatch_coop_step = yes
         PAU_auto_hydro_dam_step = yes
+        PAU_auto_infra_repair_step = yes
         if = {
             limit = {
                 has_country_flag = PAU_auto_harbor
@@ -9114,6 +9315,295 @@ PAU_weekly_player_automation_tick = {
                 NOT = { has_active_mission = PAU_safe_harbor_auto_task }
             }
             activate_mission = PAU_safe_harbor_auto_task
+        }
+        PAU_sync_auto_ops_rows = yes
+    }
+}
+
+#内政托管动态行同步
+PAU_sync_auto_ops_rows = {
+    clear_array = PAU_auto_ops_rows_array
+    clear_array = PAU_auto_ops_row_frame
+    if = {
+        limit = {
+            has_country_flag = PAU_undead_war
+            NOT = { has_country_flag = PAU_undead_defeated }
+        }
+        add_to_array = { PAU_auto_ops_rows_array = 1 }
+        if = {
+            limit = { has_country_flag = PAU_auto_undead_support }
+            add_to_array = { PAU_auto_ops_row_frame = 1 }
+        }
+        else = {
+            add_to_array = { PAU_auto_ops_row_frame = 2 }
+        }
+    }
+    if = {
+        limit = {
+            has_country_flag = PAU_grail_camp
+            NOT = { has_completed_focus = PAU_zhyk }
+        }
+        add_to_array = { PAU_auto_ops_rows_array = 2 }
+        if = {
+            limit = { has_country_flag = PAU_auto_grail_fishing }
+            add_to_array = { PAU_auto_ops_row_frame = 1 }
+        }
+        else = {
+            add_to_array = { PAU_auto_ops_row_frame = 2 }
+        }
+    }
+    if = {
+        limit = {
+            has_country_flag = PAU_safe_harbor_unlocked
+            check_variable = { PAU_harbor_dev < 6 }
+            any_controlled_state = { has_state_flag = PAU_safe_harbor }
+        }
+        add_to_array = { PAU_auto_ops_rows_array = 3 }
+        if = {
+            limit = { has_country_flag = PAU_auto_harbor }
+            add_to_array = { PAU_auto_ops_row_frame = 1 }
+        }
+        else = {
+            add_to_array = { PAU_auto_ops_row_frame = 2 }
+        }
+    }
+    if = {
+        limit = { has_completed_focus = PAU_tyzz }
+        add_to_array = { PAU_auto_ops_rows_array = 4 }
+        if = {
+            limit = { has_country_flag = PAU_auto_bop_balance }
+            add_to_array = { PAU_auto_ops_row_frame = 1 }
+        }
+        else = {
+            add_to_array = { PAU_auto_ops_row_frame = 2 }
+        }
+    }
+    if = {
+        limit = {
+            OR = {
+                has_country_flag = PAU_eco_reform_dam_early_unlocked
+                has_country_flag = PAU_eco_reform_cap_reward_claimed
+            }
+            check_variable = { PAU_built_dams_count < 6 }
+        }
+        add_to_array = { PAU_auto_ops_rows_array = 5 }
+        if = {
+            limit = { has_country_flag = PAU_auto_hydro_dam }
+            add_to_array = { PAU_auto_ops_row_frame = 1 }
+        }
+        else = {
+            add_to_array = { PAU_auto_ops_row_frame = 2 }
+        }
+    }
+    if = {
+        limit = { has_country_flag = PAU_auto_infra_unlocked }
+        add_to_array = { PAU_auto_ops_rows_array = 6 }
+        if = {
+            limit = { has_country_flag = PAU_auto_infra_repair }
+            add_to_array = { PAU_auto_ops_row_frame = 1 }
+        }
+        else = {
+            add_to_array = { PAU_auto_ops_row_frame = 2 }
+        }
+    }
+    add_to_variable = { PAU_auto_ops_ui_dirty = 1 }
+    if = {
+        limit = { check_variable = { PAU_auto_ops_rows_array^num < 1 } }
+        clr_country_flag = PAU_auto_ops_panel_open
+    }
+}
+
+#自动基建与战地抢修
+PAU_auto_infra_repair_step = {
+    if = {
+        limit = {
+            OR = {
+                NOT = { has_country_flag = PAU_auto_infra_unlocked }
+                NOT = { has_country_flag = PAU_auto_infra_repair }
+            }
+        }
+        if = {
+            limit = { has_idea = PAU_auto_infra_repair_idea }
+            remove_ideas = PAU_auto_infra_repair_idea
+        }
+    }
+    else = {
+        if = {
+            limit = { NOT = { has_idea = PAU_auto_infra_repair_idea } }
+            add_ideas = PAU_auto_infra_repair_idea
+        }
+        if = {
+            limit = {
+                NOT = { check_variable = { PAU_auto_infra_cd > 0 } }
+                PAU_auto_can_spend_pp_15 = yes
+                num_of_civilian_factories_available_for_projects > 1
+            }
+            if = {
+                limit = {
+                    has_war = yes
+                    any_controlled_state = {
+                        impassable = no
+                        NOT = { has_railway_level = { state = THIS level = 2 } }
+                        any_neighbor_state = {
+                            controller = { has_war_with = ROOT }
+                        }
+                        ROOT = {
+                            can_build_railway = {
+                                start_state = capital
+                                target_state = PREV
+                                build_only_on_allied = yes
+                            }
+                        }
+                    }
+                }
+                random_controlled_state = {
+                    limit = {
+                        impassable = no
+                        NOT = { has_railway_level = { state = THIS level = 2 } }
+                        any_neighbor_state = {
+                            controller = { has_war_with = ROOT }
+                        }
+                        ROOT = {
+                            can_build_railway = {
+                                start_state = capital
+                                target_state = PREV
+                                build_only_on_allied = yes
+                            }
+                        }
+                    }
+                    ROOT = {
+                        build_railway = {
+                            level = 1
+                            build_only_on_allied = yes
+                            fallback = yes
+                            start_state = capital
+                            target_state = PREV
+                        }
+                        add_political_power = -15
+                        set_variable = { PAU_auto_infra_cd = 14 }
+                    }
+                }
+            }
+            else_if = {
+                limit = {
+                    has_war = yes
+                    any_controlled_state = {
+                        impassable = no
+                        infrastructure < 3
+                        any_neighbor_state = {
+                            controller = { has_war_with = ROOT }
+                        }
+                    }
+                }
+                random_controlled_state = {
+                    limit = {
+                        impassable = no
+                        infrastructure < 3
+                        any_neighbor_state = {
+                            controller = { has_war_with = ROOT }
+                        }
+                    }
+                    add_building_construction = {
+                        type = infrastructure
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+                add_political_power = -15
+                set_variable = { PAU_auto_infra_cd = 14 }
+            }
+            else_if = {
+                limit = {
+                    has_war = yes
+                    any_controlled_state = {
+                        impassable = no
+                        air_base < 1
+                        any_neighbor_state = {
+                            controller = { has_war_with = ROOT }
+                        }
+                    }
+                }
+                random_controlled_state = {
+                    limit = {
+                        impassable = no
+                        air_base < 1
+                        any_neighbor_state = {
+                            controller = { has_war_with = ROOT }
+                        }
+                    }
+                    add_building_construction = {
+                        type = air_base
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+                add_political_power = -15
+                set_variable = { PAU_auto_infra_cd = 14 }
+            }
+            else_if = {
+                limit = {
+                    any_controlled_state = {
+                        impassable = no
+                        is_core_of = ROOT
+                        infrastructure < 3
+                    }
+                }
+                random_controlled_state = {
+                    limit = {
+                        impassable = no
+                        is_core_of = ROOT
+                        infrastructure < 3
+                    }
+                    add_building_construction = {
+                        type = infrastructure
+                        level = 1
+                        instant_build = yes
+                    }
+                }
+                add_political_power = -15
+                set_variable = { PAU_auto_infra_cd = 14 }
+            }
+            else_if = {
+                limit = {
+                    any_controlled_state = {
+                        impassable = no
+                        is_core_of = ROOT
+                        NOT = { has_railway_level = { state = THIS level = 2 } }
+                        ROOT = {
+                            can_build_railway = {
+                                start_state = capital
+                                target_state = PREV
+                                build_only_on_allied = yes
+                            }
+                        }
+                    }
+                }
+                random_controlled_state = {
+                    limit = {
+                        impassable = no
+                        is_core_of = ROOT
+                        NOT = { has_railway_level = { state = THIS level = 2 } }
+                        ROOT = {
+                            can_build_railway = {
+                                start_state = capital
+                                target_state = PREV
+                                build_only_on_allied = yes
+                            }
+                        }
+                    }
+                    ROOT = {
+                        build_railway = {
+                            level = 1
+                            build_only_on_allied = yes
+                            fallback = yes
+                            start_state = capital
+                            target_state = PREV
+                        }
+                        add_political_power = -15
+                        set_variable = { PAU_auto_infra_cd = 14 }
+                    }
+                }
+            }
         }
     }
 }
@@ -9164,6 +9654,34 @@ PAU_auto_ops_enable_all = {
         set_country_flag = PAU_auto_hydro_dam
         PAU_auto_hydro_dam_step = yes
     }
+    if = {
+        limit = {
+            has_country_flag = has_PAU_xiaoyao
+            any_controlled_state = {
+                NOT = { has_state_flag = PAU_xiaoyao_state_flag }
+                OR = {
+                    ROOT = { has_country_flag = PAU_undead_defeated }
+                    has_state_flag = is_lldy_state_flag
+                }
+            }
+        }
+        set_country_flag = PAU_auto_baiye
+        if = {
+            limit = { NOT = { has_active_mission = PAU_baiye_auto_task } }
+            activate_mission = PAU_baiye_auto_task
+        }
+    }
+    if = {
+        limit = { has_country_flag = has_PAU_xiaoyao }
+        set_country_flag = PAU_auto_baiye_buffs
+        PAU_auto_baiye_buffs_step = yes
+    }
+    if = {
+        limit = { has_country_flag = PAU_auto_infra_unlocked }
+        set_country_flag = PAU_auto_infra_repair
+        PAU_auto_infra_repair_step = yes
+    }
+    PAU_sync_auto_ops_rows = yes
 }
 
 #内政托管一键全关
@@ -9173,4 +9691,12 @@ PAU_auto_ops_disable_all = {
     clr_country_flag = PAU_auto_harbor
     clr_country_flag = PAU_auto_bop_balance
     clr_country_flag = PAU_auto_hydro_dam
+    clr_country_flag = PAU_auto_baiye
+    clr_country_flag = PAU_auto_baiye_buffs
+    clr_country_flag = PAU_auto_infra_repair
+    if = {
+        limit = { has_idea = PAU_auto_infra_repair_idea }
+        remove_ideas = PAU_auto_infra_repair_idea
+    }
+    PAU_sync_auto_ops_rows = yes
 }
