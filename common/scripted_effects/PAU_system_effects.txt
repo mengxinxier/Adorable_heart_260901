@@ -52,6 +52,23 @@ PAU_sync_desk_plum_frame = {
         set_variable = { PAU_desk_plum_frame = 2 }
     }
     PAU_sync_reform_stamp_frames = yes
+    PAU_sync_reform_durations = yes
+}
+
+#同步改革所需时间
+PAU_sync_reform_durations = {
+    set_variable = { PAU_mil_reform_days = 25 }
+    if = {
+        limit = { has_variable = PAU_mil_focus_reduced_days }
+        subtract_from_variable = { PAU_mil_reform_days = PAU_mil_focus_reduced_days }
+    }
+    clamp_variable = { var = PAU_mil_reform_days min = 4 max = 25 }
+    set_variable = { PAU_eco_reform_days = 25 }
+    if = {
+        limit = { has_variable = PAU_eco_focus_reduced_days }
+        subtract_from_variable = { PAU_eco_reform_days = PAU_eco_focus_reduced_days }
+    }
+    clamp_variable = { var = PAU_eco_reform_days min = 4 max = 25 }
 }
 
 #印槽帧号同步
@@ -162,7 +179,6 @@ PAU_refresh_mil_reform_tiers = {
             PAU_airborne_light_armor_tech = 1
         }
         PAU_create_best_dandelion_base_variant = yes
-        PAU_try_grant_white_night_cannon_refit = yes
         if = {
             limit = { NOT = { has_template = "蒲公英空降旅" } }
             division_template = {
@@ -191,7 +207,8 @@ PAU_refresh_mil_reform_tiers = {
         }
         set_country_flag = PAU_mil_reform_cap_reward_claimed
         add_to_variable = { PAU_reform_reset_count = 1 }
-        country_event = { id = PAU.701 hours = 1 }
+        set_temp_variable = { pau_mail_id = 28 }
+        PAU_enqueue_mail = yes
     }
     set_variable = { PAU_mil_reform_progress_frame = 0 }
     if = {
@@ -321,7 +338,8 @@ PAU_refresh_eco_reform_tiers = {
         }
         set_country_flag = PAU_eco_reform_cap_reward_claimed
         add_to_variable = { PAU_reform_reset_count = 1 }
-        country_event = { id = PAU.702 hours = 1 }
+        set_temp_variable = { pau_mail_id = 29 }
+        PAU_enqueue_mail = yes
     }
     set_variable = { PAU_eco_reform_progress_frame = 0 }
     if = {
@@ -807,11 +825,16 @@ PAU_build_council_roster = {
                 add_to_array = { PAU_council_roster_array = PREV }
             }
         }
+        for_each_scope_loop = {
+            array = PAU_council_roster_array
+            PAU_reconcile_wartime_factory_pacts = yes
+        }
     }
 }
 
 #从成员花名册同步当前国议事厅列表
 PAU_apply_council_members_from_roster = {
+    PAU_reconcile_wartime_factory_pacts = yes
     clear_array = PAU_council_members_array
     for_each_loop = {
         array = PAU.PAU_council_roster_array
@@ -871,7 +894,149 @@ PAU_apply_council_members_from_roster = {
         limit = { NOT = { check_variable = { PAU_council_selected_member = 0 } } }
         add_to_array = { PAU_council_selected_array = PAU_council_selected_member }
     }
+    PAU_refresh_council_batch_previews = yes
     add_to_variable = { PAU_council_ui_dirty = 1 }
+}
+
+#刷新全盟批量请求目标预览
+PAU_refresh_council_batch_previews = {
+    if = {
+        limit = { is_ai = no }
+        clear_array = PAU_batch_factory_eligible
+        clear_array = PAU_batch_factory_targets
+        clear_array = PAU_batch_factory_preview_arr
+        clear_array = PAU_batch_brigade_eligible
+        clear_array = PAU_batch_brigade_targets
+        clear_array = PAU_batch_brigade_preview_arr
+
+        set_temp_variable = { temp_pp_need = 25 }
+        if = {
+            limit = { check_variable = { PAU_auto_pp_reserve = 150 } }
+            set_temp_variable = { temp_pp_need = 175 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_auto_pp_reserve = 75 } }
+            set_temp_variable = { temp_pp_need = 100 }
+        }
+        set_temp_variable = { temp_pp_slots = 0 }
+        while_loop_effect = {
+            limit = {
+                check_variable = { temp_pp_slots < 32 }
+                NOT = { has_political_power < temp_pp_need }
+            }
+            add_to_temp_variable = { temp_pp_slots = 1 }
+            add_to_temp_variable = { temp_pp_need = 25 }
+        }
+
+        set_temp_variable = { temp_fuel_need = 5000 }
+        set_temp_variable = { temp_fuel_slots = 0 }
+        while_loop_effect = {
+            limit = {
+                check_variable = { temp_fuel_slots < 32 }
+                NOT = { has_fuel < temp_fuel_need }
+            }
+            add_to_temp_variable = { temp_fuel_slots = 1 }
+            add_to_temp_variable = { temp_fuel_need = 5000 }
+        }
+
+        set_temp_variable = { temp_brigade_slots = temp_pp_slots }
+        if = {
+            limit = { check_variable = { temp_fuel_slots < temp_brigade_slots } }
+            set_temp_variable = { temp_brigade_slots = temp_fuel_slots }
+        }
+
+        for_each_scope_loop = {
+            array = PAU_council_members_array
+            if = {
+                limit = {
+                    NOT = { tag = PREV }
+                    has_capitulated = no
+                    num_of_factories > 9
+                    NOT = { PAU_has_any_wartime_factory_pact = yes }
+                    NOT = { has_idea = PAU_wartime_workshop_coord }
+                    NOT = { has_country_flag = PAU_factory_req_pending }
+                }
+                set_temp_variable = { temp_pau_cand = THIS }
+                PREV = {
+                    add_to_array = { PAU_batch_factory_eligible = temp_pau_cand }
+                    if = {
+                        limit = { check_variable = { PAU_batch_factory_targets^num < temp_pp_slots } }
+                        add_to_array = { PAU_batch_factory_targets = temp_pau_cand }
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    NOT = { tag = PREV }
+                    has_capitulated = no
+                    NOT = { has_country_flag = PAU_sent_joint_brigades_flag }
+                    NOT = { has_country_flag = PAU_brigade_req_pending }
+                }
+                set_temp_variable = { temp_pau_cand = THIS }
+                PREV = {
+                    add_to_array = { PAU_batch_brigade_eligible = temp_pau_cand }
+                    if = {
+                        limit = { check_variable = { PAU_batch_brigade_targets^num < temp_brigade_slots } }
+                        add_to_array = { PAU_batch_brigade_targets = temp_pau_cand }
+                    }
+                }
+            }
+        }
+
+        set_variable = { PAU_batch_factory_pp_cost = PAU_batch_factory_targets^num }
+        multiply_variable = { PAU_batch_factory_pp_cost = 25 }
+        set_variable = { PAU_batch_factory_skipped = PAU_batch_factory_eligible^num }
+        subtract_from_variable = { PAU_batch_factory_skipped = PAU_batch_factory_targets^num }
+        if = {
+            limit = { check_variable = { PAU_batch_factory_targets^num > 0 } }
+            set_variable = { PAU_batch_factory_preview_mode = 1 }
+            for_each_loop = {
+                array = PAU_batch_factory_targets
+                value = pau_bf_v
+                add_to_array = { PAU_batch_factory_preview_arr = pau_bf_v }
+            }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_batch_factory_eligible^num > 0 } }
+            set_variable = { PAU_batch_factory_preview_mode = 2 }
+            for_each_loop = {
+                array = PAU_batch_factory_eligible
+                value = pau_bf_v
+                add_to_array = { PAU_batch_factory_preview_arr = pau_bf_v }
+            }
+        }
+        else = {
+            set_variable = { PAU_batch_factory_preview_mode = 0 }
+        }
+
+        set_variable = { PAU_batch_brigade_pp_cost = PAU_batch_brigade_targets^num }
+        multiply_variable = { PAU_batch_brigade_pp_cost = 25 }
+        set_variable = { PAU_batch_brigade_fuel_cost = PAU_batch_brigade_targets^num }
+        multiply_variable = { PAU_batch_brigade_fuel_cost = 5000 }
+        set_variable = { PAU_batch_brigade_skipped = PAU_batch_brigade_eligible^num }
+        subtract_from_variable = { PAU_batch_brigade_skipped = PAU_batch_brigade_targets^num }
+        if = {
+            limit = { check_variable = { PAU_batch_brigade_targets^num > 0 } }
+            set_variable = { PAU_batch_brigade_preview_mode = 1 }
+            for_each_loop = {
+                array = PAU_batch_brigade_targets
+                value = pau_bb_v
+                add_to_array = { PAU_batch_brigade_preview_arr = pau_bb_v }
+            }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_batch_brigade_eligible^num > 0 } }
+            set_variable = { PAU_batch_brigade_preview_mode = 2 }
+            for_each_loop = {
+                array = PAU_batch_brigade_eligible
+                value = pau_bb_v
+                add_to_array = { PAU_batch_brigade_preview_arr = pau_bb_v }
+            }
+        }
+        else = {
+            set_variable = { PAU_batch_brigade_preview_mode = 0 }
+        }
+    }
 }
 
 
@@ -1603,6 +1768,8 @@ PAU_daily_reform_tick = {
             OR = {
                 NOT = { has_variable = PAU_desk_plum_frame }
                 NOT = { has_variable = PAU_stf_axia_recon }
+                NOT = { has_variable = PAU_mil_reform_days }
+                NOT = { has_variable = PAU_eco_reform_days }
             }
         }
         PAU_sync_desk_plum_frame = yes
@@ -1616,12 +1783,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_recon > 0 } }
         subtract_from_variable = { PAU_timer_axia_recon = 1 }
-        set_variable = { PAU_frame_axia_recon = 25 }
-        subtract_from_variable = { PAU_frame_axia_recon = PAU_timer_axia_recon }
-        divide_variable = { PAU_frame_axia_recon = 25 }
-        multiply_variable = { PAU_frame_axia_recon = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_recon = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_recon > 0 } } }
+            set_variable = { PAU_dur_axia_recon = 25 }
+        }
+        set_variable = { PAU_frame_axia_recon = PAU_dur_axia_recon }
+        subtract_from_variable = { PAU_frame_axia_recon = PAU_timer_axia_recon }
+        divide_variable = { PAU_frame_axia_recon = PAU_dur_axia_recon }
+        multiply_variable = { PAU_frame_axia_recon = 100 }
+        clamp_variable = { var = PAU_frame_axia_recon min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_recon > 0 } } }
+            set_variable = { PAU_timer_axia_recon = 0 }
+            set_variable = { PAU_dur_axia_recon = 0 }
             add_to_variable = { PAU_cnt_axia_recon = 1 }
             add_to_variable = { var = PAU_mil_reform_bonus_recon value = 0.05 tooltip = recon_factor_tt }
             add_to_variable = { var = PAU_mil_reform_bonus_speed value = 0.02 tooltip = army_speed_factor_tt }
@@ -1640,12 +1814,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_supply > 0 } }
         subtract_from_variable = { PAU_timer_axia_supply = 1 }
-        set_variable = { PAU_frame_axia_supply = 25 }
-        subtract_from_variable = { PAU_frame_axia_supply = PAU_timer_axia_supply }
-        divide_variable = { PAU_frame_axia_supply = 25 }
-        multiply_variable = { PAU_frame_axia_supply = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_supply = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_supply > 0 } } }
+            set_variable = { PAU_dur_axia_supply = 25 }
+        }
+        set_variable = { PAU_frame_axia_supply = PAU_dur_axia_supply }
+        subtract_from_variable = { PAU_frame_axia_supply = PAU_timer_axia_supply }
+        divide_variable = { PAU_frame_axia_supply = PAU_dur_axia_supply }
+        multiply_variable = { PAU_frame_axia_supply = 100 }
+        clamp_variable = { var = PAU_frame_axia_supply min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_supply > 0 } } }
+            set_variable = { PAU_timer_axia_supply = 0 }
+            set_variable = { PAU_dur_axia_supply = 0 }
             add_to_variable = { PAU_cnt_axia_supply = 1 }
             add_to_variable = { var = PAU_mil_reform_bonus_attack value = 0.02 tooltip = army_attack_factor_tt }
             add_to_variable = { var = PAU_mil_reform_bonus_supply value = -0.05 tooltip = supply_consumption_factor_tt }
@@ -1664,12 +1845,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_medics > 0 } }
         subtract_from_variable = { PAU_timer_axia_medics = 1 }
-        set_variable = { PAU_frame_axia_medics = 25 }
-        subtract_from_variable = { PAU_frame_axia_medics = PAU_timer_axia_medics }
-        divide_variable = { PAU_frame_axia_medics = 25 }
-        multiply_variable = { PAU_frame_axia_medics = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_medics = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_medics > 0 } } }
+            set_variable = { PAU_dur_axia_medics = 25 }
+        }
+        set_variable = { PAU_frame_axia_medics = PAU_dur_axia_medics }
+        subtract_from_variable = { PAU_frame_axia_medics = PAU_timer_axia_medics }
+        divide_variable = { PAU_frame_axia_medics = PAU_dur_axia_medics }
+        multiply_variable = { PAU_frame_axia_medics = 100 }
+        clamp_variable = { var = PAU_frame_axia_medics min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_medics > 0 } } }
+            set_variable = { PAU_timer_axia_medics = 0 }
+            set_variable = { PAU_dur_axia_medics = 0 }
             add_to_variable = { PAU_cnt_axia_medics = 1 }
             add_to_variable = { var = PAU_mil_reform_casualty_trickleback value = 0.05 tooltip = casualty_trickleback_tt }
             add_to_variable = { var = PAU_mil_reform_experience_loss_factor value = -0.05 tooltip = experience_loss_factor_tt }
@@ -1688,12 +1876,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_armor > 0 } }
         subtract_from_variable = { PAU_timer_axia_armor = 1 }
-        set_variable = { PAU_frame_axia_armor = 25 }
-        subtract_from_variable = { PAU_frame_axia_armor = PAU_timer_axia_armor }
-        divide_variable = { PAU_frame_axia_armor = 25 }
-        multiply_variable = { PAU_frame_axia_armor = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_armor = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_armor > 0 } } }
+            set_variable = { PAU_dur_axia_armor = 25 }
+        }
+        set_variable = { PAU_frame_axia_armor = PAU_dur_axia_armor }
+        subtract_from_variable = { PAU_frame_axia_armor = PAU_timer_axia_armor }
+        divide_variable = { PAU_frame_axia_armor = PAU_dur_axia_armor }
+        multiply_variable = { PAU_frame_axia_armor = 100 }
+        clamp_variable = { var = PAU_frame_axia_armor min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_armor > 0 } } }
+            set_variable = { PAU_timer_axia_armor = 0 }
+            set_variable = { PAU_dur_axia_armor = 0 }
             add_to_variable = { PAU_cnt_axia_armor = 1 }
             add_to_variable = { var = PAU_mil_reform_armor_attack value = 0.05 tooltip = army_armor_attack_factor_tt }
             add_to_variable = { var = PAU_mil_reform_armor_defence value = 0.05 tooltip = army_armor_defence_factor_tt }
@@ -1712,12 +1907,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_command > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_command = 1 }
-        set_variable = { PAU_frame_xfxy_command = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_command = PAU_timer_xfxy_command }
-        divide_variable = { PAU_frame_xfxy_command = 25 }
-        multiply_variable = { PAU_frame_xfxy_command = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_command = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_command > 0 } } }
+            set_variable = { PAU_dur_xfxy_command = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_command = PAU_dur_xfxy_command }
+        subtract_from_variable = { PAU_frame_xfxy_command = PAU_timer_xfxy_command }
+        divide_variable = { PAU_frame_xfxy_command = PAU_dur_xfxy_command }
+        multiply_variable = { PAU_frame_xfxy_command = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_command min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_command > 0 } } }
+            set_variable = { PAU_timer_xfxy_command = 0 }
+            set_variable = { PAU_dur_xfxy_command = 0 }
             add_to_variable = { PAU_cnt_xfxy_command = 1 }
             add_to_variable = { var = PAU_mil_reform_max_planning value = 0.02 tooltip = max_planning_tt }
             add_to_variable = { var = PAU_mil_reform_bonus_planning value = 0.05 tooltip = planning_speed_tt }
@@ -1737,12 +1939,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_signal > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_signal = 1 }
-        set_variable = { PAU_frame_xfxy_signal = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_signal = PAU_timer_xfxy_signal }
-        divide_variable = { PAU_frame_xfxy_signal = 25 }
-        multiply_variable = { PAU_frame_xfxy_signal = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_signal = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_signal > 0 } } }
+            set_variable = { PAU_dur_xfxy_signal = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_signal = PAU_dur_xfxy_signal }
+        subtract_from_variable = { PAU_frame_xfxy_signal = PAU_timer_xfxy_signal }
+        divide_variable = { PAU_frame_xfxy_signal = PAU_dur_xfxy_signal }
+        multiply_variable = { PAU_frame_xfxy_signal = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_signal min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_signal > 0 } } }
+            set_variable = { PAU_timer_xfxy_signal = 0 }
+            set_variable = { PAU_dur_xfxy_signal = 0 }
             add_to_variable = { PAU_cnt_xfxy_signal = 1 }
             add_to_variable = { var = PAU_mil_reform_bonus_coordination value = 0.02 tooltip = coordination_bonus_tt }
             add_to_variable = { var = PAU_mil_reform_land_reinforce_rate value = 0.02 tooltip = land_reinforce_rate_tt }
@@ -1761,12 +1970,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_joint_defense > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_joint_defense = 1 }
-        set_variable = { PAU_frame_xfxy_joint_defense = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_joint_defense = PAU_timer_xfxy_joint_defense }
-        divide_variable = { PAU_frame_xfxy_joint_defense = 25 }
-        multiply_variable = { PAU_frame_xfxy_joint_defense = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_joint_defense = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_joint_defense > 0 } } }
+            set_variable = { PAU_dur_xfxy_joint_defense = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_joint_defense = PAU_dur_xfxy_joint_defense }
+        subtract_from_variable = { PAU_frame_xfxy_joint_defense = PAU_timer_xfxy_joint_defense }
+        divide_variable = { PAU_frame_xfxy_joint_defense = PAU_dur_xfxy_joint_defense }
+        multiply_variable = { PAU_frame_xfxy_joint_defense = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_joint_defense min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_joint_defense > 0 } } }
+            set_variable = { PAU_timer_xfxy_joint_defense = 0 }
+            set_variable = { PAU_dur_xfxy_joint_defense = 0 }
             add_to_variable = { PAU_cnt_xfxy_winter = 1 }
             add_to_variable = { var = PAU_mil_reform_bonus_attrition value = -0.05 tooltip = attrition_tt }
             add_to_variable = { var = PAU_mil_reform_army_supply_node_range value = 0.05 tooltip = supply_node_range_tt }
@@ -1786,12 +2002,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xy_navy > 0 } }
         subtract_from_variable = { PAU_timer_xy_navy = 1 }
-        set_variable = { PAU_frame_xy_navy = 25 }
-        subtract_from_variable = { PAU_frame_xy_navy = PAU_timer_xy_navy }
-        divide_variable = { PAU_frame_xy_navy = 25 }
-        multiply_variable = { PAU_frame_xy_navy = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xy_navy = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xy_navy > 0 } } }
+            set_variable = { PAU_dur_xy_navy = 25 }
+        }
+        set_variable = { PAU_frame_xy_navy = PAU_dur_xy_navy }
+        subtract_from_variable = { PAU_frame_xy_navy = PAU_timer_xy_navy }
+        divide_variable = { PAU_frame_xy_navy = PAU_dur_xy_navy }
+        multiply_variable = { PAU_frame_xy_navy = 100 }
+        clamp_variable = { var = PAU_frame_xy_navy min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xy_navy > 0 } } }
+            set_variable = { PAU_timer_xy_navy = 0 }
+            set_variable = { PAU_dur_xy_navy = 0 }
             add_to_variable = { PAU_cnt_xy_navy = 1 }
             add_to_variable = { var = PAU_mil_reform_bonus_naval_coordination value = 0.05 tooltip = naval_coordination_tt }
             add_to_variable = { var = PAU_mil_reform_bonus_ship_recovery value = 0.05 tooltip = naval_ship_recovery_chance_factor_tt }
@@ -1811,12 +2034,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xy_landing > 0 } }
         subtract_from_variable = { PAU_timer_xy_landing = 1 }
-        set_variable = { PAU_frame_xy_landing = 25 }
-        subtract_from_variable = { PAU_frame_xy_landing = PAU_timer_xy_landing }
-        divide_variable = { PAU_frame_xy_landing = 25 }
-        multiply_variable = { PAU_frame_xy_landing = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xy_landing = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xy_landing > 0 } } }
+            set_variable = { PAU_dur_xy_landing = 25 }
+        }
+        set_variable = { PAU_frame_xy_landing = PAU_dur_xy_landing }
+        subtract_from_variable = { PAU_frame_xy_landing = PAU_timer_xy_landing }
+        divide_variable = { PAU_frame_xy_landing = PAU_dur_xy_landing }
+        multiply_variable = { PAU_frame_xy_landing = 100 }
+        clamp_variable = { var = PAU_frame_xy_landing min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xy_landing > 0 } } }
+            set_variable = { PAU_timer_xy_landing = 0 }
+            set_variable = { PAU_dur_xy_landing = 0 }
             add_to_variable = { PAU_cnt_xy_landing = 1 }
             add_to_variable = { var = PAU_mil_reform_naval_invasion_prep_days value = -5 tooltip = naval_invasion_prep_days_tt }
             add_to_variable = { var = PAU_mil_reform_amphibious_invasion value = 0.05 tooltip = amphibious_invasion_tt }
@@ -1836,12 +2066,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xy_expedition > 0 } }
         subtract_from_variable = { PAU_timer_xy_expedition = 1 }
-        set_variable = { PAU_frame_xy_expedition = 25 }
-        subtract_from_variable = { PAU_frame_xy_expedition = PAU_timer_xy_expedition }
-        divide_variable = { PAU_frame_xy_expedition = 25 }
-        multiply_variable = { PAU_frame_xy_expedition = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xy_expedition = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xy_expedition > 0 } } }
+            set_variable = { PAU_dur_xy_expedition = 25 }
+        }
+        set_variable = { PAU_frame_xy_expedition = PAU_dur_xy_expedition }
+        subtract_from_variable = { PAU_frame_xy_expedition = PAU_timer_xy_expedition }
+        divide_variable = { PAU_frame_xy_expedition = PAU_dur_xy_expedition }
+        multiply_variable = { PAU_frame_xy_expedition = 100 }
+        clamp_variable = { var = PAU_frame_xy_expedition min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xy_expedition > 0 } } }
+            set_variable = { PAU_timer_xy_expedition = 0 }
+            set_variable = { PAU_dur_xy_expedition = 0 }
             add_to_variable = { PAU_cnt_xy_expedition = 1 }
             add_to_variable = { var = PAU_mil_reform_naval_invasion_capacity value = 2 tooltip = naval_invasion_plan_cap_tt }
             add_to_variable = { var = PAU_mil_reform_naval_invasion_division_cap value = 5 tooltip = naval_invasion_division_cap_tt }
@@ -1861,12 +2098,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_granary > 0 } }
         subtract_from_variable = { PAU_timer_axia_granary = 1 }
-        set_variable = { PAU_frame_axia_granary = 25 }
-        subtract_from_variable = { PAU_frame_axia_granary = PAU_timer_axia_granary }
-        divide_variable = { PAU_frame_axia_granary = 25 }
-        multiply_variable = { PAU_frame_axia_granary = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_granary = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_granary > 0 } } }
+            set_variable = { PAU_dur_axia_granary = 25 }
+        }
+        set_variable = { PAU_frame_axia_granary = PAU_dur_axia_granary }
+        subtract_from_variable = { PAU_frame_axia_granary = PAU_timer_axia_granary }
+        divide_variable = { PAU_frame_axia_granary = PAU_dur_axia_granary }
+        multiply_variable = { PAU_frame_axia_granary = 100 }
+        clamp_variable = { var = PAU_frame_axia_granary min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_granary > 0 } } }
+            set_variable = { PAU_timer_axia_granary = 0 }
+            set_variable = { PAU_dur_axia_granary = 0 }
             add_to_variable = { PAU_cnt_axia_granary = 1 }
             add_to_variable = { var = PAU_eco_reform_bonus_consumer value = -0.02 tooltip = consumer_goods_factor_tt }
             add_to_variable = { var = PAU_eco_reform_bonus_supply value = -0.05 tooltip = supply_consumption_factor_tt }
@@ -1885,12 +2129,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_workshop > 0 } }
         subtract_from_variable = { PAU_timer_axia_workshop = 1 }
-        set_variable = { PAU_frame_axia_workshop = 25 }
-        subtract_from_variable = { PAU_frame_axia_workshop = PAU_timer_axia_workshop }
-        divide_variable = { PAU_frame_axia_workshop = 25 }
-        multiply_variable = { PAU_frame_axia_workshop = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_workshop = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_workshop > 0 } } }
+            set_variable = { PAU_dur_axia_workshop = 25 }
+        }
+        set_variable = { PAU_frame_axia_workshop = PAU_dur_axia_workshop }
+        subtract_from_variable = { PAU_frame_axia_workshop = PAU_timer_axia_workshop }
+        divide_variable = { PAU_frame_axia_workshop = PAU_dur_axia_workshop }
+        multiply_variable = { PAU_frame_axia_workshop = 100 }
+        clamp_variable = { var = PAU_frame_axia_workshop min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_workshop > 0 } } }
+            set_variable = { PAU_timer_axia_workshop = 0 }
+            set_variable = { PAU_dur_axia_workshop = 0 }
             add_to_variable = { PAU_cnt_axia_workshop = 1 }
             add_to_variable = { var = PAU_eco_reform_line_change value = 0.05 tooltip = line_change_production_efficiency_factor_tt }
             add_to_variable = { var = PAU_eco_reform_conversion_speed value = 0.05 tooltip = equipment_conversion_speed_tt }
@@ -1910,12 +2161,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_axia_trade > 0 } }
         subtract_from_variable = { PAU_timer_axia_trade = 1 }
-        set_variable = { PAU_frame_axia_trade = 25 }
-        subtract_from_variable = { PAU_frame_axia_trade = PAU_timer_axia_trade }
-        divide_variable = { PAU_frame_axia_trade = 25 }
-        multiply_variable = { PAU_frame_axia_trade = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_axia_trade = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_axia_trade > 0 } } }
+            set_variable = { PAU_dur_axia_trade = 25 }
+        }
+        set_variable = { PAU_frame_axia_trade = PAU_dur_axia_trade }
+        subtract_from_variable = { PAU_frame_axia_trade = PAU_timer_axia_trade }
+        divide_variable = { PAU_frame_axia_trade = PAU_dur_axia_trade }
+        multiply_variable = { PAU_frame_axia_trade = 100 }
+        clamp_variable = { var = PAU_frame_axia_trade min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_axia_trade > 0 } } }
+            set_variable = { PAU_timer_axia_trade = 0 }
+            set_variable = { PAU_dur_axia_trade = 0 }
             add_to_variable = { PAU_cnt_axia_trade = 1 }
             add_to_variable = { var = PAU_eco_reform_bonus_dockyard value = 0.05 tooltip = production_speed_dockyard_factor_tt }
             add_to_variable = { var = PAU_eco_reform_bonus_shipyard value = 0.05 tooltip = industrial_capacity_dockyard_tt }
@@ -1935,12 +2193,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_audit > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_audit = 1 }
-        set_variable = { PAU_frame_xfxy_audit = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_audit = PAU_timer_xfxy_audit }
-        divide_variable = { PAU_frame_xfxy_audit = 25 }
-        multiply_variable = { PAU_frame_xfxy_audit = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_audit = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_audit > 0 } } }
+            set_variable = { PAU_dur_xfxy_audit = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_audit = PAU_dur_xfxy_audit }
+        subtract_from_variable = { PAU_frame_xfxy_audit = PAU_timer_xfxy_audit }
+        divide_variable = { PAU_frame_xfxy_audit = PAU_dur_xfxy_audit }
+        multiply_variable = { PAU_frame_xfxy_audit = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_audit min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_audit > 0 } } }
+            set_variable = { PAU_timer_xfxy_audit = 0 }
+            set_variable = { PAU_dur_xfxy_audit = 0 }
             add_to_variable = { PAU_cnt_xfxy_audit = 1 }
             add_to_variable = { var = PAU_eco_reform_bonus_political value = 0.05 tooltip = political_power_factor_tt }
             add_to_variable = { var = PAU_eco_reform_resources value = 0.05 tooltip = local_resources_factor_tt }
@@ -1959,12 +2224,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_wages > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_wages = 1 }
-        set_variable = { PAU_frame_xfxy_wages = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_wages = PAU_timer_xfxy_wages }
-        divide_variable = { PAU_frame_xfxy_wages = 25 }
-        multiply_variable = { PAU_frame_xfxy_wages = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_wages = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_wages > 0 } } }
+            set_variable = { PAU_dur_xfxy_wages = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_wages = PAU_dur_xfxy_wages }
+        subtract_from_variable = { PAU_frame_xfxy_wages = PAU_timer_xfxy_wages }
+        divide_variable = { PAU_frame_xfxy_wages = PAU_dur_xfxy_wages }
+        multiply_variable = { PAU_frame_xfxy_wages = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_wages min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_wages > 0 } } }
+            set_variable = { PAU_timer_xfxy_wages = 0 }
+            set_variable = { PAU_dur_xfxy_wages = 0 }
             add_to_variable = { PAU_cnt_xfxy_wages = 1 }
             add_to_variable = { var = PAU_eco_reform_efficiency_gain value = 0.05 tooltip = production_factory_efficiency_gain_factor_tt }
             add_to_variable = { var = PAU_eco_reform_hcp_income value = 0.05 tooltip = hcp_income_factor_monthly_tooltip }
@@ -1983,12 +2255,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_currency > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_currency = 1 }
-        set_variable = { PAU_frame_xfxy_currency = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_currency = PAU_timer_xfxy_currency }
-        divide_variable = { PAU_frame_xfxy_currency = 25 }
-        multiply_variable = { PAU_frame_xfxy_currency = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_currency = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_currency > 0 } } }
+            set_variable = { PAU_dur_xfxy_currency = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_currency = PAU_dur_xfxy_currency }
+        subtract_from_variable = { PAU_frame_xfxy_currency = PAU_timer_xfxy_currency }
+        divide_variable = { PAU_frame_xfxy_currency = PAU_dur_xfxy_currency }
+        multiply_variable = { PAU_frame_xfxy_currency = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_currency min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_currency > 0 } } }
+            set_variable = { PAU_timer_xfxy_currency = 0 }
+            set_variable = { PAU_dur_xfxy_currency = 0 }
             add_to_variable = { PAU_cnt_xfxy_currency = 1 }
             add_to_variable = { var = PAU_eco_reform_hcp_income value = 0.05 tooltip = hcp_income_factor_monthly_tooltip }
             add_to_variable = { var = PAU_eco_reform_bonus_trade value = 0.05 tooltip = trade_opinion_factor_tt }
@@ -2007,12 +2286,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xfxy_procurement > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_procurement = 1 }
-        set_variable = { PAU_frame_xfxy_procurement = 25 }
-        subtract_from_variable = { PAU_frame_xfxy_procurement = PAU_timer_xfxy_procurement }
-        divide_variable = { PAU_frame_xfxy_procurement = 25 }
-        multiply_variable = { PAU_frame_xfxy_procurement = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xfxy_procurement = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xfxy_procurement > 0 } } }
+            set_variable = { PAU_dur_xfxy_procurement = 25 }
+        }
+        set_variable = { PAU_frame_xfxy_procurement = PAU_dur_xfxy_procurement }
+        subtract_from_variable = { PAU_frame_xfxy_procurement = PAU_timer_xfxy_procurement }
+        divide_variable = { PAU_frame_xfxy_procurement = PAU_dur_xfxy_procurement }
+        multiply_variable = { PAU_frame_xfxy_procurement = 100 }
+        clamp_variable = { var = PAU_frame_xfxy_procurement min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xfxy_procurement > 0 } } }
+            set_variable = { PAU_timer_xfxy_procurement = 0 }
+            set_variable = { PAU_dur_xfxy_procurement = 0 }
             add_to_variable = { PAU_cnt_xfxy_procurement = 1 }
             add_to_variable = { var = PAU_eco_reform_bonus_efficiency value = 0.02 tooltip = production_factory_max_efficiency_factor_tt }
             add_to_variable = { var = PAU_eco_reform_bonus_arms value = 0.05 tooltip = production_speed_arms_factory_factor_tt }
@@ -2030,12 +2316,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xy_market > 0 } }
         subtract_from_variable = { PAU_timer_xy_market = 1 }
-        set_variable = { PAU_frame_xy_market = 25 }
-        subtract_from_variable = { PAU_frame_xy_market = PAU_timer_xy_market }
-        divide_variable = { PAU_frame_xy_market = 25 }
-        multiply_variable = { PAU_frame_xy_market = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xy_market = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xy_market > 0 } } }
+            set_variable = { PAU_dur_xy_market = 25 }
+        }
+        set_variable = { PAU_frame_xy_market = PAU_dur_xy_market }
+        subtract_from_variable = { PAU_frame_xy_market = PAU_timer_xy_market }
+        divide_variable = { PAU_frame_xy_market = PAU_dur_xy_market }
+        multiply_variable = { PAU_frame_xy_market = 100 }
+        clamp_variable = { var = PAU_frame_xy_market min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xy_market > 0 } } }
+            set_variable = { PAU_timer_xy_market = 0 }
+            set_variable = { PAU_dur_xy_market = 0 }
             add_to_variable = { PAU_cnt_xy_market = 1 }
             add_to_variable = { var = PAU_eco_reform_bonus_construction value = 0.05 tooltip = production_speed_industrial_complex_factor_tt }
             add_to_variable = { var = PAU_eco_reform_bonus_buildings value = 0.02 tooltip = production_speed_buildings_factor_tt }
@@ -2054,12 +2347,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xy_land > 0 } }
         subtract_from_variable = { PAU_timer_xy_land = 1 }
-        set_variable = { PAU_frame_xy_land = 25 }
-        subtract_from_variable = { PAU_frame_xy_land = PAU_timer_xy_land }
-        divide_variable = { PAU_frame_xy_land = 25 }
-        multiply_variable = { PAU_frame_xy_land = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xy_land = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xy_land > 0 } } }
+            set_variable = { PAU_dur_xy_land = 25 }
+        }
+        set_variable = { PAU_frame_xy_land = PAU_dur_xy_land }
+        subtract_from_variable = { PAU_frame_xy_land = PAU_timer_xy_land }
+        divide_variable = { PAU_frame_xy_land = PAU_dur_xy_land }
+        multiply_variable = { PAU_frame_xy_land = 100 }
+        clamp_variable = { var = PAU_frame_xy_land min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xy_land > 0 } } }
+            set_variable = { PAU_timer_xy_land = 0 }
+            set_variable = { PAU_dur_xy_land = 0 }
             add_to_variable = { PAU_cnt_xy_land = 1 }
             add_to_variable = { var = PAU_eco_reform_bonus_supply value = -0.02 tooltip = supply_consumption_factor_tt }
             add_to_variable = { var = PAU_eco_reform_conscription value = 0.02 tooltip = conscription_factor_tt }
@@ -2078,12 +2378,19 @@ PAU_daily_reform_tick = {
     if = {
         limit = { check_variable = { PAU_timer_xy_food > 0 } }
         subtract_from_variable = { PAU_timer_xy_food = 1 }
-        set_variable = { PAU_frame_xy_food = 25 }
-        subtract_from_variable = { PAU_frame_xy_food = PAU_timer_xy_food }
-        divide_variable = { PAU_frame_xy_food = 25 }
-        multiply_variable = { PAU_frame_xy_food = 100 }
         if = {
-            limit = { check_variable = { PAU_timer_xy_food = 0 } }
+            limit = { NOT = { check_variable = { PAU_dur_xy_food > 0 } } }
+            set_variable = { PAU_dur_xy_food = 25 }
+        }
+        set_variable = { PAU_frame_xy_food = PAU_dur_xy_food }
+        subtract_from_variable = { PAU_frame_xy_food = PAU_timer_xy_food }
+        divide_variable = { PAU_frame_xy_food = PAU_dur_xy_food }
+        multiply_variable = { PAU_frame_xy_food = 100 }
+        clamp_variable = { var = PAU_frame_xy_food min = 0 max = 100 }
+        if = {
+            limit = { NOT = { check_variable = { PAU_timer_xy_food > 0 } } }
+            set_variable = { PAU_timer_xy_food = 0 }
+            set_variable = { PAU_dur_xy_food = 0 }
             add_to_variable = { PAU_cnt_xy_food = 1 }
             add_to_variable = { var = PAU_eco_reform_no_supply_grace value = 24 tooltip = no_supply_grace_tt }
             add_to_variable = { var = PAU_eco_reform_out_of_supply value = -0.05 tooltip = out_of_supply_factor_tt }
@@ -2555,6 +2862,7 @@ PAU_reduce_mil_focus_cost_step = {
             cost = 1
         }
     }
+    PAU_sync_reform_durations = yes
 }
 #白夜巡游与白夜券联动
 PAU_check_baiye_byq_credit_bonus = {
@@ -2635,10 +2943,9 @@ PAU_check_baiye_snack_overflow = {
             check_variable = { PAU_baiye_snack_count > 7 }
         }
         set_variable = { PAU_baiye_snack_count = 0 }
-        country_event = {
-            id = PAU.7014
-            days = 1
-        }
+        set_temp_variable = { pau_mail_id = 32 }
+        set_temp_variable = { pau_mail_delay = 1 }
+        PAU_enqueue_mail_delayed = yes
     }
 }
 PAU_reduce_eco_focus_cost_step = {
@@ -2673,6 +2980,7 @@ PAU_reduce_eco_focus_cost_step = {
             cost = 1
         }
     }
+    PAU_sync_reform_durations = yes
 }
 #雇佣系统：同步新增非合同敌国
 PAU_sync_active_ally_pre_contract_wars = {
@@ -3053,7 +3361,7 @@ PAU_toggle_baiye_human_form = {
         set_country_flag = PAU_baiye_human_form
         set_variable = { PAU_baiye_pet_egg_mode = 13 }
     }
-    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
     PAU_apply_baiye_form_portraits = yes
     PAU_sync_baiye_gui_vars = yes
 }
@@ -3066,6 +3374,24 @@ PAU_sync_baiye_gui_vars = {
     if = {
         limit = { NOT = { has_variable = PAU_baiye_story_stage } }
         set_variable = { PAU_baiye_story_stage = 0 }
+    }
+
+    if = {
+        limit = {
+            has_completed_focus = PAU_bycx
+            has_character = PAU_baiye
+            NOT = { has_country_flag = PAU_baiye_morning_run_active }
+            NOT = { has_country_flag = PAU_baiye_morning_run_done }
+            PAU_baiye = {
+                has_character_flag = AH_lp_PAU_baiye_baiye2
+                NOT = { has_trait = PAU_baiye_chubby }
+                NOT = { has_trait = PAU_baiye_fit }
+            }
+        }
+        PAU_baiye = {
+            add_unit_leader_trait = PAU_baiye_chubby
+        }
+        PAU_apply_baiye_form_portraits = yes
     }
 
     if = {
@@ -3217,7 +3543,8 @@ PAU_daily_baiye_tick = {
                 PAU_apply_baiye_form_portraits = yes
                 PAU_sync_baiye_gui_vars = yes
             }
-            country_event = { id = PAU.7013 }
+            set_temp_variable = { pau_mail_id = 31 }
+            PAU_enqueue_mail = yes
         }
     }
 
@@ -3253,7 +3580,8 @@ PAU_daily_baiye_tick = {
             clear_variable = PAU_baiye_sakura_timer
             clr_country_flag = PAU_baiye_sakura_active
             set_country_flag = PAU_baiye_sakura_done
-            country_event = { id = PAU.7012 }
+            set_temp_variable = { pau_mail_id = 30 }
+            PAU_enqueue_mail = yes
         }
     }
 
@@ -3266,8 +3594,13 @@ PAU_daily_baiye_tick = {
         subtract_from_variable = { PAU_baiye_flare_cooldown = 1 }
     }
 
+    set_temp_variable = { temp_pau_bubble_just_cleared = 0 }
     if = {
         limit = { has_variable = PAU_baiye_pet_bubble_timer }
+        if = {
+            limit = { check_variable = { PAU_baiye_pet_bubble_timer > 7 } }
+            set_variable = { PAU_baiye_pet_bubble_timer = 7 }
+        }
         if = {
             limit = { check_variable = { PAU_baiye_pet_bubble_timer > 0 } }
             subtract_from_variable = { PAU_baiye_pet_bubble_timer = 1 }
@@ -3276,6 +3609,11 @@ PAU_daily_baiye_tick = {
             limit = { check_variable = { PAU_baiye_pet_bubble_timer < 1 } }
             clear_variable = PAU_baiye_pet_bubble_timer
             clear_variable = PAU_baiye_pet_egg_mode
+            set_temp_variable = { temp_pau_bubble_just_cleared = 1 }
+            if = {
+                limit = { NOT = { has_country_flag = PAU_pet_advisor_cd } }
+                set_country_flag = { flag = PAU_pet_advisor_cd days = 15 value = 1 }
+            }
         }
     }
 
@@ -3286,6 +3624,29 @@ PAU_daily_baiye_tick = {
                 OR = {
                     has_country_flag = PAU_baiye_notebook_open
                     NOT = { has_variable = PAU_baiye_body_state }
+                    AND = {
+                        has_character = PAU_baiye
+                        OR = {
+                            AND = {
+                                PAU_baiye = { has_trait = PAU_baiye_chubby }
+                                NOT = { check_variable = { PAU_baiye_body_state = 1 } }
+                            }
+                            AND = {
+                                PAU_baiye = { has_trait = PAU_baiye_fit }
+                                NOT = { check_variable = { PAU_baiye_body_state = 2 } }
+                            }
+                            AND = {
+                                has_completed_focus = PAU_bycx
+                                NOT = { has_country_flag = PAU_baiye_morning_run_active }
+                                NOT = { has_country_flag = PAU_baiye_morning_run_done }
+                                PAU_baiye = {
+                                    has_character_flag = AH_lp_PAU_baiye_baiye2
+                                    NOT = { has_trait = PAU_baiye_chubby }
+                                    NOT = { has_trait = PAU_baiye_fit }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             PAU_sync_baiye_gui_vars = yes
@@ -3295,7 +3656,10 @@ PAU_daily_baiye_tick = {
             limit = {
                 has_character = PAU_baiye
                 NOT = { has_variable = PAU_baiye_pet_bubble_timer }
+                NOT = { check_variable = { temp_pau_bubble_just_cleared > 0 } }
                 NOT = { has_country_flag = PAU_pet_advisor_cd }
+                NOT = { has_country_flag = PAU_baiye_pet_collapsed }
+                NOT = { has_country_flag = PAU_baiye_mailbox_open }
             }
             if = {
                 limit = {
@@ -3307,7 +3671,8 @@ PAU_daily_baiye_tick = {
                 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 35 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 8 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 15 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = {
@@ -3318,7 +3683,8 @@ PAU_daily_baiye_tick = {
                 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 30 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 17 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = {
@@ -3346,7 +3712,8 @@ PAU_daily_baiye_tick = {
                 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 35 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 16 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = {
@@ -3356,13 +3723,15 @@ PAU_daily_baiye_tick = {
                 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 30 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 15 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = { num_of_available_military_factories > 0 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 40 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 18 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 14 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = {
@@ -3372,13 +3741,15 @@ PAU_daily_baiye_tick = {
                 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 40 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 19 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = { PAU_has_actionable_reform_card = yes }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 45 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 9 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 15 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
             }
             else_if = {
                 limit = {
@@ -3421,11 +3792,13 @@ PAU_daily_baiye_tick = {
                 }
                 set_country_flag = { flag = PAU_pet_advisor_cd days = 45 value = 1 }
                 set_variable = { PAU_baiye_pet_egg_mode = 20 }
-                set_variable = { PAU_baiye_pet_bubble_timer = 16 }
+                set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                PAU_baiye_play_hint_voice = yes
                 PAU_sync_auto_ops_rows = yes
             }
         }
     }
+    PAU_baiye_mailbox_daily_tick = yes
 }
 
 PAU_try_fire_grail_war_news = {
@@ -3888,7 +4261,9 @@ PAU_try_start_best_mil_reform = {
 		}
 		add_political_power = -15
 		add_to_variable = { PAU_xiaoyao_mil = -10 }
-		set_variable = { PAU_timer_xy_landing = 25 }
+		PAU_sync_reform_durations = yes
+		set_variable = { PAU_timer_xy_landing = PAU_mil_reform_days }
+		set_variable = { PAU_dur_xy_landing = PAU_mil_reform_days }
 		set_variable = { PAU_frame_xy_landing = 0 }
 		set_variable = { PAU_last_stamped_card = 9 }
 		PAU_reduce_mil_focus_cost_step = yes
@@ -3912,7 +4287,9 @@ PAU_try_start_best_mil_reform = {
 		}
 		add_political_power = -15
 		add_to_variable = { PAU_axia_mil = -10 }
-		set_variable = { PAU_timer_axia_armor = 25 }
+		PAU_sync_reform_durations = yes
+		set_variable = { PAU_timer_axia_armor = PAU_mil_reform_days }
+		set_variable = { PAU_dur_axia_armor = PAU_mil_reform_days }
 		set_variable = { PAU_frame_axia_armor = 0 }
 		set_variable = { PAU_last_stamped_card = 4 }
 		PAU_reduce_mil_focus_cost_step = yes
@@ -3933,7 +4310,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_mil = -10 }
-			set_variable = { PAU_timer_axia_supply = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_supply = PAU_mil_reform_days }
+			set_variable = { PAU_dur_axia_supply = PAU_mil_reform_days }
 			set_variable = { PAU_frame_axia_supply = 0 }
 			set_variable = { PAU_last_stamped_card = 2 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -3949,7 +4328,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_mil = -10 }
-			set_variable = { PAU_timer_xfxy_command = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_command = PAU_mil_reform_days }
+			set_variable = { PAU_dur_xfxy_command = PAU_mil_reform_days }
 			set_variable = { PAU_frame_xfxy_command = 0 }
 			set_variable = { PAU_last_stamped_card = 5 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -3965,7 +4346,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xiaoyao_mil = -10 }
-			set_variable = { PAU_timer_xy_navy = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xy_navy = PAU_mil_reform_days }
+			set_variable = { PAU_dur_xy_navy = PAU_mil_reform_days }
 			set_variable = { PAU_frame_xy_navy = 0 }
 			set_variable = { PAU_last_stamped_card = 8 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -3981,7 +4364,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_mil = -10 }
-			set_variable = { PAU_timer_axia_armor = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_armor = PAU_mil_reform_days }
+			set_variable = { PAU_dur_axia_armor = PAU_mil_reform_days }
 			set_variable = { PAU_frame_axia_armor = 0 }
 			set_variable = { PAU_last_stamped_card = 4 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -3997,7 +4382,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_mil = -10 }
-			set_variable = { PAU_timer_xfxy_joint_defense = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_joint_defense = PAU_mil_reform_days }
+			set_variable = { PAU_dur_xfxy_joint_defense = PAU_mil_reform_days }
 			set_variable = { PAU_frame_xfxy_joint_defense = 0 }
 			set_variable = { PAU_last_stamped_card = 7 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -4013,7 +4400,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xiaoyao_mil = -10 }
-			set_variable = { PAU_timer_xy_landing = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xy_landing = PAU_mil_reform_days }
+			set_variable = { PAU_dur_xy_landing = PAU_mil_reform_days }
 			set_variable = { PAU_frame_xy_landing = 0 }
 			set_variable = { PAU_last_stamped_card = 9 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -4029,7 +4418,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xiaoyao_mil = -10 }
-			set_variable = { PAU_timer_xy_expedition = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xy_expedition = PAU_mil_reform_days }
+			set_variable = { PAU_dur_xy_expedition = PAU_mil_reform_days }
 			set_variable = { PAU_frame_xy_expedition = 0 }
 			set_variable = { PAU_last_stamped_card = 10 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -4045,7 +4436,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_mil = -10 }
-			set_variable = { PAU_timer_axia_recon = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_recon = PAU_mil_reform_days }
+			set_variable = { PAU_dur_axia_recon = PAU_mil_reform_days }
 			set_variable = { PAU_frame_axia_recon = 0 }
 			set_variable = { PAU_last_stamped_card = 1 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -4061,7 +4454,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_mil = -10 }
-			set_variable = { PAU_timer_xfxy_signal = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_signal = PAU_mil_reform_days }
+			set_variable = { PAU_dur_xfxy_signal = PAU_mil_reform_days }
 			set_variable = { PAU_frame_xfxy_signal = 0 }
 			set_variable = { PAU_last_stamped_card = 6 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -4077,7 +4472,9 @@ PAU_try_start_best_mil_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_mil = -10 }
-			set_variable = { PAU_timer_axia_medics = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_medics = PAU_mil_reform_days }
+			set_variable = { PAU_dur_axia_medics = PAU_mil_reform_days }
 			set_variable = { PAU_frame_axia_medics = 0 }
 			set_variable = { PAU_last_stamped_card = 3 }
 			PAU_reduce_mil_focus_cost_step = yes
@@ -4106,7 +4503,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xiaoyao_eco = -10 }
-			set_variable = { PAU_timer_xy_market = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xy_market = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xy_market = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xy_market = 0 }
 			set_variable = { PAU_last_stamped_card = 18 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4122,7 +4521,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_eco = -10 }
-			set_variable = { PAU_timer_axia_granary = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_granary = PAU_eco_reform_days }
+			set_variable = { PAU_dur_axia_granary = PAU_eco_reform_days }
 			set_variable = { PAU_frame_axia_granary = 0 }
 			set_variable = { PAU_last_stamped_card = 11 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4138,7 +4539,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_eco = -10 }
-			set_variable = { PAU_timer_xfxy_currency = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_currency = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xfxy_currency = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xfxy_currency = 0 }
 			set_variable = { PAU_last_stamped_card = 16 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4154,7 +4557,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_eco = -10 }
-			set_variable = { PAU_timer_axia_workshop = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_workshop = PAU_eco_reform_days }
+			set_variable = { PAU_dur_axia_workshop = PAU_eco_reform_days }
 			set_variable = { PAU_frame_axia_workshop = 0 }
 			set_variable = { PAU_last_stamped_card = 12 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4170,7 +4575,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_eco = -10 }
-			set_variable = { PAU_timer_xfxy_procurement = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_procurement = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xfxy_procurement = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xfxy_procurement = 0 }
 			set_variable = { PAU_last_stamped_card = 17 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4186,7 +4593,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_eco = -10 }
-			set_variable = { PAU_timer_xfxy_wages = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_wages = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xfxy_wages = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xfxy_wages = 0 }
 			set_variable = { PAU_last_stamped_card = 15 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4202,7 +4611,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xiaoyao_eco = -10 }
-			set_variable = { PAU_timer_xy_food = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xy_food = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xy_food = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xy_food = 0 }
 			set_variable = { PAU_last_stamped_card = 20 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4218,7 +4629,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xfxy_eco = -10 }
-			set_variable = { PAU_timer_xfxy_audit = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xfxy_audit = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xfxy_audit = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xfxy_audit = 0 }
 			set_variable = { PAU_last_stamped_card = 14 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4234,7 +4647,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_eco = -10 }
-			set_variable = { PAU_timer_axia_trade = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_trade = PAU_eco_reform_days }
+			set_variable = { PAU_dur_axia_trade = PAU_eco_reform_days }
 			set_variable = { PAU_frame_axia_trade = 0 }
 			set_variable = { PAU_last_stamped_card = 13 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4250,7 +4665,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_xiaoyao_eco = -10 }
-			set_variable = { PAU_timer_xy_land = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_xy_land = PAU_eco_reform_days }
+			set_variable = { PAU_dur_xy_land = PAU_eco_reform_days }
 			set_variable = { PAU_frame_xy_land = 0 }
 			set_variable = { PAU_last_stamped_card = 19 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4271,7 +4688,9 @@ PAU_try_start_best_eco_reform = {
 			}
 			add_political_power = -15
 			add_to_variable = { PAU_axia_eco = -10 }
-			set_variable = { PAU_timer_axia_trade = 25 }
+			PAU_sync_reform_durations = yes
+			set_variable = { PAU_timer_axia_trade = PAU_eco_reform_days }
+			set_variable = { PAU_dur_axia_trade = PAU_eco_reform_days }
 			set_variable = { PAU_frame_axia_trade = 0 }
 			set_variable = { PAU_last_stamped_card = 13 }
 			PAU_reduce_eco_focus_cost_step = yes
@@ -4289,7 +4708,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xfxy_eco = -10 }
-				set_variable = { PAU_timer_xfxy_procurement = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xfxy_procurement = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xfxy_procurement = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xfxy_procurement = 0 }
 				set_variable = { PAU_last_stamped_card = 17 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4305,7 +4726,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_axia_eco = -10 }
-				set_variable = { PAU_timer_axia_granary = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_axia_granary = PAU_eco_reform_days }
+				set_variable = { PAU_dur_axia_granary = PAU_eco_reform_days }
 				set_variable = { PAU_frame_axia_granary = 0 }
 				set_variable = { PAU_last_stamped_card = 11 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4321,7 +4744,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xiaoyao_eco = -10 }
-				set_variable = { PAU_timer_xy_food = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xy_food = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xy_food = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xy_food = 0 }
 				set_variable = { PAU_last_stamped_card = 20 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4337,7 +4762,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xfxy_eco = -10 }
-				set_variable = { PAU_timer_xfxy_wages = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xfxy_wages = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xfxy_wages = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xfxy_wages = 0 }
 				set_variable = { PAU_last_stamped_card = 15 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4353,7 +4780,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_axia_eco = -10 }
-				set_variable = { PAU_timer_axia_workshop = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_axia_workshop = PAU_eco_reform_days }
+				set_variable = { PAU_dur_axia_workshop = PAU_eco_reform_days }
 				set_variable = { PAU_frame_axia_workshop = 0 }
 				set_variable = { PAU_last_stamped_card = 12 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4369,7 +4798,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xfxy_eco = -10 }
-				set_variable = { PAU_timer_xfxy_currency = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xfxy_currency = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xfxy_currency = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xfxy_currency = 0 }
 				set_variable = { PAU_last_stamped_card = 16 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4385,7 +4816,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xiaoyao_eco = -10 }
-				set_variable = { PAU_timer_xy_land = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xy_land = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xy_land = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xy_land = 0 }
 				set_variable = { PAU_last_stamped_card = 19 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4401,7 +4834,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xiaoyao_eco = -10 }
-				set_variable = { PAU_timer_xy_market = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xy_market = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xy_market = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xy_market = 0 }
 				set_variable = { PAU_last_stamped_card = 18 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4417,7 +4852,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_xfxy_eco = -10 }
-				set_variable = { PAU_timer_xfxy_audit = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_xfxy_audit = PAU_eco_reform_days }
+				set_variable = { PAU_dur_xfxy_audit = PAU_eco_reform_days }
 				set_variable = { PAU_frame_xfxy_audit = 0 }
 				set_variable = { PAU_last_stamped_card = 14 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4433,7 +4870,9 @@ PAU_try_start_best_eco_reform = {
 				}
 				add_political_power = -15
 				add_to_variable = { PAU_axia_eco = -10 }
-				set_variable = { PAU_timer_axia_trade = 25 }
+				PAU_sync_reform_durations = yes
+				set_variable = { PAU_timer_axia_trade = PAU_eco_reform_days }
+				set_variable = { PAU_dur_axia_trade = PAU_eco_reform_days }
 				set_variable = { PAU_frame_axia_trade = 0 }
 				set_variable = { PAU_last_stamped_card = 13 }
 				PAU_reduce_eco_focus_cost_step = yes
@@ -4955,7 +5394,9 @@ PAU_try_start_item_axia_recon = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_mil = -10 }
-        set_variable = { PAU_timer_axia_recon = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_recon = PAU_mil_reform_days }
+        set_variable = { PAU_dur_axia_recon = PAU_mil_reform_days }
         set_variable = { PAU_frame_axia_recon = 0 }
         set_variable = { PAU_last_stamped_card = 1 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -4978,7 +5419,9 @@ PAU_try_start_item_axia_supply = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_mil = -10 }
-        set_variable = { PAU_timer_axia_supply = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_supply = PAU_mil_reform_days }
+        set_variable = { PAU_dur_axia_supply = PAU_mil_reform_days }
         set_variable = { PAU_frame_axia_supply = 0 }
         set_variable = { PAU_last_stamped_card = 2 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5001,7 +5444,9 @@ PAU_try_start_item_axia_medics = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_mil = -10 }
-        set_variable = { PAU_timer_axia_medics = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_medics = PAU_mil_reform_days }
+        set_variable = { PAU_dur_axia_medics = PAU_mil_reform_days }
         set_variable = { PAU_frame_axia_medics = 0 }
         set_variable = { PAU_last_stamped_card = 3 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5024,7 +5469,9 @@ PAU_try_start_item_axia_armor = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_mil = -10 }
-        set_variable = { PAU_timer_axia_armor = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_armor = PAU_mil_reform_days }
+        set_variable = { PAU_dur_axia_armor = PAU_mil_reform_days }
         set_variable = { PAU_frame_axia_armor = 0 }
         set_variable = { PAU_last_stamped_card = 4 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5047,7 +5494,9 @@ PAU_try_start_item_xfxy_command = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_mil = -10 }
-        set_variable = { PAU_timer_xfxy_command = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_command = PAU_mil_reform_days }
+        set_variable = { PAU_dur_xfxy_command = PAU_mil_reform_days }
         set_variable = { PAU_frame_xfxy_command = 0 }
         set_variable = { PAU_last_stamped_card = 5 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5070,7 +5519,9 @@ PAU_try_start_item_xfxy_signal = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_mil = -10 }
-        set_variable = { PAU_timer_xfxy_signal = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_signal = PAU_mil_reform_days }
+        set_variable = { PAU_dur_xfxy_signal = PAU_mil_reform_days }
         set_variable = { PAU_frame_xfxy_signal = 0 }
         set_variable = { PAU_last_stamped_card = 6 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5093,7 +5544,9 @@ PAU_try_start_item_xfxy_joint_defense = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_mil = -10 }
-        set_variable = { PAU_timer_xfxy_joint_defense = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_joint_defense = PAU_mil_reform_days }
+        set_variable = { PAU_dur_xfxy_joint_defense = PAU_mil_reform_days }
         set_variable = { PAU_frame_xfxy_joint_defense = 0 }
         set_variable = { PAU_last_stamped_card = 7 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5116,7 +5569,9 @@ PAU_try_start_item_xy_navy = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xiaoyao_mil = -10 }
-        set_variable = { PAU_timer_xy_navy = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xy_navy = PAU_mil_reform_days }
+        set_variable = { PAU_dur_xy_navy = PAU_mil_reform_days }
         set_variable = { PAU_frame_xy_navy = 0 }
         set_variable = { PAU_last_stamped_card = 8 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5139,7 +5594,9 @@ PAU_try_start_item_xy_landing = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xiaoyao_mil = -10 }
-        set_variable = { PAU_timer_xy_landing = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xy_landing = PAU_mil_reform_days }
+        set_variable = { PAU_dur_xy_landing = PAU_mil_reform_days }
         set_variable = { PAU_frame_xy_landing = 0 }
         set_variable = { PAU_last_stamped_card = 9 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5162,7 +5619,9 @@ PAU_try_start_item_xy_expedition = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xiaoyao_mil = -10 }
-        set_variable = { PAU_timer_xy_expedition = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xy_expedition = PAU_mil_reform_days }
+        set_variable = { PAU_dur_xy_expedition = PAU_mil_reform_days }
         set_variable = { PAU_frame_xy_expedition = 0 }
         set_variable = { PAU_last_stamped_card = 10 }
         PAU_reduce_mil_focus_cost_step = yes
@@ -5185,7 +5644,9 @@ PAU_try_start_item_axia_granary = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_eco = -10 }
-        set_variable = { PAU_timer_axia_granary = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_granary = PAU_eco_reform_days }
+        set_variable = { PAU_dur_axia_granary = PAU_eco_reform_days }
         set_variable = { PAU_frame_axia_granary = 0 }
         set_variable = { PAU_last_stamped_card = 11 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5208,7 +5669,9 @@ PAU_try_start_item_axia_workshop = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_eco = -10 }
-        set_variable = { PAU_timer_axia_workshop = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_workshop = PAU_eco_reform_days }
+        set_variable = { PAU_dur_axia_workshop = PAU_eco_reform_days }
         set_variable = { PAU_frame_axia_workshop = 0 }
         set_variable = { PAU_last_stamped_card = 12 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5231,7 +5694,9 @@ PAU_try_start_item_axia_trade = {
         }
         add_political_power = -15
         add_to_variable = { PAU_axia_eco = -10 }
-        set_variable = { PAU_timer_axia_trade = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_axia_trade = PAU_eco_reform_days }
+        set_variable = { PAU_dur_axia_trade = PAU_eco_reform_days }
         set_variable = { PAU_frame_axia_trade = 0 }
         set_variable = { PAU_last_stamped_card = 13 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5254,7 +5719,9 @@ PAU_try_start_item_xfxy_audit = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_eco = -10 }
-        set_variable = { PAU_timer_xfxy_audit = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_audit = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xfxy_audit = PAU_eco_reform_days }
         set_variable = { PAU_frame_xfxy_audit = 0 }
         set_variable = { PAU_last_stamped_card = 14 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5277,7 +5744,9 @@ PAU_try_start_item_xfxy_wages = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_eco = -10 }
-        set_variable = { PAU_timer_xfxy_wages = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_wages = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xfxy_wages = PAU_eco_reform_days }
         set_variable = { PAU_frame_xfxy_wages = 0 }
         set_variable = { PAU_last_stamped_card = 15 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5300,7 +5769,9 @@ PAU_try_start_item_xfxy_currency = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_eco = -10 }
-        set_variable = { PAU_timer_xfxy_currency = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_currency = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xfxy_currency = PAU_eco_reform_days }
         set_variable = { PAU_frame_xfxy_currency = 0 }
         set_variable = { PAU_last_stamped_card = 16 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5323,7 +5794,9 @@ PAU_try_start_item_xfxy_procurement = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xfxy_eco = -10 }
-        set_variable = { PAU_timer_xfxy_procurement = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xfxy_procurement = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xfxy_procurement = PAU_eco_reform_days }
         set_variable = { PAU_frame_xfxy_procurement = 0 }
         set_variable = { PAU_last_stamped_card = 17 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5346,7 +5819,9 @@ PAU_try_start_item_xy_market = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xiaoyao_eco = -10 }
-        set_variable = { PAU_timer_xy_market = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xy_market = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xy_market = PAU_eco_reform_days }
         set_variable = { PAU_frame_xy_market = 0 }
         set_variable = { PAU_last_stamped_card = 18 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5369,7 +5844,9 @@ PAU_try_start_item_xy_land = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xiaoyao_eco = -10 }
-        set_variable = { PAU_timer_xy_land = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xy_land = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xy_land = PAU_eco_reform_days }
         set_variable = { PAU_frame_xy_land = 0 }
         set_variable = { PAU_last_stamped_card = 19 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5392,7 +5869,9 @@ PAU_try_start_item_xy_food = {
         }
         add_political_power = -15
         add_to_variable = { PAU_xiaoyao_eco = -10 }
-        set_variable = { PAU_timer_xy_food = 25 }
+        PAU_sync_reform_durations = yes
+        set_variable = { PAU_timer_xy_food = PAU_eco_reform_days }
+        set_variable = { PAU_dur_xy_food = PAU_eco_reform_days }
         set_variable = { PAU_frame_xy_food = 0 }
         set_variable = { PAU_last_stamped_card = 20 }
         PAU_reduce_eco_focus_cost_step = yes
@@ -5731,7 +6210,6 @@ PAU_try_grant_white_night_cannon_refit = {
     if = {
         limit = {
             has_dlc = "No Step Back"
-            has_tech = PAU_airborne_light_armor_tech
             OR = {
                 has_country_flag = PAU_sp_white_night_cannon_done
                 is_special_project_completed = sp:sp_PAU_white_night_cannon
@@ -5739,156 +6217,11 @@ PAU_try_grant_white_night_cannon_refit = {
             NOT = { has_country_flag = PAU_white_night_cannon_refit_created }
         }
         set_country_flag = PAU_white_night_cannon_refit_created
-        if = {
-            limit = { has_tech = advanced_light_tank_chassis }
-            set_country_flag = PAU_dandelion_refit_chassis_3
-            if = {
-                limit = { has_tech = radio }
-                create_equipment_variant = {
-                    name = "蒲公英空投轻坦改"
-                    type = light_tank_chassis_3
-                    parent_version = 0
-                    modules = {
-                        main_armament_slot = PAU_tank_white_night_cannon
-                        turret_type_slot = tank_light_two_man_tank_turret
-                        suspension_type_slot = tank_bogie_suspension
-                        armor_type_slot = tank_riveted_armor
-                        engine_type_slot = tank_gasoline_engine
-                        special_type_slot_1 = tank_radio_1
-                        special_type_slot_2 = extra_ammo_storage
-                    }
-                    upgrades = {
-                        tank_nsb_engine_upgrade = 6
-                        tank_nsb_armor_upgrade = 2
-                    }
-                }
-            }
-            else = {
-                create_equipment_variant = {
-                    name = "蒲公英空投轻坦改"
-                    type = light_tank_chassis_3
-                    parent_version = 0
-                    modules = {
-                        main_armament_slot = PAU_tank_white_night_cannon
-                        turret_type_slot = tank_light_two_man_tank_turret
-                        suspension_type_slot = tank_bogie_suspension
-                        armor_type_slot = tank_riveted_armor
-                        engine_type_slot = tank_gasoline_engine
-                        special_type_slot_1 = empty
-                        special_type_slot_2 = extra_ammo_storage
-                    }
-                    upgrades = {
-                        tank_nsb_engine_upgrade = 6
-                        tank_nsb_armor_upgrade = 2
-                    }
-                }
-            }
-            add_equipment_to_stockpile = {
-                type = light_tank_chassis_3
-                variant_name = "蒲公英空投轻坦改"
-                amount = 50
-                producer = PAU
-            }
-        }
-        else_if = {
-            limit = { has_tech = improved_light_tank_chassis }
-            set_country_flag = PAU_dandelion_refit_chassis_2
-            if = {
-                limit = { has_tech = radio }
-                create_equipment_variant = {
-                    name = "蒲公英空投轻坦改"
-                    type = light_tank_chassis_2
-                    parent_version = 0
-                    modules = {
-                        main_armament_slot = PAU_tank_white_night_cannon
-                        turret_type_slot = tank_light_two_man_tank_turret
-                        suspension_type_slot = tank_bogie_suspension
-                        armor_type_slot = tank_riveted_armor
-                        engine_type_slot = tank_gasoline_engine
-                        special_type_slot_1 = tank_radio_1
-                        special_type_slot_2 = extra_ammo_storage
-                    }
-                    upgrades = {
-                        tank_nsb_engine_upgrade = 6
-                        tank_nsb_armor_upgrade = 2
-                    }
-                }
-            }
-            else = {
-                create_equipment_variant = {
-                    name = "蒲公英空投轻坦改"
-                    type = light_tank_chassis_2
-                    parent_version = 0
-                    modules = {
-                        main_armament_slot = PAU_tank_white_night_cannon
-                        turret_type_slot = tank_light_two_man_tank_turret
-                        suspension_type_slot = tank_bogie_suspension
-                        armor_type_slot = tank_riveted_armor
-                        engine_type_slot = tank_gasoline_engine
-                        special_type_slot_1 = empty
-                        special_type_slot_2 = extra_ammo_storage
-                    }
-                    upgrades = {
-                        tank_nsb_engine_upgrade = 6
-                        tank_nsb_armor_upgrade = 2
-                    }
-                }
-            }
-            add_equipment_to_stockpile = {
-                type = light_tank_chassis_2
-                variant_name = "蒲公英空投轻坦改"
-                amount = 50
-                producer = PAU
-            }
-        }
-        else = {
-            if = {
-                limit = { has_tech = radio }
-                create_equipment_variant = {
-                    name = "蒲公英空投轻坦改"
-                    type = light_tank_chassis_1
-                    parent_version = 0
-                    modules = {
-                        main_armament_slot = PAU_tank_white_night_cannon
-                        turret_type_slot = tank_light_two_man_tank_turret
-                        suspension_type_slot = tank_bogie_suspension
-                        armor_type_slot = tank_riveted_armor
-                        engine_type_slot = tank_gasoline_engine
-                        special_type_slot_1 = tank_radio_1
-                        special_type_slot_2 = extra_ammo_storage
-                    }
-                    upgrades = {
-                        tank_nsb_engine_upgrade = 6
-                        tank_nsb_armor_upgrade = 2
-                    }
-                }
-            }
-            else = {
-                create_equipment_variant = {
-                    name = "蒲公英空投轻坦改"
-                    type = light_tank_chassis_1
-                    parent_version = 0
-                    modules = {
-                        main_armament_slot = PAU_tank_white_night_cannon
-                        turret_type_slot = tank_light_two_man_tank_turret
-                        suspension_type_slot = tank_bogie_suspension
-                        armor_type_slot = tank_riveted_armor
-                        engine_type_slot = tank_gasoline_engine
-                        special_type_slot_1 = empty
-                        special_type_slot_2 = extra_ammo_storage
-                    }
-                    upgrades = {
-                        tank_nsb_engine_upgrade = 6
-                        tank_nsb_armor_upgrade = 2
-                    }
-                }
-            }
-            add_equipment_to_stockpile = {
-                type = light_tank_chassis_1
-                variant_name = "蒲公英空投轻坦改"
-                amount = 50
-                producer = PAU
-            }
+        add_design_template_bonus = {
+            name = sp_PAU_white_night_cannon
+            uses = 2
+            cost_factor = 1
+            equipment = light_tank_chassis
         }
     }
 }
@@ -5981,551 +6314,15 @@ PAU_grant_150_dandelion_refit_tanks = {
     }
 }
 
-#空降主炮升级变体
+#空降主炮升级设计减免
 PAU_upgrade_dandelion_cannon_variant = {
     if = {
         limit = { has_dlc = "No Step Back" }
         add_design_template_bonus = {
             name = sp_PAU_white_night_cannon
-            uses = 1
+            uses = 2
             cost_factor = 1
             equipment = light_tank_chassis
-        }
-        if = {
-            limit = { has_country_flag = PAU_white_night_cannon_tier_5 }
-            if = {
-                limit = { has_tech = advanced_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦V型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_5
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦V型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_5
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else_if = {
-                limit = { has_tech = improved_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦V型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_5
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦V型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_5
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else = {
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦V型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_5
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦V型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_5
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { has_country_flag = PAU_white_night_cannon_tier_4 }
-            if = {
-                limit = { has_tech = advanced_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦IV型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_4
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦IV型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_4
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else_if = {
-                limit = { has_tech = improved_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦IV型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_4
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦IV型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_4
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else = {
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦IV型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_4
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦IV型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_4
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { has_country_flag = PAU_white_night_cannon_tier_3 }
-            if = {
-                limit = { has_tech = advanced_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦III型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_3
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦III型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_3
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else_if = {
-                limit = { has_tech = improved_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦III型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_3
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦III型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_3
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else = {
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦III型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_3
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦III型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_3
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { has_country_flag = PAU_white_night_cannon_tier_2 }
-            if = {
-                limit = { has_tech = advanced_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦II型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_2
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦II型"
-                        type = light_tank_chassis_3
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_2
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else_if = {
-                limit = { has_tech = improved_light_tank_chassis }
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦II型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_2
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦II型"
-                        type = light_tank_chassis_2
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_2
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
-            else = {
-                if = {
-                    limit = { has_tech = radio }
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦II型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_2
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = tank_radio_1
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-                else = {
-                    create_equipment_variant = {
-                        name = "蒲公英空投轻坦II型"
-                        type = light_tank_chassis_1
-                        parent_version = 0
-                        modules = {
-                            main_armament_slot = PAU_tank_white_night_cannon_2
-                            turret_type_slot = tank_light_two_man_tank_turret
-                            suspension_type_slot = tank_bogie_suspension
-                            armor_type_slot = tank_riveted_armor
-                            engine_type_slot = tank_gasoline_engine
-                            special_type_slot_1 = empty
-                            special_type_slot_2 = extra_ammo_storage
-                        }
-                        upgrades = {
-                            tank_nsb_engine_upgrade = 6
-                            tank_nsb_armor_upgrade = 2
-                        }
-                    }
-                }
-            }
         }
     }
 }
@@ -6630,6 +6427,29 @@ PAU_spawn_allied_joint_brigades = {
 }
 
 #停战解编同盟混成志愿支队并扩建伙伴军工
+
+#退还同盟志愿支队派遣国人力并清理状态
+PAU_refund_and_clear_joint_brigade_sender = {
+	clr_country_flag = PAU_sent_joint_brigades_flag
+	set_variable = { PAU_brigade_requester = 0 }
+	if = {
+		limit = { has_idea = PAU_joint_brigade_tech_exchange }
+		remove_ideas = PAU_joint_brigade_tech_exchange
+	}
+	if = {
+		limit = { has_variable = PAU_brigade_sent_manpower }
+		if = {
+			limit = { check_variable = { PAU_brigade_sent_manpower > 30000 } }
+			add_manpower = 48000
+		}
+		else_if = {
+			limit = { check_variable = { PAU_brigade_sent_manpower > 0 } }
+			add_manpower = 24000
+		}
+		set_variable = { PAU_brigade_sent_manpower = 0 }
+	}
+}
+
 PAU_disband_allied_joint_brigades_postwar = {
 	if = {
 		limit = { has_template = "同盟混成志愿支队" }
@@ -6650,24 +6470,7 @@ PAU_disband_allied_joint_brigades_postwar = {
 			has_country_flag = PAU_sent_joint_brigades_flag
 			check_variable = { PAU_brigade_requester = pau_disband_owner }
 		}
-		clr_country_flag = PAU_sent_joint_brigades_flag
-		set_variable = { PAU_brigade_requester = 0 }
-		remove_ideas = PAU_joint_brigade_tech_exchange
-		if = {
-			limit = { has_variable = PAU_brigade_sent_manpower }
-			if = {
-				limit = { check_variable = { PAU_brigade_sent_manpower > 30000 } }
-				add_manpower = 48000
-			}
-			else_if = {
-				limit = { check_variable = { PAU_brigade_sent_manpower > 0 } }
-				add_manpower = 24000
-			}
-			set_variable = { PAU_brigade_sent_manpower = 0 }
-		}
-		else = {
-			add_manpower = 24000
-		}
+		PAU_refund_and_clear_joint_brigade_sender = yes
 		if = {
 			limit = { NOT = { has_country_flag = PAU_brigade_postwar_arms_rewarded } }
 			set_country_flag = PAU_brigade_postwar_arms_rewarded
@@ -6827,10 +6630,499 @@ PAU_apply_wartime_factory_pact_from_sender = {
 		limit = { FROM = { tag = PAW } }
 		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_PAW days = 90 }
 	}
+	else_if = {
+		limit = { FROM = { tag = EFC } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_EFC days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SIA } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SIA days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = EWW } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_EWW days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = ELW } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_ELW days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = ELG } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_ELG days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = EDW } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_EDW days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = EBS } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_EBS days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = ONM } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_ONM days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = HAW } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_HAW days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = DPR } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_DPR days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = VIN } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_VIN days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = MAL } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_MAL days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SKW } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SKW days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = TIB } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_TIB days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = ROC } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_ROC days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = GXC } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_GXC days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = YUN } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_YUN days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SHX } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SHX days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = XSM } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_XSM days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SIK } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SIK days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SHH } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SHH days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = MAN } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_MAN days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = MON } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_MON days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = KAZ } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_KAZ days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = CAM } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_CAM days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = LAO } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_LAO days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = BRM } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_BRM days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = MMR } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_MMR days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = INS } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_INS days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = FOR } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_FOR days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = RYU } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_RYU days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = CHB } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_CHB days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SGU } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SGU days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = RJE } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_RJE days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = LOU } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_LOU days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = GLC } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_GLC days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SAJ } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SAJ days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = FIN } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_FIN days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = POL } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_POL days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = BAL } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_BAL days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SWE } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SWE days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = NOR } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_NOR days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = DEN } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_DEN days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = CAN } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_CAN days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = ASK } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_ASK days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = PER } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_PER days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = TUR } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_TUR days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = RAJ } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_RAJ days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = NZL } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_NZL days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = AST } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_AST days = 90 }
+	}
+	else_if = {
+		limit = { FROM = { tag = SAF } }
+		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_SAF days = 90 }
+	}
 	else = {
 		add_timed_idea = { idea = PAU_joint_wartime_factory_pact_member days = 90 }
 	}
+	set_variable = { PAU_factory_lent_to = FROM }
+	set_variable = { PAU_factory_lent_days = 90 }
+	FROM = {
+		set_country_flag = { flag = PAU_factory_delivery_pending days = 2 value = 1 }
+		if = {
+			limit = {
+				NOT = { is_in_array = { array = PAU_factory_lenders_array value = PREV } }
+			}
+			add_to_array = { PAU_factory_lenders_array = PREV }
+		}
 	}
+	}
+}
+
+#战时产线台账对账
+PAU_reconcile_wartime_factory_pacts = {
+	if = {
+		limit = {
+			check_variable = { PAU_factory_lent_to = 0 }
+			PAU_has_any_wartime_factory_pact = yes
+		}
+		if = { limit = { has_idea = PAU_joint_wartime_factory_pact } set_variable = { PAU_factory_lent_to = PAU } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ROP } set_variable = { PAU_factory_lent_to = ROP } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PAQ } set_variable = { PAU_factory_lent_to = PAQ } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ELF } set_variable = { PAU_factory_lent_to = ELF } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_LFC } set_variable = { PAU_factory_lent_to = LFC } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_MGU } set_variable = { PAU_factory_lent_to = MGU } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PGM } set_variable = { PAU_factory_lent_to = PGM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_AHM } set_variable = { PAU_factory_lent_to = AHM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SOV } set_variable = { PAU_factory_lent_to = SOV } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PRC } set_variable = { PAU_factory_lent_to = PRC } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_CHI } set_variable = { PAU_factory_lent_to = CHI } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_KOR } set_variable = { PAU_factory_lent_to = KOR } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_USA } set_variable = { PAU_factory_lent_to = USA } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_NFA } set_variable = { PAU_factory_lent_to = NFA } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_FRG } set_variable = { PAU_factory_lent_to = FRG } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_NGD } set_variable = { PAU_factory_lent_to = NGD } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_FRA } set_variable = { PAU_factory_lent_to = FRA } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_GER } set_variable = { PAU_factory_lent_to = GER } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_DVL } set_variable = { PAU_factory_lent_to = DVL } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ENG } set_variable = { PAU_factory_lent_to = ENG } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ITA } set_variable = { PAU_factory_lent_to = ITA } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_JAP } set_variable = { PAU_factory_lent_to = JAP } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_LHS } set_variable = { PAU_factory_lent_to = LHS } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PAM } set_variable = { PAU_factory_lent_to = PAM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PAO } set_variable = { PAU_factory_lent_to = PAO } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_CHL } set_variable = { PAU_factory_lent_to = CHL } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_BRA } set_variable = { PAU_factory_lent_to = BRA } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_YSS } set_variable = { PAU_factory_lent_to = YSS } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_LIB } set_variable = { PAU_factory_lent_to = LIB } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PAN } set_variable = { PAU_factory_lent_to = PAN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PAW } set_variable = { PAU_factory_lent_to = PAW } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_EFC } set_variable = { PAU_factory_lent_to = EFC } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SIA } set_variable = { PAU_factory_lent_to = SIA } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_EWW } set_variable = { PAU_factory_lent_to = EWW } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ELW } set_variable = { PAU_factory_lent_to = ELW } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ELG } set_variable = { PAU_factory_lent_to = ELG } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_EDW } set_variable = { PAU_factory_lent_to = EDW } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_EBS } set_variable = { PAU_factory_lent_to = EBS } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ONM } set_variable = { PAU_factory_lent_to = ONM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_HAW } set_variable = { PAU_factory_lent_to = HAW } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_DPR } set_variable = { PAU_factory_lent_to = DPR } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_VIN } set_variable = { PAU_factory_lent_to = VIN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_MAL } set_variable = { PAU_factory_lent_to = MAL } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SKW } set_variable = { PAU_factory_lent_to = SKW } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_TIB } set_variable = { PAU_factory_lent_to = TIB } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ROC } set_variable = { PAU_factory_lent_to = ROC } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_GXC } set_variable = { PAU_factory_lent_to = GXC } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_YUN } set_variable = { PAU_factory_lent_to = YUN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SHX } set_variable = { PAU_factory_lent_to = SHX } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_XSM } set_variable = { PAU_factory_lent_to = XSM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SIK } set_variable = { PAU_factory_lent_to = SIK } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SHH } set_variable = { PAU_factory_lent_to = SHH } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_MAN } set_variable = { PAU_factory_lent_to = MAN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_MON } set_variable = { PAU_factory_lent_to = MON } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_KAZ } set_variable = { PAU_factory_lent_to = KAZ } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_CAM } set_variable = { PAU_factory_lent_to = CAM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_LAO } set_variable = { PAU_factory_lent_to = LAO } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_BRM } set_variable = { PAU_factory_lent_to = BRM } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_MMR } set_variable = { PAU_factory_lent_to = MMR } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_INS } set_variable = { PAU_factory_lent_to = INS } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_FOR } set_variable = { PAU_factory_lent_to = FOR } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_RYU } set_variable = { PAU_factory_lent_to = RYU } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_CHB } set_variable = { PAU_factory_lent_to = CHB } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SGU } set_variable = { PAU_factory_lent_to = SGU } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_RJE } set_variable = { PAU_factory_lent_to = RJE } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_LOU } set_variable = { PAU_factory_lent_to = LOU } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_GLC } set_variable = { PAU_factory_lent_to = GLC } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SAJ } set_variable = { PAU_factory_lent_to = SAJ } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_FIN } set_variable = { PAU_factory_lent_to = FIN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_POL } set_variable = { PAU_factory_lent_to = POL } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_BAL } set_variable = { PAU_factory_lent_to = BAL } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SWE } set_variable = { PAU_factory_lent_to = SWE } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_NOR } set_variable = { PAU_factory_lent_to = NOR } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_DEN } set_variable = { PAU_factory_lent_to = DEN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_CAN } set_variable = { PAU_factory_lent_to = CAN } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_ASK } set_variable = { PAU_factory_lent_to = ASK } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_PER } set_variable = { PAU_factory_lent_to = PER } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_TUR } set_variable = { PAU_factory_lent_to = TUR } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_RAJ } set_variable = { PAU_factory_lent_to = RAJ } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_NZL } set_variable = { PAU_factory_lent_to = NZL } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_AST } set_variable = { PAU_factory_lent_to = AST } }
+		else_if = { limit = { has_idea = PAU_joint_wartime_factory_pact_SAF } set_variable = { PAU_factory_lent_to = SAF } }
+		if = {
+			limit = { NOT = { check_variable = { PAU_factory_lent_to = 0 } } }
+			var:PAU_factory_lent_to = {
+				if = {
+					limit = {
+						exists = yes
+						has_war = yes
+						NOT = { is_in_array = { array = PAU_factory_lenders_array value = PREV } }
+					}
+					add_to_array = { PAU_factory_lenders_array = PREV }
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			NOT = { check_variable = { PAU_factory_lent_to = 0 } }
+		}
+		if = {
+			limit = {
+				OR = {
+					exists = no
+					has_capitulated = yes
+					NOT = { PAU_has_any_wartime_factory_pact = yes }
+					var:PAU_factory_lent_to = {
+						OR = {
+							exists = no
+							has_capitulated = yes
+							has_war = no
+							NOT = {
+								OR = {
+									tag = PAU
+									is_in_faction_with = PAU
+									is_subject_of = PAU
+									PAU = { is_subject_of = PREV }
+									is_in_faction_with = PREV
+									is_subject_of = PREV
+								}
+							}
+						}
+					}
+				}
+			}
+			set_variable = { PAU_factory_lent_to = 0 }
+			set_variable = { PAU_factory_lent_days = 0 }
+			PAU_remove_all_wartime_factory_pacts = yes
+		}
+	}
+	else_if = {
+		limit = { PAU_has_any_wartime_factory_pact = yes }
+		set_variable = { PAU_factory_lent_days = 0 }
+		PAU_remove_all_wartime_factory_pacts = yes
+	}
+	clear_array = PAU_factory_lenders_temp_arr
+	for_each_scope_loop = {
+		array = PAU_factory_lenders_array
+		if = {
+			limit = {
+				exists = yes
+				has_capitulated = no
+				PAU_has_any_wartime_factory_pact = yes
+				check_variable = { PAU_factory_lent_to = PREV }
+				PREV = {
+					exists = yes
+					has_capitulated = no
+					has_war = yes
+				}
+			}
+			set_temp_variable = { temp_lender_keep = THIS }
+			PREV = { add_to_array = { PAU_factory_lenders_temp_arr = temp_lender_keep } }
+		}
+	}
+	clear_array = PAU_factory_lenders_array
+	for_each_loop = {
+		array = PAU_factory_lenders_temp_arr
+		value = temp_lender_v
+		add_to_array = { PAU_factory_lenders_array = temp_lender_v }
+	}
+	clear_array = PAU_factory_lenders_temp_arr
+	if = {
+		limit = {
+			check_variable = { PAU_factory_lenders_array^num = 0 }
+			has_idea = PAU_wartime_workshop_coord
+			NOT = { has_country_flag = PAU_factory_delivery_pending }
+		}
+		remove_ideas = PAU_wartime_workshop_coord
+	}
+	else_if = {
+		limit = {
+			check_variable = { PAU_factory_lenders_array^num > 0 }
+			has_war = yes
+			NOT = { has_idea = PAU_wartime_workshop_coord }
+			NOT = { has_country_flag = PAU_factory_delivery_pending }
+		}
+		add_timed_idea = { idea = PAU_wartime_workshop_coord days = 90 }
+	}
+}
+
+#移除全部战时产线借出精神
+PAU_remove_all_wartime_factory_pacts = {
+	remove_ideas = PAU_joint_wartime_factory_pact
+	remove_ideas = PAU_joint_wartime_factory_pact_member
+	remove_ideas = PAU_joint_wartime_factory_pact_ROP
+	remove_ideas = PAU_joint_wartime_factory_pact_PAQ
+	remove_ideas = PAU_joint_wartime_factory_pact_ELF
+	remove_ideas = PAU_joint_wartime_factory_pact_LFC
+	remove_ideas = PAU_joint_wartime_factory_pact_MGU
+	remove_ideas = PAU_joint_wartime_factory_pact_PGM
+	remove_ideas = PAU_joint_wartime_factory_pact_AHM
+	remove_ideas = PAU_joint_wartime_factory_pact_SOV
+	remove_ideas = PAU_joint_wartime_factory_pact_PRC
+	remove_ideas = PAU_joint_wartime_factory_pact_CHI
+	remove_ideas = PAU_joint_wartime_factory_pact_KOR
+	remove_ideas = PAU_joint_wartime_factory_pact_USA
+	remove_ideas = PAU_joint_wartime_factory_pact_NFA
+	remove_ideas = PAU_joint_wartime_factory_pact_FRG
+	remove_ideas = PAU_joint_wartime_factory_pact_NGD
+	remove_ideas = PAU_joint_wartime_factory_pact_FRA
+	remove_ideas = PAU_joint_wartime_factory_pact_GER
+	remove_ideas = PAU_joint_wartime_factory_pact_DVL
+	remove_ideas = PAU_joint_wartime_factory_pact_ENG
+	remove_ideas = PAU_joint_wartime_factory_pact_ITA
+	remove_ideas = PAU_joint_wartime_factory_pact_JAP
+	remove_ideas = PAU_joint_wartime_factory_pact_LHS
+	remove_ideas = PAU_joint_wartime_factory_pact_PAM
+	remove_ideas = PAU_joint_wartime_factory_pact_PAO
+	remove_ideas = PAU_joint_wartime_factory_pact_CHL
+	remove_ideas = PAU_joint_wartime_factory_pact_BRA
+	remove_ideas = PAU_joint_wartime_factory_pact_YSS
+	remove_ideas = PAU_joint_wartime_factory_pact_LIB
+	remove_ideas = PAU_joint_wartime_factory_pact_PAN
+	remove_ideas = PAU_joint_wartime_factory_pact_PAW
+	remove_ideas = PAU_joint_wartime_factory_pact_EFC
+	remove_ideas = PAU_joint_wartime_factory_pact_SIA
+	remove_ideas = PAU_joint_wartime_factory_pact_EWW
+	remove_ideas = PAU_joint_wartime_factory_pact_ELW
+	remove_ideas = PAU_joint_wartime_factory_pact_ELG
+	remove_ideas = PAU_joint_wartime_factory_pact_EDW
+	remove_ideas = PAU_joint_wartime_factory_pact_EBS
+	remove_ideas = PAU_joint_wartime_factory_pact_ONM
+	remove_ideas = PAU_joint_wartime_factory_pact_HAW
+	remove_ideas = PAU_joint_wartime_factory_pact_DPR
+	remove_ideas = PAU_joint_wartime_factory_pact_VIN
+	remove_ideas = PAU_joint_wartime_factory_pact_MAL
+	remove_ideas = PAU_joint_wartime_factory_pact_SKW
+	remove_ideas = PAU_joint_wartime_factory_pact_TIB
+	remove_ideas = PAU_joint_wartime_factory_pact_ROC
+	remove_ideas = PAU_joint_wartime_factory_pact_GXC
+	remove_ideas = PAU_joint_wartime_factory_pact_YUN
+	remove_ideas = PAU_joint_wartime_factory_pact_SHX
+	remove_ideas = PAU_joint_wartime_factory_pact_XSM
+	remove_ideas = PAU_joint_wartime_factory_pact_SIK
+	remove_ideas = PAU_joint_wartime_factory_pact_SHH
+	remove_ideas = PAU_joint_wartime_factory_pact_MAN
+	remove_ideas = PAU_joint_wartime_factory_pact_MON
+	remove_ideas = PAU_joint_wartime_factory_pact_KAZ
+	remove_ideas = PAU_joint_wartime_factory_pact_CAM
+	remove_ideas = PAU_joint_wartime_factory_pact_LAO
+	remove_ideas = PAU_joint_wartime_factory_pact_BRM
+	remove_ideas = PAU_joint_wartime_factory_pact_MMR
+	remove_ideas = PAU_joint_wartime_factory_pact_INS
+	remove_ideas = PAU_joint_wartime_factory_pact_FOR
+	remove_ideas = PAU_joint_wartime_factory_pact_RYU
+	remove_ideas = PAU_joint_wartime_factory_pact_CHB
+	remove_ideas = PAU_joint_wartime_factory_pact_SGU
+	remove_ideas = PAU_joint_wartime_factory_pact_RJE
+	remove_ideas = PAU_joint_wartime_factory_pact_LOU
+	remove_ideas = PAU_joint_wartime_factory_pact_GLC
+	remove_ideas = PAU_joint_wartime_factory_pact_SAJ
+	remove_ideas = PAU_joint_wartime_factory_pact_FIN
+	remove_ideas = PAU_joint_wartime_factory_pact_POL
+	remove_ideas = PAU_joint_wartime_factory_pact_BAL
+	remove_ideas = PAU_joint_wartime_factory_pact_SWE
+	remove_ideas = PAU_joint_wartime_factory_pact_NOR
+	remove_ideas = PAU_joint_wartime_factory_pact_DEN
+	remove_ideas = PAU_joint_wartime_factory_pact_CAN
+	remove_ideas = PAU_joint_wartime_factory_pact_ASK
+	remove_ideas = PAU_joint_wartime_factory_pact_PER
+	remove_ideas = PAU_joint_wartime_factory_pact_TUR
+	remove_ideas = PAU_joint_wartime_factory_pact_RAJ
+	remove_ideas = PAU_joint_wartime_factory_pact_NZL
+	remove_ideas = PAU_joint_wartime_factory_pact_AST
+	remove_ideas = PAU_joint_wartime_factory_pact_SAF
 }
 
 #联合参谋学说评议会：单国智能评估8大提案得分并决定本国投票方向（THIS作用域）
@@ -8502,7 +8794,12 @@ PAU_cycle_auto_pp_reserve = {
     else = {
         set_variable = { PAU_auto_pp_reserve = 75 }
     }
+    if = {
+        limit = { has_country_flag = PAU_joint_council_main_open }
+        PAU_refresh_council_batch_previews = yes
+    }
     add_to_variable = { PAU_council_ui_dirty = 1 }
+    add_to_variable = { PAU_auto_ops_ui_dirty = 1 }
 }
 
 #每日倒计时递减
@@ -8593,8 +8890,46 @@ PAU_tick_automation_cds_daily = {
         set_variable = { PAU_factory_req_pending_days = 0 }
         set_temp_variable = { pau_cd_dirty = 1 }
     }
+    if = {
+        limit = { PAU_has_any_wartime_factory_pact = yes }
+        if = {
+            limit = { check_variable = { PAU_factory_lent_days > 0 } }
+            subtract_from_variable = { PAU_factory_lent_days = 1 }
+            set_temp_variable = { pau_cd_dirty = 1 }
+        }
+    }
+    else_if = {
+        limit = {
+            OR = {
+                NOT = { check_variable = { PAU_factory_lent_to = 0 } }
+                check_variable = { PAU_factory_lent_days > 0 }
+            }
+        }
+        set_variable = { PAU_factory_lent_to = 0 }
+        set_variable = { PAU_factory_lent_days = 0 }
+        set_temp_variable = { pau_cd_dirty = 1 }
+    }
     for_each_scope_loop = {
         array = PAU_council_members_array
+        if = {
+            limit = { PAU_has_any_wartime_factory_pact = yes }
+            if = {
+                limit = { check_variable = { PAU_factory_lent_days > 0 } }
+                subtract_from_variable = { PAU_factory_lent_days = 1 }
+                PREV = { set_temp_variable = { pau_cd_dirty = 1 } }
+            }
+        }
+        else_if = {
+            limit = {
+                OR = {
+                    NOT = { check_variable = { PAU_factory_lent_to = 0 } }
+                    check_variable = { PAU_factory_lent_days > 0 }
+                }
+            }
+            set_variable = { PAU_factory_lent_to = 0 }
+            set_variable = { PAU_factory_lent_days = 0 }
+            PREV = { set_temp_variable = { pau_cd_dirty = 1 } }
+        }
         if = {
             limit = { has_country_flag = PAU_brigade_req_pending }
             if = {
@@ -8630,6 +8965,11 @@ PAU_tick_automation_cds_daily = {
                 has_country_flag = PAU_doctrine_vote_gui_open
             }
         }
+        if = {
+            limit = { has_country_flag = PAU_joint_council_main_open }
+            PAU_reconcile_wartime_factory_pacts = yes
+            PAU_refresh_council_batch_previews = yes
+        }
         add_to_variable = { PAU_council_ui_dirty = 1 }
     }
     #联机盟友冷却同步
@@ -8659,6 +8999,11 @@ PAU_tick_automation_cds_daily = {
                 limit = { check_variable = { PAU_patrol_req_pending_days > 0 } }
                 set_variable = { PAU_patrol_req_pending_days = 0 }
             }
+            if = {
+                limit = { has_country_flag = PAU_joint_council_main_open }
+                PAU_reconcile_wartime_factory_pacts = yes
+                PAU_refresh_council_batch_previews = yes
+            }
             add_to_variable = { PAU_council_ui_dirty = 1 }
         }
         every_subject_country = {
@@ -8681,6 +9026,11 @@ PAU_tick_automation_cds_daily = {
             else_if = {
                 limit = { check_variable = { PAU_patrol_req_pending_days > 0 } }
                 set_variable = { PAU_patrol_req_pending_days = 0 }
+            }
+            if = {
+                limit = { has_country_flag = PAU_joint_council_main_open }
+                PAU_reconcile_wartime_factory_pacts = yes
+                PAU_refresh_council_batch_previews = yes
             }
             add_to_variable = { PAU_council_ui_dirty = 1 }
         }
@@ -8908,7 +9258,22 @@ PAU_check_harbor_trade_observers = {
         limit = { has_country_flag = PAU_auto_lane_active }
         if = {
             limit = {
+                has_idea = ENG_idea_wto
+                has_idea = pau_wto_observer_state
+            }
+            remove_ideas = pau_wto_observer_state
+        }
+        if = {
+            limit = {
+                has_SOV_comecon_buff = yes
+                has_idea = pau_comecon_observer_state
+            }
+            remove_ideas = pau_comecon_observer_state
+        }
+        if = {
+            limit = {
                 NOT = { has_country_flag = has_wto }
+                NOT = { has_idea = ENG_idea_wto }
                 ENG = {
                     has_completed_focus = ENG_27_tbjsxd
                     exists = yes
@@ -8924,6 +9289,7 @@ PAU_check_harbor_trade_observers = {
         if = {
             limit = {
                 NOT = { has_country_flag = has_com }
+                NOT = { has_SOV_comecon_buff = yes }
                 SOV = {
                     has_completed_focus = SOV_Establish_Council_for_Mutual_Economic_Assistance
                     exists = yes
@@ -9413,6 +9779,23 @@ PAU_sync_auto_ops_rows = {
     }
 }
 
+#战地抢修竣工弹窗
+PAU_notify_auto_infra_complete = {
+    if = {
+        limit = { is_ai = no }
+        clear_array = adorable_heart_prompt_alert_operations
+        add_to_array = { adorable_heart_prompt_alert_operations = 28 }
+        add_to_array = { adorable_heart_prompt_alert_operations = temp_pau_infra_type }
+        add_to_array = { adorable_heart_prompt_alert_operations = temp_pau_infra_state }
+        add_to_array = { adorable_heart_prompt_alert_operations = temp_pau_infra_start }
+        add_to_array = { adorable_heart_prompt_alert_operations = 0 }
+        add_to_array = { adorable_heart_prompt_alert_operations = 0 }
+        set_temp_variable = { temp_tag = ROOT }
+        set_temp_variable = { temp_tag2 = ROOT }
+        adorable_heart_prompt_alert_operation = yes
+    }
+}
+
 #自动基建与战地抢修
 PAU_auto_infra_repair_step = {
     if = {
@@ -9438,6 +9821,9 @@ PAU_auto_infra_repair_step = {
                 PAU_auto_can_spend_pp_15 = yes
                 num_of_civilian_factories_available_for_projects > 1
             }
+            set_temp_variable = { temp_pau_infra_type = 0 }
+            set_temp_variable = { temp_pau_infra_state = 0 }
+            set_temp_variable = { temp_pau_infra_start = 0 }
             if = {
                 limit = {
                     has_war = yes
@@ -9471,6 +9857,7 @@ PAU_auto_infra_repair_step = {
                             }
                         }
                     }
+                    set_temp_variable = { temp_pau_infra_state = THIS.id }
                     ROOT = {
                         build_railway = {
                             level = 1
@@ -9481,6 +9868,9 @@ PAU_auto_infra_repair_step = {
                         }
                         add_political_power = -15
                         set_variable = { PAU_auto_infra_cd = 14 }
+                        set_temp_variable = { temp_pau_infra_type = 1 }
+                        capital_scope = { set_temp_variable = { temp_pau_infra_start = THIS.id } }
+                        PAU_notify_auto_infra_complete = yes
                     }
                 }
             }
@@ -9503,6 +9893,7 @@ PAU_auto_infra_repair_step = {
                             controller = { has_war_with = ROOT }
                         }
                     }
+                    set_temp_variable = { temp_pau_infra_state = THIS.id }
                     add_building_construction = {
                         type = infrastructure
                         level = 1
@@ -9511,6 +9902,8 @@ PAU_auto_infra_repair_step = {
                 }
                 add_political_power = -15
                 set_variable = { PAU_auto_infra_cd = 14 }
+                set_temp_variable = { temp_pau_infra_type = 2 }
+                PAU_notify_auto_infra_complete = yes
             }
             else_if = {
                 limit = {
@@ -9531,6 +9924,7 @@ PAU_auto_infra_repair_step = {
                             controller = { has_war_with = ROOT }
                         }
                     }
+                    set_temp_variable = { temp_pau_infra_state = THIS.id }
                     add_building_construction = {
                         type = air_base
                         level = 1
@@ -9539,6 +9933,8 @@ PAU_auto_infra_repair_step = {
                 }
                 add_political_power = -15
                 set_variable = { PAU_auto_infra_cd = 14 }
+                set_temp_variable = { temp_pau_infra_type = 3 }
+                PAU_notify_auto_infra_complete = yes
             }
             else_if = {
                 limit = {
@@ -9554,6 +9950,7 @@ PAU_auto_infra_repair_step = {
                         is_core_of = ROOT
                         infrastructure < 3
                     }
+                    set_temp_variable = { temp_pau_infra_state = THIS.id }
                     add_building_construction = {
                         type = infrastructure
                         level = 1
@@ -9562,6 +9959,8 @@ PAU_auto_infra_repair_step = {
                 }
                 add_political_power = -15
                 set_variable = { PAU_auto_infra_cd = 14 }
+                set_temp_variable = { temp_pau_infra_type = 4 }
+                PAU_notify_auto_infra_complete = yes
             }
             else_if = {
                 limit = {
@@ -9591,6 +9990,7 @@ PAU_auto_infra_repair_step = {
                             }
                         }
                     }
+                    set_temp_variable = { temp_pau_infra_state = THIS.id }
                     ROOT = {
                         build_railway = {
                             level = 1
@@ -9601,6 +10001,9 @@ PAU_auto_infra_repair_step = {
                         }
                         add_political_power = -15
                         set_variable = { PAU_auto_infra_cd = 14 }
+                        set_temp_variable = { temp_pau_infra_type = 5 }
+                        capital_scope = { set_temp_variable = { temp_pau_infra_start = THIS.id } }
+                        PAU_notify_auto_infra_complete = yes
                     }
                 }
             }
@@ -9699,4 +10102,451 @@ PAU_auto_ops_disable_all = {
         remove_ideas = PAU_auto_infra_repair_idea
     }
     PAU_sync_auto_ops_rows = yes
+}
+
+#港口托管领保独追踪初始化
+PAU_pgm_init_war_tracking = {
+    PAU = {
+        clear_array = PAU_pgm_prewar_enemies
+        clear_array = PAU_pgm_guarantors
+        clear_array = PAU_pgm_war_participants
+        set_country_flag = PAU_pgm_war_tracking_active
+        every_other_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { is_in_faction_with = PAU }
+                NOT = { is_subject_of = PAU }
+                OR = {
+                    has_war_with = PAU
+                    any_enemy_country = {
+                        OR = {
+                            is_in_faction_with = PAU
+                            is_subject_of = PAU
+                        }
+                    }
+                }
+            }
+            if = {
+                limit = { NOT = { is_in_array = { array = PAU.PAU_pgm_prewar_enemies value = THIS } } }
+                add_to_array = { PAU.PAU_pgm_prewar_enemies = THIS }
+            }
+        }
+        every_other_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { is_in_faction_with = PAU }
+                NOT = { is_subject_of = PAU }
+                has_guaranteed = PGM
+                NOT = { is_in_array = { array = PAU.PAU_pgm_prewar_enemies value = THIS } }
+            }
+            if = {
+                limit = { NOT = { is_in_array = { array = PAU.PAU_pgm_guarantors value = THIS } } }
+                add_to_array = { PAU.PAU_pgm_guarantors = THIS }
+            }
+        }
+    }
+}
+
+#港口托管领保独参战同步
+PAU_pgm_sync_war_participants = {
+    if = {
+        limit = {
+            PAU = { has_country_flag = PAU_pgm_war_tracking_active }
+            country_exists = PGM
+        }
+        PAU = {
+            for_each_scope_loop = {
+                array = PAU_pgm_prewar_enemies
+                set_country_flag = PAU_pgm_keep_war_tmp
+                every_allied_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                every_subject_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                if = {
+                    limit = { is_subject = yes }
+                    overlord = {
+                        set_country_flag = PAU_pgm_keep_war_tmp
+                        every_allied_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                        every_subject_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                    }
+                }
+            }
+        }
+        every_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { tag = PAU }
+                NOT = { is_in_faction_with = PAU }
+                NOT = { is_subject_of = PAU }
+                NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                has_war_together_with = PGM
+                OR = {
+                    has_war_with = PAU
+                    any_enemy_country = {
+                        OR = {
+                            is_in_faction_with = PAU
+                            is_subject_of = PAU
+                        }
+                    }
+                }
+                OR = {
+                    has_guaranteed = PGM
+                    is_in_array = { array = PAU.PAU_pgm_guarantors value = THIS }
+                }
+            }
+            if = {
+                limit = { NOT = { is_in_array = { array = PAU.PAU_pgm_war_participants value = THIS } } }
+                add_to_array = { PAU.PAU_pgm_war_participants = THIS }
+            }
+        }
+        every_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { tag = PAU }
+                NOT = { is_in_faction_with = PAU }
+                NOT = { is_subject_of = PAU }
+                NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                has_war_together_with = PGM
+                OR = {
+                    has_war_with = PAU
+                    any_enemy_country = {
+                        OR = {
+                            is_in_faction_with = PAU
+                            is_subject_of = PAU
+                        }
+                    }
+                }
+                OR = {
+                    any_allied_country = {
+                        is_in_array = { array = PAU.PAU_pgm_war_participants value = THIS }
+                    }
+                    any_subject_country = {
+                        is_in_array = { array = PAU.PAU_pgm_war_participants value = THIS }
+                    }
+                    AND = {
+                        is_subject = yes
+                        overlord = {
+                            is_in_array = { array = PAU.PAU_pgm_war_participants value = THIS }
+                        }
+                    }
+                }
+            }
+            if = {
+                limit = { NOT = { is_in_array = { array = PAU.PAU_pgm_war_participants value = THIS } } }
+                add_to_array = { PAU.PAU_pgm_war_participants = THIS }
+            }
+        }
+        every_country = {
+            limit = { has_country_flag = PAU_pgm_keep_war_tmp }
+            clr_country_flag = PAU_pgm_keep_war_tmp
+        }
+    }
+}
+
+#港口托管领追踪清理
+PAU_pgm_clear_war_tracking = {
+    PAU = {
+        clr_country_flag = PAU_pgm_war_tracking_active
+        clear_array = PAU_pgm_prewar_enemies
+        clear_array = PAU_pgm_guarantors
+        clear_array = PAU_pgm_war_participants
+    }
+    every_possible_country = {
+        limit = {
+            OR = {
+                has_country_flag = PAU_pgm_keep_war_tmp
+                has_country_flag = PAU_pgm_peace_target_tmp
+            }
+        }
+        clr_country_flag = PAU_pgm_keep_war_tmp
+        clr_country_flag = PAU_pgm_peace_target_tmp
+    }
+}
+
+#港口托管领保独国停战
+PAU_pgm_settle_guarantor_peace = {
+    if = {
+        limit = {
+            PAU = {
+                exists = yes
+                has_country_flag = PAU_pgm_war_tracking_active
+                NOT = { has_country_flag = PAU_pgm_settlement_running }
+            }
+        }
+        PAU = { set_country_flag = PAU_pgm_settlement_running }
+        if = {
+            limit = { country_exists = PGM }
+            PAU_pgm_sync_war_participants = yes
+        }
+        PAU = {
+            for_each_scope_loop = {
+                array = PAU_pgm_prewar_enemies
+                set_country_flag = PAU_pgm_keep_war_tmp
+                every_allied_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                every_subject_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                if = {
+                    limit = { is_subject = yes }
+                    overlord = {
+                        set_country_flag = PAU_pgm_keep_war_tmp
+                        every_allied_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                        every_subject_country = { set_country_flag = PAU_pgm_keep_war_tmp }
+                    }
+                }
+            }
+        }
+        every_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { tag = PAU }
+                NOT = { is_in_faction_with = PAU }
+                NOT = { is_subject_of = PAU }
+                NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                OR = {
+                    has_war_with = PAU
+                    any_enemy_country = {
+                        OR = {
+                            is_in_faction_with = PAU
+                            is_subject_of = PAU
+                        }
+                    }
+                }
+                OR = {
+                    is_in_array = { array = PAU.PAU_pgm_war_participants value = THIS }
+                    is_in_array = { array = PAU.PAU_pgm_guarantors value = THIS }
+                }
+            }
+            set_country_flag = PAU_pgm_peace_target_tmp
+            every_allied_country = {
+                limit = {
+                    NOT = { tag = PGM }
+                    NOT = { tag = PAU }
+                    NOT = { is_in_faction_with = PAU }
+                    NOT = { is_subject_of = PAU }
+                    NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                }
+                set_country_flag = PAU_pgm_peace_target_tmp
+            }
+            every_subject_country = {
+                limit = {
+                    NOT = { tag = PGM }
+                    NOT = { tag = PAU }
+                    NOT = { is_in_faction_with = PAU }
+                    NOT = { is_subject_of = PAU }
+                    NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                }
+                set_country_flag = PAU_pgm_peace_target_tmp
+            }
+            if = {
+                limit = { is_subject = yes }
+                overlord = {
+                    if = {
+                        limit = {
+                            NOT = { tag = PGM }
+                            NOT = { tag = PAU }
+                            NOT = { is_in_faction_with = PAU }
+                            NOT = { is_subject_of = PAU }
+                            NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                        }
+                        set_country_flag = PAU_pgm_peace_target_tmp
+                    }
+                    every_allied_country = {
+                        limit = {
+                            NOT = { tag = PGM }
+                            NOT = { tag = PAU }
+                            NOT = { is_in_faction_with = PAU }
+                            NOT = { is_subject_of = PAU }
+                            NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                        }
+                        set_country_flag = PAU_pgm_peace_target_tmp
+                    }
+                    every_subject_country = {
+                        limit = {
+                            NOT = { tag = PGM }
+                            NOT = { tag = PAU }
+                            NOT = { is_in_faction_with = PAU }
+                            NOT = { is_subject_of = PAU }
+                            NOT = { has_country_flag = PAU_pgm_keep_war_tmp }
+                        }
+                        set_country_flag = PAU_pgm_peace_target_tmp
+                    }
+                }
+            }
+        }
+        if = {
+            limit = {
+                any_country = {
+                    has_country_flag = PAU_pgm_peace_target_tmp
+                    OR = {
+                        has_war_with = PAU
+                        any_enemy_country = {
+                            OR = {
+                                is_in_faction_with = PAU
+                                is_subject_of = PAU
+                            }
+                        }
+                    }
+                }
+            }
+            if = {
+                limit = { country_exists = PGM }
+                if = {
+                    limit = {
+                        PGM = {
+                            NOT = { any_allied_country = { has_country_flag = PAU_pgm_keep_war_tmp } }
+                            NOT = {
+                                AND = {
+                                    is_subject = yes
+                                    overlord = { has_country_flag = PAU_pgm_keep_war_tmp }
+                                }
+                            }
+                        }
+                    }
+                    if = {
+                        limit = { has_event_target = pau_pgm_victor_target }
+                        event_target:pau_pgm_victor_target = {
+                            white_peace = {
+                                tag = PGM
+                                message = PAU_win_PGM
+                            }
+                            annex_country = {
+                                target = PGM
+                                transfer_troops = no
+                            }
+                        }
+                    }
+                    else = {
+                        PAU = {
+                            white_peace = {
+                                tag = PGM
+                                message = PAU_win_PGM
+                            }
+                            annex_country = {
+                                target = PGM
+                                transfer_troops = no
+                            }
+                        }
+                    }
+                }
+                else = {
+                    if = {
+                        limit = { has_event_target = pau_pgm_victor_target }
+                        event_target:pau_pgm_victor_target = {
+                            annex_country = {
+                                target = PGM
+                                transfer_troops = no
+                            }
+                        }
+                    }
+                    else = {
+                        PAU = {
+                            annex_country = {
+                                target = PGM
+                                transfer_troops = no
+                            }
+                        }
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    PAU = {
+                        is_in_faction = yes
+                        is_faction_leader = no
+                    }
+                }
+                PAU = {
+                    faction_leader = {
+                        every_country = {
+                            limit = {
+                                has_country_flag = PAU_pgm_peace_target_tmp
+                                is_faction_leader = yes
+                                has_war_with = PREV
+                            }
+                            white_peace = { tag = PREV }
+                        }
+                        every_country = {
+                            limit = {
+                                has_country_flag = PAU_pgm_peace_target_tmp
+                                is_subject = no
+                                has_war_with = PREV
+                            }
+                            white_peace = { tag = PREV }
+                        }
+                        every_country = {
+                            limit = {
+                                has_country_flag = PAU_pgm_peace_target_tmp
+                                has_war_with = PREV
+                            }
+                            white_peace = { tag = PREV }
+                        }
+                    }
+                }
+            }
+            PAU = {
+                every_country = {
+                    limit = {
+                        has_country_flag = PAU_pgm_peace_target_tmp
+                        is_faction_leader = yes
+                        has_war_with = PREV
+                    }
+                    white_peace = { tag = PREV }
+                }
+                every_country = {
+                    limit = {
+                        has_country_flag = PAU_pgm_peace_target_tmp
+                        is_subject = no
+                        has_war_with = PREV
+                    }
+                    white_peace = { tag = PREV }
+                }
+                every_country = {
+                    limit = {
+                        has_country_flag = PAU_pgm_peace_target_tmp
+                        has_war_with = PREV
+                    }
+                    white_peace = { tag = PREV }
+                }
+            }
+            every_country = {
+                limit = {
+                    NOT = { tag = PAU }
+                    OR = {
+                        is_in_faction_with = PAU
+                        is_subject_of = PAU
+                    }
+                }
+                every_country = {
+                    limit = {
+                        has_country_flag = PAU_pgm_peace_target_tmp
+                        is_subject = no
+                        has_war_with = PREV
+                    }
+                    white_peace = { tag = PREV }
+                }
+                every_country = {
+                    limit = {
+                        has_country_flag = PAU_pgm_peace_target_tmp
+                        has_war_with = PREV
+                    }
+                    white_peace = { tag = PREV }
+                }
+            }
+            PAU_pgm_clear_war_tracking = yes
+        }
+        else = {
+            every_possible_country = {
+                limit = {
+                    OR = {
+                        has_country_flag = PAU_pgm_keep_war_tmp
+                        has_country_flag = PAU_pgm_peace_target_tmp
+                    }
+                }
+                clr_country_flag = PAU_pgm_keep_war_tmp
+                clr_country_flag = PAU_pgm_peace_target_tmp
+            }
+            if = {
+                limit = { NOT = { country_exists = PGM } }
+                PAU_pgm_clear_war_tracking = yes
+            }
+        }
+        PAU = { clr_country_flag = PAU_pgm_settlement_running }
+    }
 }

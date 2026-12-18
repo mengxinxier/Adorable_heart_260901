@@ -1051,7 +1051,8 @@ PAU_baiye_category = {
         remove_effect = {
             clr_country_flag = PAU_baiye_sakura_active
             set_country_flag = PAU_baiye_sakura_done
-            country_event = { id = PAU.7012 }
+            set_temp_variable = { pau_mail_id = 30 }
+            PAU_enqueue_mail = yes
         }
         ai_will_do = { factor = 50 }
     }
@@ -1144,7 +1145,10 @@ PAU_baiye_category = {
 
             if = {
                 limit = {
-                    has_completed_focus = PAU_sztytz
+                    OR = {
+                        has_country_flag = PAU_undead_defeated
+                        has_completed_focus = PAU_sztytz
+                    }
                     FROM = { is_coastal = yes }
                     has_character = PAU_baiye
                     PAU_baiye = {
@@ -1204,7 +1208,10 @@ PAU_baiye_category = {
                         limit = {
                             is_coastal = yes
                             ROOT = {
-                                has_completed_focus = PAU_sztytz
+                                OR = {
+                                    has_country_flag = PAU_undead_defeated
+                                    has_completed_focus = PAU_sztytz
+                                }
                                 has_character = PAU_baiye
                                 PAU_baiye = {
                                     NOT = { has_trait = PAU_baiye_chubby }
@@ -4846,71 +4853,20 @@ PAU_national_unification = {
         visible = {
             has_country_flag = has_PAU_xiaoyao7
             has_completed_focus = PAU_llbg
-            JAP = {
-                any_core_state = {
-                    not = {
-                        OR = {
-                            is_core_of = KOR
-                            is_claimed_by = KOR
-                            region = 191
-                            state = 525
-                            state = 526
-                            state = 527
-                            state = 537
-                            state = 555
-                            state = 633
-                            state = 638
-                            state = 645
-                            state = 646
-                            state = 647
-                            state = 648
-                            state = 684
-                            is_core_of = CHI
-                            is_core_of = PRC
-                            is_core_of = MAN
-                        }
-                    }
-                    controller = {
-                        exists = yes
-                        NOT = { tag = PAU }
-                        NOT = { is_subject_of = ROOT }
-                        NOT = { is_in_faction_with = ROOT }
-                        NOT = { has_war_with = ROOT }
-                    }
-                }
+            any_state = {
+                PAU_is_sakura_homeland_state = yes
+                NOT = { is_controlled_by = ROOT }
             }
         }
         available = {
             has_completed_focus = PAU_llbg
-            JAP = {
-                any_core_state = {
-                    not = {
-                        OR = {
-                            is_core_of = KOR
-                            is_claimed_by = KOR
-                            region = 191
-                            state = 525
-                            state = 526
-                            state = 527
-                            state = 537
-                            state = 555
-                            state = 633
-                            state = 638
-                            state = 645
-                            state = 646
-                            state = 647
-                            state = 648
-                            state = 684
-                            is_core_of = CHI
-                            is_core_of = PRC
-                            is_core_of = MAN
-                        }
-                    }
+            custom_trigger_tooltip = {
+                tooltip = PAU_cond_non_hostile_holds_sakura_tt
+                any_state = {
+                    PAU_is_sakura_homeland_state = yes
+                    NOT = { is_controlled_by = ROOT }
                     controller = {
                         exists = yes
-                        NOT = { tag = PAU }
-                        NOT = { is_subject_of = ROOT }
-                        NOT = { is_in_faction_with = ROOT }
                         NOT = { has_war_with = ROOT }
                     }
                 }
@@ -4920,37 +4876,21 @@ PAU_national_unification = {
         fire_only_once = no
         days_remove = 30
         remove_effect = {
+            every_state = {
+                limit = {
+                    PAU_is_sakura_homeland_state = yes
+                    controller = { is_subject_of = ROOT }
+                }
+                transfer_state_to = ROOT
+            }
             every_country = {
                 limit = {
                     exists = yes
-                    NOT = { tag = PAU }
+                    NOT = { tag = ROOT }
                     NOT = { is_subject_of = ROOT }
-                    NOT = { is_in_faction_with = ROOT }
                     NOT = { has_war_with = ROOT }
                     any_controlled_state = {
-                        is_core_of = JAP
-                        not = {
-                            OR = {
-                                is_core_of = KOR
-                                is_claimed_by = KOR
-                                region = 191
-                                state = 525
-                                state = 526
-                                state = 527
-                                state = 537
-                                state = 555
-                                state = 633
-                                state = 638
-                                state = 645
-                                state = 646
-                                state = 647
-                                state = 648
-                                state = 684
-                                is_core_of = CHI
-                                is_core_of = PRC
-                                is_core_of = MAN
-                            }
-                        }
+                        PAU_is_sakura_homeland_state = yes
                     }
                 }
                 country_event = { id = PAU.550 hours = 24 }
@@ -5418,6 +5358,7 @@ PAU_national_unification = {
             custom_effect_tooltip = PAU_ally_joint_brigades_req_tt
             FROM = {
                 set_country_flag = { flag = PAU_brigade_req_pending days = 20 value = 1 }
+                set_variable = { PAU_brigade_req_pending_days = 20 }
                 set_country_flag = { flag = PAU_player_brigade_req_cd days = 240 value = 1 }
                 country_event = { id = PAU.710 hours = 6 }
             }
@@ -5693,6 +5634,7 @@ PAU_national_unification = {
         days_re_enable = 30
         complete_effect = {
             set_country_flag = { flag = PAU_patrol_req_pending days = 15 value = 1 }
+            set_variable = { PAU_patrol_req_pending_days = 15 }
             custom_effect_tooltip = PAU_ally_joint_patrol_req_tt
             random_other_country = {
                 limit = {
@@ -6289,7 +6231,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 5 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
         }
@@ -6569,7 +6512,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             510 = {
@@ -6640,7 +6584,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             300 = {
@@ -6708,7 +6653,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             902 = {
@@ -6776,7 +6722,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             1029 = {
@@ -6844,7 +6791,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             1074 = {
@@ -6912,7 +6860,8 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             1144 = {
