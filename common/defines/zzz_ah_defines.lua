@@ -194,6 +194,7 @@ NDefines.NFactions.FACTION_INTELLIGENCE_ALLOWED_ADVISOR_TRAIT = {
 	"detective_in_capital",
 	"good_changelings",
 	"head_of_the_nkvd_AH",
+	"KMS_trait_admiralty_intelligence",
 	"partisans_organizer",
 	"you_yin",
 

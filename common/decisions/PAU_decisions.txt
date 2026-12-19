@@ -36,7 +36,6 @@ PAU_Debug = {
             set_country_flag =  has_PAU_xfzb  #亡灵战争支线：迎战亡灵
             set_country_flag =  has_PAU_xfzb2  #亡灵战争支线：紧急靠岸
             set_country_flag =  has_PAU_xfzb3  #亡灵战争支线：反攻深渊
-            set_country_flag = PAU_zkdh_unlocked  #第一次全国大会决议解锁标记
             set_country_flag = PAU_xiaoyaoxian  #小遥线启动标记
             mark_focus_tree_layout_dirty = yes
         }
@@ -84,6 +83,7 @@ PAU_LHS_weiji = {
             }
         }
         complete_effect = {
+            set_country_flag = PAU_weiji1
         }
         cancel_trigger = {
         }
@@ -119,10 +119,11 @@ PAU_LHS_weiji = {
                         parent_version = 0
                         modules = {
                             main_armament_slot = tank_heavy_machine_gun
-                            turret_type_slot =  tank_light_three_man_tank_turret
-
+                            turret_type_slot = tank_light_three_man_tank_turret
+                            suspension_type_slot = tank_bogie_suspension
+                            armor_type_slot = tank_riveted_armor
+                            engine_type_slot = tank_gasoline_engine
                             special_type_slot_3 = secondary_turret_hmg
-
                         }
                         upgrades = {
                             tank_nsb_engine_upgrade = 4
@@ -247,15 +248,16 @@ PAU_LHS_weiji = {
             PAU = {
                 hidden_effect = {
                     create_equipment_variant = {
-                        name = "莉兰迪亚皇家坦克"
+                        name = "莉兰迪亚皇家坦克II型"
                         type = light_tank_chassis_1
                         parent_version = 0
                         modules = {
                             main_armament_slot = tank_heavy_machine_gun
-                            turret_type_slot =  tank_light_three_man_tank_turret
-
+                            turret_type_slot = tank_light_three_man_tank_turret
+                            suspension_type_slot = tank_bogie_suspension
+                            armor_type_slot = tank_riveted_armor
+                            engine_type_slot = tank_gasoline_engine
                             special_type_slot_3 = secondary_turret_hmg
-
                         }
                         upgrades = {
                             tank_nsb_engine_upgrade = 4
@@ -264,7 +266,7 @@ PAU_LHS_weiji = {
                     }
                 }
                 division_template = {
-                    name = "莉兰迪亚皇家装甲师"
+                    name = "莉兰迪亚皇家近卫装甲师"
                     regiments = {
                         motorized = {
                             x = 0
@@ -329,7 +331,7 @@ PAU_LHS_weiji = {
                     limit = { 278 = { is_controlled_by = PAU } }
                     278 = {
                         create_unit = {
-                            division = "name = \"莉兰迪亚皇家装甲师\" division_template = \"莉兰迪亚皇家装甲师\" start_experience_factor = 1"
+                            division = "name = \"莉兰迪亚皇家近卫装甲师\" division_template = \"莉兰迪亚皇家近卫装甲师\" start_experience_factor = 1"
                             count = 2
                             owner = PAU
                         }
@@ -338,7 +340,7 @@ PAU_LHS_weiji = {
                 else = {
                     random_controlled_state = {
                         create_unit = {
-                            division = "name = \"莉兰迪亚皇家装甲师\" division_template = \"莉兰迪亚皇家装甲师\" start_experience_factor = 1"
+                            division = "name = \"莉兰迪亚皇家近卫装甲师\" division_template = \"莉兰迪亚皇家近卫装甲师\" start_experience_factor = 1"
                             count = 2
                             owner = PAU
                         }
@@ -504,34 +506,6 @@ PAU_LHS_weiji = {
     }
 
     #组织人员撤离
-    #亡灵战时自动支援开关
-    PAU_undead_auto_support_toggle = {
-        icon = GFX_PAU_dec_auto_support
-        priority = 95
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = no
-            has_country_flag = PAU_undead_war
-            NOT = { has_country_flag = PAU_undead_defeated }
-        }
-        available = { always = yes }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            if = {
-                limit = { has_country_flag = PAU_auto_undead_support }
-                clr_country_flag = PAU_auto_undead_support
-                custom_effect_tooltip = PAU_auto_toggle_off_tt
-            }
-            else = {
-                set_country_flag = PAU_auto_undead_support
-                custom_effect_tooltip = PAU_undead_auto_support_on_tt
-                hidden_effect = { PAU_auto_undead_support_step = yes }
-            }
-        }
-        ai_will_do = { factor = 0 }
-    }
-
     PAU_undead_evacuate = {
         icon = GFX_PAU_dec_evacuate
         allowed = { original_tag = PAU }
@@ -544,6 +518,7 @@ PAU_LHS_weiji = {
         available = {
             NOT = { has_completed_focus = PAU_zmxx }
             NOT = { has_country_flag = PAU_undead_defeated }
+            has_equipment = { motorized_equipment > 9 }
         }
         cost = 20
         days_remove = 15
@@ -570,13 +545,7 @@ PAU_LHS_weiji = {
                 type = motorized_equipment
                 amount = -10
             }
-            if = {
-                limit = { has_stability < 0.85 }
-                add_stability = 0.05
-            }
-            else = {
-                add_political_power = 25
-            }
+            add_stability = 0.05
         }
         ai_will_do = { factor = 25 }
     }
@@ -676,7 +645,6 @@ PAU_LHS_weiji = {
                 }
             }
             custom_effect_tooltip = PAU_undead_scorched_earth_tt
-            set_country_flag = PAU_undead_scorched_earth
         }
         ai_will_do = { factor = 10 }
     }
@@ -931,125 +899,10 @@ PAU_LHS_weiji = {
         }
         ai_will_do = { factor = 25 }
     }
-
-    #向抗樱国家请求军通与驻港权
-    PAU_get_military_access = {
-        icon = GFX_PAU_dec_naval_access
-        allowed = { original_tag = PAU }
-        target_root_trigger = {
-            has_completed_focus = PAU_zgjd
-            NOT = { has_country_flag = PAU_jap_cap }
-        }
-        target_trigger = {
-            FROM = {
-                exists = yes
-                NOT = { tag = ROOT }
-                NOT = { has_war_with = ROOT }
-                NOT = { is_in_faction_with = ROOT }
-                NOT = { is_subject_of = ROOT }
-                NOT = { ROOT = { is_subject_of = PREV } }
-                NOT = { gives_military_access_to = ROOT }
-                NOT = { ROOT = { has_military_access_to = PREV } }
-                OR = {
-                    AND = {
-                        country_exists = JAP
-                        has_war_with = JAP
-                    }
-                    var:282.owner = {
-                        has_war_with = PREV
-                    }
-                }
-            }
-        }
-        visible = {
-            has_completed_focus = PAU_zgjd
-            NOT = { has_country_flag = PAU_jap_cap }
-            OR = {
-                AND = {
-                    country_exists = JAP
-                    NOT = {
-                        JAP = {
-                            OR = {
-                                is_subject_of = ROOT
-                                is_in_faction_with = ROOT
-                            }
-                        }
-                    }
-                }
-                282 = {
-                    owner = {
-                        NOT = { tag = ROOT }
-                        NOT = { is_subject_of = ROOT }
-                        NOT = { is_in_faction_with = ROOT }
-                    }
-                }
-            }
-        }
-        available = {
-            FROM = {
-                exists = yes
-                NOT = { has_war_with = ROOT }
-                NOT = { is_in_faction_with = ROOT }
-                NOT = { is_subject_of = ROOT }
-                NOT = { ROOT = { is_subject_of = PREV } }
-                NOT = { gives_military_access_to = ROOT }
-                NOT = { ROOT = { has_military_access_to = PREV } }
-                OR = {
-                    AND = {
-                        country_exists = JAP
-                        has_war_with = JAP
-                    }
-                    var:282.owner = {
-                        has_war_with = PREV
-                    }
-                }
-            }
-        }
-        cost = 5
-        days_re_enable = 30
-        fire_only_once = no
-        complete_effect = {
-            FROM = {
-                country_event = { id = PAU.181 days = 1 }
-            }
-        }
-        ai_will_do = { factor = 20 }
-    }
 }
 
 PAU_baiye_category = {
 
-    #白夜协助自动续派开关
-    PAU_baiye_auto_buffs_toggle = {
-        icon = GFX_PAU_baiye1
-        priority = 95
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = no
-            has_character = PAU_baiye
-            OR = {
-                AND = { has_country_flag = has_PAU_xfzb NOT = { has_country_flag = PAU_undead_defeated } }
-                AND = { has_country_flag = has_PAU_xiaoyao6 has_completed_focus = PAU_zgjd NOT = { has_country_flag = PAU_jap_cap } }
-                AND = { has_country_flag = PAU_undead_war NOT = { has_country_flag = PAU_undead_defeated } }
-            }
-        }
-        available = { always = yes }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            if = {
-                limit = { has_country_flag = PAU_auto_baiye_buffs }
-                clr_country_flag = PAU_auto_baiye_buffs
-                custom_effect_tooltip = PAU_auto_toggle_off_tt
-            }
-            else = {
-                set_country_flag = PAU_auto_baiye_buffs
-                custom_effect_tooltip = PAU_baiye_auto_buffs_on_tt
-                hidden_effect = { PAU_auto_baiye_buffs_step = yes }
-            }
-        }
-        ai_will_do = { factor = 0 }
-    }
     #决议名：押送白夜去后山晨跑
     PAU_baiye_morning_run = {
         icon = GFX_PAU_baiye4
@@ -1198,7 +1051,8 @@ PAU_baiye_category = {
         remove_effect = {
             clr_country_flag = PAU_baiye_sakura_active
             set_country_flag = PAU_baiye_sakura_done
-            country_event = { id = PAU.7012 }
+            set_temp_variable = { pau_mail_id = 30 }
+            PAU_enqueue_mail = yes
         }
         ai_will_do = { factor = 50 }
     }
@@ -1233,19 +1087,20 @@ PAU_baiye_category = {
             NOT = { has_country_flag = PAU_hide_xiaoyao_plan }
         }
         state_target = yes
+        target_array = controlled_states
         target_trigger = {
             FROM = {
-                not = {
+                has_state_flag = is_lldy_state_flag
+                NOT = {
                     has_state_flag = PAU_xiaoyao_state_flag
                 }
-                has_state_flag = is_lldy_state_flag
             }
         }
         cost = 10
         days_remove = 15
         modifier = {
-            stability_weekly = 0.001
-            war_support_weekly = 0.001
+            stability_factor = 0.05
+            war_support_factor = 0.05
         }
         cancel_trigger = {
             FROM = {
@@ -1290,7 +1145,10 @@ PAU_baiye_category = {
 
             if = {
                 limit = {
-                    has_completed_focus = PAU_sztytz
+                    OR = {
+                        has_country_flag = PAU_undead_defeated
+                        has_completed_focus = PAU_sztytz
+                    }
                     FROM = { is_coastal = yes }
                     has_character = PAU_baiye
                     PAU_baiye = {
@@ -1304,39 +1162,6 @@ PAU_baiye_category = {
             }
         }
         ai_will_do = { factor = 25 }
-    }
-
-    #决议名：自动放白夜出去遛弯
-    PAU_baiye_auto = {
-        icon = GFX_PAU_dec_baiye_auto
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = yes
-            has_country_flag = has_PAU_xiaoyao
-            NOT = { has_country_flag = PAU_auto_baiye }
-            any_controlled_state = {
-                has_state_flag = is_lldy_state_flag  #莉兰迪亚核心州标记
-                not = {
-                    has_state_flag = PAU_xiaoyao_state_flag  #白夜巡游过的州标记
-                }
-            }
-        }
-        available = {
-            NOT = { has_country_flag = xiaoyao_plan_flag }
-            any_controlled_state = {
-                has_state_flag = is_lldy_state_flag  #莉兰迪亚核心州标记
-                not = {
-                    has_state_flag = PAU_xiaoyao_state_flag  #白夜巡游过的州标记
-                }
-            }
-        }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            set_country_flag = PAU_auto_baiye
-            activate_mission = PAU_baiye_auto_task
-        }
-        ai_will_do = { factor = 0 }
     }
 
     #决议名：白夜巡游循环任务
@@ -1383,7 +1208,10 @@ PAU_baiye_category = {
                         limit = {
                             is_coastal = yes
                             ROOT = {
-                                has_completed_focus = PAU_sztytz
+                                OR = {
+                                    has_country_flag = PAU_undead_defeated
+                                    has_completed_focus = PAU_sztytz
+                                }
                                 has_character = PAU_baiye
                                 PAU_baiye = {
                                     NOT = { has_trait = PAU_baiye_chubby }
@@ -1451,23 +1279,6 @@ PAU_baiye_category = {
             clr_country_flag = PAU_auto_baiye
         }
     }
-
-    #决议名：取消自动白夜任务
-    PAU_baiye_auto_cancel = {
-        icon = GFX_PAU_dec_baiye_stop
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = yes
-            has_country_flag = has_PAU_xiaoyao
-            has_country_flag = PAU_auto_baiye
-        }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            clr_country_flag = PAU_auto_baiye
-        }
-        ai_will_do = { factor = 0 }
-    }
 }
 
     ZDW_endwar = {
@@ -1475,9 +1286,10 @@ PAU_baiye_category = {
             allowed = {
                 original_tag = ZDW
             }
-            icon = GFX_decision_generic_shovels
+            icon = GFX_PAU_dec_seize_quarantine
             available = {
                 FROM = {
+                    is_on_continent = south_america
                     is_controlled_by = WRQ
                 }
             }
@@ -1501,14 +1313,12 @@ PAU_baiye_category = {
             target_array = WRQ.controlled_states
             state_target = yes
             target_trigger = {
-                PAU = {
-                    has_completed_focus = PAU_sdjt
-                }
                 FROM = {
-                    is_controlled_by = WRQ
-                    not = {
+                    is_on_continent = south_america
+                    NOT = {
                         has_state_flag = scorched_state
                     }
+                    is_controlled_by = WRQ
                 }
             }
             cancel_trigger = {
@@ -1552,6 +1362,8 @@ PAU_baiye_category = {
 
             target_root_trigger = {
                 is_ai = no
+                has_war = no
+                is_subject = no
                 OR = {
                     has_country_flag = PAU_undead_defeated
                     has_completed_focus = PAU_gxzp
@@ -1562,11 +1374,15 @@ PAU_baiye_category = {
             }
             target_trigger = {
                 FROM = {
-                    exists = yes
                     has_war = yes
-                    has_capitulated = no
                     is_subject = no
+                    has_capitulated = no
+                    exists = yes
                     not = { has_war_with = ROOT }
+                    NOT = { is_in_faction_with = ROOT }
+                    NOT = { is_subject_of = ROOT }
+                    NOT = { has_government = fascism }
+                    NOT = { tag = DVL }
                     not = { tag = JAP }
                     not = { tag = RJE }
                     not = { tag = ZDW }
@@ -1610,6 +1426,7 @@ PAU_baiye_category = {
         }
         cancel_effect = {
             clr_country_flag = PAU_guyonged_flag
+            clr_country_flag = PAU_guyong_deployed
             PAU_revoke_mercenary_military_access = yes
             PAU_clear_mercenary_tracking = yes
             every_possible_country = {
@@ -1626,11 +1443,6 @@ PAU_baiye_category = {
         complete_effect = {
             add_ideas = PAU_annex_debuff
             add_to_variable = { PAU_mercenary_reputation = 10 tooltip = PAU_guyong_dianshu_tt }
-            if = {
-                limit = { check_variable = { PAU_mercenary_reputation > 59 } }
-                add_manpower = 4000
-                add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = PAU }
-            }
             var:PAU_loan_provider = { clr_country_flag = yaobuyaoguyong }
             PAU_record_pre_mercenary_wars = yes
             activate_mission = PAU_guyong_attack
@@ -1656,11 +1468,6 @@ PAU_baiye_category = {
         timeout_effect = {
             add_ideas = PAU_annex_debuff
             add_to_variable = { PAU_mercenary_reputation = 10 tooltip = PAU_guyong_dianshu_tt }
-            if = {
-                limit = { check_variable = { PAU_mercenary_reputation > 59 } }
-                add_manpower = 4000
-                add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = PAU }
-            }
             var:PAU_loan_provider = { clr_country_flag = yaobuyaoguyong }
             PAU_record_pre_mercenary_wars = yes
             activate_mission = PAU_guyong_attack
@@ -1688,35 +1495,47 @@ PAU_baiye_category = {
     PAU_guyong_ewai = {
         icon = GFX_PAU_dec_mercenary_war
         allowed = { tag = PAU }
-        available = {
-            FROM = { has_war = yes }
-        }
         visible = {
             has_active_mission = PAU_guyong_attack
-            FROM = { has_war = yes }
-        }
-        days_re_enable = 30
-        target_root_trigger = {
-            has_active_mission = PAU_guyong_attack
-        }
-        target_trigger = {
-            FROM = {
+            any_other_country = {
                 has_country_flag = PAU_bop_loan_active
+                has_war = yes
                 any_enemy_country = {
-                    not = { has_war_with = ROOT }
-                    not = { is_in_faction_with = ROOT }
-                    not = { is_subject_of = ROOT }
-                    not = { tag = ROOT }
+                    NOT = { has_war_with = ROOT }
+                    NOT = { is_in_faction_with = ROOT }
+                    NOT = { is_subject_of = ROOT }
+                    NOT = { tag = ROOT }
                 }
             }
         }
+        available = {
+            has_active_mission = PAU_guyong_attack
+            any_other_country = {
+                has_country_flag = PAU_bop_loan_active
+                has_war = yes
+                any_enemy_country = {
+                    NOT = { has_war_with = ROOT }
+                    NOT = { is_in_faction_with = ROOT }
+                    NOT = { is_subject_of = ROOT }
+                    NOT = { tag = ROOT }
+                }
+            }
+        }
+        cost = 15
+        days_re_enable = 60
+        fire_only_once = no
         complete_effect = {
             add_to_variable = { var = ubs_save value = 30 tooltip = ubs_save_tt }
             add_days_mission_timeout = { mission = PAU_guyong_attack days = 90 }
-            every_country = {
+            every_other_country = {
                 limit = { has_country_flag = PAU_bop_loan_active }
-                every_country = {
-                    limit = { has_war_with = PREV }
+                every_enemy_country = {
+                    limit = {
+                        NOT = { has_war_with = PAU }
+                        NOT = { is_in_faction_with = PAU }
+                        NOT = { is_subject_of = PAU }
+                        NOT = { tag = PAU }
+                    }
                     every_owned_state = {
                         set_state_flag = PAU_guyong_enemy_state
                     }
@@ -1731,6 +1550,7 @@ PAU_baiye_category = {
                 }
             }
         }
+        ai_will_do = { base = 0 }
     }
 
     #任务：替雇主作战
@@ -1780,6 +1600,7 @@ PAU_baiye_category = {
         cancel_effect = {
             remove_ideas = PAU_annex_debuff
             clr_country_flag = PAU_guyonged_flag
+            clr_country_flag = PAU_guyong_deployed
             #主动提前跑路
             if = {
                 limit = { has_country_flag = PAU_guyonged_touxiang_flag }
@@ -1827,6 +1648,7 @@ PAU_baiye_category = {
                     }
                     add_timed_idea = { idea = PAU_guyong_debuff days = 90 }
                     add_to_variable = { PAU_mercenary_reputation = -10 tooltip = PAU_guyong_dianshu_tt }
+                    hidden_effect = { PAU_snapshot_mercenary_employer = yes }
                     country_event = { id = PAU.175 hours = 6 }
                     PAU_mercenary_retreat_peace = yes
                     PAU_revoke_mercenary_military_access = yes
@@ -1878,6 +1700,7 @@ PAU_baiye_category = {
                     }
                     PAU_mercenary_retreat_peace = yes
                     PAU_revoke_mercenary_military_access = yes
+                    hidden_effect = { PAU_snapshot_mercenary_employer = yes }
                     country_event = { id = PAU.179 hours = 6 }
                     every_possible_country = {
                         limit = {
@@ -1928,141 +1751,27 @@ PAU_baiye_category = {
                     hidden_effect = {
                         PAU_ensure_mercenary_ship_variants = yes
                     }
-                    if = {
-                        limit = { check_variable = { PAU_mercenary_reputation > 69 } }
-                        add_manpower = 8000
-                        army_experience = 50
-                        add_equipment_to_stockpile = { type = convoy amount = 50 producer = PAU }
+                    add_manpower = 5000
+                    army_experience = 35
+                    add_command_power = 25
+                    add_equipment_to_stockpile = { type = convoy amount = 30 producer = PAU }
+                    add_to_variable = { var = ubs_save value = 200 tooltip = ubs_save_tt }
+                    add_timed_idea = { idea = PAU_contract_victory days = 180 }
+                    custom_effect_tooltip = PAU_guyong_victory_ships_tt
+                    hidden_effect = {
                         if = {
                             limit = { has_dlc = "Man the Guns" }
-                            random_list = {
-                                25 = {
-                                    create_ship = { type = ship_hull_heavy_1 equipment_variant = "雇主抵款级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                }
-                                35 = {
-                                    create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
-                                    create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                }
-                                40 = {
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                }
-                            }
+                            create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+                            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
                         }
                         else = {
-                            random_list = {
-                                25 = {
-                                    create_ship = { type = battleship_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                }
-                                35 = {
-                                    create_ship = { type = light_cruiser_1 creator = PAU }
-                                    create_ship = { type = light_cruiser_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                }
-                                40 = {
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                }
-                            }
+                            create_ship = { type = light_cruiser_1 creator = PAU }
+                            create_ship = { type = destroyer_1 creator = PAU }
+                            create_ship = { type = destroyer_1 creator = PAU }
+                            create_ship = { type = destroyer_1 creator = PAU }
                         }
-                        add_to_variable = { var = ubs_save value = 300 tooltip = ubs_save_tt }
-                        add_timed_idea = { idea = PAU_contract_victory_high days = 360 }
-                    }
-                    else_if = {
-                        limit = { check_variable = { PAU_mercenary_reputation > 39 } }
-                        add_manpower = 5000
-                        add_command_power = 35
-                        add_equipment_to_stockpile = { type = convoy amount = 30 producer = PAU }
-                        if = {
-                            limit = { has_dlc = "Man the Guns" }
-                            random_list = {
-                                30 = {
-                                    create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                }
-                                40 = {
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                }
-                                30 = {
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                }
-                            }
-                        }
-                        else = {
-                            random_list = {
-                                30 = {
-                                    create_ship = { type = light_cruiser_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                }
-                                40 = {
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                }
-                                30 = {
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                }
-                            }
-                        }
-                        add_to_variable = { var = ubs_save value = 200 tooltip = ubs_save_tt }
-                        add_timed_idea = { idea = PAU_contract_victory days = 180 }
-                    }
-                    else = {
-                        add_manpower = 2500
-                        add_command_power = 20
-                        add_equipment_to_stockpile = { type = convoy amount = 15 producer = PAU }
-                        if = {
-                            limit = { has_dlc = "Man the Guns" }
-                            random_list = {
-                                50 = {
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                                }
-                                50 = {
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                                }
-                            }
-                        }
-                        else = {
-                            random_list = {
-                                50 = {
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                    create_ship = { type = destroyer_1 creator = PAU }
-                                }
-                                50 = {
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                    create_ship = { type = submarine_1 creator = PAU }
-                                }
-                            }
-                        }
-                        add_to_variable = { var = ubs_save value = 100 tooltip = ubs_save_tt }
-                        add_timed_idea = { idea = PAU_contract_victory_low days = 90 }
                     }
                     add_to_variable = { PAU_mercenary_reputation = 15 tooltip = PAU_guyong_dianshu_tt }
                     if = {
@@ -2094,6 +1803,7 @@ PAU_baiye_category = {
                             set_country_flag = PAU_hired_client_flag
                         }
                     }
+                    hidden_effect = { PAU_snapshot_mercenary_employer = yes }
                     country_event = { id = PAU.176 hours = 6 }
                 }
             }
@@ -2136,6 +1846,7 @@ PAU_baiye_category = {
             }
             remove_ideas = PAU_annex_debuff
             clr_country_flag = PAU_guyonged_flag
+            clr_country_flag = PAU_guyong_deployed
             add_to_variable = { PAU_mercenary_reputation = 5 tooltip = PAU_guyong_dianshu_tt }
             add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
             if = {
@@ -2144,6 +1855,7 @@ PAU_baiye_category = {
                     set_country_flag = PAU_hired_client_flag
                 }
             }
+            hidden_effect = { PAU_snapshot_mercenary_employer = yes }
             country_event = { id = PAU.177 hours = 6 }
             clear_variable = PAU_loan_provider
             hidden_effect = {
@@ -2189,6 +1901,7 @@ PAU_baiye_category = {
         days_remove = 7
         days_re_enable = 14
         remove_effect = {
+            set_country_flag = PAU_guyong_deployed
             add_manpower = -9500
             add_equipment_to_stockpile = {
                 type = infantry_equipment
@@ -2255,6 +1968,7 @@ PAU_baiye_category = {
     #决议名：延长雇佣作战合同
     PAU_guyong_yanqi = {
         icon = GFX_PAU_dec_mercenary_extend
+        priority = 200
         allowed = { tag = PAU }
         visible = {
             has_active_mission = PAU_guyong_attack
@@ -2263,7 +1977,7 @@ PAU_baiye_category = {
             has_active_mission = PAU_guyong_attack
             has_war = yes
         }
-        cost = 0
+        cost = 25
         days_re_enable = 180
         fire_only_once = no
 
@@ -2303,8 +2017,14 @@ PAU_baiye_category = {
         }
         complete_effect = {
             set_country_flag = PAU_guyonged_touxiang_flag
-            add_manpower = 5000
-            add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = PAU }
+            if = {
+                limit = { has_country_flag = PAU_guyong_deployed }
+                clr_country_flag = PAU_guyong_deployed
+                add_manpower = 5000
+                add_equipment_to_stockpile = { type = infantry_equipment amount = 600 producer = PAU }
+                add_equipment_to_stockpile = { type = support_equipment amount = 20 producer = PAU }
+                add_equipment_to_stockpile = { type = artillery_equipment amount = 8 producer = PAU }
+            }
             every_country = {
                 limit = {
                     has_war_with = PAU
@@ -2417,7 +2137,7 @@ PAU_baiye_category = {
 
         #决议名：进行联合谈判
         PAU_lhs_joint_drill = {
-            icon = GFX_PAU_lhtp
+            icon = GFX_PAU_dec_joint_negotiation
             allowed = { original_tag = PAU }
             visible = {
                 NOT = { has_country_flag = PAU_lhs_integrated }
@@ -2451,7 +2171,7 @@ PAU_baiye_category = {
             NOT = { has_country_flag = PAU_lhs_integrated }
         }
         available = {
-            has_manpower > 1999
+            has_manpower > 3999
             custom_trigger_tooltip = {
                 tooltip = PAU_cond_lhs_integration_lt100_tt
                 check_variable = { PAU_lhs_integration < 100 }
@@ -2460,13 +2180,14 @@ PAU_baiye_category = {
         cost = 20
         fire_only_once = no
         days_remove = 30
+        days_re_enable = 35
         remove_effect = {
             add_to_variable = {
                 var = PAU_lhs_integration
                 value = 20
                 tooltip = PAU_lhs_integration_tt
             }
-            add_manpower = -2000
+            add_manpower = -4000
             if = {
                 limit = { NOT = { has_template = "莉兰迪亚红军" } }
                 division_template = {
@@ -2484,7 +2205,7 @@ PAU_baiye_category = {
             }
             random_controlled_state = {
                 create_unit = {
-                    division = "name = \"莉兰迪亚红军\" division_template = \"莉兰迪亚红军\" start_experience_factor = 0.25 start_equipment_factor = 1.0"
+                    division = "name = \"莉兰迪亚红军\" division_template = \"莉兰迪亚红军\" start_experience_factor = 0.25 start_equipment_factor = 0.5"
                     count = 1
                     owner = PAU
                 }
@@ -2494,6 +2215,10 @@ PAU_baiye_category = {
                 cost_reduction = 0.5
                 uses = 1
                 category = land_doctrine
+            }
+            add_mastery = {
+                amount = 25
+                folder = land
             }
         }
         ai_will_do = { factor = 20 }
@@ -2671,7 +2396,6 @@ PAU_baiye_category = {
         days_remove = 15
         fire_only_once = yes
         complete_effect = {
-            set_country_flag = PAU_grail_shared_food
             add_to_variable = {
                 var = PAU_grail_rations
                 value = -20
@@ -2680,20 +2404,8 @@ PAU_baiye_category = {
         }
         remove_effect = {
             add_manpower = 3000
-            if = {
-                limit = { has_stability < 0.85 }
-                add_stability = 0.05
-            }
-            else = {
-                add_political_power = 25
-            }
-            if = {
-                limit = { has_war_support < 0.85 }
-                add_war_support = 0.05
-            }
-            else = {
-                add_command_power = 20
-            }
+            add_stability = 0.05
+            add_war_support = 0.05
             if = {
                 limit = { NOT = { has_country_flag = PAU_lhs_integrated } }
                 add_to_variable = {
@@ -2797,34 +2509,6 @@ PAU_baiye_category = {
         ai_will_do = { factor = 50 }
     }
 
-    #近海捕捞自动开关
-    PAU_grail_auto_fishing_toggle = {
-        icon = GFX_PAU_dec_deepsea_fish
-        priority = 95
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = no
-            has_country_flag = PAU_grail_camp
-            NOT = { has_completed_focus = PAU_zhyk }
-        }
-        available = { always = yes }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            if = {
-                limit = { has_country_flag = PAU_auto_grail_fishing }
-                clr_country_flag = PAU_auto_grail_fishing
-                custom_effect_tooltip = PAU_auto_toggle_off_tt
-            }
-            else = {
-                set_country_flag = PAU_auto_grail_fishing
-                custom_effect_tooltip = PAU_grail_auto_fishing_on_tt
-                hidden_effect = { PAU_auto_grail_fishing_step = yes }
-            }
-        }
-        ai_will_do = { factor = 0 }
-    }
-
     #近海捕捞与补给抢滩
     PAU_grail_deepsea_fishing = {
         icon = GFX_PAU_dec_deepsea_fish
@@ -2914,7 +2598,7 @@ PAU_baiye_category = {
             available = { always = no }
             activation = { always = no }
             selectable_mission = no
-            is_good = no
+            is_good = yes
             days_mission_timeout = 360
 
         timeout_effect = {
@@ -2962,25 +2646,26 @@ PAU_baiye_category = {
             FROM = {
                 NOT = { has_state_flag = PAU_safe_harbor_pending }
             }
-            num_of_civilian_factories_available_for_projects > 4
+            num_of_civilian_factories_available_for_projects > 2
         }
-        on_map_mode = map_and_decisions_view
+        on_map_mode = map_only
         target_root_trigger = {
             has_country_flag = PAU_safe_harbor_unlocked
+            check_variable = { PAU_harbor_count < 3 }
         }
         state_target = yes
         target_array = controlled_states
         target_trigger = {
             FROM = {
                 is_coastal = yes
-                is_controlled_by = ROOT
                 NOT = { has_state_flag = PAU_safe_harbor }
+                is_controlled_by = ROOT
             }
         }
-        cost = 40
+        cost = 25
         days_remove = 30
         modifier = {
-            civilian_factory_use = 5
+            civilian_factory_use = 3
         }
         complete_effect = {
             FROM = { set_state_flag = PAU_safe_harbor_pending }
@@ -3026,11 +2711,45 @@ PAU_baiye_category = {
                 tooltip = consumer_goods_factor_tt
             }
             hidden_effect = {
+                clamp_variable = { var = PAU_safe_harbor_network_consumer_goods_factor min = -0.15 max = 0 }
                 force_update_dynamic_modifier = yes
                 PAU_refresh_harbor_spillover_states = yes
             }
         }
         ai_will_do = { factor = 25 }
+    }
+
+    #港口转型改建折叠开关
+    PAU_harbor_toggle_reclass = {
+        icon = GFX_PAU_dec_harbor_reclass
+        priority = 95
+        allowed = { original_tag = PAU }
+        visible = {
+            is_ai = no
+            has_country_flag = PAU_safe_harbor_unlocked
+            any_controlled_state = {
+                has_state_flag = PAU_safe_harbor
+                OR = {
+                    has_state_flag = PAU_harbor_type_military
+                    has_state_flag = PAU_harbor_type_trade
+                }
+            }
+        }
+        available = { always = yes }
+        cost = 0
+        fire_only_once = no
+        complete_effect = {
+            if = {
+                limit = { has_country_flag = PAU_harbor_show_reclass }
+                clr_country_flag = PAU_harbor_show_reclass
+                custom_effect_tooltip = PAU_harbor_reclass_hidden_tt
+            }
+            else = {
+                set_country_flag = PAU_harbor_show_reclass
+                custom_effect_tooltip = PAU_harbor_reclass_shown_tt
+            }
+        }
+        ai_will_do = { factor = 0 }
     }
 
     #设为军港
@@ -3039,9 +2758,25 @@ PAU_baiye_category = {
         allowed = { original_tag = PAU }
         visible = {
             has_country_flag = PAU_safe_harbor_unlocked
-            any_controlled_state = {
-                has_state_flag = PAU_safe_harbor
-                NOT = { has_state_flag = PAU_harbor_type_military }
+            OR = {
+                any_controlled_state = {
+                    has_state_flag = PAU_safe_harbor
+                    NOT = { has_state_flag = PAU_harbor_type_military }
+                    NOT = { has_state_flag = PAU_harbor_type_trade }
+                }
+                any_controlled_state = {
+                    has_state_flag = PAU_harbor_converting
+                }
+                AND = {
+                    OR = {
+                        is_ai = yes
+                        has_country_flag = PAU_harbor_show_reclass
+                    }
+                    any_controlled_state = {
+                        has_state_flag = PAU_safe_harbor
+                        NOT = { has_state_flag = PAU_harbor_type_military }
+                    }
+                }
             }
         }
         available = {
@@ -3049,7 +2784,7 @@ PAU_baiye_category = {
             FROM = {
                 NOT = { has_state_flag = PAU_harbor_converting }
             }
-            num_of_civilian_factories_available_for_projects > 4
+            num_of_civilian_factories_available_for_projects > 2
         }
         on_map_mode = map_and_decisions_view
         target_root_trigger = {
@@ -3059,15 +2794,25 @@ PAU_baiye_category = {
         target_array = controlled_states
         target_trigger = {
             FROM = {
-                is_controlled_by = ROOT
                 has_state_flag = PAU_safe_harbor
                 NOT = { has_state_flag = PAU_harbor_type_military }
+                is_controlled_by = ROOT
+                OR = {
+                    NOT = { has_state_flag = PAU_harbor_type_trade }
+                    has_state_flag = PAU_harbor_converting
+                    ROOT = {
+                        OR = {
+                            is_ai = yes
+                            has_country_flag = PAU_harbor_show_reclass
+                        }
+                    }
+                }
             }
         }
         cost = 25
         days_remove = 30
         modifier = {
-            civilian_factory_use = 5
+            civilian_factory_use = 3
         }
         complete_effect = {
             FROM = { set_state_flag = PAU_harbor_converting }
@@ -3088,11 +2833,6 @@ PAU_baiye_category = {
                     ROOT = {
                         add_to_variable = { var = PAU_trade_port_count value = -1 }
                         custom_effect_tooltip = PAU_safe_harbor_network_tt
-                        add_to_variable = {
-                            var = PAU_safe_harbor_network_consumer_goods_factor
-                            value = 0.05
-                            tooltip = consumer_goods_factor_tt
-                        }
                         add_to_variable = {
                             var = PAU_safe_harbor_network_hcp_income
                             value = -0.05
@@ -3154,9 +2894,25 @@ PAU_baiye_category = {
         allowed = { original_tag = PAU }
         visible = {
             has_country_flag = PAU_safe_harbor_unlocked
-            any_controlled_state = {
-                has_state_flag = PAU_safe_harbor
-                NOT = { has_state_flag = PAU_harbor_type_trade }
+            OR = {
+                any_controlled_state = {
+                    has_state_flag = PAU_safe_harbor
+                    NOT = { has_state_flag = PAU_harbor_type_military }
+                    NOT = { has_state_flag = PAU_harbor_type_trade }
+                }
+                any_controlled_state = {
+                    has_state_flag = PAU_harbor_converting
+                }
+                AND = {
+                    OR = {
+                        is_ai = yes
+                        has_country_flag = PAU_harbor_show_reclass
+                    }
+                    any_controlled_state = {
+                        has_state_flag = PAU_safe_harbor
+                        NOT = { has_state_flag = PAU_harbor_type_trade }
+                    }
+                }
             }
         }
         available = {
@@ -3164,7 +2920,7 @@ PAU_baiye_category = {
             FROM = {
                 NOT = { has_state_flag = PAU_harbor_converting }
             }
-            num_of_civilian_factories_available_for_projects > 4
+            num_of_civilian_factories_available_for_projects > 2
         }
         on_map_mode = map_and_decisions_view
         target_root_trigger = {
@@ -3174,15 +2930,25 @@ PAU_baiye_category = {
         target_array = controlled_states
         target_trigger = {
             FROM = {
-                is_controlled_by = ROOT
                 has_state_flag = PAU_safe_harbor
                 NOT = { has_state_flag = PAU_harbor_type_trade }
+                is_controlled_by = ROOT
+                OR = {
+                    NOT = { has_state_flag = PAU_harbor_type_military }
+                    has_state_flag = PAU_harbor_converting
+                    ROOT = {
+                        OR = {
+                            is_ai = yes
+                            has_country_flag = PAU_harbor_show_reclass
+                        }
+                    }
+                }
             }
         }
         cost = 25
         days_remove = 30
         modifier = {
-            civilian_factory_use = 5
+            civilian_factory_use = 3
         }
         complete_effect = {
             FROM = { set_state_flag = PAU_harbor_converting }
@@ -3234,11 +3000,6 @@ PAU_baiye_category = {
             add_to_variable = { var = PAU_trade_port_count value = 1 }
             custom_effect_tooltip = PAU_safe_harbor_network_tt
             add_to_variable = {
-                var = PAU_safe_harbor_network_consumer_goods_factor
-                value = -0.05
-                tooltip = consumer_goods_factor_tt
-            }
-            add_to_variable = {
                 var = PAU_safe_harbor_network_hcp_income
                 value = 0.05
                 tooltip = hcp_income_factor_monthly_tooltip
@@ -3265,94 +3026,52 @@ PAU_baiye_category = {
             }
             available = {
                 any_controlled_state = { has_state_flag = PAU_harbor_type_military }
-                num_of_civilian_factories_available_for_projects > 4
+                num_of_civilian_factories_available_for_projects > 2
             }
             cost = 25
-            days_remove = 30
+            fire_only_once = yes
+            days_remove = 25
             modifier = {
-                civilian_factory_use = 5
+                civilian_factory_use = 3
             }
             remove_effect = {
                 set_country_flag = PAU_auto_dockyard_active
                 navy_experience = 25
-                add_equipment_to_stockpile = { type = convoy amount = 50 producer = PAU }
-                activate_mission = PAU_safe_harbor_repair_loop
+                add_equipment_to_stockpile = { type = convoy amount = 60 producer = PAU }
+                custom_effect_tooltip = PAU_safe_harbor_repair_ships_tt
+                hidden_effect = {
+                    PAU_ensure_mercenary_ship_variants = yes
+                    if = {
+                        limit = { has_dlc = "Man the Guns" }
+                        create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                        create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                        create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
+                    }
+                    else = {
+                        create_ship = { type = destroyer_1 creator = PAU }
+                        create_ship = { type = destroyer_1 creator = PAU }
+                        create_ship = { type = submarine_1 creator = PAU }
+                    }
+                    if = {
+                        limit = { NOT = { has_dynamic_modifier = { modifier = PAU_safe_harbor_network } } }
+                        add_dynamic_modifier = { modifier = PAU_safe_harbor_network }
+                    }
+                }
+                custom_effect_tooltip = PAU_safe_harbor_network_tt
+                add_to_variable = {
+                    var = PAU_safe_harbor_network_dockyard_output
+                    value = 0.10
+                    tooltip = industrial_capacity_dockyard_tt
+                }
+                add_to_variable = {
+                    var = PAU_safe_harbor_network_repair_speed_factor
+                    value = 0.10
+                    tooltip = repair_speed_factor_tt
+                }
+                hidden_effect = { force_update_dynamic_modifier = yes }
             }
             ai_will_do = { factor = 25 }
         }
-
-    #自动循环任务：军港
-    PAU_safe_harbor_repair_loop = {
-        name = PAU_safe_harbor_repair
-        icon = GFX_PAU_dec_repair_loop
-        allowed = { original_tag = PAU }
-        visible = {
-            has_country_flag = PAU_auto_dockyard_active
-        }
-        available = { always = no }
-        activation = { always = no }
-        selectable_mission = no
-        is_good = yes
-        days_mission_timeout = 90
-        cancel_trigger = {
-            NOT = { any_controlled_state = { has_state_flag = PAU_harbor_type_military } }
-        }
-        cancel_effect = {
-            clr_country_flag = PAU_auto_dockyard_active
-        }
-        timeout_effect = {
-            navy_experience = 15
-            add_equipment_to_stockpile = { type = convoy amount = 40 producer = PAU }
-            hidden_effect = {
-                PAU_ensure_mercenary_ship_variants = yes
-            }
-            if = {
-                limit = { has_dlc = "Man the Guns" }
-                create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                if = {
-                    limit = {
-                        OR = {
-                            check_variable = { PAU_mil_port_count > 1 }
-                            check_variable = { PAU_harbor_dev > 3 }
-                        }
-                    }
-                    create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
-                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
-                }
-                if = {
-                    limit = {
-                        check_variable = { PAU_mil_port_count > 2 }
-                        check_variable = { PAU_harbor_dev > 5 }
-                    }
-                    create_ship = { type = ship_hull_heavy_1 equipment_variant = "雇主抵款级" creator = PAU }
-                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
-                }
-            }
-            else = {
-                create_ship = { type = destroyer_1 creator = PAU }
-                if = {
-                    limit = {
-                        OR = {
-                            check_variable = { PAU_mil_port_count > 1 }
-                            check_variable = { PAU_harbor_dev > 3 }
-                        }
-                    }
-                    create_ship = { type = light_cruiser_1 creator = PAU }
-                    create_ship = { type = submarine_1 creator = PAU }
-                }
-                if = {
-                    limit = {
-                        check_variable = { PAU_mil_port_count > 2 }
-                        check_variable = { PAU_harbor_dev > 5 }
-                    }
-                    create_ship = { type = battleship_1 creator = PAU }
-                    create_ship = { type = destroyer_1 creator = PAU }
-                }
-            }
-            activate_mission = PAU_safe_harbor_repair_loop
-        }
-    }
-
 
     #开通固定航线
     PAU_safe_harbor_lane = {
@@ -3366,80 +3085,40 @@ PAU_baiye_category = {
             any_controlled_state = { has_state_flag = PAU_harbor_type_trade }
         }
         cost = 20
+        fire_only_once = yes
         days_remove = 20
         remove_effect = {
             set_country_flag = PAU_auto_lane_active
-            add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
-            add_fuel = 5000
-            activate_mission = PAU_safe_harbor_lane_loop
+            add_to_variable = { var = ubs_save value = 100 tooltip = ubs_save_tt }
+            add_fuel = 8000
+            hidden_effect = {
+                if = {
+                    limit = { NOT = { has_dynamic_modifier = { modifier = PAU_safe_harbor_network } } }
+                    add_dynamic_modifier = { modifier = PAU_safe_harbor_network }
+                }
+            }
+            custom_effect_tooltip = PAU_safe_harbor_network_tt
+            add_to_variable = {
+                var = PAU_safe_harbor_network_hcp_income
+                value = 0.15
+                tooltip = hcp_income_factor_monthly_tooltip
+            }
+            add_to_variable = {
+                var = PAU_safe_harbor_network_fuel_gain
+                value = 0.15
+                tooltip = fuel_gain_factor_tt
+            }
+            add_to_variable = {
+                var = PAU_safe_harbor_network_trade_opinion
+                value = 0.15
+                tooltip = trade_opinion_factor_tt
+            }
+            hidden_effect = {
+                force_update_dynamic_modifier = yes
+                PAU_check_harbor_trade_observers = yes
+            }
         }
         ai_will_do = { factor = 25 }
-    }
-
-    #自动循环任务：固定航线
-    PAU_safe_harbor_lane_loop = {
-        name = PAU_safe_harbor_lane
-        icon = GFX_PAU_dec_lane_loop
-        allowed = { original_tag = PAU }
-        visible = {
-            has_country_flag = PAU_auto_lane_active
-        }
-        available = { always = no }
-        activation = { always = no }
-        selectable_mission = no
-        is_good = yes
-        days_mission_timeout = 60
-        cancel_trigger = {
-            NOT = { any_controlled_state = { has_state_flag = PAU_harbor_type_trade } }
-        }
-        cancel_effect = {
-            clr_country_flag = PAU_auto_lane_active
-        }
-        timeout_effect = {
-            add_to_variable = { var = ubs_save value = 40 tooltip = ubs_save_tt }
-            add_fuel = 3000
-            if = {
-                limit = { check_variable = { PAU_trade_port_count > 1 } }
-                add_to_variable = { var = ubs_save value = 40 tooltip = ubs_save_tt }
-                add_fuel = 3000
-            }
-            if = {
-                limit = { check_variable = { PAU_trade_port_count > 2 } }
-                add_to_variable = { var = ubs_save value = 40 tooltip = ubs_save_tt }
-                add_fuel = 3000
-            }
-            if = {
-                limit = { check_variable = { PAU_harbor_dev > 3 } }
-                add_to_variable = { var = ubs_save value = 30 tooltip = ubs_save_tt }
-                add_fuel = 3000
-            }
-            #自动检测并挂载世贸组织/经互会观察国精神
-            if = {
-                limit = {
-                    not = { has_country_flag = has_wto }
-                    ENG = {
-                        has_completed_focus = ENG_27_tbjsxd
-                        exists = yes
-                        is_subject = no
-                    }
-                }
-                add_ideas = pau_wto_observer_state
-                set_country_flag = has_wto
-            }
-            if = {
-                limit = {
-                    not = { has_country_flag = has_com }
-                    SOV = {
-                        has_completed_focus = SOV_Establish_Council_for_Mutual_Economic_Assistance
-                        exists = yes
-                        is_subject = no
-                    }
-                }
-                add_ideas = pau_comecon_observer_state
-                set_country_flag = has_com
-            }
-            activate_mission = PAU_safe_harbor_lane_loop
-        }
     }
 
         #手动扩建避风港
@@ -3484,43 +3163,6 @@ PAU_baiye_category = {
             }
             ai_will_do = { factor = 20 }
         }
-
-    #自动扩建避风港
-    PAU_safe_harbor_auto = {
-        icon = GFX_PAU_dec_harbor_auto
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = no
-            has_country_flag = PAU_safe_harbor_unlocked
-            NOT = { has_country_flag = PAU_auto_harbor }
-            check_variable = { PAU_harbor_dev < 6 }
-        }
-        available = {
-            any_controlled_state = { has_state_flag = PAU_safe_harbor }
-        }
-        cost = 0
-        complete_effect = {
-            set_country_flag = PAU_auto_harbor
-            activate_mission = PAU_safe_harbor_auto_task
-        }
-        ai_will_do = { factor = 0 }
-    }
-
-    #关闭避风港自动扩建
-    PAU_safe_harbor_auto_cancel = {
-        icon = GFX_PAU_dec_harbor_auto
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = no
-            has_country_flag = PAU_auto_harbor
-        }
-        available = { always = yes }
-        cost = 0
-        complete_effect = {
-            clr_country_flag = PAU_auto_harbor
-        }
-        ai_will_do = { factor = 0 }
-    }
 
     #自动扩建循环任务
     PAU_safe_harbor_auto_task = {
@@ -3585,33 +3227,6 @@ PAU_baiye_category = {
 
     PAU_bop_name = {
 
-        #权力平衡自动调和开关
-        PAU_bop_auto_balance_toggle = {
-            icon = GFX_PAU_dec_bop_auto
-            priority = 95
-            allowed = { original_tag = PAU }
-            visible = {
-                is_ai = no
-                has_completed_focus = PAU_tyzz
-            }
-            available = { always = yes }
-            cost = 0
-            fire_only_once = no
-            complete_effect = {
-                if = {
-                    limit = { has_country_flag = PAU_auto_bop_balance }
-                    clr_country_flag = PAU_auto_bop_balance
-                    custom_effect_tooltip = PAU_auto_toggle_off_tt
-                }
-                else = {
-                    set_country_flag = PAU_auto_bop_balance
-                    custom_effect_tooltip = PAU_bop_auto_balance_on_tt
-                    hidden_effect = { PAU_auto_bop_balance_step = yes }
-                }
-            }
-            ai_will_do = { factor = 0 }
-        }
-
         #按自卫队的经验操练部队
         PAU_bop_workers_committee = {
             icon = GFX_PAU_dec_bop_workers
@@ -3668,17 +3283,7 @@ PAU_baiye_category = {
             resistance_target = -0.10
         }
         complete_effect = {
-            if = {
-                limit = { has_stability < 0.85 }
-                add_stability = 0.03
-            }
-            else = {
-                add_to_variable = {
-                    var = ubs_save
-                    value = 15
-                    tooltip = ubs_save_tt
-                }
-            }
+            add_stability = 0.05
             add_power_balance_value = {
                 id = PAU_bop
                 value = -0.15
@@ -3758,14 +3363,7 @@ PAU_baiye_category = {
         }
         complete_effect = {
             add_fuel = 5000
-            if = {
-                limit = { has_war_support < 0.85 }
-                add_war_support = 0.03
-            }
-            else = {
-                add_command_power = 15
-                army_experience = 5
-            }
+            add_war_support = 0.05
             add_to_variable = {
                 var = PAU_mercenary_reputation
                 value = 5
@@ -3814,20 +3412,8 @@ PAU_baiye_category = {
         }
         complete_effect = {
             hidden_effect = { set_variable = { PAU_auto_bop_boiler_cd = 90 } }
-            if = {
-                limit = { has_stability < 0.85 }
-                add_stability = 0.02
-            }
-            else = {
-                add_political_power = 15
-            }
-            if = {
-                limit = { has_war_support < 0.85 }
-                add_war_support = 0.02
-            }
-            else = {
-                add_command_power = 10
-            }
+            add_stability = 0.05
+            add_war_support = 0.05
             if = {
                 limit = {
                     power_balance_value = {
@@ -3863,7 +3449,7 @@ PAU_baiye_category = {
 
     #和平轮班建设令
     PAU_bop_peace_five_year_shift = {
-        icon = GFX_PAU_dec_production_drive
+        icon = GFX_PAU_dec_union_shift
         allowed = { original_tag = PAU }
         visible = { has_completed_focus = PAU_tyzz }
         available = {
@@ -3877,13 +3463,13 @@ PAU_baiye_category = {
         modifier = {
             production_speed_buildings_factor = 0.15
             production_speed_industrial_complex_factor = 0.15
-            industrial_capacity_factory = 0.08
+            industrial_capacity_factory = 0.05
             local_resources_factor = 0.10
         }
         complete_effect = {
             add_power_balance_value = {
                 id = PAU_bop
-                value = -0.12
+                value = -0.10
                 tooltip_side = PAU_bop_left_side
             }
         }
@@ -3899,7 +3485,7 @@ PAU_baiye_category = {
             modifier = {
                 add = 18
                 has_war = no
-                power_balance_value = { id = PAU_bop value < -0.12 }
+                power_balance_value = { id = PAU_bop value < -0.10 }
                 power_balance_value = { id = PAU_bop value > -0.45 }
             }
         }
@@ -3907,7 +3493,7 @@ PAU_baiye_category = {
 
     #战备突击整备令
     PAU_bop_veteran_shock_readiness = {
-        icon = GFX_PAU_dec_military_req
+        icon = GFX_PAU_dec_veteran_drill
         allowed = { original_tag = PAU }
         visible = { has_completed_focus = PAU_tyzz }
         available = {
@@ -3919,8 +3505,8 @@ PAU_baiye_category = {
         days_re_enable = 75
         days_remove = 45
         modifier = {
-            breakthrough_factor = 0.12
-            army_org_regain = 0.12
+            breakthrough_factor = 0.10
+            army_org_regain = 0.10
             planning_speed = 0.15
             extra_paratrooper_supply_grace = 48
             special_forces_attack_factor = 0.10
@@ -3930,7 +3516,7 @@ PAU_baiye_category = {
             army_experience = 10
             add_power_balance_value = {
                 id = PAU_bop
-                value = 0.12
+                value = 0.10
                 tooltip_side = PAU_bop_right_side
             }
         }
@@ -3939,7 +3525,7 @@ PAU_baiye_category = {
             modifier = {
                 add = 20
                 has_war = yes
-                power_balance_value = { id = PAU_bop value > 0.12 }
+                power_balance_value = { id = PAU_bop value > 0.10 }
                 power_balance_value = { id = PAU_bop value < 0.45 }
             }
         }
@@ -3949,7 +3535,7 @@ PAU_late_doctrine = {
 
     #目标列表折叠开关
     PAU_late_doctrine_toggle_targets = {
-        icon = GFX_PAU_cat_late_doctrine
+        icon = GFX_PAU_dec_late_targets_toggle
         priority = 100
         allowed = { original_tag = PAU }
         visible = {
@@ -3965,13 +3551,13 @@ PAU_late_doctrine = {
         fire_only_once = no
         complete_effect = {
             if = {
-                limit = { has_country_flag = PAU_late_doctrine_hide_targets }
-                clr_country_flag = PAU_late_doctrine_hide_targets
-                custom_effect_tooltip = PAU_late_doctrine_targets_shown_tt
+                limit = { has_country_flag = PAU_late_doctrine_show_targets }
+                clr_country_flag = PAU_late_doctrine_show_targets
+                custom_effect_tooltip = PAU_late_doctrine_targets_hidden_tt
             }
             else = {
-                set_country_flag = PAU_late_doctrine_hide_targets
-                custom_effect_tooltip = PAU_late_doctrine_targets_hidden_tt
+                set_country_flag = PAU_late_doctrine_show_targets
+                custom_effect_tooltip = PAU_late_doctrine_targets_shown_tt
             }
         }
         ai_will_do = { factor = 0 }
@@ -3988,25 +3574,25 @@ PAU_late_doctrine = {
         }
         available = {
             has_country_flag = PAU_armed_neutrality
-            has_political_power > 4
+            has_political_power > 19
             OR = {
                 any_controlled_state = {
                     is_coastal = yes
                     NOT = { has_state_flag = PAU_batch_fort_queued }
-                    check_variable = { PAU_state < 10 }
+                    check_variable = { PAU_state < 5 }
                 }
                 any_allied_country = {
                     any_controlled_state = {
                         is_coastal = yes
                         NOT = { has_state_flag = PAU_batch_fort_queued }
-                        check_variable = { PAU_state < 10 }
+                        check_variable = { PAU_state < 5 }
                     }
                 }
                 any_subject_country = {
                     any_controlled_state = {
                         is_coastal = yes
                         NOT = { has_state_flag = PAU_batch_fort_queued }
-                        check_variable = { PAU_state < 10 }
+                        check_variable = { PAU_state < 5 }
                     }
                 }
             }
@@ -4021,7 +3607,7 @@ PAU_late_doctrine = {
                 while_loop_effect = {
                     limit = {
                         check_variable = { PAU_batch_fort_count < 5 }
-                        has_political_power > 4
+                        has_political_power > 19
                         any_state = {
                             is_coastal = yes
                             NOT = { has_state_flag = PAU_batch_fort_queued }
@@ -4032,24 +3618,24 @@ PAU_late_doctrine = {
                                     is_subject_of = ROOT
                                 }
                             }
-                            check_variable = { PAU_state < 10 }
+                            check_variable = { PAU_state < 5 }
                         }
                     }
-                    add_political_power = -5
+                    add_political_power = -20
                     add_to_variable = { PAU_batch_fort_count = 1 }
                     if = {
                         limit = {
                             any_controlled_state = {
                                 is_coastal = yes
                                 NOT = { has_state_flag = PAU_batch_fort_queued }
-                                check_variable = { PAU_state < 10 }
+                                check_variable = { PAU_state < 5 }
                             }
                         }
                         random_controlled_state = {
                             limit = {
                                 is_coastal = yes
                                 NOT = { has_state_flag = PAU_batch_fort_queued }
-                                check_variable = { PAU_state < 10 }
+                                check_variable = { PAU_state < 5 }
                             }
                             set_state_flag = { flag = PAU_batch_fort_queued days = 35 value = 1 }
                         }
@@ -4065,7 +3651,7 @@ PAU_late_doctrine = {
                                         is_subject_of = ROOT
                                     }
                                 }
-                                check_variable = { PAU_state < 10 }
+                                check_variable = { PAU_state < 5 }
                             }
                             set_state_flag = { flag = PAU_batch_fort_queued days = 35 value = 1 }
                         }
@@ -4115,7 +3701,6 @@ PAU_late_doctrine = {
                             }
                         }
                         ROOT = {
-                            add_cic = 150
                             navy_experience = 5
                         }
                     }
@@ -4140,20 +3725,20 @@ PAU_late_doctrine = {
             has_equipment = { infantry_equipment > 2499 }
             has_equipment = { support_equipment > 499 }
         }
-        visible = { has_country_flag = PAU_world_revolution OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { has_country_flag = PAU_world_revolution OR = { is_ai = yes has_country_flag = PAU_late_doctrine_show_targets } }
         target_root_trigger = {
             has_country_flag = PAU_world_revolution
             OR = {
                 is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
+                has_country_flag = PAU_late_doctrine_show_targets
             }
         }
         target_trigger = {
             FROM = {
-                exists = yes
-                has_war = yes
-                NOT = { has_war_with = ROOT }
                 has_government = communism
+                has_war = yes
+                exists = yes
+                NOT = { has_war_with = ROOT }
             }
         }
         cost = 15
@@ -4161,6 +3746,7 @@ PAU_late_doctrine = {
         fire_only_once = no
         complete_effect = {
             FROM = { country_event = { id = PAU.520 } }
+            custom_effect_tooltip = PAU_export_revolution_brigade_tt
             effect_tooltip = {
                 send_equipment = {
                     amount = 2500
@@ -4183,26 +3769,15 @@ PAU_late_doctrine = {
                     amount = -500
                 }
             }
-            if = {
-                limit = { check_variable = { PAU_mercenary_reputation > 59 } }
-                if = {
-                    limit = { has_war_support < 0.85 }
-                    add_war_support = 0.03
-                }
-                else = {
-                    add_command_power = 15
-                    army_experience = 5
-                }
-            }
         }
         ai_will_do = { factor = 1 }
     }
 
     #决议名：与 [FROM.GetName] 互派联合参谋团与生产许可协定
     PAU_comrade_joint_drills = {
-        icon = GFX_PAU_dec_officer_exchange
+        icon = GFX_PAU_dec_comrade_drills
         allowed = { original_tag = PAU }
-        visible = { has_country_flag = PAU_world_revolution OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { has_country_flag = PAU_world_revolution OR = { is_ai = yes has_country_flag = PAU_late_doctrine_show_targets } }
         available = {
             FROM = {
                 exists = yes
@@ -4219,21 +3794,21 @@ PAU_late_doctrine = {
             has_country_flag = PAU_world_revolution
             OR = {
                 is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
+                has_country_flag = PAU_late_doctrine_show_targets
             }
         }
         target_trigger = {
             FROM = {
+                NOT = { has_country_flag = PAU_did_joint_drills }
                 NOT = { tag = ROOT }
-                exists = yes
                 is_subject = no
                 has_capitulated = no
-                NOT = { has_war_with = ROOT }
-                NOT = { has_country_flag = PAU_did_joint_drills }
+                exists = yes
                 OR = {
-                    is_in_faction_with = ROOT
                     has_government = communism
+                    is_in_faction_with = ROOT
                 }
+                NOT = { has_war_with = ROOT }
             }
         }
         cost = 25
@@ -4271,7 +3846,7 @@ PAU_late_doctrine = {
                     target = ROOT
                 }
                 if = {
-                    limit = { NOT = { has_military_access_to = ROOT } }
+                    limit = { NOT = { ROOT = { has_military_access_to = PREV } } }
                     diplomatic_relation = {
                         country = ROOT
                         relation = military_access
@@ -4301,7 +3876,7 @@ PAU_late_doctrine = {
                 target = FROM
             }
             if = {
-                limit = { NOT = { has_military_access_to = FROM } }
+                limit = { FROM = { NOT = { has_military_access_to = ROOT } } }
                 diplomatic_relation = {
                     country = FROM
                     relation = military_access
@@ -4324,34 +3899,37 @@ PAU_late_doctrine = {
         available = {
             FROM = {
                 exists = yes
-                has_war = no
+                has_capitulated = no
                 is_subject = no
+                NOT = { has_war_with = ROOT }
                 NOT = { has_government = fascism }
             }
         }
-        visible = { has_country_flag = PAU_peaceful_coexistence OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { has_country_flag = PAU_peaceful_coexistence OR = { is_ai = yes has_country_flag = PAU_late_doctrine_show_targets } }
         target_root_trigger = {
             has_country_flag = PAU_peaceful_coexistence
             OR = {
                 is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
+                has_country_flag = PAU_late_doctrine_show_targets
             }
         }
         target_trigger = {
             FROM = {
-                NOT = { tag = ROOT }
-                exists = yes
-                has_war = no
+                NOT = { has_country_flag = PAU_received_trade_mission }  #已受使团
+                NOT = { has_country_flag = PAU_refused_trade_mission }  #已拒使团
+                NOT = { has_country_flag = PAU_peace_trade_pending }
+                has_capitulated = no
+                NOT = { has_war_with = ROOT }
                 is_subject = no
                 NOT = { has_government = fascism }
-                NOT = { has_country_flag = PAU_received_trade_mission }  #接受和平贸易使团标记
-                NOT = { has_country_flag = PAU_refused_trade_mission }  #拒绝和平贸易使团标记
-                NOT = { has_country_flag = PAU_peace_trade_pending }
+                NOT = { tag = ROOT }
+                exists = yes
             }
         }
         cost = 5
         fire_only_once = no
         complete_effect = {
+            custom_effect_tooltip = PAU_peace_trade_wartime_tt
             FROM = {
                 set_country_flag = { flag = PAU_peace_trade_pending days = 7 value = 1 }
                 country_event = { id = PAU.530 hours = 1 }
@@ -4362,9 +3940,9 @@ PAU_late_doctrine = {
 
     #决议名：向遇袭的和平伙伴 [FROM.GetName] 运送护航救灾物资
     PAU_peace_humanitarian_aid = {
-        icon = GFX_PAU_dec_shipping_lane
+        icon = GFX_PAU_dec_rescue_convoy
         allowed = { original_tag = PAU }
-        visible = { has_country_flag = PAU_peaceful_coexistence OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { has_country_flag = PAU_peaceful_coexistence OR = { is_ai = yes has_country_flag = PAU_late_doctrine_show_targets } }
         available = {
             FROM = {
                 exists = yes
@@ -4379,16 +3957,12 @@ PAU_late_doctrine = {
             has_country_flag = PAU_peaceful_coexistence
             OR = {
                 is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
+                has_country_flag = PAU_late_doctrine_show_targets
             }
         }
         target_trigger = {
             FROM = {
-                NOT = { tag = ROOT }
-                exists = yes
                 has_war = yes
-                NOT = { has_war_with = ROOT }
-                has_capitulated = no
                 NOT = { has_country_flag = PAU_received_humanitarian_aid }
                 OR = {
                     has_country_flag = PAU_china_partner_flag
@@ -4396,6 +3970,10 @@ PAU_late_doctrine = {
                     has_country_flag = PAU_received_trade_mission
                     is_in_faction_with = ROOT
                 }
+                NOT = { tag = ROOT }
+                has_capitulated = no
+                exists = yes
+                NOT = { has_war_with = ROOT }
             }
         }
         cost = 15
@@ -4471,7 +4049,6 @@ PAU_late_doctrine = {
                 }
             }
             navy_experience = 15
-            add_political_power = 25
             add_opinion_modifier = {
                 modifier = non_aggression_pact_pau
                 target = FROM
@@ -4482,9 +4059,9 @@ PAU_late_doctrine = {
 
     #决议名：与 [FROM.GetName] 缔结太平洋共荣航运与民用合建项目
     PAU_pacific_grain_relief_convoy = {
-        icon = GFX_PAU_dec_shipping_lane
+        icon = GFX_PAU_dec_ocean_trade
         allowed = { original_tag = PAU }
-        visible = { has_country_flag = PAU_peaceful_coexistence OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { has_country_flag = PAU_peaceful_coexistence OR = { is_ai = yes has_country_flag = PAU_late_doctrine_show_targets } }
         available = {
             FROM = {
                 exists = yes
@@ -4500,25 +4077,25 @@ PAU_late_doctrine = {
             has_country_flag = PAU_peaceful_coexistence
             OR = {
                 is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
+                has_country_flag = PAU_late_doctrine_show_targets
             }
         }
         target_trigger = {
             FROM = {
-                NOT = { tag = ROOT }
-                exists = yes
-                is_subject = no
-                has_capitulated = no
-                has_war = no
-                NOT = { has_war_with = ROOT }
-                NOT = { has_government = fascism }
                 NOT = { has_country_flag = PAU_grain_relief_sent }
+                has_war = no
+                is_subject = no
                 OR = {
                     has_country_flag = PAU_china_partner_flag
                     has_country_flag = PAU_na_partner_flag
                     has_country_flag = PAU_received_trade_mission
                     is_in_faction_with = ROOT
                 }
+                NOT = { has_government = fascism }
+                NOT = { tag = ROOT }
+                has_capitulated = no
+                exists = yes
+                NOT = { has_war_with = ROOT }
             }
         }
         cost = 30
@@ -4541,7 +4118,7 @@ PAU_late_doctrine = {
             }
         }
         modifier = {
-            consumer_goods_factor = 0.03
+            consumer_goods_factor = 0.05
         }
         complete_effect = {
             hidden_effect = {
@@ -4610,7 +4187,6 @@ PAU_late_doctrine = {
                     }
                 }
             }
-            add_political_power = 25
             add_opinion_modifier = {
                 modifier = non_aggression_pact_pau
                 target = FROM
@@ -4623,64 +4199,41 @@ PAU_late_doctrine = {
     PAU_coastal_fortification = {
         icon = GFX_PAU_dec_coastal_fort
         allowed = { original_tag = PAU }
-        visible = { has_country_flag = PAU_armed_neutrality OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { is_ai = yes has_country_flag = PAU_armed_neutrality }
         available = {
             has_country_flag = PAU_armed_neutrality
             FROM = {
                 is_coastal = yes
-                controller = {
-                    OR = {
-                        tag = ROOT
-                        is_in_faction_with = ROOT
-                        is_subject_of = ROOT
-                    }
-                }
+                is_controlled_by = ROOT
                 custom_trigger_tooltip = {
                     tooltip = PAU_state10_tt
-                    check_variable = { PAU_state < 10 }
+                    check_variable = { PAU_state < 5 }
                 }
             }
         }
         on_map_mode = decision_view_only
         target_root_trigger = {
+            is_ai = yes
             has_country_flag = PAU_armed_neutrality
-            OR = {
-                is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
-            }
         }
         state_target = yes
+        target_array = controlled_states
         target_trigger = {
             FROM = {
                 is_coastal = yes
                 NOT = { has_state_flag = PAU_batch_fort_queued }
-                controller = {
-                    OR = {
-                        tag = ROOT
-                        is_in_faction_with = ROOT
-                        is_subject_of = ROOT
-                    }
-                }
                 custom_trigger_tooltip = {
                     tooltip = PAU_state10_tt
-                    check_variable = { PAU_state < 10 }
+                    check_variable = { PAU_state < 5 }
                 }
             }
         }
-        cost = 5
+        cost = 20
         fire_only_once = no
         days_remove = 30
         cancel_trigger = {
             FROM = {
-                NOT = {
-                    controller = {
-                        OR = {
-                            tag = ROOT
-                            is_in_faction_with = ROOT
-                            is_subject_of = ROOT
-                        }
-                    }
-                }
+                NOT = { is_controlled_by = ROOT }
             }
         }
         remove_effect = {
@@ -4708,18 +4261,7 @@ PAU_late_doctrine = {
                     var = PAU_state
                     value = 1
                 }
-                controller = {
-                    if = {
-                        limit = { NOT = { tag = ROOT } }
-                        add_opinion_modifier = {
-                            modifier = non_aggression_pact_pau
-                            target = ROOT
-                        }
-                        navy_experience = 10
-                    }
-                }
             }
-            add_cic = 150
             navy_experience = 5
         }
         ai_will_do = { factor = 10 }
@@ -4729,7 +4271,7 @@ PAU_late_doctrine = {
     PAU_counter_blockade_pact = {
         icon = GFX_PAU_dec_naval_access
         allowed = { original_tag = PAU }
-        visible = { has_country_flag = PAU_armed_neutrality OR = { is_ai = yes NOT = { has_country_flag = PAU_late_doctrine_hide_targets } } }
+        visible = { has_country_flag = PAU_armed_neutrality OR = { is_ai = yes has_country_flag = PAU_late_doctrine_show_targets } }
         available = {
             FROM = {
                 exists = yes
@@ -4743,19 +4285,19 @@ PAU_late_doctrine = {
             has_country_flag = PAU_armed_neutrality
             OR = {
                 is_ai = yes
-                NOT = { has_country_flag = PAU_late_doctrine_hide_targets }
+                has_country_flag = PAU_late_doctrine_show_targets
             }
         }
         target_trigger = {
             FROM = {
+                NOT = { has_country_flag = PAU_counter_blockade_partner }
                 NOT = { tag = ROOT }
-                exists = yes
                 is_subject = no
                 has_capitulated = no
-                NOT = { has_war_with = ROOT }
                 NOT = { has_government = fascism }
+                exists = yes
+                NOT = { has_war_with = ROOT }
                 NOT = { is_in_faction_with = ENG }
-                NOT = { has_country_flag = PAU_counter_blockade_partner }
                 any_owned_state = { is_coastal = yes }
             }
         }
@@ -4793,6 +4335,14 @@ PAU_late_doctrine = {
                     relation = docking_rights
                     active = yes
                 }
+                if = {
+                    limit = { NOT = { has_military_access_to = ROOT } }
+                    diplomatic_relation = {
+                        country = ROOT
+                        relation = military_access
+                        active = yes
+                    }
+                }
                 add_opinion_modifier = {
                     modifier = non_aggression_pact_pau
                     target = ROOT
@@ -4803,6 +4353,23 @@ PAU_late_doctrine = {
                 relation = docking_rights
                 active = yes
             }
+            if = {
+                limit = { NOT = { has_military_access_to = FROM } }
+                diplomatic_relation = {
+                    country = FROM
+                    relation = military_access
+                    active = yes
+                }
+            }
+            add_timed_idea = {
+                idea = PAU_counter_blockade_shield
+                days = 180
+            }
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = 20
+                producer = PAU
+            }
             add_opinion_modifier = {
                 modifier = non_aggression_pact_pau
                 target = FROM
@@ -4812,48 +4379,6 @@ PAU_late_doctrine = {
             add_command_power = 15
         }
         ai_will_do = { factor = 5 }
-    }
-
-    #决议名：启动同盟海空刺猬戒备哨网
-    PAU_maritime_hedgehog_alert = {
-        icon = GFX_PAU_dec_maritime_alert
-        allowed = { original_tag = PAU }
-        visible = { has_country_flag = PAU_armed_neutrality }
-        available = {
-            has_country_flag = PAU_armed_neutrality
-        }
-        cost = 15
-        days_remove = 120
-        days_re_enable = 180
-        fire_only_once = no
-        complete_effect = {
-            add_command_power = 20
-            add_timed_idea = {
-                idea = PAU_armed_neutrality_alert
-                days = 120
-            }
-            if = {
-                limit = { is_in_faction = yes }
-                every_other_country = {
-                    limit = {
-                        is_in_faction_with = ROOT
-                        is_subject = no
-                        NOT = { has_war_with = ROOT }
-                    }
-                    add_timed_idea = {
-                        idea = PAU_armed_neutrality_alert
-                        days = 120
-                    }
-                }
-            }
-        }
-        ai_will_do = {
-            factor = 1
-            modifier = {
-                add = 20
-                has_war = yes
-            }
-        }
     }
 
     }
@@ -5013,6 +4538,9 @@ PAU_national_unification = {
             all_country = {
                 OR = {
                     tag = ROOT
+                    tag = WRQ
+                    tag = ZDW
+                    tag = WL1
                     NOT = { capital_scope = { is_on_continent = south_america } }
                     is_in_faction_with = ROOT
                     is_subject_of = ROOT
@@ -5039,6 +4567,10 @@ PAU_national_unification = {
                         small = "gfx/leaders/PAU/small/xf_small.png"
                     }
                 }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_LHS_Nymph = yes
+                    set_character_flag = AH_lp_LHS_Nymph_pau1
+                }
             }
             LHS_xueyi = {
                 set_portraits = {
@@ -5054,6 +4586,10 @@ PAU_national_unification = {
                     civilian = {
                         small = "gfx/leaders/PAU/small/xueyi_small.png"
                     }
+                }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_LHS_xueyi = yes
+                    set_character_flag = AH_lp_LHS_xueyi_pau1
                 }
             }
             LHS_xiaoguo = {
@@ -5071,12 +4607,13 @@ PAU_national_unification = {
                         small = "gfx/leaders/PAU/small/xiaoguo_small.png"
                     }
                 }
+                hidden_effect = {
+                    AH_SA_char_mark_changed_LHS_xiaoguo = yes
+                    set_character_flag = AH_lp_LHS_xiaoguo_pau1
+                }
             }
             set_country_flag = PAU_south_america_super_fired  #南美统一超事件触发标记
             unlock_decision_category_tooltip = PAU_joint_institutions
-            unlock_decision_tooltip = PAU_south_america_joint_logistics
-            unlock_decision_tooltip = PAU_south_america_development_fund
-            unlock_decision_tooltip = PAU_south_america_member_mission
             hidden_effect = {
                 if = {
                     limit = { is_in_faction = yes }
@@ -5089,9 +4626,7 @@ PAU_national_unification = {
                     }
                 }
                 add_dynamic_modifier = { modifier = PAU_south_america_leader }
-                PAU_refresh_south_america_members = yes
-                PAU_refresh_state_council = yes
-                PAU_refresh_council_members = yes
+                PAU_refresh_south_america_development = yes
                 PAU_sync_allies_overseas_coop = yes
             }
             hidden_effect = { PAU_news_south_america = yes }
@@ -5157,9 +4692,19 @@ PAU_national_unification = {
                     OR = {
                         is_core_of = KOR
                         is_claimed_by = KOR
-                        region = 186
+                        region = 191
                         state = 525
+                        state = 526
                         state = 527
+                        state = 537
+                        state = 555
+                        state = 633
+                        state = 638
+                        state = 645
+                        state = 646
+                        state = 647
+                        state = 648
+                        state = 684
                         is_core_of = CHI
                         is_core_of = PRC
                         is_core_of = MAN
@@ -5305,28 +4850,23 @@ PAU_national_unification = {
     PAU_demand_sakura_cores = {
         icon = GFX_PAU_dec_treaty_map
         allowed = { original_tag = PAU }
-        visible = { has_country_flag = has_PAU_xiaoyao7 has_completed_focus = PAU_llbg }
+        visible = {
+            has_country_flag = has_PAU_xiaoyao7
+            has_completed_focus = PAU_llbg
+            any_state = {
+                PAU_is_sakura_homeland_state = yes
+                NOT = { is_controlled_by = ROOT }
+            }
+        }
         available = {
             has_completed_focus = PAU_llbg
-            JAP = {
-                any_core_state = {
-                    not = {
-                        OR = {
-                            is_core_of = KOR
-                            is_claimed_by = KOR
-                            region = 186
-                            state = 525
-                            state = 527
-                            is_core_of = CHI
-                            is_core_of = PRC
-                            is_core_of = MAN
-                        }
-                    }
+            custom_trigger_tooltip = {
+                tooltip = PAU_cond_non_hostile_holds_sakura_tt
+                any_state = {
+                    PAU_is_sakura_homeland_state = yes
+                    NOT = { is_controlled_by = ROOT }
                     controller = {
                         exists = yes
-                        NOT = { tag = PAU }
-                        NOT = { is_subject_of = ROOT }
-                        NOT = { is_in_faction_with = ROOT }
                         NOT = { has_war_with = ROOT }
                     }
                 }
@@ -5336,33 +4876,378 @@ PAU_national_unification = {
         fire_only_once = no
         days_remove = 30
         remove_effect = {
+            every_state = {
+                limit = {
+                    PAU_is_sakura_homeland_state = yes
+                    controller = { is_subject_of = ROOT }
+                }
+                transfer_state_to = ROOT
+            }
             every_country = {
                 limit = {
                     exists = yes
-                    NOT = { tag = PAU }
+                    NOT = { tag = ROOT }
                     NOT = { is_subject_of = ROOT }
-                    NOT = { is_in_faction_with = ROOT }
                     NOT = { has_war_with = ROOT }
                     any_controlled_state = {
-                        is_core_of = JAP
-                        not = {
-                            OR = {
-                                is_core_of = KOR
-                                is_claimed_by = KOR
-                                region = 186
-                                state = 525
-                                state = 527
-                                is_core_of = CHI
-                                is_core_of = PRC
-                                is_core_of = MAN
-                            }
-                        }
+                        PAU_is_sakura_homeland_state = yes
                     }
                 }
                 country_event = { id = PAU.550 hours = 24 }
             }
         }
         ai_will_do = { factor = 10 }
+    }
+
+    #向抗樱国家请求军通与驻港权
+    PAU_get_military_access = {
+        icon = GFX_PAU_dec_base_access
+        allowed = { original_tag = PAU }
+        target_root_trigger = {
+            has_completed_focus = PAU_zgjd
+            NOT = { has_country_flag = PAU_jap_cap }
+        }
+        target_trigger = {
+            FROM = {
+                has_war = yes
+                NOT = { tag = ROOT }
+                exists = yes
+                NOT = { has_war_with = ROOT }
+                NOT = { is_in_faction_with = ROOT }
+                NOT = { is_subject_of = ROOT }
+                NOT = { ROOT = { is_subject_of = PREV } }
+                NOT = { gives_military_access_to = ROOT }
+                NOT = { ROOT = { has_military_access_to = PREV } }
+                OR = {
+                    AND = {
+                        country_exists = JAP
+                        has_war_with = JAP
+                    }
+                    var:282.owner = {
+                        has_war_with = PREV
+                    }
+                }
+            }
+        }
+        visible = {
+            has_completed_focus = PAU_zgjd
+            NOT = { has_country_flag = PAU_jap_cap }
+            OR = {
+                AND = {
+                    country_exists = JAP
+                    NOT = {
+                        JAP = {
+                            OR = {
+                                is_subject_of = ROOT
+                                is_in_faction_with = ROOT
+                            }
+                        }
+                    }
+                }
+                282 = {
+                    owner = {
+                        NOT = { tag = ROOT }
+                        NOT = { is_subject_of = ROOT }
+                        NOT = { is_in_faction_with = ROOT }
+                    }
+                }
+            }
+        }
+        available = {
+            FROM = {
+                exists = yes
+                NOT = { has_war_with = ROOT }
+                NOT = { is_in_faction_with = ROOT }
+                NOT = { is_subject_of = ROOT }
+                NOT = { ROOT = { is_subject_of = PREV } }
+                NOT = { gives_military_access_to = ROOT }
+                NOT = { ROOT = { has_military_access_to = PREV } }
+                OR = {
+                    AND = {
+                        country_exists = JAP
+                        has_war_with = JAP
+                    }
+                    var:282.owner = {
+                        has_war_with = PREV
+                    }
+                }
+            }
+        }
+        cost = 5
+        days_re_enable = 30
+        fire_only_once = no
+        complete_effect = {
+            FROM = {
+                country_event = { id = PAU.181 days = 1 }
+            }
+        }
+        ai_will_do = { factor = 20 }
+    }
+
+    #商船改装护航舰队
+    PAU_merchant_escort_conversion = {
+        icon = GFX_PAU_dec_escort_convert
+        allowed = { original_tag = PAU }
+        visible = {
+            has_completed_focus = PAU_zgjd
+            NOT = { has_country_flag = PAU_jap_cap }
+            check_variable = { PAU_merchant_escort_count < 2 }
+        }
+        available = {
+            has_completed_focus = PAU_zgjd
+            NOT = { has_country_flag = PAU_jap_cap }
+            custom_trigger_tooltip = {
+                tooltip = PAU_cond_merchant_escort_lt2_tt
+                check_variable = { PAU_merchant_escort_count < 2 }
+            }
+            has_equipment = { convoy > 49 }
+            num_of_civilian_factories_available_for_projects > 2
+        }
+        cost = 25
+        days_remove = 30
+        fire_only_once = no
+        modifier = {
+            civilian_factory_use = 3
+        }
+        cancel_trigger = {
+            has_country_flag = PAU_jap_cap
+        }
+        cancel_effect = {
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = 50
+                producer = PAU
+            }
+        }
+        complete_effect = {
+            add_equipment_to_stockpile = {
+                type = convoy
+                amount = -50
+            }
+        }
+        remove_effect = {
+            hidden_effect = {
+                add_to_variable = { PAU_merchant_escort_count = 1 }
+                PAU_ensure_mercenary_ship_variants = yes
+                PAU_ensure_escort_carrier_variant = yes
+                if = {
+                    limit = { has_dlc = "Man the Guns" }
+                    if = {
+                        limit = { has_dlc = "No Compromise, No Surrender" }
+                        create_ship = { type = ship_hull_escort_carrier equipment_variant = "莉兰迪亚改装级" creator = PAU }
+                    }
+                    else = {
+                        create_ship = { type = ship_hull_carrier_conversion_ca equipment_variant = "莉兰迪亚改装级" creator = PAU }
+                    }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
+                    create_ship = { type = ship_hull_submarine_1 equipment_variant = "远洋潜航级" creator = PAU }
+                }
+                else = {
+                    create_ship = { type = carrier_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = submarine_1 creator = PAU }
+                    create_ship = { type = submarine_1 creator = PAU }
+                }
+            }
+            custom_effect_tooltip = PAU_merchant_escort_conversion_tt
+        }
+        ai_will_do = { base = 20 }
+    }
+
+    #抗樱海权国租借护航舰艇
+    PAU_lease_allied_escorts = {
+        icon = GFX_PAU_dec_lease_escorts
+        allowed = { original_tag = PAU }
+        target_root_trigger = {
+            has_completed_focus = PAU_zgjd
+            NOT = { has_country_flag = PAU_jap_cap }
+            OR = {
+                check_variable = { PAU_leased_escort_count < 2 }
+                check_variable = { PAU_leased_escort_pending > 0 }
+            }
+        }
+        target_trigger = {
+            FROM = {
+                has_war = yes
+                OR = {
+                    NOT = { has_country_flag = PAU_leased_escorts_from }
+                    has_country_flag = PAU_leased_escorts_pending
+                }
+                NOT = { tag = ROOT }
+                exists = yes
+                has_capitulated = no
+                NOT = { has_war_with = ROOT }
+                NOT = { is_subject_of = ROOT }
+                has_navy_size = { size > 24 }
+                OR = {
+                    AND = {
+                        country_exists = JAP
+                        has_war_with = JAP
+                    }
+                    var:282.owner = {
+                        has_war_with = FROM
+                    }
+                }
+            }
+        }
+        visible = {
+            has_completed_focus = PAU_zgjd
+            NOT = { has_country_flag = PAU_jap_cap }
+            OR = {
+                check_variable = { PAU_leased_escort_count < 2 }
+                check_variable = { PAU_leased_escort_pending > 0 }
+            }
+            OR = {
+                AND = {
+                    country_exists = JAP
+                    NOT = {
+                        JAP = {
+                            OR = {
+                                is_subject_of = ROOT
+                                is_in_faction_with = ROOT
+                            }
+                        }
+                    }
+                }
+                282 = {
+                    owner = {
+                        NOT = { tag = ROOT }
+                        NOT = { is_subject_of = ROOT }
+                        NOT = { is_in_faction_with = ROOT }
+                    }
+                }
+            }
+        }
+        available = {
+            custom_trigger_tooltip = {
+                tooltip = PAU_cond_leased_escort_lt2_tt
+                check_variable = { PAU_leased_escort_count < 2 }
+            }
+            num_of_civilian_factories_available_for_projects > 2
+            FROM = {
+                exists = yes
+                has_war = yes
+                has_capitulated = no
+                NOT = { has_war_with = ROOT }
+                NOT = { has_country_flag = PAU_leased_escorts_from }
+                has_navy_size = { size > 24 }
+                OR = {
+                    AND = {
+                        country_exists = JAP
+                        has_war_with = JAP
+                    }
+                    var:282.owner = {
+                        has_war_with = FROM
+                    }
+                }
+            }
+        }
+        cost = 25
+        days_remove = 30
+        fire_only_once = no
+        modifier = {
+            civilian_factory_use = 3
+        }
+        cancel_trigger = {
+            OR = {
+                has_country_flag = PAU_jap_cap
+                FROM = {
+                    OR = {
+                        exists = no
+                        has_war_with = ROOT
+                        has_capitulated = yes
+                        AND = {
+                            OR = {
+                                NOT = { country_exists = JAP }
+                                NOT = { has_war_with = JAP }
+                            }
+                            NOT = {
+                                var:282.owner = {
+                                    has_war_with = FROM
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        complete_effect = {
+            hidden_effect = {
+                add_to_variable = { PAU_leased_escort_count = 1 }
+                add_to_variable = { PAU_leased_escort_pending = 1 }
+                FROM = {
+                    set_country_flag = PAU_leased_escorts_from
+                    set_country_flag = PAU_leased_escorts_pending
+                }
+            }
+        }
+        cancel_effect = {
+            hidden_effect = {
+                if = {
+                    limit = { check_variable = { PAU_leased_escort_count > 0 } }
+                    add_to_variable = { PAU_leased_escort_count = -1 }
+                }
+                if = {
+                    limit = { check_variable = { PAU_leased_escort_pending > 0 } }
+                    add_to_variable = { PAU_leased_escort_pending = -1 }
+                }
+                FROM = {
+                    clr_country_flag = PAU_leased_escorts_from
+                    clr_country_flag = PAU_leased_escorts_pending
+                }
+            }
+        }
+        remove_effect = {
+            hidden_effect = {
+                if = {
+                    limit = { check_variable = { PAU_leased_escort_pending > 0 } }
+                    add_to_variable = { PAU_leased_escort_pending = -1 }
+                }
+                FROM = {
+                    clr_country_flag = PAU_leased_escorts_pending
+                }
+                PAU_ensure_mercenary_ship_variants = yes
+                if = {
+                    limit = { has_dlc = "Man the Guns" }
+                    create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                    create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+                }
+                else = {
+                    create_ship = { type = light_cruiser_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                    create_ship = { type = destroyer_1 creator = PAU }
+                }
+            }
+            custom_effect_tooltip = PAU_lease_allied_escorts_tt
+            FROM = {
+                add_political_power = 25
+                add_timed_idea = {
+                    idea = PAU_escort_lease_payment_idea
+                    days = 90
+                }
+                add_opinion_modifier = {
+                    modifier = non_aggression_pact_pau
+                    target = ROOT
+                }
+            }
+            add_opinion_modifier = {
+                modifier = non_aggression_pact_pau
+                target = FROM
+            }
+        }
+        ai_will_do = { base = 15 }
     }
 }
 
@@ -5382,23 +5267,9 @@ PAU_national_unification = {
         }
     }
 
-    #盟友研讨会计时
-    PAU_seminar_incoming_mission = {
-        icon = GFX_PAU_dec_seminar
-        allowed = { always = yes }
-        available = { always = no }
-        activation = { always = no }
-        selectable_mission = no
-        is_good = yes
-        days_mission_timeout = 90
-        timeout_effect = {
-            clr_country_flag = PAU_receiving_seminar_flag
-        }
-    }
-
     #商请同盟伙伴合编志愿支队（全体同盟成员可用，AI仅对玩家tag发起，带防打扰冷却）
     PAU_ally_joint_brigades = {
-        icon = GFX_PAU_dec_mercenary_deploy
+        icon = GFX_PAU_dec_joint_brigades
         allowed = {
             NOT = {
                 OR = {
@@ -5413,6 +5284,7 @@ PAU_national_unification = {
         }
         visible = {
             is_ai = yes
+            PAU = { has_country_flag = PAU_south_america_super_fired }
             has_war = yes
             OR = {
                 tag = PAU
@@ -5446,6 +5318,7 @@ PAU_national_unification = {
         }
         target_root_trigger = {
             is_ai = yes
+            PAU = { has_country_flag = PAU_south_america_super_fired }
             has_war = yes
             OR = {
                 tag = PAU
@@ -5453,6 +5326,7 @@ PAU_national_unification = {
                 is_subject_of = PAU
             }
         }
+        target_array = PAU_council_members_array
         target_trigger = {
             FROM = {
                 is_ai = no
@@ -5484,6 +5358,7 @@ PAU_national_unification = {
             custom_effect_tooltip = PAU_ally_joint_brigades_req_tt
             FROM = {
                 set_country_flag = { flag = PAU_brigade_req_pending days = 20 value = 1 }
+                set_variable = { PAU_brigade_req_pending_days = 20 }
                 set_country_flag = { flag = PAU_player_brigade_req_cd days = 240 value = 1 }
                 country_event = { id = PAU.710 hours = 6 }
             }
@@ -5506,7 +5381,7 @@ PAU_national_unification = {
 
     #向同盟伙伴商借战时生产线（全体同盟成员可用，AI仅对玩家tag发起，带防打扰冷却）
     PAU_ally_wartime_orders = {
-        icon = GFX_PAU_dec_production_drive
+        icon = GFX_PAU_dec_ally_orders
         allowed = {
             NOT = {
                 OR = {
@@ -5521,7 +5396,10 @@ PAU_national_unification = {
         }
         visible = {
             is_ai = yes
+            PAU = { has_country_flag = PAU_south_america_super_fired }
             has_war = yes
+            NOT = { PAU_has_any_wartime_factory_pact = yes }
+            NOT = { has_country_flag = PAU_factory_req_pending }
             OR = {
                 tag = PAU
                 AND = {
@@ -5535,6 +5413,8 @@ PAU_national_unification = {
         }
         available = {
             has_war = yes
+            NOT = { PAU_has_any_wartime_factory_pact = yes }
+            NOT = { has_country_flag = PAU_factory_req_pending }
             num_of_factories < 45
             OR = {
                 any_enemy_country = { is_major = yes }
@@ -5547,6 +5427,7 @@ PAU_national_unification = {
                 surrender_progress < 0.05
                 num_of_factories > 29
                 NOT = { PAU_has_any_wartime_factory_pact = yes }
+                NOT = { has_idea = PAU_wartime_workshop_coord }
                 NOT = { has_country_flag = PAU_factory_req_pending }
                 NOT = { has_country_flag = PAU_player_factory_req_cd }
                 NOT = { has_country_flag = PAU_player_factory_refused_cd }
@@ -5554,13 +5435,17 @@ PAU_national_unification = {
         }
         target_root_trigger = {
             is_ai = yes
+            PAU = { has_country_flag = PAU_south_america_super_fired }
             has_war = yes
+            NOT = { PAU_has_any_wartime_factory_pact = yes }
+            NOT = { has_country_flag = PAU_factory_req_pending }
             OR = {
                 tag = PAU
                 is_in_faction_with = PAU
                 is_subject_of = PAU
             }
         }
+        target_array = PAU_council_members_array
         target_trigger = {
             FROM = {
                 is_ai = no
@@ -5591,6 +5476,7 @@ PAU_national_unification = {
             custom_effect_tooltip = PAU_ally_wartime_orders_req_tt
             FROM = {
                 set_country_flag = { flag = PAU_factory_req_pending days = 20 value = 1 }
+                set_variable = { PAU_factory_req_pending_days = 20 }
                 set_country_flag = { flag = PAU_player_factory_req_cd days = 240 value = 1 }
                 country_event = { id = PAU.713 hours = 6 }
             }
@@ -5613,10 +5499,11 @@ PAU_national_unification = {
 
     #商请同盟舰队协助炮击沿岸
     PAU_ally_naval_cover = {
-        icon = GFX_PAU_dec_naval_bombard
+        icon = GFX_PAU_dec_ally_naval_cover
         allowed = { original_tag = PAU }
         visible = {
             is_ai = no
+            has_country_flag = PAU_south_america_super_fired
             has_war = yes
             OR = {
                 is_in_faction = yes
@@ -5625,7 +5512,9 @@ PAU_national_unification = {
         }
         target_root_trigger = {
             is_ai = no
+            has_country_flag = PAU_south_america_super_fired
             has_war = yes
+            NOT = { has_country_flag = PAU_naval_cover_req_pending }
             OR = {
                 is_in_faction = yes
                 num_subjects > 0
@@ -5636,13 +5525,13 @@ PAU_national_unification = {
         target_trigger = {
             FROM = {
                 is_coastal = yes
+                CONTROLLER = {
+                    has_war_with = ROOT
+                }
                 any_province_building_level = {
                     province = { all_provinces = yes }
                     building = naval_base
                     level > 0
-                }
-                CONTROLLER = {
-                    has_war_with = ROOT
                 }
             }
         }
@@ -5652,24 +5541,26 @@ PAU_national_unification = {
             NOT = { has_country_flag = PAU_naval_cover_req_pending }
             custom_trigger_tooltip = {
                 tooltip = PAU_ally_has_5_dockyards_tt
-                any_other_country = {
-                    has_capitulated = no
-                    OR = {
-                        is_in_faction_with = ROOT
-                        is_subject_of = ROOT
+                OR = {
+                    any_allied_country = {
+                        has_capitulated = no
+                        num_of_naval_factories > 4
                     }
-                    num_of_naval_factories > 4
+                    any_subject_country = {
+                        has_capitulated = no
+                        num_of_naval_factories > 4
+                    }
                 }
             }
             FROM = {
+                CONTROLLER = {
+                    has_war_with = ROOT
+                }
                 is_coastal = yes
                 any_province_building_level = {
                     province = { all_provinces = yes }
                     building = naval_base
                     level > 0
-                }
-                CONTROLLER = {
-                    has_war_with = ROOT
                 }
             }
         }
@@ -5705,10 +5596,11 @@ PAU_national_unification = {
 
     #商请伙伴组建驻地联合执勤队
     PAU_ally_joint_patrol = {
-        icon = GFX_PAU_dec_sa_member
+        icon = GFX_PAU_dec_joint_patrol
         allowed = { original_tag = PAU }
         visible = {
             is_ai = yes
+            has_country_flag = PAU_south_america_super_fired
             NOT = { has_idea = PAU_allied_joint_garrison_idea }
             OR = {
                 is_in_faction = yes
@@ -5742,6 +5634,7 @@ PAU_national_unification = {
         days_re_enable = 30
         complete_effect = {
             set_country_flag = { flag = PAU_patrol_req_pending days = 15 value = 1 }
+            set_variable = { PAU_patrol_req_pending_days = 15 }
             custom_effect_tooltip = PAU_ally_joint_patrol_req_tt
             random_other_country = {
                 limit = {
@@ -5767,25 +5660,6 @@ PAU_national_unification = {
         ai_will_do = { factor = 15 }
     }
 
-    #结束同盟驻地联合执勤
-    PAU_ally_joint_patrol_stop = {
-        icon = GFX_PAU_dec_sa_member
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = yes
-            has_idea = PAU_allied_joint_garrison_idea
-        }
-        cost = 0
-        complete_effect = {
-            remove_ideas = PAU_allied_joint_garrison_idea
-            every_other_country = {
-                limit = { has_idea = PAU_partner_joint_patrol_dividend }
-                remove_ideas = PAU_partner_joint_patrol_dividend
-            }
-        }
-        ai_will_do = { factor = 0 }
-    }
-
     #联合参谋学说评议会（仅全AI同盟自动表决；若同盟内有玩家则留给玩家通过联席议事厅GUI投票）
     PAU_south_america_joint_logistics = {
         icon = GFX_PAU_dec_joint_staff
@@ -5794,6 +5668,7 @@ PAU_national_unification = {
             is_ai = yes
             has_country_flag = PAU_south_america_super_fired
             NOT = { has_country_flag = PAU_staff_meeting_cd_flag }
+            NOT = { has_country_flag = PAU_vote_session_active }
             NOT = {
                 any_allied_country = { is_ai = no }
                 any_subject_country = { is_ai = no }
@@ -5801,6 +5676,7 @@ PAU_national_unification = {
         }
         available = {
             NOT = { has_country_flag = PAU_staff_meeting_cd_flag }
+            NOT = { has_country_flag = PAU_vote_session_active }
         }
         cost = 25
         days_re_enable = 180
@@ -5823,308 +5699,6 @@ PAU_national_unification = {
             }
         }
         ai_will_do = { factor = 15 }
-    }
-
-    #联合学说研讨会（已整合入联合参谋学说评议会）
-    PAU_south_america_development_fund = {
-        icon = GFX_PAU_dec_dev_fund
-        allowed = { always = no }
-        visible = {
-            always = no
-            PAU = { has_country_flag = PAU_south_america_super_fired }
-            OR = {
-                tag = PAU
-                AND = {
-                    OR = {
-                        is_in_faction_with = PAU
-                        is_subject_of = PAU
-                    }
-                    NOT = { OR = { tag = EFC tag = EWW tag = ELW tag = ELG tag = EDW tag = EBS } }
-                }
-            }
-        }
-        available = {
-            custom_trigger_tooltip = {
-                tooltip = PAU_self_no_seminar_tt
-                NOT = { has_country_flag = PAU_sending_seminar_flag }
-            }
-            custom_trigger_tooltip = {
-                tooltip = PAU_target_no_seminar_tt
-                NOT = { FROM = { has_country_flag = PAU_receiving_seminar_flag } }
-            }
-        }
-        target_trigger = {
-            FROM = {
-                NOT = { tag = ROOT }
-                OR = {
-                    tag = PAU
-                    is_in_faction_with = PAU
-                    is_subject_of = PAU
-                }
-                NOT = {
-                    OR = {
-                        tag = EFC
-                        tag = EWW
-                        tag = ELW
-                        tag = ELG
-                        tag = EDW
-                        tag = EBS
-                    }
-                }
-            }
-        }
-        cost = 30
-        days_remove = 90
-        days_re_enable = 180
-        complete_effect = {
-            hidden_effect = {
-                set_country_flag = PAU_sending_seminar_flag
-                set_variable = { PAU_seminar_target_var = FROM }
-                FROM = {
-                    set_country_flag = PAU_receiving_seminar_flag
-                    set_variable = { PAU_seminar_sender_var = ROOT }
-                    activate_mission = PAU_seminar_incoming_mission
-                }
-            }
-        }
-        cancel_trigger = {
-            OR = {
-                FROM = { exists = no }
-                has_war_with = FROM
-                NOT = { is_in_faction_with = FROM }
-            }
-        }
-        cancel_effect = {
-            hidden_effect = {
-                clr_country_flag = PAU_sending_seminar_flag
-                FROM = {
-                    clr_country_flag = PAU_receiving_seminar_flag
-                }
-            }
-        }
-        remove_effect = {
-            hidden_effect = {
-                clr_country_flag = PAU_sending_seminar_flag
-                FROM = {
-                    clr_country_flag = PAU_receiving_seminar_flag
-                }
-            }
-            if = {
-                limit = {
-                    OR = {
-                        tag = PAU
-                        FROM = { tag = PAU }
-                    }
-                    PAU = { check_variable = { PAU_south_america_development < 200 } }
-                }
-                PAU = {
-                    add_to_variable = {
-                        var = PAU_south_america_development
-                        value = 12
-                        tooltip = PAU_south_america_development_tt
-                    }
-                    hidden_effect = {
-                        PAU_refresh_south_america_development = yes
-                    }
-                }
-            }
-            if = {
-                limit = { FROM = { tag = PAU } }
-                add_doctrine_cost_reduction = {
-                    name = "PAU_south_america_development_fund"
-                    cost_reduction = 0.5
-                    uses = 1
-                    category = land_doctrine
-                }
-                FROM = {
-                    add_doctrine_cost_reduction = {
-                        name = "PAU_south_america_development_fund"
-                        cost_reduction = 0.5
-                        uses = 1
-                        category = land_doctrine
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { OR = { tag = ROP tag = PRC tag = CHI } } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = infantry_weapons
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = infantry_weapons
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { OR = { tag = PAQ tag = SOV } } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = armor
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = armor
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { tag = ELF } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = support_tech
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = support_tech
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { OR = { tag = LFC tag = ENG tag = USA tag = JAP } } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = naval_equipment
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = naval_equipment
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { tag = MGU } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = magic_tech
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = magic_tech
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { OR = { tag = PGM tag = GER tag = FRA tag = ITA } } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = air_equipment
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = air_equipment
-                    }
-                }
-            }
-            else_if = {
-                limit = { FROM = { OR = { tag = AHM tag = KOR } } }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = industry
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = industry
-                    }
-                }
-            }
-            else_if = {
-                limit = {
-                    FROM = {
-                        any_owned_state = { is_coastal = yes }
-                        num_of_naval_factories > 4
-                    }
-                }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = naval_equipment
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = naval_equipment
-                    }
-                }
-            }
-            else_if = {
-                limit = {
-                    FROM = {
-                        check_variable = { num_of_military_factories > num_of_civilian_factories }
-                    }
-                }
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = artillery
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = artillery
-                    }
-                }
-            }
-            else = {
-                add_tech_bonus = {
-                    name = "PAU_south_america_development_fund"
-                    bonus = 0.75
-                    uses = 1
-                    category = electronics
-                }
-                FROM = {
-                    add_tech_bonus = {
-                        name = "PAU_south_america_development_fund"
-                        bonus = 0.75
-                        uses = 1
-                        category = electronics
-                    }
-                }
-            }
-        }
-        ai_will_do = { factor = 10 }
     }
 
     #派出合作小组
@@ -6175,6 +5749,7 @@ PAU_national_unification = {
             }
             PAU = { has_country_flag = PAU_south_america_super_fired }
         }
+        target_array = PAU_council_members_array
         target_trigger = {
             FROM = {
                 NOT = { tag = ROOT }
@@ -6214,7 +5789,17 @@ PAU_national_unification = {
             OR = {
                 FROM = { exists = no }
                 has_war_with = FROM
-                NOT = { is_in_faction_with = FROM }
+                NOT = {
+                    OR = {
+                        is_in_faction_with = FROM
+                        is_subject_of = FROM
+                        FROM = { is_subject_of = ROOT }
+                        AND = {
+                            OR = { tag = PAU is_in_faction_with = PAU is_subject_of = PAU }
+                            FROM = { OR = { tag = PAU is_in_faction_with = PAU is_subject_of = PAU } }
+                        }
+                    }
+                }
             }
         }
         cancel_effect = {
@@ -6432,9 +6017,9 @@ PAU_national_unification = {
         available = {
             has_army_experience > 29
         }
-        cost = 50
+        cost = 25
         fire_only_once = yes
-        days_remove = 60
+        days_remove = 30
         modifier = {
             consumer_goods_factor = 0.05
             industrial_capacity_factory = -0.05
@@ -6465,9 +6050,9 @@ PAU_national_unification = {
         available = {
             has_army_experience > 24
         }
-        cost = 50
+        cost = 25
         fire_only_once = yes
-        days_remove = 60
+        days_remove = 30
         modifier = {
             consumer_goods_factor = 0.05
             production_speed_buildings_factor = -0.05
@@ -6502,8 +6087,13 @@ PAU_national_unification = {
                 has_country_flag = PAU_mil_reform_airborne_early_unlocked
                 has_country_flag = PAU_mil_reform_cap_reward_claimed
             }
+            check_variable = { PAU_airborne_exercise_count < 3 }
         }
         available = {
+            custom_trigger_tooltip = {
+                tooltip = PAU_cond_airborne_exercise_lt3_tt
+                check_variable = { PAU_airborne_exercise_count < 3 }
+            }
             has_equipment = { light_tank_chassis > 39 }
         }
         cost = 35
@@ -6521,6 +6111,9 @@ PAU_national_unification = {
             sortie_efficiency = 0.10
         }
         remove_effect = {
+            hidden_effect = {
+                add_to_variable = { PAU_airborne_exercise_count = 1 }
+            }
             army_experience = 25
             air_experience = 25
             if = {
@@ -6539,49 +6132,118 @@ PAU_national_unification = {
         icon = GFX_PAU_dec_airborne_raid
         allowed = { original_tag = PAU }
         visible = {
+            is_ai = no
+            has_war = yes
             OR = {
                 has_country_flag = PAU_mil_reform_airborne_early_unlocked
                 has_country_flag = PAU_mil_reform_cap_reward_claimed
             }
             has_tech = PAU_airborne_light_armor_tech
         }
+        target_root_trigger = {
+            is_ai = no
+            has_war = yes
+            NOT = { has_country_flag = PAU_airborne_raid_cd }
+            OR = {
+                has_country_flag = PAU_mil_reform_airborne_early_unlocked
+                has_country_flag = PAU_mil_reform_cap_reward_claimed
+            }
+            has_tech = PAU_airborne_light_armor_tech
+        }
+        state_target = yes
+        on_map_mode = map_only
+        target_trigger = {
+            FROM = {
+                is_coastal = yes
+                controller = {
+                    has_war_with = ROOT
+                }
+                NOT = {
+                    has_dynamic_modifier = {
+                        modifier = PAU_airborne_raid_state_debuff
+                    }
+                }
+                any_province_building_level = {
+                    province = { all_provinces = yes }
+                    building = naval_base
+                    level > 0
+                }
+            }
+        }
         available = {
             has_war = yes
             command_power > 24
             has_equipment = { transport_plane_equipment > 9 }
+            custom_trigger_tooltip = {
+                tooltip = PAU_airborne_raid_cd_tt
+                NOT = { has_country_flag = PAU_airborne_raid_cd }
+            }
+            FROM = {
+                controller = {
+                    has_war_with = ROOT
+                }
+                is_coastal = yes
+            }
         }
         cost = 15
         fire_only_once = no
-        days_remove = 14
-        days_re_enable = 60
         complete_effect = {
             add_command_power = -25
+            set_country_flag = { flag = PAU_airborne_raid_cd days = 45 value = 1 }
             add_timed_idea = {
                 idea = PAU_airborne_white_night_raid_idea
                 days = 14
+            }
+            FROM = {
+                if = {
+                    limit = { coastal_bunker > 0 }
+                    damage_building = {
+                        type = coastal_bunker
+                        damage = 3
+                    }
+                }
+                if = {
+                    limit = { anti_air_building > 0 }
+                    damage_building = {
+                        type = anti_air_building
+                        damage = 2
+                    }
+                }
+                if = {
+                    limit = { infrastructure > 0 }
+                    damage_building = {
+                        type = infrastructure
+                        damage = 1
+                    }
+                }
+                controller = {
+                    PREV = {
+                        add_dynamic_modifier = {
+                            modifier = PAU_airborne_raid_state_debuff
+                            scope = PREV
+                            days = 30
+                        }
+                    }
+                }
             }
             custom_effect_tooltip = PAU_airborne_white_night_raid_tt
             hidden_effect = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 5 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
         }
         ai_will_do = {
             factor = 0
-            modifier = {
-                add = 20
-                has_war = yes
-                command_power > 45
-            }
         }
     }
 
     #空降主炮一阶升级
     PAU_airborne_cannon_upgrade_1 = {
-        icon = GFX_PAU_dec_rolling_barrage
+        icon = GFX_PAU_dec_airborne_gun_2
         allowed = { original_tag = PAU }
         visible = {
             OR = {
@@ -6591,17 +6253,18 @@ PAU_national_unification = {
             NOT = { has_country_flag = PAU_white_night_cannon_tier_2 }
         }
         available = {
-            has_tech = artillery1
-            has_tech = antitank1
-            has_tech = antiair1
+            OR = {
+                has_tech = artillery1
+                has_tech = antitank1
+            }
             has_army_experience > 19
-            num_of_civilian_factories_available_for_projects > 2
+            num_of_civilian_factories_available_for_projects > 1
         }
-        cost = 35
+        cost = 25
         fire_only_once = yes
-        days_remove = 45
+        days_remove = 28
         modifier = {
-            civilian_factory_use = 3
+            civilian_factory_use = 2
         }
         complete_effect = {
             army_experience = -20
@@ -6636,25 +6299,26 @@ PAU_national_unification = {
 
     #空降主炮二阶升级
     PAU_airborne_cannon_upgrade_2 = {
-        icon = GFX_PAU_dec_rolling_barrage
+        icon = GFX_PAU_dec_airborne_gun_3
         allowed = { original_tag = PAU }
         visible = {
             has_country_flag = PAU_white_night_cannon_tier_2
             NOT = { has_country_flag = PAU_white_night_cannon_tier_3 }
         }
         available = {
-            has_tech = artillery2
-            has_tech = antitank2
-            has_tech = antiair2
-            has_tech = rocket_artillery
+            OR = {
+                has_tech = artillery2
+                has_tech = antitank2
+                has_tech = rocket_artillery
+            }
             has_army_experience > 29
-            num_of_civilian_factories_available_for_projects > 3
+            num_of_civilian_factories_available_for_projects > 1
         }
-        cost = 50
+        cost = 25
         fire_only_once = yes
-        days_remove = 60
+        days_remove = 28
         modifier = {
-            civilian_factory_use = 4
+            civilian_factory_use = 2
         }
         complete_effect = {
             army_experience = -30
@@ -6690,25 +6354,26 @@ PAU_national_unification = {
 
     #空降主炮三阶升级
     PAU_airborne_cannon_upgrade_3 = {
-        icon = GFX_PAU_dec_armor_reinforce
+        icon = GFX_PAU_dec_airborne_gun_4
         allowed = { original_tag = PAU }
         visible = {
             has_country_flag = PAU_white_night_cannon_tier_3
             NOT = { has_country_flag = PAU_white_night_cannon_tier_4 }
         }
         available = {
-            has_tech = artillery4
-            has_tech = antitank4
-            has_tech = antiair4
-            has_tech = rocket_artillery3
+            OR = {
+                has_tech = artillery4
+                has_tech = antitank4
+                has_tech = rocket_artillery3
+            }
             has_army_experience > 39
-            num_of_civilian_factories_available_for_projects > 4
+            num_of_civilian_factories_available_for_projects > 2
         }
-        cost = 65
+        cost = 50
         fire_only_once = yes
-        days_remove = 60
+        days_remove = 28
         modifier = {
-            civilian_factory_use = 5
+            civilian_factory_use = 3
         }
         complete_effect = {
             army_experience = -40
@@ -6743,25 +6408,26 @@ PAU_national_unification = {
 
     #空降主炮四阶升级
     PAU_airborne_cannon_upgrade_4 = {
-        icon = GFX_PAU_dec_armor_reinforce
+        icon = GFX_PAU_dec_airborne_gun_5
         allowed = { original_tag = PAU }
         visible = {
             has_country_flag = PAU_white_night_cannon_tier_4
             NOT = { has_country_flag = PAU_white_night_cannon_tier_5 }
         }
         available = {
-            has_tech = artillery5
-            has_tech = antitank5
-            has_tech = antiair5
-            has_tech = rocket_artillery4
+            OR = {
+                has_tech = artillery5
+                has_tech = antitank5
+                has_tech = rocket_artillery4
+            }
             has_army_experience > 49
-            num_of_civilian_factories_available_for_projects > 5
+            num_of_civilian_factories_available_for_projects > 2
         }
-        cost = 75
+        cost = 50
         fire_only_once = yes
-        days_remove = 75
+        days_remove = 28
         modifier = {
-            civilian_factory_use = 6
+            civilian_factory_use = 3
         }
         complete_effect = {
             army_experience = -50
@@ -6797,37 +6463,6 @@ PAU_national_unification = {
 
     PAU_hydro_dam_projects = {
 
-    #水电站自动顺次修建开关
-    PAU_hydro_dam_auto_toggle = {
-        icon = GFX_PAU_dec_hydro_dam
-        priority = 100
-        allowed = { original_tag = PAU }
-        visible = {
-            is_ai = no
-            OR = {
-                has_country_flag = PAU_eco_reform_dam_early_unlocked
-                has_country_flag = PAU_eco_reform_cap_reward_claimed
-            }
-            check_variable = { PAU_built_dams_count < 6 }
-        }
-        available = { always = yes }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            if = {
-                limit = { has_country_flag = PAU_auto_hydro_dam }
-                clr_country_flag = PAU_auto_hydro_dam
-                custom_effect_tooltip = PAU_auto_toggle_off_tt
-            }
-            else = {
-                set_country_flag = PAU_auto_hydro_dam
-                custom_effect_tooltip = PAU_hydro_dam_auto_on_tt
-                hidden_effect = { PAU_auto_hydro_dam_step = yes }
-            }
-        }
-        ai_will_do = { factor = 0 }
-    }
-
     PAU_build_parana_dam = {
         icon = GFX_PAU_dec_hydro_dam
         allowed = { original_tag = PAU }
@@ -6845,19 +6480,17 @@ PAU_national_unification = {
         }
         available = {
             controls_state = 510
-            num_of_civilian_factories_available_for_projects > 9
+            num_of_civilian_factories_available_for_projects > 4
             custom_trigger_tooltip = {
                 tooltip = PAU_not_constructing_other_dam_tt
                 check_variable = { PAU_constructing_dam_count < 2 }
             }
         }
-        cost = 75
+        cost = 25
         fire_only_once = no
-        days_remove = 120
+        days_remove = 90
         modifier = {
-            civilian_factory_use = 10
-            consumer_goods_factor = 0.10
-            production_speed_buildings_factor = -0.05
+            civilian_factory_use = 5
         }
         complete_effect = {
             add_to_variable = { PAU_constructing_dam_count = 1 }
@@ -6879,10 +6512,12 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             510 = {
+                add_extra_state_shared_building_slots = 1
                 add_building_construction = {
                     type = dam
                     level = 1
@@ -6917,19 +6552,17 @@ PAU_national_unification = {
         }
         available = {
             controls_state = 300
-            num_of_civilian_factories_available_for_projects > 9
+            num_of_civilian_factories_available_for_projects > 4
             custom_trigger_tooltip = {
                 tooltip = PAU_not_constructing_other_dam_tt
                 check_variable = { PAU_constructing_dam_count < 2 }
             }
         }
-        cost = 75
+        cost = 25
         fire_only_once = no
-        days_remove = 120
+        days_remove = 90
         modifier = {
-            civilian_factory_use = 10
-            consumer_goods_factor = 0.10
-            production_speed_buildings_factor = -0.05
+            civilian_factory_use = 5
         }
         complete_effect = {
             add_to_variable = { PAU_constructing_dam_count = 1 }
@@ -6951,10 +6584,12 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             300 = {
+                add_extra_state_shared_building_slots = 1
                 add_building_construction = {
                     type = dam
                     level = 1
@@ -6986,19 +6621,17 @@ PAU_national_unification = {
         }
         available = {
             controls_state = 902
-            num_of_civilian_factories_available_for_projects > 9
+            num_of_civilian_factories_available_for_projects > 4
             custom_trigger_tooltip = {
                 tooltip = PAU_not_constructing_other_dam_tt
                 check_variable = { PAU_constructing_dam_count < 2 }
             }
         }
-        cost = 75
+        cost = 25
         fire_only_once = no
-        days_remove = 120
+        days_remove = 90
         modifier = {
-            civilian_factory_use = 10
-            consumer_goods_factor = 0.10
-            production_speed_buildings_factor = -0.05
+            civilian_factory_use = 5
         }
         complete_effect = {
             add_to_variable = { PAU_constructing_dam_count = 1 }
@@ -7020,10 +6653,12 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             902 = {
+                add_extra_state_shared_building_slots = 1
                 add_building_construction = {
                     type = dam
                     level = 1
@@ -7055,19 +6690,17 @@ PAU_national_unification = {
         }
         available = {
             controls_state = 1029
-            num_of_civilian_factories_available_for_projects > 9
+            num_of_civilian_factories_available_for_projects > 4
             custom_trigger_tooltip = {
                 tooltip = PAU_not_constructing_other_dam_tt
                 check_variable = { PAU_constructing_dam_count < 2 }
             }
         }
-        cost = 75
+        cost = 25
         fire_only_once = no
-        days_remove = 120
+        days_remove = 90
         modifier = {
-            civilian_factory_use = 10
-            consumer_goods_factor = 0.10
-            production_speed_buildings_factor = -0.05
+            civilian_factory_use = 5
         }
         complete_effect = {
             add_to_variable = { PAU_constructing_dam_count = 1 }
@@ -7089,10 +6722,12 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             1029 = {
+                add_extra_state_shared_building_slots = 1
                 add_building_construction = {
                     type = dam
                     level = 1
@@ -7124,19 +6759,17 @@ PAU_national_unification = {
         }
         available = {
             controls_state = 1074
-            num_of_civilian_factories_available_for_projects > 9
+            num_of_civilian_factories_available_for_projects > 4
             custom_trigger_tooltip = {
                 tooltip = PAU_not_constructing_other_dam_tt
                 check_variable = { PAU_constructing_dam_count < 2 }
             }
         }
-        cost = 75
+        cost = 25
         fire_only_once = no
-        days_remove = 120
+        days_remove = 90
         modifier = {
-            civilian_factory_use = 10
-            consumer_goods_factor = 0.10
-            production_speed_buildings_factor = -0.05
+            civilian_factory_use = 5
         }
         complete_effect = {
             add_to_variable = { PAU_constructing_dam_count = 1 }
@@ -7158,10 +6791,12 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             1074 = {
+                add_extra_state_shared_building_slots = 1
                 add_building_construction = {
                     type = dam
                     level = 1
@@ -7193,19 +6828,17 @@ PAU_national_unification = {
         }
         available = {
             controls_state = 1144
-            num_of_civilian_factories_available_for_projects > 9
+            num_of_civilian_factories_available_for_projects > 4
             custom_trigger_tooltip = {
                 tooltip = PAU_not_constructing_other_dam_tt
                 check_variable = { PAU_constructing_dam_count < 2 }
             }
         }
-        cost = 75
+        cost = 25
         fire_only_once = no
-        days_remove = 120
+        days_remove = 90
         modifier = {
-            civilian_factory_use = 10
-            consumer_goods_factor = 0.10
-            production_speed_buildings_factor = -0.05
+            civilian_factory_use = 5
         }
         complete_effect = {
             add_to_variable = { PAU_constructing_dam_count = 1 }
@@ -7227,10 +6860,12 @@ PAU_national_unification = {
                 if = {
                     limit = { has_character = PAU_baiye }
                     set_variable = { PAU_baiye_pet_egg_mode = 6 }
-                    set_variable = { PAU_baiye_pet_bubble_timer = 18 }
+                    set_variable = { PAU_baiye_pet_bubble_timer = 6 }
+                    PAU_baiye_play_hint_voice = yes
                 }
             }
             1144 = {
+                add_extra_state_shared_building_slots = 1
                 add_building_construction = {
                     type = dam
                     level = 1
@@ -7249,151 +6884,31 @@ PAU_national_unification = {
     }
 }
 
-political_actions = {
+PAU_auto_ops_category = {
 
-    #政治点保留线切换
-    PAU_cycle_pp_reserve_dec = {
+    #内政托管总控入口
+    PAU_open_auto_ops_panel = {
         icon = GFX_PAU_dec_pp_reserve
-        priority = 95
+        priority = 100
         allowed = { original_tag = PAU }
         visible = {
             original_tag = PAU
             is_ai = no
-        }
-        available = { always = yes }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            PAU_cycle_auto_pp_reserve = yes
-            custom_effect_tooltip = PAU_cycle_pp_reserve_effect_tt
-        }
-        ai_will_do = { factor = 0 }
-    }
-
-    #民生红利自动续杯开关
-    PAU_auto_civic_dividend_toggle = {
-        icon = GFX_PAU_dec_social_dividend
-        priority = 90
-        allowed = { original_tag = PAU }
-        visible = {
-            original_tag = PAU
-            is_ai = no
+            PAU_has_any_unlocked_auto_ops = yes
         }
         available = { always = yes }
         cost = 0
         fire_only_once = no
         complete_effect = {
             if = {
-                limit = { has_country_flag = PAU_auto_civic_dividend }
-                clr_country_flag = PAU_auto_civic_dividend
-                custom_effect_tooltip = PAU_auto_toggle_off_tt
+                limit = { has_country_flag = PAU_auto_ops_panel_open }
+                clr_country_flag = PAU_auto_ops_panel_open
             }
             else = {
-                set_country_flag = PAU_auto_civic_dividend
-                custom_effect_tooltip = PAU_auto_civic_dividend_on_tt
-                hidden_effect = { PAU_auto_political_buffs_step = yes }
+                set_country_flag = PAU_auto_ops_panel_open
+                PAU_sync_auto_ops_rows = yes
             }
         }
         ai_will_do = { factor = 0 }
-    }
-
-    #前线整训自动续杯开关
-    PAU_auto_war_fervor_toggle = {
-        icon = GFX_PAU_dec_war_fervor
-        priority = 89
-        allowed = { original_tag = PAU }
-        visible = {
-            original_tag = PAU
-            is_ai = no
-        }
-        available = { always = yes }
-        cost = 0
-        fire_only_once = no
-        complete_effect = {
-            if = {
-                limit = { has_country_flag = PAU_auto_war_fervor }
-                clr_country_flag = PAU_auto_war_fervor
-                custom_effect_tooltip = PAU_auto_toggle_off_tt
-            }
-            else = {
-                set_country_flag = PAU_auto_war_fervor
-                custom_effect_tooltip = PAU_auto_war_fervor_on_tt
-                hidden_effect = { PAU_auto_political_buffs_step = yes }
-            }
-        }
-        ai_will_do = { factor = 0 }
-    }
-
-    #发放民生红利
-    PAU_civic_livelihood_dividend = {
-        icon = GFX_PAU_dec_social_dividend
-        allowed = { original_tag = PAU }
-        visible = { original_tag = PAU }
-        available = {
-            has_stability > 0.7
-        }
-        cost = 15
-        fire_only_once = no
-        days_remove = 60
-        days_re_enable = 60
-        modifier = {
-            consumer_goods_factor = -0.05
-            production_speed_buildings_factor = 0.10
-            industrial_capacity_factory = 0.08
-        }
-        complete_effect = {
-            hidden_effect = { set_variable = { PAU_auto_civic_div_cd = 120 } }
-            add_stability = -0.1
-            add_to_variable = {
-                var = ubs_save
-                value = 60
-                tooltip = ubs_save_tt
-            }
-        }
-        ai_will_do = {
-            factor = 0
-            modifier = {
-                add = 15
-                has_stability > 0.88
-            }
-        }
-    }
-
-    #前线整训
-    PAU_war_fervor_mobilization = {
-        icon = GFX_PAU_dec_war_fervor
-        allowed = { original_tag = PAU }
-        visible = { original_tag = PAU }
-        available = {
-            has_war_support > 0.7
-        }
-        cost = 15
-        fire_only_once = no
-        days_remove = 60
-        days_re_enable = 60
-        modifier = {
-            training_time_factor = -0.15
-            mobilization_speed = 0.20
-            industrial_capacity_factory = 0.05
-        }
-        complete_effect = {
-            hidden_effect = { set_variable = { PAU_auto_war_fervor_cd = 120 } }
-            add_war_support = -0.1
-            add_command_power = 25
-            army_experience = 15
-            add_manpower = 2500
-            add_equipment_to_stockpile = {
-                type = support_equipment
-                amount = 200
-                producer = PAU
-            }
-        }
-        ai_will_do = {
-            factor = 0
-            modifier = {
-                add = 15
-                has_war_support > 0.88
-            }
-        }
     }
 }

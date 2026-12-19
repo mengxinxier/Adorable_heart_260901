@@ -311,8 +311,33 @@ YSS_return_the_right_country = {
 		if = {
 			limit = {
 				var:YSS_chosen_array^0 = {
+					YSS_is_africa_red_ally = yes
+				}
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 6
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 7
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 8
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 9
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 10
+			}
+			add_to_array = {
+				YSS_all_buttons_array = 11
+			}
+			set_variable = { YSS_africa_ui_feedback = 2 }
+		}
+		else_if = {
+			limit = {
+				var:YSS_chosen_array^0 = {
 					tag = COG
-					NOT = { has_country_flag = YSS_revoluntion_victory }
 				}
 			}
 			add_to_array = { YSS_all_buttons_array = 0 }
@@ -337,12 +362,7 @@ YSS_return_the_right_country = {
 			add_to_array = { YSS_all_buttons_array = 5 }
 			set_variable = { YSS_africa_ui_feedback = 32 }
 		}
-		else_if = {
-			limit = {
-				var:YSS_chosen_array^0 = {
-					NOT = { has_country_flag = YSS_revoluntion_victory }
-				}
-			}
+		else = {
 			add_to_array = {
 				YSS_all_buttons_array = 0
 			}
@@ -362,27 +382,6 @@ YSS_return_the_right_country = {
 				YSS_all_buttons_array = 5
 			}
 			set_variable = { YSS_africa_ui_feedback = 1 }
-		}
-		else = {
-			add_to_array = {
-				YSS_all_buttons_array = 6
-			}
-			add_to_array = {
-				YSS_all_buttons_array = 7
-			}
-			add_to_array = {
-				YSS_all_buttons_array = 8
-			}
-			add_to_array = {
-				YSS_all_buttons_array = 9
-			}
-			add_to_array = {
-				YSS_all_buttons_array = 10
-			}
-			add_to_array = {
-				YSS_all_buttons_array = 11
-			}
-			set_variable = { YSS_africa_ui_feedback = 2 }
 		}
 	}
 	else = {
@@ -407,7 +406,11 @@ YSS_return_the_right_country = {
 #吞并，援助越多越成功。触发第一次改名，改成索维耶特社会主义联盟
 YSS_return_button_effect_0 = {
 	if = {
-		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { has_country_flag = YSS_revoluntion_victory } } }
+		limit = { var:YSS_chosen_array^0 = { YSS_is_africa_red_ally = yes } }
+		YSS_return_the_right_country = yes
+	}
+	else_if = {
+		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { YSS_is_africa_red_ally = yes } } }
 		set_variable = { YSS_africa_ui_feedback = 34 }
 	}
 	else_if = {
@@ -423,7 +426,7 @@ YSS_return_button_effect_0 = {
 		limit = {
 			var:YSS_chosen_array^0 = {
 				NOT = { tag = LIB }
-				NOT = { has_country_flag = YSS_revoluntion_victory }
+				NOT = { YSS_is_africa_red_ally = yes }
 			}
 			NOT = { has_global_flag = second_weltkrieg_has_started }
 		}
@@ -434,7 +437,7 @@ YSS_return_button_effect_0 = {
 		limit = {
 			var:YSS_chosen_array^0 = {
 				tag = LIB
-				NOT = { has_country_flag = YSS_revoluntion_victory }
+				NOT = { YSS_is_africa_red_ally = yes }
 			}
 			OR = {
 				has_political_power > 49
@@ -485,56 +488,79 @@ YSS_return_button_effect_0 = {
 			set_variable = { YSS_africa_ui_feedback = 5 }
 		}
 	}
-	#获得针对某个国家的政治渗透修正
+	#获得针对某个国家的政治渗透修正（或从静默待命手动重新唤起举事请示）
 	else_if = {
 		limit = {
 			var:YSS_chosen_array^0 = {
 				NOT = { tag = LIB }
 				NOT = { has_country_flag = YSS_launch_the_civil_war }
-				has_idea = the_influence_of_YSS
+				OR = {
+					has_idea = the_influence_of_YSS
+					has_country_flag = YSS_uprising_standby
+				}
 			}
 		}
 
-		var:YSS_chosen_array^0 = {
-			clr_country_flag = YSS_propaganda_withdrawn
-			set_country_flag = {
-				flag = YSS_prepare_support
-				days = 31
-				value = 1
-			}
-		}
 		if = {
 			limit = {
 				var:YSS_chosen_array^0 = {
-					YSS_eng_will_intervene_africa_propaganda = yes
+					has_country_flag = YSS_uprising_standby
 				}
 			}
 			var:YSS_chosen_array^0 = {
-				save_global_event_target_as = YSS_eng_warn_target_country
+				clr_country_flag = YSS_uprising_standby
+				clr_country_flag = YSS_propaganda_withdrawn
+				set_country_flag = {
+					flag = YSS_prepare_support
+					days = 31
+					value = 1
+				}
+				country_event = YSS.1004
+			}
+			set_variable = { YSS_africa_ui_feedback = 6 }
+		}
+		else = {
+			var:YSS_chosen_array^0 = {
+				clr_country_flag = YSS_propaganda_withdrawn
+				set_country_flag = {
+					flag = YSS_prepare_support
+					days = 31
+					value = 1
+				}
 			}
 			if = {
-				limit = { NOT = { has_country_flag = YSS_eng_africa_propaganda_warned } }
-				set_country_flag = YSS_eng_africa_propaganda_warned
-				ENG = { country_event = { id = YSS.1007 days = 1 } }
-				set_variable = { YSS_africa_ui_feedback = 36 }
+				limit = {
+					var:YSS_chosen_array^0 = {
+						YSS_eng_will_intervene_africa_propaganda = yes
+					}
+				}
+				var:YSS_chosen_array^0 = {
+					save_global_event_target_as = YSS_eng_warn_target_country
+				}
+				if = {
+					limit = { NOT = { has_country_flag = YSS_eng_africa_propaganda_warned } }
+					set_country_flag = YSS_eng_africa_propaganda_warned
+					ENG = { country_event = { id = YSS.1007 days = 1 } }
+					set_variable = { YSS_africa_ui_feedback = 36 }
+				}
+				else = {
+					var:YSS_chosen_array^0 = {
+						country_event = YSS.1004
+					}
+					if = {
+						limit = { NOT = { has_country_flag = YSS_eng_africa_war_triggered } }
+						set_country_flag = YSS_eng_africa_war_triggered
+						ENG = { country_event = { id = YSS.1011 days = 1 } }
+					}
+					set_variable = { YSS_africa_ui_feedback = 37 }
+				}
 			}
 			else = {
 				var:YSS_chosen_array^0 = {
 					country_event = YSS.1004
 				}
-				if = {
-					limit = { NOT = { has_country_flag = YSS_eng_africa_war_triggered } }
-					set_country_flag = YSS_eng_africa_war_triggered
-					ENG = { country_event = { id = YSS.1011 days = 1 } }
-				}
-				set_variable = { YSS_africa_ui_feedback = 37 }
+				set_variable = { YSS_africa_ui_feedback = 6 }
 			}
-		}
-		else = {
-			var:YSS_chosen_array^0 = {
-				country_event = YSS.1004
-			}
-			set_variable = { YSS_africa_ui_feedback = 6 }
 		}
 	}
 	else_if = {
@@ -615,7 +641,11 @@ YSS_return_button_effect_0 = {
 YSS_return_button_effect_1 = {
 	#给装备
 	if = {
-		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { has_country_flag = YSS_revoluntion_victory } } }
+		limit = { var:YSS_chosen_array^0 = { YSS_is_africa_red_ally = yes } }
+		YSS_return_the_right_country = yes
+	}
+	else_if = {
+		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { YSS_is_africa_red_ally = yes } } }
 		set_variable = { YSS_africa_ui_feedback = 34 }
 	}
 	else_if = {
@@ -623,7 +653,7 @@ YSS_return_button_effect_1 = {
 		set_variable = { YSS_africa_ui_feedback = 32 }
 	}
 	else_if = {
-		limit = { var:YSS_chosen_array^0 = { NOT = { has_country_flag = YSS_revoluntion_victory } } }
+		limit = { var:YSS_chosen_array^0 = { NOT = { YSS_is_africa_red_ally = yes } } }
 
 		var:YSS_chosen_array^0 = {
 			country_event = YSS.1105
@@ -638,7 +668,11 @@ YSS_return_button_effect_1 = {
 YSS_return_button_effect_2 = {
 	#设置外派的将领
 	if = {
-		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { has_country_flag = YSS_revoluntion_victory } } }
+		limit = { var:YSS_chosen_array^0 = { YSS_is_africa_red_ally = yes } }
+		YSS_return_the_right_country = yes
+	}
+	else_if = {
+		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { YSS_is_africa_red_ally = yes } } }
 		set_variable = { YSS_africa_ui_feedback = 34 }
 	}
 	else_if = {
@@ -647,7 +681,7 @@ YSS_return_button_effect_2 = {
 	}
 	else_if = {
 		limit = {
-			var:YSS_chosen_array^0 = { NOT = { has_country_flag = YSS_revoluntion_victory } }
+			var:YSS_chosen_array^0 = { NOT = { YSS_is_africa_red_ally = yes } }
 			any_army_leader = {
 				NOT = { has_character_flag = YSS_has_mission_to_aboard }
 				is_hired_as_advisor = no
@@ -715,12 +749,13 @@ YSS_return_button_effect_2 = {
 }
 
 YSS_return_button_effect_3 = {#志愿军
-	if = { limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { has_country_flag = YSS_revoluntion_victory } } } set_variable = { YSS_africa_ui_feedback = 34 } }
+	if = { limit = { var:YSS_chosen_array^0 = { YSS_is_africa_red_ally = yes } } YSS_return_the_right_country = yes }
+	else_if = { limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { YSS_is_africa_red_ally = yes } } } set_variable = { YSS_africa_ui_feedback = 34 } }
 	else_if = { limit = { var:YSS_chosen_array^0 = { has_country_flag = YSS_uprising_failed } } set_variable = { YSS_africa_ui_feedback = 32 } }
 	else_if = {
 		limit = {
 			var:YSS_chosen_array^0 = {
-				NOT = { has_country_flag = YSS_revoluntion_victory }
+				NOT = { YSS_is_africa_red_ally = yes }
 				NOT = { has_country_flag = YSS_have_volunteer_to_this_country }
 				NOT = { has_country_flag = YSS_we_prepare_to_send_volunteer }
 			}
@@ -772,7 +807,11 @@ YSS_return_button_effect_3 = {#志愿军
 YSS_return_button_effect_4 = {#给工厂
 	#给军工
 	if = {
-		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { has_country_flag = YSS_revoluntion_victory } } }
+		limit = { var:YSS_chosen_array^0 = { YSS_is_africa_red_ally = yes } }
+		YSS_return_the_right_country = yes
+	}
+	else_if = {
+		limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { YSS_is_africa_red_ally = yes } } }
 		set_variable = { YSS_africa_ui_feedback = 34 }
 	}
 	else_if = {
@@ -781,7 +820,7 @@ YSS_return_button_effect_4 = {#给工厂
 	}
 	else_if = {
 		limit = {
-			var:YSS_chosen_array^0 = { NOT = { has_country_flag = YSS_revoluntion_victory } }
+			var:YSS_chosen_array^0 = { NOT = { YSS_is_africa_red_ally = yes } }
 			
 			check_expr = {
         		value = YSS.num_of_military_factories
@@ -901,12 +940,13 @@ YSS_return_button_effect_right_4 = {#撤销给工厂(只有掀起内战前有效
 }
 
 YSS_return_button_effect_5 = {
-	if = { limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { has_country_flag = YSS_revoluntion_victory } } } set_variable = { YSS_africa_ui_feedback = 34 } }
+	if = { limit = { var:YSS_chosen_array^0 = { YSS_is_africa_red_ally = yes } } YSS_return_the_right_country = yes }
+	else_if = { limit = { var:YSS_chosen_array^0 = { tag = COG NOT = { YSS_is_africa_red_ally = yes } } } set_variable = { YSS_africa_ui_feedback = 34 } }
 	else_if = { limit = { var:YSS_chosen_array^0 = { has_country_flag = YSS_uprising_failed } } set_variable = { YSS_africa_ui_feedback = 32 } }
 	else_if = {
 		limit = {
 			var:YSS_chosen_array^0 = {
-				NOT = { has_country_flag = YSS_revoluntion_victory }
+				NOT = { YSS_is_africa_red_ally = yes }
 				NOT = { has_country_flag = YSS_has_find_friend }
 			}
 			OR = {
@@ -1117,10 +1157,22 @@ YSS_return_button_effect_10 = {#建设
 YSS_return_button_effect_11 = {#合体！
 	if = {
 		limit = {
+			OR = {
+				has_completed_focus = YSS_join_the_comintern
+				is_in_faction_with = SOV
+			}
+		}
+		set_variable = { YSS_africa_ui_feedback = 38 }
+	}
+	else_if = {
+		limit = {
 			var:YSS_chosen_array^0 = {
 				OR = {
 					has_autonomy_state = YSS_member_state
-					is_subject_of = YSS
+					AND = {
+						tag = LIB
+						has_country_flag = YSS_lib_autonomous_sar_done
+					}
 				}
 			}
 		}
@@ -1423,6 +1475,44 @@ YSS_tripartite_detach_intervener = {
 	}
 }
 
+# 清除第一幕三国联合干涉攻防锐气精神（先置清理标记避免 on_remove 续阶）
+YSS_clear_tripartite_momentum_ideas = {
+	set_country_flag = YSS_tripartite_clearing_momentum
+	remove_ideas = {
+		YSS_tripartite_momentum_1
+		YSS_tripartite_momentum_2
+		YSS_tripartite_momentum_3
+		YSS_tripartite_momentum_4
+		YSS_tripartite_momentum_5
+		YSS_tripartite_momentum_6
+		YSS_tripartite_momentum_7
+		YSS_tripartite_momentum_8
+		YSS_tripartite_momentum_9
+		YSS_tripartite_momentum_10
+		YSS_tripartite_momentum_11
+	}
+	clr_country_flag = YSS_tripartite_clearing_momentum
+}
+
+# 清除圣杯东非干涉军「骄傲的军队」各阶精神
+YSE_clear_arrogant_army_ideas = {
+	set_country_flag = YSE_clearing_arrogant_army
+	remove_ideas = {
+		YSE_arrogant_army_1
+		YSE_arrogant_army_2
+		YSE_arrogant_army_3
+		YSE_arrogant_army_4
+		YSE_arrogant_army_5
+		YSE_arrogant_army_6
+		YSE_arrogant_army_7
+		YSE_arrogant_army_8
+		YSE_arrogant_army_9
+		YSE_arrogant_army_10
+		YSE_arrogant_army_11
+	}
+	clr_country_flag = YSE_clearing_arrogant_army
+}
+
 # 第一幕终战安全白和（在 EGY/ZIM/YEM 作用域调用）：确保先脱离附庸和阵营再签白和
 YSS_tripartite_force_peace_with_YSS = {
 	if = {
@@ -1431,6 +1521,7 @@ YSS_tripartite_force_peace_with_YSS = {
 			NOT = { tag = YSS }
 		}
 		clr_country_flag = YSS_tripartite_preparing
+		YSS_clear_tripartite_momentum_ideas = yes
 		if = {
 			limit = {
 				OR = {
@@ -1607,6 +1698,10 @@ YSS_end_tripartite_cleanup = {
 	# 临时干涉部队模板延迟 2 天清理：当回合删模板会让引擎战斗结算留悬空指针
 	YSS = { country_event = { id = YSS_diplo.106 days = 2 } }
 	if = {
+		limit = { country_exists = EGY }
+		EGY = { country_event = { id = YSS_diplo.106 days = 2 } }
+	}
+	if = {
 		limit = { country_exists = ZIM }
 		ZIM = { country_event = { id = YSS_diplo.106 days = 2 } }
 	}
@@ -1614,7 +1709,7 @@ YSS_end_tripartite_cleanup = {
 		limit = { country_exists = YEM }
 		YEM = { country_event = { id = YSS_diplo.106 days = 2 } }
 	}
-	# 第一步：三家全部清理备战/溃败标记，并先全体脱附庸与脱阵营
+	# 第一步：三家全部清理备战/溃败/干涉锐气标记，并先全体脱附庸与脱阵营
 	every_country = {
 		limit = {
 			OR = {
@@ -1624,6 +1719,7 @@ YSS_end_tripartite_cleanup = {
 			}
 		}
 		clr_country_flag = YSS_tripartite_preparing
+		YSS_clear_tripartite_momentum_ideas = yes
 		if = {
 			limit = { has_idea = YSS_tripartite_front_collapsed_idea }
 			remove_ideas = YSS_tripartite_front_collapsed_idea
@@ -1723,6 +1819,7 @@ YSS_tripartite_check_separate_peace = {
 			}
 		}
 		# 1. 埃及总督府：投降倾向 > 50% / 已投降，或 YSS 攻占苏丹核心区（控制 551 卡萨拉-森纳尔/喀土穆，并控制 1007 努比亚或 2003 萨瓦金港）
+		# 达标后立即单线白和退场，并弹窗由玩家选择是否建立「苏丹索维耶特」(YAJ + YAJ_SUDAN 外观)（选择释放将提高战后圣杯干涉军反扑强度）
 		if = {
 			limit = {
 				YSS = {
@@ -1746,25 +1843,16 @@ YSS_tripartite_check_separate_peace = {
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
 			}
 			EGY = {
-				clr_country_flag = YSS_tripartite_preparing
-				if = {
-					limit = { NOT = { has_idea = YSS_tripartite_front_collapsed_idea } }
-					add_ideas = YSS_tripartite_front_collapsed_idea
-				}
+				YSS_tripartite_force_peace_with_YSS = yes
+				YSS_tripartite_restore_intervener = yes
+				country_event = { id = YSS_diplo.106 days = 2 }
 			}
 			YSS = {
-				if = {
-					limit = {
-						OR = {
-							AND = { has_war_with = ZIM NOT = { has_country_flag = YSS_tripartite_beaten_ZIM } }
-							AND = { has_war_with = YEM NOT = { has_country_flag = YSS_tripartite_beaten_YEM } }
-						}
-					}
-					country_event = { id = YSS_diplo.103 }
-				}
+				country_event = { id = YSS_diplo.103 }
 			}
 		}
 		# 2. 罗德西亚自治领：投降倾向 > 50% / 已投降，或 YSS 同时控制乌干达(548)、达累斯萨拉姆(965)、鲁伍马(899)、卢旺达(869)
+		# 达标后立即单线白和退场，并弹窗由玩家选择是否建立「东非索维耶特」(YJB + YJB_EAST_AFRICA 外观)（选择释放将提高战后圣杯干涉军反扑强度）
 		if = {
 			limit = {
 				YSS = {
@@ -1789,27 +1877,17 @@ YSS_tripartite_check_separate_peace = {
 			if = {
 				limit = { country_exists = ZIM }
 				ZIM = {
-					clr_country_flag = YSS_tripartite_preparing
-					if = {
-						limit = { NOT = { has_idea = YSS_tripartite_front_collapsed_idea } }
-						add_ideas = YSS_tripartite_front_collapsed_idea
-					}
+					YSS_tripartite_force_peace_with_YSS = yes
+					YSS_tripartite_restore_intervener = yes
 					country_event = { id = YSS_diplo.106 days = 2 }
 				}
 			}
 			YSS = {
-				if = {
-					limit = {
-						OR = {
-							AND = { has_war_with = EGY NOT = { has_country_flag = YSS_tripartite_beaten_EGY } }
-							AND = { has_war_with = YEM NOT = { has_country_flag = YSS_tripartite_beaten_YEM } }
-						}
-					}
-					country_event = { id = YSS_diplo.104 }
-				}
+				country_event = { id = YSS_diplo.104 }
 			}
 		}
 		# 3. 中东石油公司：投降倾向 > 50% / 已投降，或 YSS 夺占吉布提港(268)
+		# 达标后立即先接管吉布提(268)再单线白和退场，并弹窗由玩家抉择「留下吞并吉布提」或「退还吉布提」（选择吞并将提高战后圣杯干涉军反扑强度）
 		if = {
 			limit = {
 				YSS = {
@@ -1825,28 +1903,21 @@ YSS_tripartite_check_separate_peace = {
 			YSS = {
 				set_country_flag = YSS_tripartite_beaten_YEM
 				add_to_variable = { YSS_tripartite_beaten_count = 1 }
+				if = {
+					limit = { 268 = { NOT = { is_owned_by = YSS } } }
+					transfer_state = 268
+				}
 			}
 			if = {
 				limit = { country_exists = YEM }
 				YEM = {
-					clr_country_flag = YSS_tripartite_preparing
-					if = {
-						limit = { NOT = { has_idea = YSS_tripartite_front_collapsed_idea } }
-						add_ideas = YSS_tripartite_front_collapsed_idea
-					}
+					YSS_tripartite_force_peace_with_YSS = yes
+					YSS_tripartite_restore_intervener = yes
 					country_event = { id = YSS_diplo.106 days = 2 }
 				}
 			}
 			YSS = {
-				if = {
-					limit = {
-						OR = {
-							AND = { has_war_with = EGY NOT = { has_country_flag = YSS_tripartite_beaten_EGY } }
-							AND = { has_war_with = ZIM NOT = { has_country_flag = YSS_tripartite_beaten_ZIM } }
-						}
-					}
-					country_event = { id = YSS_diplo.105 }
-				}
+				country_event = { id = YSS_diplo.105 }
 			}
 		}
 		# 4. 三路干涉军均已击溃（或原本未参战）则立即统一停火结算凯旋胜利（无需干熬 180 天）
@@ -1901,20 +1972,14 @@ YSS_end_djibouti_crisis_cleanup = {
 				has_idea = YSE_arrogant_army_7
 				has_idea = YSE_arrogant_army_8
 				has_idea = YSE_arrogant_army_9
+				has_idea = YSE_arrogant_army_10
+				has_idea = YSE_arrogant_army_11
 			}
 		}
+		YSE_clear_arrogant_army_ideas = yes
 		remove_ideas = {
 			YSS_eng_expedition_sanction_idea
 			YSE_grail_support_idea
-			YSE_arrogant_army_1
-			YSE_arrogant_army_2
-			YSE_arrogant_army_3
-			YSE_arrogant_army_4
-			YSE_arrogant_army_5
-			YSE_arrogant_army_6
-			YSE_arrogant_army_7
-			YSE_arrogant_army_8
-			YSE_arrogant_army_9
 		}
 	}
 	every_country = {
@@ -1947,6 +2012,389 @@ YSS_end_djibouti_crisis_cleanup = {
 					var:YSS_yse_orig_owner = { exists = yes }
 				}
 				var:YSS_yse_orig_owner = { transfer_state = PREV }
+			}
+			else_if = {
+				limit = { ENG = { exists = yes } }
+				ENG = { transfer_state = PREV }
+			}
+			clr_state_flag = YSS_yse_temp_state
+			remove_core_of = YSE
+			clear_variable = YSS_yse_orig_owner
+		}
+		if = {
+			limit = { country_exists = YSE }
+			if = {
+				limit = { YEM = { exists = yes } }
+				YEM = { annex_country = { target = YSE transfer_troops = no } }
+			}
+			else_if = {
+				limit = { ENG = { exists = yes } }
+				ENG = { annex_country = { target = YSE transfer_troops = no } }
+			}
+		}
+	}
+}
+
+# 第一幕北线单线击溃：在苏丹地区即时释放「苏丹索维耶特」(YAJ 挂 YAJ_SUDAN 阶段外观) 为加盟共和国
+YSS_release_sudan_soviet = {
+	if = {
+		limit = {
+			YSS = { NOT = { has_country_flag = YSS_released_sudan_soviet } }
+			YAJ = { exists = no }
+		}
+		YSS = { set_country_flag = YSS_released_sudan_soviet }
+		every_state = {
+			limit = {
+				OR = {
+					state = 551
+					state = 549
+					state = 1007
+					state = 1010
+					state = 862
+					state = 1011
+				}
+			}
+			add_core_of = YAJ
+			if = {
+				limit = {
+					OR = {
+						is_owned_by = EGY
+						is_controlled_by = YSS
+					}
+				}
+				YAJ = { transfer_state = PREV }
+			}
+		}
+		if = {
+			limit = { country_exists = YAJ }
+			YAJ = {
+				set_cosmetic_tag = YAJ_SUDAN
+				set_country_flag = YSS_revoluntion_victory
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 85 neutrality = 10 democratic = 5 fascism = 0 }
+				if = { limit = { owns_state = 549 } set_capital = { state = 549 } }
+				else_if = { limit = { owns_state = 551 } set_capital = { state = 551 } }
+				else_if = { limit = { owns_state = 1007 } set_capital = { state = 1007 } }
+				YSS_spawn_rebel_templates_and_base_army = yes
+				capital_scope = {
+					create_unit = {
+						division = "division_template = \"人民起义师\" start_experience_factor = 0.30 start_equipment_factor = 1.0"
+						owner = YAJ
+						count = 3
+					}
+				}
+			}
+			YSS = {
+				set_autonomy = { target = YAJ autonomy_state = YSS_member_state end_wars = no end_civil_wars = no }
+				add_to_variable = { YSS_num_of_red_countries = 1 }
+			}
+			if = {
+				limit = {
+					YSS = { is_in_faction = yes }
+					YAJ = { is_in_faction = no }
+				}
+				YSS = { add_to_faction = YAJ }
+			}
+			if = {
+				limit = { YSS = { check_variable = { THIS.economy_faction_var = token:eco_African_Front } } }
+				YAJ = { join_African_Front_economy_faction = yes }
+				YSS = { African_Front_effect = yes }
+			}
+			YSS = { YSS_return_the_right_country = yes }
+		}
+	}
+}
+
+# 第一幕南线单线击溃：在东非地区即时释放「东非索维耶特」(YJB 挂 YJB_EAST_AFRICA 阶段外观) 为加盟共和国
+YSS_release_east_africa_soviet = {
+	if = {
+		limit = {
+			YSS = { NOT = { has_country_flag = YSS_released_east_africa_soviet } }
+			YJB = { exists = no }
+		}
+		YSS = { set_country_flag = YSS_released_east_africa_soviet }
+		every_state = {
+			limit = {
+				OR = {
+					state = 548
+					state = 965
+					state = 899
+					state = 869
+					state = 870
+					state = 546
+					state = 918
+					state = 1032
+				}
+			}
+			add_core_of = YJB
+			if = {
+				limit = {
+					OR = {
+						is_owned_by = ZIM
+						is_controlled_by = YSS
+					}
+				}
+				YJB = { transfer_state = PREV }
+			}
+		}
+		if = {
+			limit = { country_exists = YJB }
+			YJB = {
+				set_cosmetic_tag = YJB_EAST_AFRICA
+				set_country_flag = YSS_revoluntion_victory
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 85 neutrality = 10 democratic = 5 fascism = 0 }
+				if = { limit = { owns_state = 965 } set_capital = { state = 965 } }
+				else_if = { limit = { owns_state = 548 } set_capital = { state = 548 } }
+				YSS_spawn_rebel_templates_and_base_army = yes
+				capital_scope = {
+					create_unit = {
+						division = "division_template = \"人民起义师\" start_experience_factor = 0.30 start_equipment_factor = 1.0"
+						owner = YJB
+						count = 4
+					}
+				}
+			}
+			YSS = {
+				set_autonomy = { target = YJB autonomy_state = YSS_member_state end_wars = no end_civil_wars = no }
+				add_to_variable = { YSS_num_of_red_countries = 1 }
+			}
+			if = {
+				limit = {
+					YSS = { is_in_faction = yes }
+					YJB = { is_in_faction = no }
+				}
+				YSS = { add_to_faction = YJB }
+			}
+			if = {
+				limit = { YSS = { check_variable = { THIS.economy_faction_var = token:eco_African_Front } } }
+				YJB = { join_African_Front_economy_faction = yes }
+				YSS = { African_Front_effect = yes }
+			}
+			YSS = { YSS_return_the_right_country = yes }
+		}
+	}
+}
+
+# 1937 提前立国的苏丹索维耶特(YAJ_SUDAN) / 东非索维耶特(YJB_EAST_AFRICA) 阶段升格检查：
+# 夺取开罗(446) / 索尔兹伯里(545) 或完成《非洲索维耶特联邦》入盟后，切回正式三阶段国名 YAJ_SOVIET / YJB_SOVIET
+YSS_check_early_africa_soviet_upgrade = {
+	if = {
+		limit = {
+			YAJ = {
+				exists = yes
+				has_cosmetic_tag = YAJ_SUDAN
+			}
+			OR = {
+				446 = {
+					controller = {
+						OR = {
+							tag = YAJ
+							tag = YSS
+							is_in_faction_with = YSS
+							is_subject_of = YSS
+						}
+					}
+				}
+				446 = {
+					owner = {
+						OR = {
+							tag = YAJ
+							tag = YSS
+							is_in_faction_with = YSS
+							is_subject_of = YSS
+						}
+					}
+				}
+				AND = {
+					YSS = { has_completed_focus = YSS_union_of_african_soviets }
+					YAJ = {
+						OR = {
+							is_subject_of = YSS
+							is_in_faction_with = YSS
+							has_autonomy_state = YSS_member_state
+						}
+					}
+				}
+			}
+		}
+		YAJ = {
+			set_cosmetic_tag = YAJ_SOVIET
+			every_owned_state = {
+				limit = {
+					is_core_of = EGY
+					NOT = { is_core_of = YAJ }
+				}
+				add_core_of = YAJ
+			}
+			if = {
+				limit = { owns_state = 446 }
+				set_capital = { state = 446 }
+			}
+		}
+	}
+	if = {
+		limit = {
+			YJB = {
+				exists = yes
+				has_cosmetic_tag = YJB_EAST_AFRICA
+			}
+			OR = {
+				545 = {
+					controller = {
+						OR = {
+							tag = YJB
+							tag = YSS
+							is_in_faction_with = YSS
+							is_subject_of = YSS
+						}
+					}
+				}
+				545 = {
+					owner = {
+						OR = {
+							tag = YJB
+							tag = YSS
+							is_in_faction_with = YSS
+							is_subject_of = YSS
+						}
+					}
+				}
+				AND = {
+					YSS = { has_completed_focus = YSS_union_of_african_soviets }
+					YJB = {
+						OR = {
+							is_subject_of = YSS
+							is_in_faction_with = YSS
+							has_autonomy_state = YSS_member_state
+						}
+					}
+				}
+			}
+		}
+		YJB = {
+			set_cosmetic_tag = YJB_SOVIET
+			every_owned_state = {
+				limit = {
+					is_core_of = ZIM
+					NOT = { is_core_of = YJB }
+				}
+				add_core_of = YJB
+			}
+			if = {
+				limit = { owns_state = 545 }
+				set_capital = { state = 545 }
+			}
+		}
+	}
+}
+
+# 判定是否在三国干涉战争全面结束且战果抉择全部完成后，开启圣杯东非干涉军(YSE)60天跨海反扑倒计时
+# 只要在 EGY/ZIM/YEM 三线中选择释放或吞并任一处（YSS_tripartite_claim_count > 0），且不检查 ENG 大萧条状态，即在战后启动 60 天预警
+YSS_try_start_yse_retaliation_countdown = {
+	YSS = {
+		if = {
+			limit = {
+				has_country_flag = YSS_tripartite_victory
+				has_country_flag = YSS_tripartite_settled
+				NOT = { has_country_flag = YSS_tripartite_active }
+				NOT = { has_country_flag = YSS_eng_djibouti_warning_fired }
+				NOT = { has_country_flag = YSS_eng_djibouti_war_started }
+				NOT = { has_country_flag = YSS_eng_djibouti_war_ended }
+				check_variable = { YSS_tripartite_claim_count > 0 }
+				OR = {
+					NOT = { has_country_flag = YSS_tripartite_beaten_EGY }
+					has_country_flag = YSS_tripartite_choice_EGY_done
+				}
+				OR = {
+					NOT = { has_country_flag = YSS_tripartite_beaten_ZIM }
+					has_country_flag = YSS_tripartite_choice_ZIM_done
+				}
+				OR = {
+					NOT = { has_country_flag = YSS_tripartite_beaten_YEM }
+					has_country_flag = YSS_tripartite_choice_YEM_done
+				}
+			}
+			set_country_flag = YSS_eng_djibouti_warning_fired
+			country_event = { id = YSS_diplo.125 days = 1 }
+		}
+	}
+}
+
+# 三国战后圣杯东非干涉军(YSE)三港反扑战统一清理（仅针对 YSE 停战并无损退还临时据点，绝不牵连 ENG 本土）
+YSS_end_eng_djibouti_invasion_cleanup = {
+	YSS = {
+		clr_country_flag = YSS_eng_djibouti_war_active
+		clr_country_flag = YSS_eng_djibouti_front_ready
+		remove_mission = YSS_eng_djibouti_defense_mission
+		remove_ideas = YSS_red_sea_blockade_idea
+	}
+	every_country = {
+		limit = {
+			OR = {
+				has_idea = YSS_eng_expedition_sanction_idea
+				has_idea = YSE_grail_support_idea
+				has_idea = YSE_red_sea_assault_idea
+				has_idea = YSE_arrogant_army_1
+				has_idea = YSE_arrogant_army_2
+				has_idea = YSE_arrogant_army_3
+				has_idea = YSE_arrogant_army_4
+				has_idea = YSE_arrogant_army_5
+				has_idea = YSE_arrogant_army_6
+				has_idea = YSE_arrogant_army_7
+				has_idea = YSE_arrogant_army_8
+				has_idea = YSE_arrogant_army_9
+				has_idea = YSE_arrogant_army_10
+				has_idea = YSE_arrogant_army_11
+			}
+		}
+		YSE_clear_arrogant_army_ideas = yes
+		remove_ideas = {
+			YSS_eng_expedition_sanction_idea
+			YSE_grail_support_idea
+			YSE_red_sea_assault_idea
+		}
+	}
+	if = {
+		limit = { country_exists = YSE }
+		every_country = {
+			limit = {
+				has_war_with = YSE
+				OR = {
+					tag = YSS
+					is_subject_of = YSS
+					is_in_faction_with = YSS
+				}
+			}
+			white_peace = YSE
+		}
+	}
+	if = {
+		limit = { country_exists = YSE }
+		YSE = {
+			destroy_ships = { type = ship_hull_light count = all }
+			destroy_ships = { type = ship_hull_cruiser count = all }
+			destroy_ships = { type = ship_hull_heavy count = all }
+			destroy_ships = { type = ship_hull_submarine count = all }
+			destroy_ships = { type = ship_hull_carrier count = all }
+		}
+		every_state = {
+			limit = {
+				OR = {
+					has_state_flag = YSS_yse_temp_state
+					is_owned_by = YSE
+				}
+			}
+			if = {
+				limit = {
+					has_variable = YSS_yse_orig_owner
+					var:YSS_yse_orig_owner = { exists = yes }
+				}
+				var:YSS_yse_orig_owner = { transfer_state = PREV }
+			}
+			else_if = {
+				limit = { YEM = { exists = yes } }
+				YEM = { transfer_state = PREV }
 			}
 			else_if = {
 				limit = { ENG = { exists = yes } }
@@ -2644,6 +3092,10 @@ YSS_spawn_rebel_templates_and_base_army = {
 	if = {
 		limit = { NOT = { has_country_flag = YSS_rebel_templates_created } }
 		set_country_flag = YSS_rebel_templates_created
+		if = {
+			limit = { NOT = { has_tech = tech_support } }
+			set_technology = { tech_support = 1 popup = no }
+		}
 		division_template = {
 			name = "人民起义师"
 			regiments = {
@@ -2706,7 +3158,7 @@ YSS_spawn_rebel_templates_and_base_army = {
 
 YSS_launch_static_uprising = {
 	if = {
-		limit = { tag = EGY }
+		limit = { tag = EGY YAJ = { exists = no } }
 		every_core_state = { add_core_of = YAJ }
 		every_owned_state = { add_core_of = YAJ }
 		if = {
@@ -2857,7 +3309,7 @@ YSS_launch_static_uprising = {
 		}
 	}
 	else_if = {
-		limit = { tag = ZIM }
+		limit = { tag = ZIM YJB = { exists = no } }
 		every_core_state = { add_core_of = YJB }
 		every_owned_state = { add_core_of = YJB }
 		if = {
@@ -2997,9 +3449,11 @@ YSS_launch_static_uprising = {
 				}
 				add_dynamic_modifier = { modifier = YSS_officer_support_revoluntion }
 				declare_war_on = { target = ZIM type = annex_everything }
-				country_event = { id = YSS.1003 days = 120 }
 			}
-			YSS = { YSS_return_the_right_country = yes }
+			YSS = {
+				activate_mission = YSS_march_on_salisbury_mission
+				YSS_return_the_right_country = yes
+			}
 		}
 		else = {
 			set_country_flag = YSS_uprising_failed
@@ -3475,7 +3929,13 @@ YSS_complete_africa_uprising_victory = {
 			limit = { tag = YAJ }
 			EGY = { clr_country_flag = YSS_uprising_active }
 			if = { limit = { EGY = { exists = yes } } annex_country = { target = EGY transfer_troops = no } }
-			set_cosmetic_tag = YAJ_VICTORY
+			if = {
+				limit = { has_autonomy_state = YSS_member_state }
+				set_cosmetic_tag = YAJ_SOVIET
+			}
+			else = {
+				set_cosmetic_tag = YAJ_VICTORY
+			}
 			if = { limit = { owns_state = 446 } set_capital = { state = 446 } }
 			every_country = {
 				limit = { has_country_flag = YSS_the_lord_of_EGY }
@@ -3509,7 +3969,13 @@ YSS_complete_africa_uprising_victory = {
 			limit = { tag = YJB }
 			ZIM = { clr_country_flag = YSS_uprising_active }
 			if = { limit = { ZIM = { exists = yes } } annex_country = { target = ZIM transfer_troops = no } }
-			set_cosmetic_tag = YJB_VICTORY
+			if = {
+				limit = { has_autonomy_state = YSS_member_state }
+				set_cosmetic_tag = YJB_SOVIET
+			}
+			else = {
+				set_cosmetic_tag = YJB_VICTORY
+			}
 			if = { limit = { owns_state = 545 } set_capital = { state = 545 } }
 			every_country = {
 				limit = { has_country_flag = YSS_the_lord_of_ZIM }
@@ -4013,5 +4479,740 @@ YSS_init_djibouti_state_modifiers = {
 				}
 			}
 		}
+	}
+}
+
+# 启动高海千歌主持的紧急叫停及大清洗善后 6 步推进链
+YSS_start_chika_purge_aftermath = {
+	set_country_flag = YSS_daqingxi_jiaoting
+	mark_focus_tree_layout_dirty = yes
+	clr_country_flag = YSS_purge_root_first_in_progress_flag
+	clr_country_flag = YSS_purge_root_in_progress_flag
+	clr_country_flag = YSS_purge_elim_in_progress_flag
+	clr_country_flag = YSS_purge_begins_in_progress_flag
+	if = {
+		limit = { has_shine_effect_on_focus = YSS_root_out_internal_enemies }
+		deactivate_shine_on_focus = YSS_root_out_internal_enemies
+	}
+	if = {
+		limit = { has_shine_effect_on_focus = YSS_eliminate_unreliable_elements }
+		deactivate_shine_on_focus = YSS_eliminate_unreliable_elements
+	}
+	if = {
+		limit = { has_shine_effect_on_focus = YSS_thus_begins_the_purge }
+		deactivate_shine_on_focus = YSS_thus_begins_the_purge
+	}
+	if = {
+		limit = {
+			NOT = { has_completed_focus = YSS_emergency_halt_to_purge }
+			NOT = { has_country_flag = YSS_purge_aftermath_chain_started }
+		}
+		set_country_flag = YSS_purge_aftermath_chain_started
+		set_country_flag = YSS_purge_halt_in_progress_flag
+		activate_shine_on_focus = YSS_emergency_halt_to_purge
+		country_event = { id = YSS_purge_aftermath.0 days = 7 }
+	}
+}
+
+# =========================================================
+# AI 专属陆军编制统一管理：
+# 1) 战后将开局地方义军与解锁后的旧共和整编师强制转编为「联盟红军步兵师序列」并删除旧模板；
+# 2) 按科技、库存与陆军经验分阶段扣除 XP，原地升级「联盟红军步兵师序列」「联盟红军近卫军步兵师序列」及组建/升级「联盟红军近卫坦克军序列」，杜绝 AI 克隆杂牌模板与退役编制。
+# =========================================================
+YSS_ai_manage_army_templates = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_country_flag = YSS_win_war
+		}
+		# 1. 强制将「索维耶特地方义军」（唯一 priority = 0 后备模板）转编为普通红军并删除旧模板
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_ai_militia_converted }
+				NOT = { has_country_flag = YSS_tripartite_active }
+				has_template = "联盟红军步兵师序列"
+				OR = {
+					AND = {
+						has_war = no
+						has_equipment = { infantry_equipment > 500 }
+					}
+					has_equipment = { infantry_equipment > 2000 }
+				}
+			}
+			set_country_flag = YSS_ai_militia_converted
+			every_country_division = {
+				limit = {
+					is_unit_template_reserves = yes
+				}
+				change_division_template = {
+					division_template = "联盟红军步兵师序列"
+				}
+			}
+			if = {
+				limit = { has_template = "索维耶特地方义军" }
+				delete_unit_template_and_units = {
+					division_template = "索维耶特地方义军"
+				}
+			}
+		}
+
+		# 2. 兜底清理已解锁的「旧共和整编步兵师」（排除带宪兵连的首都近卫军及三国战临时民兵）
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_old_republic_army_reorganized }
+				NOT = { has_template = "东非抗战民兵旅" }
+				has_template = "旧共和整编步兵师"
+				has_template = "联盟红军步兵师序列"
+			}
+			set_division_template_lock = {
+				division_template = "旧共和整编步兵师"
+				is_locked = no
+			}
+			every_country_division = {
+				limit = {
+					division_has_majority_template = infantry
+					NOT = { division_has_battalion_in_template = military_police }
+				}
+				change_division_template = {
+					division_template = "联盟红军步兵师序列"
+				}
+			}
+			delete_unit_template_and_units = {
+				division_template = "旧共和整编步兵师"
+			}
+		}
+
+		# 3a. 普通红军 9步过渡（战后即刻，不卡支援连科技、步枪库存与三国战）：7 非正规 -> 9 非正规（扣 10 XP）
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_ai_red_army_9irreg }
+				NOT = { has_country_flag = YSS_ai_red_army_lv1 }
+				has_template = "联盟红军步兵师序列"
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_red_army_9irreg
+			add_units_to_division_template = {
+				template_name = "联盟红军步兵师序列"
+				regiments = {
+					irregular_infantry = 2
+					irregular_infantry = 2
+				}
+			}
+		}
+		# 3b. 普通红军 Lv1：9 非正规 -> 9 非正规 + 支援火炮（扣 10 XP）
+		else_if = {
+			limit = {
+				has_country_flag = YSS_ai_red_army_9irreg
+				NOT = { has_country_flag = YSS_ai_red_army_lv1 }
+				has_template = "联盟红军步兵师序列"
+				has_tech = tech_support
+				has_tech = gw_artillery
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_red_army_lv1
+			add_units_to_division_template = {
+				template_name = "联盟红军步兵师序列"
+				support = {
+					artillery = 0
+				}
+			}
+		}
+		# 3c. 普通红军支援连独立装配（研完即加，不再互卡）：工兵连 / 侦察连（各扣 10 XP）
+		if = {
+			limit = {
+				has_country_flag = YSS_ai_red_army_lv1
+				NOT = { has_country_flag = YSS_ai_red_army_eng }
+				has_template = "联盟红军步兵师序列"
+				has_tech = tech_engineers
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_red_army_eng
+			add_units_to_division_template = {
+				template_name = "联盟红军步兵师序列"
+				support = {
+					engineer = 0
+				}
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = YSS_ai_red_army_lv1
+				NOT = { has_country_flag = YSS_ai_red_army_rec }
+				has_template = "联盟红军步兵师序列"
+				has_tech = tech_recon
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_red_army_rec
+			add_units_to_division_template = {
+				template_name = "联盟红军步兵师序列"
+				support = {
+					recon = 0
+				}
+			}
+		}
+
+		# 4a. 近卫军过渡编制（战后即刻起步）：7 非正规+支援炮 -> 7 非正规 + 2 炮兵 + 支援炮（扣 10 XP）
+		if = {
+			limit = {
+				NOT = { has_country_flag = YSS_ai_guards_lv1a }
+				NOT = { has_country_flag = YSS_ai_guards_lv1 }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = gw_artillery
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_lv1a
+			add_units_to_division_template = {
+				template_name = "联盟红军近卫军步兵师序列"
+				regiments = {
+					artillery_brigade = 3
+					artillery_brigade = 3
+				}
+			}
+		}
+		# 4b. 近卫军满编主力：7 非正规 + 2 炮兵 -> 9 非正规 + 4 炮兵 + 支援炮（扣 20 XP）
+		else_if = {
+			limit = {
+				has_country_flag = YSS_ai_guards_lv1a
+				NOT = { has_country_flag = YSS_ai_guards_lv1 }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_army_experience > 19
+				OR = {
+					num_of_military_factories > 8
+					has_equipment = { artillery_equipment > 30 }
+				}
+			}
+			army_experience = -20
+			set_country_flag = YSS_ai_guards_lv1
+			add_units_to_division_template = {
+				template_name = "联盟红军近卫军步兵师序列"
+				regiments = {
+					irregular_infantry = 2
+					irregular_infantry = 2
+					artillery_brigade = 3
+					artillery_brigade = 3
+				}
+			}
+		}
+		# 4c. 近卫军独立装配常规支援连与团级防空/反坦支援团（不再四科技捆绑，研完哪项立刻装哪项）
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = YSS_ai_guards_lv1a
+					has_country_flag = YSS_ai_guards_lv1
+				}
+				NOT = { has_country_flag = YSS_ai_guards_eng }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = tech_engineers
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_eng
+			add_units_to_division_template = {
+				template_name = "联盟红军近卫军步兵师序列"
+				support = {
+					engineer = 0
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = YSS_ai_guards_lv1a
+					has_country_flag = YSS_ai_guards_lv1
+				}
+				NOT = { has_country_flag = YSS_ai_guards_rec }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = tech_recon
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_rec
+			add_units_to_division_template = {
+				template_name = "联盟红军近卫军步兵师序列"
+				support = {
+					recon = 0
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = YSS_ai_guards_lv1a
+					has_country_flag = YSS_ai_guards_lv1
+				}
+				NOT = { has_country_flag = YSS_ai_guards_aa }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = interwar_antiair
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_aa
+			YSS_ai_rebuild_guards_template = yes
+		}
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = YSS_ai_guards_lv1a
+					has_country_flag = YSS_ai_guards_lv1
+				}
+				NOT = { has_country_flag = YSS_ai_guards_at }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = interwar_antitank
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_at
+			YSS_ai_rebuild_guards_template = yes
+		}
+		# 4d. 近卫军后勤连 / 野战医院独立装配（满编后研完即加，各扣 10 XP）
+		if = {
+			limit = {
+				has_country_flag = YSS_ai_guards_lv1
+				NOT = { has_country_flag = YSS_ai_guards_log }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = tech_logistics_company
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_log
+			add_units_to_division_template = {
+				template_name = "联盟红军近卫军步兵师序列"
+				support = {
+					logistics_company = 0
+				}
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = YSS_ai_guards_lv1
+				NOT = { has_country_flag = YSS_ai_guards_hosp }
+				has_template = "联盟红军近卫军步兵师序列"
+				has_tech = tech_field_hospital
+				has_army_experience > 9
+			}
+			army_experience = -10
+			set_country_flag = YSS_ai_guards_hosp
+			add_units_to_division_template = {
+				template_name = "联盟红军近卫军步兵师序列"
+				support = {
+					field_hospital = 0
+				}
+			}
+		}
+
+		# 5. 近卫坦克师 Lv1（1941 年后再设计组建）：研究中坦后组建「联盟红军近卫坦克军序列」（6 非正规 + 6 中坦 + 支援炮，扣 40 XP）
+		if = {
+			limit = {
+				date > 1941.1.1
+				NOT = { has_country_flag = YSS_ai_armor_lv1 }
+				NOT = { has_template = "联盟红军近卫坦克军序列" }
+				has_tech = basic_medium_tank_chassis
+				has_tech = tech_support
+				has_tech = gw_artillery
+				has_army_experience > 39
+			}
+			army_experience = -40
+			set_country_flag = YSS_ai_armor_lv1
+			division_template = {
+				name = "联盟红军近卫坦克军序列"
+				division_names_group = YSS_MOE_00
+				priority = 2
+				regiments = {
+					irregular_infantry = { x = 0 y = 0 }
+					irregular_infantry = { x = 0 y = 1 }
+					irregular_infantry = { x = 1 y = 0 }
+					irregular_infantry = { x = 1 y = 1 }
+					irregular_infantry = { x = 2 y = 0 }
+					irregular_infantry = { x = 2 y = 1 }
+					medium_armor = { x = 3 y = 0 }
+					medium_armor = { x = 3 y = 1 }
+					medium_armor = { x = 3 y = 2 }
+					medium_armor = { x = 4 y = 0 }
+					medium_armor = { x = 4 y = 1 }
+					medium_armor = { x = 4 y = 2 }
+				}
+				support = {
+					artillery = { x = 0 y = 0 }
+				}
+			}
+		}
+		# 5b. 近卫坦克师 Lv2：补 2 团级火支 + 1 团级防空 + 工兵/侦察（扣 35 XP，同帧双跳原名升级）
+		else_if = {
+			limit = {
+				has_country_flag = YSS_ai_armor_lv1
+				NOT = { has_country_flag = YSS_ai_armor_lv2 }
+				has_template = "联盟红军近卫坦克军序列"
+				has_tech = tech_engineers
+				has_tech = tech_recon
+				has_tech = support_weapons
+				has_tech = interwar_antiair
+				has_army_experience > 34
+			}
+			army_experience = -35
+			set_country_flag = YSS_ai_armor_lv2
+			division_template = {
+				name = "联盟红军近卫坦克换装序列"
+				division_names_group = YSS_MOE_00
+				priority = 2
+				regiments = {
+					irregular_infantry = { x = 0 y = 0 }
+					irregular_infantry = { x = 0 y = 1 }
+					irregular_infantry = { x = 1 y = 0 }
+					irregular_infantry = { x = 1 y = 1 }
+					irregular_infantry = { x = 2 y = 0 }
+					irregular_infantry = { x = 2 y = 1 }
+					medium_armor = { x = 3 y = 0 }
+					medium_armor = { x = 3 y = 1 }
+					medium_armor = { x = 3 y = 2 }
+					medium_armor = { x = 4 y = 0 }
+					medium_armor = { x = 4 y = 1 }
+					medium_armor = { x = 4 y = 2 }
+				}
+				regimental_support = {
+					fire_support = { x = 0 y = 0 }
+					fire_support = { x = 1 y = 0 }
+					anti_air_battery = { x = 2 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+					artillery = { x = 0 y = 2 }
+				}
+			}
+			every_country_division = {
+				limit = {
+					division_has_battalion_in_template = medium_armor
+				}
+				change_division_template = {
+					division_template = "联盟红军近卫坦克换装序列"
+				}
+			}
+			delete_unit_template_and_units = {
+				division_template = "联盟红军近卫坦克军序列"
+			}
+			division_template = {
+				name = "联盟红军近卫坦克军序列"
+				division_names_group = YSS_MOE_00
+				priority = 2
+				regiments = {
+					irregular_infantry = { x = 0 y = 0 }
+					irregular_infantry = { x = 0 y = 1 }
+					irregular_infantry = { x = 1 y = 0 }
+					irregular_infantry = { x = 1 y = 1 }
+					irregular_infantry = { x = 2 y = 0 }
+					irregular_infantry = { x = 2 y = 1 }
+					medium_armor = { x = 3 y = 0 }
+					medium_armor = { x = 3 y = 1 }
+					medium_armor = { x = 3 y = 2 }
+					medium_armor = { x = 4 y = 0 }
+					medium_armor = { x = 4 y = 1 }
+					medium_armor = { x = 4 y = 2 }
+				}
+				regimental_support = {
+					fire_support = { x = 0 y = 0 }
+					fire_support = { x = 1 y = 0 }
+					anti_air_battery = { x = 2 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+					artillery = { x = 0 y = 2 }
+				}
+			}
+			every_country_division = {
+				limit = {
+					division_has_battalion_in_template = medium_armor
+				}
+				change_division_template = {
+					division_template = "联盟红军近卫坦克军序列"
+				}
+			}
+			delete_unit_template_and_units = {
+				division_template = "联盟红军近卫坦克换装序列"
+			}
+		}
+		# 5c. 近卫坦克师 Lv3：升级轻坦侦察连 + 补后勤连/野战医院（扣 25 XP，同帧双跳原名升级）
+		else_if = {
+			limit = {
+				has_country_flag = YSS_ai_armor_lv2
+				NOT = { has_country_flag = YSS_ai_armor_lv3 }
+				has_template = "联盟红军近卫坦克军序列"
+				has_tech = tech_logistics_company
+				has_tech = tech_field_hospital
+				OR = {
+					has_tech = gwtank_chassis
+					has_tech = basic_light_tank_chassis
+				}
+				has_army_experience > 24
+			}
+			army_experience = -25
+			set_country_flag = YSS_ai_armor_lv3
+			division_template = {
+				name = "联盟红军近卫坦克换装序列"
+				division_names_group = YSS_MOE_00
+				priority = 2
+				regiments = {
+					irregular_infantry = { x = 0 y = 0 }
+					irregular_infantry = { x = 0 y = 1 }
+					irregular_infantry = { x = 1 y = 0 }
+					irregular_infantry = { x = 1 y = 1 }
+					irregular_infantry = { x = 2 y = 0 }
+					irregular_infantry = { x = 2 y = 1 }
+					medium_armor = { x = 3 y = 0 }
+					medium_armor = { x = 3 y = 1 }
+					medium_armor = { x = 3 y = 2 }
+					medium_armor = { x = 4 y = 0 }
+					medium_armor = { x = 4 y = 1 }
+					medium_armor = { x = 4 y = 2 }
+				}
+				regimental_support = {
+					fire_support = { x = 0 y = 0 }
+					fire_support = { x = 1 y = 0 }
+					anti_air_battery = { x = 2 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					light_tank_recon = { x = 0 y = 1 }
+					artillery = { x = 0 y = 2 }
+					logistics_company = { x = 0 y = 3 }
+					field_hospital = { x = 0 y = 4 }
+				}
+			}
+			every_country_division = {
+				limit = {
+					division_has_battalion_in_template = medium_armor
+				}
+				change_division_template = {
+					division_template = "联盟红军近卫坦克换装序列"
+				}
+			}
+			delete_unit_template_and_units = {
+				division_template = "联盟红军近卫坦克军序列"
+			}
+			division_template = {
+				name = "联盟红军近卫坦克军序列"
+				division_names_group = YSS_MOE_00
+				priority = 2
+				regiments = {
+					irregular_infantry = { x = 0 y = 0 }
+					irregular_infantry = { x = 0 y = 1 }
+					irregular_infantry = { x = 1 y = 0 }
+					irregular_infantry = { x = 1 y = 1 }
+					irregular_infantry = { x = 2 y = 0 }
+					irregular_infantry = { x = 2 y = 1 }
+					medium_armor = { x = 3 y = 0 }
+					medium_armor = { x = 3 y = 1 }
+					medium_armor = { x = 3 y = 2 }
+					medium_armor = { x = 4 y = 0 }
+					medium_armor = { x = 4 y = 1 }
+					medium_armor = { x = 4 y = 2 }
+				}
+				regimental_support = {
+					fire_support = { x = 0 y = 0 }
+					fire_support = { x = 1 y = 0 }
+					anti_air_battery = { x = 2 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					light_tank_recon = { x = 0 y = 1 }
+					artillery = { x = 0 y = 2 }
+					logistics_company = { x = 0 y = 3 }
+					field_hospital = { x = 0 y = 4 }
+				}
+			}
+			every_country_division = {
+				limit = {
+					division_has_battalion_in_template = medium_armor
+				}
+				change_division_template = {
+					division_template = "联盟红军近卫坦克军序列"
+				}
+			}
+			delete_unit_template_and_units = {
+				division_template = "联盟红军近卫坦克换装序列"
+			}
+		}
+	}
+}
+
+# 近卫军无损重装辅助：按当前步炮阶段（7+2 或 9+4）与团级防空/反坦标记重建原名模板，并完整补回全部已装配支援连
+YSS_ai_rebuild_guards_template = {
+	# 1. 创建临时换装模板用于过渡转移现有近卫师
+	division_template = {
+		name = "联盟红军近卫军换装序列"
+		division_names_group = YSS_KII_00
+		template_counter = 69
+		priority = 2
+		regiments = {
+			irregular_infantry = { x = 0 y = 0 }
+			irregular_infantry = { x = 0 y = 1 }
+			irregular_infantry = { x = 0 y = 2 }
+			irregular_infantry = { x = 1 y = 0 }
+			irregular_infantry = { x = 1 y = 1 }
+			irregular_infantry = { x = 1 y = 2 }
+			irregular_infantry = { x = 2 y = 0 }
+			artillery_brigade = { x = 3 y = 0 }
+			artillery_brigade = { x = 3 y = 1 }
+		}
+		support = {
+			artillery = { x = 0 y = 0 }
+		}
+	}
+	every_country_division = {
+		limit = {
+			division_has_battalion_in_template = artillery_brigade
+			NOT = { division_has_battalion_in_template = medium_armor }
+		}
+		change_division_template = {
+			division_template = "联盟红军近卫军换装序列"
+		}
+	}
+	delete_unit_template_and_units = {
+		division_template = "联盟红军近卫军步兵师序列"
+	}
+
+	# 2. 按团级防空/反坦组合重建原名近卫军模板（先建 7+2 骨架，若已到满编则立刻补齐 9+4）
+	if = {
+		limit = {
+			has_country_flag = YSS_ai_guards_aa
+			has_country_flag = YSS_ai_guards_at
+		}
+		division_template = {
+			name = "联盟红军近卫军步兵师序列"
+			division_names_group = YSS_KII_00
+			template_counter = 69
+			priority = 2
+			regiments = {
+				irregular_infantry = { x = 0 y = 0 }
+				irregular_infantry = { x = 0 y = 1 }
+				irregular_infantry = { x = 0 y = 2 }
+				irregular_infantry = { x = 1 y = 0 }
+				irregular_infantry = { x = 1 y = 1 }
+				irregular_infantry = { x = 1 y = 2 }
+				irregular_infantry = { x = 2 y = 0 }
+				artillery_brigade = { x = 3 y = 0 }
+				artillery_brigade = { x = 3 y = 1 }
+			}
+			regimental_support = {
+				anti_air_battery = { x = 0 y = 0 }
+				anti_tank_battery = { x = 1 y = 0 }
+			}
+			support = {
+				artillery = { x = 0 y = 0 }
+			}
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = YSS_ai_guards_aa }
+		division_template = {
+			name = "联盟红军近卫军步兵师序列"
+			division_names_group = YSS_KII_00
+			template_counter = 69
+			priority = 2
+			regiments = {
+				irregular_infantry = { x = 0 y = 0 }
+				irregular_infantry = { x = 0 y = 1 }
+				irregular_infantry = { x = 0 y = 2 }
+				irregular_infantry = { x = 1 y = 0 }
+				irregular_infantry = { x = 1 y = 1 }
+				irregular_infantry = { x = 1 y = 2 }
+				irregular_infantry = { x = 2 y = 0 }
+				artillery_brigade = { x = 3 y = 0 }
+				artillery_brigade = { x = 3 y = 1 }
+			}
+			regimental_support = {
+				anti_air_battery = { x = 0 y = 0 }
+			}
+			support = {
+				artillery = { x = 0 y = 0 }
+			}
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = YSS_ai_guards_at }
+		division_template = {
+			name = "联盟红军近卫军步兵师序列"
+			division_names_group = YSS_KII_00
+			template_counter = 69
+			priority = 2
+			regiments = {
+				irregular_infantry = { x = 0 y = 0 }
+				irregular_infantry = { x = 0 y = 1 }
+				irregular_infantry = { x = 0 y = 2 }
+				irregular_infantry = { x = 1 y = 0 }
+				irregular_infantry = { x = 1 y = 1 }
+				irregular_infantry = { x = 1 y = 2 }
+				irregular_infantry = { x = 2 y = 0 }
+				artillery_brigade = { x = 3 y = 0 }
+				artillery_brigade = { x = 3 y = 1 }
+			}
+			regimental_support = {
+				anti_tank_battery = { x = 0 y = 0 }
+			}
+			support = {
+				artillery = { x = 0 y = 0 }
+			}
+		}
+	}
+
+	# 3. 补回满编步炮营与全部已装配的常规支援连
+	if = {
+		limit = { has_country_flag = YSS_ai_guards_lv1 }
+		add_units_to_division_template = {
+			template_name = "联盟红军近卫军步兵师序列"
+			regiments = {
+				irregular_infantry = 2
+				irregular_infantry = 2
+				artillery_brigade = 3
+				artillery_brigade = 3
+			}
+		}
+	}
+	if = {
+		limit = { has_country_flag = YSS_ai_guards_eng }
+		add_units_to_division_template = {
+			template_name = "联盟红军近卫军步兵师序列"
+			support = { engineer = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = YSS_ai_guards_rec }
+		add_units_to_division_template = {
+			template_name = "联盟红军近卫军步兵师序列"
+			support = { recon = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = YSS_ai_guards_log }
+		add_units_to_division_template = {
+			template_name = "联盟红军近卫军步兵师序列"
+			support = { logistics_company = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = YSS_ai_guards_hosp }
+		add_units_to_division_template = {
+			template_name = "联盟红军近卫军步兵师序列"
+			support = { field_hospital = 0 }
+		}
+	}
+
+	# 4. 将全部近卫师切回原名并销毁临时换装模板
+	every_country_division = {
+		limit = {
+			division_has_battalion_in_template = artillery_brigade
+			NOT = { division_has_battalion_in_template = medium_armor }
+		}
+		change_division_template = {
+			division_template = "联盟红军近卫军步兵师序列"
+		}
+	}
+	delete_unit_template_and_units = {
+		division_template = "联盟红军近卫军换装序列"
 	}
 }
