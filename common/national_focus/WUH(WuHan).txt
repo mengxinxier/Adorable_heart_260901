@@ -1168,13 +1168,33 @@ focus_tree = {
 			focus = WUH_tdm_tear_imperial_edict
 		}
 		available = {
-			CHI = { exists = yes NOT = { has_war_with = ROOT } }
+			CHI = {
+				exists = yes
+				is_subject = no
+				NOT = { has_war_with = ROOT }
+			}
+			custom_trigger_tooltip = {
+				tooltip = WUH_CHI_not_yuan_route_tt
+				CHI = {
+					NOT = { has_country_flag = CHI_regent_Yuan_flag }
+					NOT = { has_completed_focus = CHI_focus_new_regent }
+					NOT = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+				}
+			}
 		}
 		available_if_capitulated = no
 		cancel_if_invalid = yes
-		ai_will_do = { base = 10 }
+		ai_will_do = { base = 20 }
 		completion_reward = {
+			set_country_flag = CHI_country
 			set_country_flag = CHI_shared_tree_member
+			mark_focus_tree_layout_dirty = yes
+			if = {
+				limit = { CHI = { has_completed_focus = CHI_shared_Ducu_Zongdu } }
+				hidden_effect = {
+					unlock_national_focus = CHI_shared_Ducu_Zongdu
+				}
+			}
 			add_political_power = 60
 			CHI = { add_opinion_modifier = { target = ROOT modifier = large_increase } }
 			# 完成政策后触发对应的路线事件。
@@ -1197,7 +1217,38 @@ focus_tree = {
 		}
 		available_if_capitulated = no
 		cancel_if_invalid = yes
-		ai_will_do = { base = 10 }
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 3
+				OR = {
+					CHI = { exists = no }
+					CHI = { has_country_flag = CHI_regent_Yuan_flag }
+					CHI = { has_completed_focus = CHI_focus_new_regent }
+					CHI = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+				}
+			}
+			modifier = {
+				factor = 0.2
+				CHI = {
+					exists = yes
+					is_subject = no
+					NOT = { has_war_with = ROOT }
+					NOT = { has_country_flag = CHI_regent_Yuan_flag }
+					NOT = { has_completed_focus = CHI_focus_new_regent }
+					NOT = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+				}
+			}
+			modifier = {
+				factor = 0
+				is_subject_of = CHI
+				CHI = {
+					NOT = { has_country_flag = CHI_regent_Yuan_flag }
+					NOT = { has_completed_focus = CHI_focus_new_regent }
+					NOT = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+				}
+			}
+		}
 		completion_reward = {
 			clr_country_flag = CHI_country
 			WUH_declare_independence_from_overlord = yes
@@ -4254,9 +4305,7 @@ focus_tree = {
 		ai_will_do = { base = 10 }
 		completion_reward = {
 			set_country_flag = WUH_sui_china_conquered
-			set_variable = { adorable_heart_super_event_var = 160 }
-			adorable_heart_fire_super_event = yes
-			# 完成政策后触发对应的路线事件。
+			# 完成政策后触发对应的路线事件（统一新闻 wuhan_news.12 负责唯一一次弹出超事件 160，避免重复触发）。
 			if = {
 				limit = { NOT = { has_country_flag = WUH_event_519_fired } }
 				country_event = { id = wuhan.519 }

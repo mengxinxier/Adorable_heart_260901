@@ -842,8 +842,12 @@ CHI_generic_reunit_of_china_d_c = {
 				hidden_effect = {
 					every_country = {
 						limit = { is_ai = no }
-						set_variable = { adorable_heart_super_event_var = 60 }
-						adorable_heart_fire_super_event = yes
+						if = {
+							limit = { NOT = { has_country_flag = WUH_se_60_fired } }
+							set_country_flag = WUH_se_60_fired
+							set_variable = { adorable_heart_super_event_var = 60 }
+							adorable_heart_fire_super_event = yes
+						}
 						news_event = { id = wuhan_news.16 days = 1 }
 					}
 				}
@@ -854,10 +858,11 @@ CHI_generic_reunit_of_china_d_c = {
 					limit = { NOT = { has_country_flag = WUH_event_519_fired } }
 					country_event = { id = wuhan.519 }
 				}
-				# 若征服国策已发布新闻，则沿用此前的公告。
-				if = {
-					limit = { NOT = { has_country_flag = WUH_sui_china_conquered } }
-					hidden_effect = {
+				# 以全局标记去重，避免与 wuhan.519 或征服国策重复发送 wuhan_news.12 与超事件 160。
+				hidden_effect = {
+					if = {
+						limit = { NOT = { has_global_flag = WUH_news_12_fired } }
+						set_global_flag = WUH_news_12_fired
 						every_country = {
 							limit = { is_ai = no }
 							news_event = { id = wuhan_news.12 days = 1 }
@@ -1287,8 +1292,12 @@ CHI_Debug = {
 				hidden_effect = {
 					every_country = {
 						limit = { is_ai = no }
-						set_variable = { adorable_heart_super_event_var = 60 }
-						adorable_heart_fire_super_event = yes
+						if = {
+							limit = { NOT = { has_country_flag = WUH_se_60_fired } }
+							set_country_flag = WUH_se_60_fired
+							set_variable = { adorable_heart_super_event_var = 60 }
+							adorable_heart_fire_super_event = yes
+						}
 						news_event = { id = wuhan_news.16 days = 1 }
 					}
 				}
@@ -1299,10 +1308,11 @@ CHI_Debug = {
 					limit = { NOT = { has_country_flag = WUH_event_519_fired } }
 					country_event = { id = wuhan.519 }
 				}
-				# 若征服国策已发布新闻，则沿用此前的公告。
-				if = {
-					limit = { NOT = { has_country_flag = WUH_sui_china_conquered } }
-					hidden_effect = {
+				# 以全局标记去重，避免与 wuhan.519 或征服国策重复发送 wuhan_news.12 与超事件 160。
+				hidden_effect = {
+					if = {
+						limit = { NOT = { has_global_flag = WUH_news_12_fired } }
+						set_global_flag = WUH_news_12_fired
 						every_country = {
 							limit = { is_ai = no }
 							news_event = { id = wuhan_news.12 days = 1 }
@@ -1697,6 +1707,64 @@ WUH_tdm_dominion_cat = {
 				add_stability = 0.05
 				add_political_power = 50
 				WUH_refresh_tdm_dominion = yes
+			}
+		}
+	}
+
+	# 军阀线向非袁线神州帝国奉表称臣。
+	WUH_tdm_submit_to_CHI = {
+		icon = GFX_decision_eng_propaganda_campaigns
+		visible = {
+			is_subject = no
+			has_focus_tree = WUH_tdm_focus
+			NOT = { has_country_flag = WUH_tdm_hegemon_revolt_flag }
+			NOT = { has_country_flag = Participate_in_the_competition_for_China_reunification }
+			CHI = {
+				exists = yes
+				is_subject = no
+			}
+		}
+		available = {
+			CHI = { NOT = { has_war_with = ROOT } }
+			custom_trigger_tooltip = {
+				tooltip = WUH_CHI_not_yuan_route_tt
+				CHI = {
+					NOT = { has_country_flag = CHI_regent_Yuan_flag }
+					NOT = { has_completed_focus = CHI_focus_new_regent }
+					NOT = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+				}
+			}
+			OR = {
+				has_completed_focus = WUH_tdm_sun_petition_to_beijing
+				has_war = no
+			}
+		}
+		cost = 25
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = CHI_country
+			set_country_flag = WUH_tdm_imperial_loyalist_flag
+			set_country_flag = CHI_shared_tree_member
+			mark_focus_tree_layout_dirty = yes
+			if = {
+				limit = { ROC = { exists = no } }
+				set_global_flag = WUH_submitted_after_ROC_defeat
+			}
+			custom_effect_tooltip = wuhan.212.submit_tt
+			CHI = {
+				country_event = {
+					id = China.826
+					days = 1
+				}
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 50
+				has_war = no
+				ROC = { exists = no }
+				CHI = { has_country_flag = CHI_shared_tree_leader }
 			}
 		}
 	}
