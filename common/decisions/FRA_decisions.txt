@@ -4660,6 +4660,231 @@ FRA_Debug = {
 			country_event = { id = FRA_Gensokyo.220 }
 		}
 	}
+	# 月都 GUI / 核心度 / 理想城机制 Debug 决议组（共 5 条）
+	FRA_Lunar_debug_toggle_ui = {
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = FRA_lunar_ui_debug_force_show }
+				clr_country_flag = FRA_lunar_ui_debug_force_show
+				clr_country_flag = FRA_lunar_ideal_city_window_open
+				if = {
+					limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
+					clr_country_flag = FRA_lunar_purification_system_unlocked
+					if = {
+						limit = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } }
+						remove_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+			else = {
+				set_country_flag = FRA_lunar_ui_debug_force_show
+				set_country_flag = FRA_lunar_purification_system_unlocked
+				clr_country_flag = FRA_lunar_focus_hud_collapsed
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } } }
+					add_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_open_ideal_city = {
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = FRA_lunar_ideal_city_window_open }
+				clr_country_flag = FRA_lunar_ideal_city_window_open
+			}
+			else = {
+				set_country_flag = FRA_lunar_ideal_city_window_open
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_cycle_purity = {
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = FRA_lunar_purity_debug_override } }
+				set_country_flag = FRA_lunar_purity_debug_override
+				set_variable = { FRA_lunar_purity_debug_stage = 1 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.0 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 1 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 2 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.25 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 2 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 3 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.50 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 3 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 4 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.75 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 4 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 5 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 1.00 }
+			}
+			else = {
+				clr_country_flag = FRA_lunar_purity_debug_override
+				set_variable = { FRA_lunar_purity_debug_stage = 0 }
+				clear_variable = FRA_lunar_purity_debug_override_var
+			}
+			if = {
+				limit = {
+					NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } }
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_ui_debug_force_show
+					}
+				}
+				add_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_advance_ideal_city = {
+		complete_effect = {
+			if = {
+				limit = { NOT = { check_variable = { FRA_lunar_ic_selected_state > 0 } } }
+				set_variable = { FRA_lunar_ic_selected_state = 32 }
+			}
+			var:FRA_lunar_ic_selected_state = {
+				if = {
+					limit = {
+						owner = { is_subject_of = FRA }
+						NOT = { is_core_of = FRA }
+					}
+					FRA_lunar_pz_complete_state_coring = yes
+				}
+				else_if = {
+					limit = { has_state_flag = FRA_lunar_ideal_city_built }
+					FRA_lunar_complete_ideal_city_in_state = yes
+				}
+				else = {
+					if = {
+						limit = { NOT = { has_state_flag = FRA_lunar_ideal_city_in_progress } }
+						set_state_flag = FRA_lunar_ideal_city_in_progress
+					}
+					add_to_variable = { FRA_ideal_city_progress = 50 }
+					clamp_variable = { var = FRA_ideal_city_progress min = 0 max = 100 }
+					if = {
+						limit = { check_variable = { FRA_ideal_city_progress > 99 } }
+						FRA_lunar_complete_ideal_city_in_state = yes
+					}
+					else = {
+						FRA = { FRA_lunar_refresh_ideal_city_map = yes }
+					}
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_demo_purification_zones = {
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
+				FRA_lunar_instant_split_all_effect = yes
+			}
+			32 = { FRA_lunar_complete_ideal_city_in_state = yes }
+			26 = {
+				clr_state_flag = FRA_lunar_ideal_city_built
+				set_state_flag = FRA_lunar_ideal_city_in_progress
+				set_variable = { FRA_ideal_city_progress = 50 }
+			}
+			if = {
+				limit = { MRY = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				MRY = {
+					set_cosmetic_tag = MRY_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { HKR = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				HKR = {
+					set_cosmetic_tag = HKR_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { GNS = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				GNS = {
+					set_cosmetic_tag = GNS_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { GOS = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				GOS = {
+					set_cosmetic_tag = GOS_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { PES = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				PES = {
+					set_cosmetic_tag = PES_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { MYO = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				MYO = {
+					set_cosmetic_tag = MYO_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { MEI = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				MEI = {
+					set_cosmetic_tag = MEI_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { BRI = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				BRI = {
+					set_cosmetic_tag = BRI_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { NOS = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				NOS = {
+					set_cosmetic_tag = NOS_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { KMK = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				KMK = {
+					set_cosmetic_tag = KMK_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { KNM = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				KNM = {
+					set_cosmetic_tag = KNM_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			set_variable = { FRA_lunar_ic_selected_state = 32 }
+			set_country_flag = FRA_lunar_ideal_city_window_open
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = { base = 0 }
+	}
 }
 
 political_actions = {
@@ -5129,11 +5354,75 @@ FRA_lunar_purification_category = {
 			FROM = {
 				add_manpower = 1000
 				add_core_of = ROOT
+				set_variable = { state_culture = token:culture_Lunarian_Noble }
+				FRA_apply_state_culture_modifier = yes
 			}
 			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
 		}
 		ai_will_do = {
 			base = 50
+		}
+	}
+	# 整合已完成全境自主造核的净化区（仅收回领土，严禁转移任何地上人物或部队）
+	FRA_lunar_integrate_purification_zone = {
+		icon = GFX_decision_eng_trade_unions_support
+		priority = 65
+		target_array = subjects
+		target_root_trigger = {
+			tag = FRA
+			OR = {
+				has_cosmetic_tag = Gensokyo_Lunar
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				has_country_flag = FRA_lunar_pz_integration_unlocked
+			}
+		}
+		available = {
+			FROM = {
+				is_subject_of = ROOT
+				NOT = {
+					any_owned_state = {
+						NOT = { is_core_of = ROOT }
+					}
+				}
+			}
+		}
+		cost = 75
+		days_remove = 120
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					exists = no
+					NOT = { is_subject_of = ROOT }
+				}
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = FRA_lunar_integrate_pz_no_chars_tt
+			FROM = {
+				every_owned_state = {
+					limit = { NOT = { is_core_of = ROOT } }
+					add_core_of = ROOT
+				}
+				clr_country_flag = FRA_lunar_pz_ready_for_integration
+				clr_country_flag = FRA_lunar_pz_integration_unlocked
+				ROOT = {
+					annex_country = {
+						target = PREV
+						transfer_troops = no
+					}
+				}
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 100
 		}
 	}
 	# 清污净化（第1档：30天 / 25PP / 10CP / 200步枪）
@@ -5200,6 +5489,7 @@ FRA_lunar_purification_category = {
 				FRA_lunar_reduce_state_pop_below_1000 = yes
 			}
 			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
 		}
 		ai_will_do = {
 			base = 0
@@ -5269,6 +5559,7 @@ FRA_lunar_purification_category = {
 				FRA_lunar_reduce_state_pop_below_1000 = yes
 			}
 			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
 		}
 		ai_will_do = {
 			base = 0
@@ -5338,6 +5629,7 @@ FRA_lunar_purification_category = {
 				FRA_lunar_reduce_state_pop_below_1000 = yes
 			}
 			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
 		}
 		ai_will_do = {
 			base = 0
@@ -5407,6 +5699,7 @@ FRA_lunar_purification_category = {
 				FRA_lunar_reduce_state_pop_below_1000 = yes
 			}
 			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
 		}
 		ai_will_do = {
 			base = 0
@@ -5475,17 +5768,20 @@ FRA_lunar_purification_category = {
 				FRA_lunar_reduce_state_pop_below_1000 = yes
 			}
 			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
 		}
 		ai_will_do = {
 			base = 0
 		}
 	}
-	# 释放幻想乡净化区傀儡：守矢净化区（仅移交非核心地块）
+	# 命运抉择：守矢的命运（弹出事件二选一：设立守矢净化区 / 直接纳入月都直辖）
 	FRA_lunar_release_pz_MRY = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 30
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_MRY }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_MRY }
 			MRY = {
 				OR = {
 					exists = no
@@ -5502,28 +5798,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = MRY
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = MRY
-			}
-			MRY = {
-				set_cosmetic_tag = MRY_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_MRY
+			country_event = { id = FRA_Gensokyo.231 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：博丽净化区（仅移交非核心地块）
+	# 命运抉择：博丽的命运
 	FRA_lunar_release_pz_HKR = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 29
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_HKR }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_HKR }
 			HKR = {
 				OR = {
 					exists = no
@@ -5540,28 +5829,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = HKR
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = HKR
-			}
-			HKR = {
-				set_cosmetic_tag = HKR_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_HKR
+			country_event = { id = FRA_Gensokyo.232 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：玄武之泽净化区（仅移交非核心地块）
+	# 命运抉择：玄武之泽的命运
 	FRA_lunar_release_pz_GNS = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 28
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_GNS }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_GNS }
 			GNS = {
 				OR = {
 					exists = no
@@ -5578,28 +5860,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = GNS
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = GNS
-			}
-			GNS = {
-				set_cosmetic_tag = GNS_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_GNS
+			country_event = { id = FRA_Gensokyo.233 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：魔法之森净化区（仅移交非核心地块）
+	# 命运抉择：魔法之森的命运
 	FRA_lunar_release_pz_GOS = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 27
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_GOS }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_GOS }
 			GOS = {
 				OR = {
 					exists = no
@@ -5616,28 +5891,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = GOS
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = GOS
-			}
-			GOS = {
-				set_cosmetic_tag = GOS_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_GOS
+			country_event = { id = FRA_Gensokyo.234 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：地灵殿净化区（仅移交非核心地块）
+	# 命运抉择：地灵殿的命运
 	FRA_lunar_release_pz_PES = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 26
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_PES }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_PES }
 			PES = {
 				OR = {
 					exists = no
@@ -5654,28 +5922,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = PES
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = PES
-			}
-			PES = {
-				set_cosmetic_tag = PES_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_PES
+			country_event = { id = FRA_Gensokyo.235 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：命莲寺净化区（仅移交非核心地块）
+	# 命运抉择：命莲寺的命运
 	FRA_lunar_release_pz_MYO = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 25
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_MYO }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_MYO }
 			MYO = {
 				OR = {
 					exists = no
@@ -5692,28 +5953,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = MYO
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = MYO
-			}
-			MYO = {
-				set_cosmetic_tag = MYO_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_MYO
+			country_event = { id = FRA_Gensokyo.236 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：天界净化区（仅移交非核心地块）
+	# 命运抉择：天界的命运
 	FRA_lunar_release_pz_MEI = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 24
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_MEI }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_MEI }
 			MEI = {
 				OR = {
 					exists = no
@@ -5730,28 +5984,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = MEI
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = MEI
-			}
-			MEI = {
-				set_cosmetic_tag = MEI_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_MEI
+			country_event = { id = FRA_Gensokyo.237 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：白玉楼净化区（仅移交非核心地块）
+	# 命运抉择：白玉楼的命运
 	FRA_lunar_release_pz_BRI = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 23
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_BRI }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_BRI }
 			BRI = {
 				OR = {
 					exists = no
@@ -5768,28 +6015,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = BRI
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = BRI
-			}
-			BRI = {
-				set_cosmetic_tag = BRI_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_BRI
+			country_event = { id = FRA_Gensokyo.238 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：人间之里净化区（仅移交非核心地块）
+	# 命运抉择：人间之里的命运
 	FRA_lunar_release_pz_NOS = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 22
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_NOS }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_NOS }
 			NOS = {
 				OR = {
 					exists = no
@@ -5806,28 +6046,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = NOS
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = NOS
-			}
-			NOS = {
-				set_cosmetic_tag = NOS_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_NOS
+			country_event = { id = FRA_Gensokyo.239 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：红魔馆净化区（仅移交非核心地块）
+	# 命运抉择：红魔馆的命运（仅移交非核心地块并排除雾之湖核心）
 	FRA_lunar_release_pz_KMK = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 21
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_KMK }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_KMK }
 			KMK = {
 				OR = {
 					exists = no
@@ -5837,7 +6070,7 @@ FRA_lunar_purification_category = {
 			any_owned_state = {
 				is_core_of = KMK
 				NOT = { is_core_of = ROOT }
-					NOT = { is_core_of = KNM }
+				NOT = { is_core_of = KNM }
 			}
 		}
 		available = {
@@ -5845,29 +6078,21 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = KMK
-					NOT = { is_core_of = ROOT }
-					NOT = { is_core_of = KNM }
-				}
-				transfer_state_to = KMK
-			}
-			KMK = {
-				set_cosmetic_tag = KMK_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_KMK
+			country_event = { id = FRA_Gensokyo.240 }
 		}
 		ai_will_do = {
 			base = 20
 		}
 	}
-	# 释放幻想乡净化区傀儡：雾之湖净化区（仅移交非核心地块）
+	# 命运抉择：雾之湖的命运
 	FRA_lunar_release_pz_KNM = {
 		icon = GFX_decision_generic_political_discourse
 		priority = 20
 		visible = {
 			has_cosmetic_tag = Gensokyo_Lunar
+			NOT = { has_country_flag = FRA_lunar_fate_direct_KNM }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_KNM }
 			KNM = {
 				OR = {
 					exists = no
@@ -5884,20 +6109,69 @@ FRA_lunar_purification_category = {
 		}
 		cost = 0
 		complete_effect = {
-			every_owned_state = {
-				limit = {
-					is_core_of = KNM
-					NOT = { is_core_of = ROOT }
-				}
-				transfer_state_to = KNM
-			}
-			KNM = {
-				set_cosmetic_tag = KNM_lunar_purification
-				FRA_lunar_setup_purification_zone_subject = yes
-			}
+			set_country_flag = FRA_lunar_fate_event_open_KNM
+			country_event = { id = FRA_Gensokyo.241 }
 		}
 		ai_will_do = {
 			base = 20
+		}
+	}
+}
+
+# 月都净化区附庸自主缓慢造核决议组（零 on_monthly 轮询，单线 210 天/州，零宗主消耗）
+FRA_lunar_pz_category = {
+	FRA_lunar_pz_auto_core_state = {
+		icon = GFX_decision_generic_nationalism
+		priority = 100
+		state_target = yes
+		target_array = owned_states
+		target_root_trigger = {
+			has_country_flag = FRA_is_lunar_purification_zone
+			is_subject_of = FRA
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = FRA }
+				NOT = { has_state_flag = FRA_pz_auto_coring_active }
+			}
+		}
+		available = {
+			NOT = { has_country_flag = FRA_pz_auto_coring_busy }
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = FRA }
+			}
+		}
+		cost = 0
+		days_remove = 210
+		complete_effect = {
+			set_country_flag = FRA_pz_auto_coring_busy
+			FROM = { set_state_flag = FRA_pz_auto_coring_active }
+			FRA = { FRA_lunar_refresh_ideal_city_map = yes }
+		}
+		cancel_trigger = {
+			OR = {
+				NOT = { is_subject_of = FRA }
+				FROM = {
+					OR = {
+						NOT = { is_owned_and_controlled_by = ROOT }
+						is_core_of = FRA
+					}
+				}
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = FRA_pz_auto_coring_busy
+			FROM = { clr_state_flag = FRA_pz_auto_coring_active }
+			FRA = { FRA_lunar_refresh_ideal_city_map = yes }
+		}
+		remove_effect = {
+			clr_country_flag = FRA_pz_auto_coring_busy
+			FROM = { FRA_lunar_pz_complete_state_coring = yes }
+		}
+		ai_will_do = {
+			base = 1000
 		}
 	}
 }
