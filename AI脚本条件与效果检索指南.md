@@ -535,7 +535,7 @@ ROOT = {
 |---|---|---|
 | **重名清理 (1)** | `DIPLOMACY_RELEASE_NATION_ENABLE_TRIGGER`（`diplomacy_scripted_triggers.txt`） | 删除 L395 被覆盖的旧 TUR 死代码，仅保留 `L395-403` 全局 `is_debug = no` 禁放定义 |
 | **重名清理 (6)** | `{GER,SOV,ENG,FRA,USA,JAP}_will_support`（`CHI_` vs `Generic_`） | 删除 `CHI_scripted_triggers.txt` 被覆盖旧版，统一保留 `Generic_scripted_triggers.txt:L143-261`（注：`GER_will_support` 依萌心 `SAU_60` 设定查 **`DVL`**、好感 `> 54`） |
-| **重名清理 (5)** | `ACUBA_scripted_triggers.txt` 撞名 `NORDIC_is_*` 5 项 | 重命名为 `ACUBA_is_{acuba,democratic,monarchist,communist,fascist}`（`L16-75`），北欧 5 项唯一归 `NORDIC_scripted_triggers.txt` |
+| **重名清理 (5)** | `ACUBA_scripted_triggers.txt` 撞名 `NORDIC_is_*` 5 项 | 重命名为 `ACUBA_is_{acuba,democratic,monarchist,communist,fascist}`（`L16-67`）并同步清理残余原版北欧无效国策 ID，北欧 5 项唯一归 `NORDIC_scripted_triggers.txt` |
 | **重名清理 (1)** | `is_controlled_by_ROOT_or_subject`（`00_` vs `china_`） | 删除 `00_scripted_triggers.txt` 被覆盖旧版，唯一保留 `china_scripted_triggers.txt:L1-11`（含已本地化键 `KR_controlled_by_ROOT_or_subject`） |
 | **重名清理 (5)** | `is_{germany,north_germany,rhineland,full_germany,core_austria}`（`_region_` vs `GER_`） | 4 个等价地域触发器唯一保留 `_region_scripted_triggers.txt:L107-158`；`GER_` 旗标版改名为 `GER_is_full_germany_state`（`GER_:L73-75`） |
 | **重名清理 (1)** | `BUL_set_appropriate_cosmetic_tag`（`BUL_` vs `Middle_East_`） | 删除 `Middle_East_scripted_effects.txt` 重复副本，唯一保留 `BUL_scripted_effects.txt:L1905-1963` |
