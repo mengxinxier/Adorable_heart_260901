@@ -22,7 +22,8 @@ VertexStruct VS_OUTPUT
 {
 	float4 vPosition : PDX_POSITION;
 	float2 vTexCoord : TEXCOORD0;
-	float  vProgress : TEXCOORD1;
+	float2 vLocalUV  : TEXCOORD1;
+	float  vProgress : TEXCOORD2;
 };
 
 VertexShader =
@@ -44,6 +45,7 @@ VertexShader =
 
 			Out.vPosition = mul( WorldViewProjectionMatrix, float4( pos, 1.0f ) );
 			Out.vTexCoord = v.vTexCoord + Offset;
+			Out.vLocalUV = float2( v.vTexCoord.x * NO_OF_FRAMES, v.vTexCoord.y );
 			Out.vProgress = t;
 			return Out;
 		}
@@ -58,8 +60,8 @@ PixelShader =
 		{
 			float4 c = tex2D( MapTexture, v.vTexCoord );
 			float t = v.vProgress;
-			// Soft sunlit diagonal sweep across cardstock on reveal, then fade to transparent
-			float sheen = smoothstep( 0.0f, 0.45f, 1.0f - abs( ( v.vTexCoord.x * 0.55f + v.vTexCoord.y * 0.25f ) - t * 1.15f ) );
+			// Soft sunlit diagonal sweep across cardstock on reveal using frame-local UV, then fade to transparent
+			float sheen = smoothstep( 0.0f, 0.45f, 1.0f - abs( ( v.vLocalUV.x * 0.55f + v.vLocalUV.y * 0.25f ) - t * 1.15f ) );
 			float alphaEnv = smoothstep( 0.0f, 0.12f, t ) * ( 1.0f - smoothstep( 0.45f, 0.96f, t ) );
 			c.a *= alphaEnv * ( 0.48f + 0.38f * sheen );
 			c *= Color;

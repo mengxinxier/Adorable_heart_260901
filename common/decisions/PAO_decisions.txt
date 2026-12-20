@@ -70,6 +70,7 @@ PAO_urbanization_decision_cate = {
             }
         }
         state_target = yes
+        target_array = global.PAO_mgu_build_states
         target_root_trigger = {
             OR = {
                 has_country_flag = gtqs
@@ -133,10 +134,13 @@ PAO_qiguan = {
 
         icon = GFX_shty#决议的图标
 
-        fire_only_once = yes#是否为仅能进行一次的决议（默认no）
-
         available = {
             #满足其中条件，才允许点选该决议
+            FROM = {
+                NOT = {
+                    has_country_flag = PAO_chongjiankuilei_in_progress
+                }
+            }
         }
 
         visible = {
@@ -153,11 +157,17 @@ PAO_qiguan = {
             FROM = {
                 is_subject_of = ROOT
                 exists = yes
+                NOT = {
+                    has_country_flag = PAO_chongjiankuilei_done
+                }
             }
         }
         cost = 100
         complete_effect = {
             #完成（点选）决议时触发的效果
+            FROM = {
+                set_country_flag = PAO_chongjiankuilei_in_progress
+            }
         }
 
         cancel_trigger = {
@@ -166,10 +176,15 @@ PAO_qiguan = {
 
         cancel_effect = {
             #决议被打断时触发的效果（这个效果与其他效果不同，它不会在鼠标悬停于决议上方时显示出来）
+            FROM = {
+                clr_country_flag = PAO_chongjiankuilei_in_progress
+            }
         }
         days_remove = 20
         remove_effect = {
             FROM = {
+                clr_country_flag = PAO_chongjiankuilei_in_progress
+                set_country_flag = PAO_chongjiankuilei_done
                 set_country_leader_ideology = Crimson_Idealism
                 custom_effect_tooltip = PAO_change_to_Crimson_Idealism_tt
                 set_party_name = {
@@ -210,12 +225,19 @@ PAO_qiguan = {
     #强迫圣杯议和
     PAO_shengbeiyihe = {
         priority = 9999
+        allowed = {
+            OR = {
+                original_tag = PAO
+                original_tag = MGU
+            }
+        }
         visible = {
             not = {
                 is_in_faction_with = NFA
             }
             has_country_flag = engyihe
             or = {
+                has_war_with = ENG
                 has_war_with = NGD
                 has_war_with = CAN
                 has_war_with = USA
@@ -233,8 +255,9 @@ PAO_qiguan = {
                     361 = {
                         controller = {
                             OR = {
-                                tag = PAO
-                                is_in_faction_with = PAO
+                                tag = ROOT
+                                is_in_faction_with = ROOT
+                                is_subject_of = ROOT
                             }
                         }
                     }
@@ -243,8 +266,9 @@ PAO_qiguan = {
                     276 = {
                         controller = {
                             OR = {
-                                tag = PAO
-                                is_in_faction_with = PAO
+                                tag = ROOT
+                                is_in_faction_with = ROOT
+                                is_subject_of = ROOT
                             }
                         }
                     }
@@ -252,49 +276,140 @@ PAO_qiguan = {
             }
         }
         available = {
-            has_war_with = ENG
+            OR = {
+                has_war_with = ENG
+                AND = {
+                    ENG = { exists = no }
+                    OR = {
+                        has_war_with = NGD
+                        has_war_with = CAN
+                        has_war_with = USA
+                        has_war_with = FRG
+                        has_war_with = NFA
+                    }
+                }
+            }
             361 = {
                 controller = {
                     or = {
-                        tag = PAO
-                        is_in_faction_with = PAO
+                        tag = ROOT
+                        is_in_faction_with = ROOT
+                        is_subject_of = ROOT
                     }
                 }
             }
             276 = {
                 controller = {
                     or = {
-                        tag = PAO
-                        is_in_faction_with = PAO
+                        tag = ROOT
+                        is_in_faction_with = ROOT
+                        is_subject_of = ROOT
                     }
                 }
             }
-
-
-
-
         }
         complete_effect = {
-            ENG = {
-                set_autonomy = {
-                    target = CAN
-                    autonomy_state = autonomy_free
+            if = {
+                limit = {
+                    ENG = { exists = yes }
+                    CAN = {
+                        exists = yes
+                        is_subject_of = ENG
+                        has_war_with = ROOT
+                    }
+                }
+                ENG = {
+                    set_autonomy = {
+                        target = CAN
+                        autonomy_state = autonomy_free
+                    }
                 }
             }
-            CAN = {
-                leave_faction = yes
+            if = {
+                limit = {
+                    CAN = {
+                        exists = yes
+                        has_war_with = ROOT
+                        OR = {
+                            ENG = { exists = no }
+                            is_in_faction_with = ENG
+                        }
+                    }
+                }
+                CAN = {
+                    set_country_flag = PAO_shengbeiyihe_target
+                    leave_faction = yes
+                }
             }
-            NFA = {
-                leave_faction = yes
+            if = {
+                limit = {
+                    NFA = {
+                        exists = yes
+                        has_war_with = ROOT
+                        OR = {
+                            ENG = { exists = no }
+                            is_in_faction_with = ENG
+                        }
+                    }
+                }
+                NFA = {
+                    set_country_flag = PAO_shengbeiyihe_target
+                    leave_faction = yes
+                }
             }
-            USA = {
-                leave_faction = yes
+            if = {
+                limit = {
+                    USA = {
+                        exists = yes
+                        has_war_with = ROOT
+                        OR = {
+                            ENG = { exists = no }
+                            is_in_faction_with = ENG
+                        }
+                    }
+                }
+                USA = {
+                    set_country_flag = PAO_shengbeiyihe_target
+                    leave_faction = yes
+                }
             }
-            FRG = {
-                leave_faction = yes
+            if = {
+                limit = {
+                    FRG = {
+                        exists = yes
+                        has_war_with = ROOT
+                        OR = {
+                            ENG = { exists = no }
+                            is_in_faction_with = ENG
+                        }
+                    }
+                }
+                FRG = {
+                    set_country_flag = PAO_shengbeiyihe_target
+                    leave_faction = yes
+                }
             }
-            NGD = {
-                leave_faction = yes
+            if = {
+                limit = {
+                    NGD = {
+                        exists = yes
+                        has_war_with = ROOT
+                        OR = {
+                            ENG = { exists = no }
+                            is_in_faction_with = ENG
+                        }
+                    }
+                }
+                NGD = {
+                    set_country_flag = PAO_shengbeiyihe_target
+                    leave_faction = yes
+                }
+            }
+        }
+        cancel_effect = {
+            every_country = {
+                limit = { has_country_flag = PAO_shengbeiyihe_target }
+                clr_country_flag = PAO_shengbeiyihe_target
             }
         }
         cost = 100
@@ -304,12 +419,15 @@ PAO_qiguan = {
             clr_country_flag = engyihe
             every_country = {
                 limit = {
+                    has_war_with = ROOT
                     OR = {
                         is_in_faction_with = ENG
                         TAG = ENG
+                        has_country_flag = PAO_shengbeiyihe_target
                     }
                 }
-                PAO = {
+                clr_country_flag = PAO_shengbeiyihe_target
+                ROOT = {
                     white_peace = PREV
                 }
             }
@@ -321,6 +439,12 @@ PAO_qiguan = {
     #强迫苏联议和
     PAO_sulianyihe = {
         priority = 9999
+        allowed = {
+            OR = {
+                original_tag = PAO
+                original_tag = MGU
+            }
+        }
         visible = {
             has_country_flag = sovyihe
             or = {
@@ -337,8 +461,9 @@ PAO_qiguan = {
                     206 = {
                         controller = {
                             OR = {
-                                tag = PAO
-                                is_in_faction_with = PAO
+                                tag = ROOT
+                                is_in_faction_with = ROOT
+                                is_subject_of = ROOT
                             }
                         }
                     }
@@ -347,8 +472,9 @@ PAO_qiguan = {
                     202 = {
                         controller = {
                             OR = {
-                                tag = PAO
-                                is_in_faction_with = PAO
+                                tag = ROOT
+                                is_in_faction_with = ROOT
+                                is_subject_of = ROOT
                             }
                         }
                     }
@@ -360,16 +486,18 @@ PAO_qiguan = {
             206 = {
                 controller = {
                     or = {
-                        tag = PAO
-                        is_in_faction_with = PAO
+                        tag = ROOT
+                        is_in_faction_with = ROOT
+                        is_subject_of = ROOT
                     }
                 }
             }
             202 = {
                 controller = {
                     or = {
-                        tag = PAO
-                        is_in_faction_with = PAO
+                        tag = ROOT
+                        is_in_faction_with = ROOT
+                        is_subject_of = ROOT
                     }
                 }
             }
@@ -379,8 +507,16 @@ PAO_qiguan = {
 				limit = {
 					is_in_faction_with = SOV
 					has_capitulated = yes
+					has_war_with = ROOT
 				}
+				set_country_flag = PAO_sulianyihe_target
 				leave_faction = yes
+            }
+        }
+        cancel_effect = {
+            every_country = {
+                limit = { has_country_flag = PAO_sulianyihe_target }
+                clr_country_flag = PAO_sulianyihe_target
             }
         }
         cost = 100
@@ -390,12 +526,15 @@ PAO_qiguan = {
             clr_country_flag = sovyihe
             every_country = {
                 limit = {
+                    has_war_with = ROOT
                     OR = {
                         is_in_faction_with = SOV
                         TAG = SOV
+                        has_country_flag = PAO_sulianyihe_target
                     }
                 }
-                PAO = {
+                clr_country_flag = PAO_sulianyihe_target
+                ROOT = {
                     white_peace = PREV
                 }
             }
@@ -430,6 +569,9 @@ PAO_qiguan = {
             always = no
         }
         available = {
+            NOT = {
+                has_country_flag = PAO_war_plan_going_on
+            }
             FROM = {
                 not = {
                     or = {
@@ -437,9 +579,6 @@ PAO_qiguan = {
                         is_in_faction_with = ROOT
                         is_subject_of = ROOT
                     }
-                }
-                not = {
-                    has_country_flag = LHS_war_plan_going_on
                 }
             }
         }
@@ -479,7 +618,15 @@ PAO_qiguan = {
                     has_global_flag = PAO_rebuiid
                     has_completed_focus = PAO_zhth
                 }
-                add = 10000
+                add = 150
+            }
+            modifier = {
+                OR = {
+                    has_war = yes
+                    has_idea = LHS_zdwl
+                    tag = MGU
+                }
+                factor = 0
             }
         }
         complete_effect = {
@@ -496,6 +643,7 @@ PAO_qiguan = {
         cancel_trigger = {
         }
         cancel_effect = {
+            clr_country_flag = PAO_war_plan_going_on
         }
     }
     PAO_minshengjianshe_AH3 = {
@@ -522,6 +670,7 @@ PAO_qiguan = {
             }
         }
         state_target = yes
+        target_array = global.PAO_mgu_build_states
         target_root_trigger = {
             OR = {
                 has_country_flag = gtsc
@@ -605,21 +754,39 @@ PAO_qiguan = {
             }
             if = {
                 limit = {
-                    controller = {
-                        or = {
-                            is_subject_of = PAO
-                            is_subject_of = MGU
+                    FROM = {
+                        controller = {
+                            or = {
+                                is_subject_of = PAO
+                                is_subject_of = MGU
+                            }
                         }
                     }
                 }
                 add_offsite_building = { type = industrial_complex level = 1 }
                 add_offsite_building = { type = industrial_complex level = 1 }
             }
-            PAO = {
-                add_offsite_building = { type = industrial_complex level = 1 }
+            if = {
+                limit = {
+                    PAO = {
+                        exists = yes
+                        NOT = { has_war_with = ROOT }
+                    }
+                }
+                PAO = {
+                    add_offsite_building = { type = industrial_complex level = 1 }
+                }
             }
-            MGU = {
-                add_offsite_building = { type = industrial_complex level = 1 }
+            if = {
+                limit = {
+                    MGU = {
+                        exists = yes
+                        NOT = { has_war_with = ROOT }
+                    }
+                }
+                MGU = {
+                    add_offsite_building = { type = industrial_complex level = 1 }
+                }
             }
         }
         ai_will_do = {
@@ -649,7 +816,7 @@ PAO_qiguan = {
         cost = 80
         days_remove = 80
         highlight_states = {
-            highlight_provinces = { 13209 }
+            highlight_provinces = { 15469 }
         }
         modifier = {
             civilian_factory_use = 20
@@ -671,12 +838,12 @@ PAO_qiguan = {
                 custom_effect_tooltip = PAO_mzty_TT
             }
             hidden_effect = {
-                303 = {
+                845 = {
                     add_building_construction = {
                         type = PAO_mzty
                         level = 1
                         instant_build = yes
-                        province = 15473
+                        province = 15469
                     }
                 }
             }
@@ -811,7 +978,7 @@ PAO_qiguan = {
         cost = 80
         days_remove = 80
         highlight_states = {
-            highlight_provinces = { 13539 }
+            highlight_provinces = { 5162 }
         }
         modifier = {
             civilian_factory_use = 20
@@ -865,7 +1032,7 @@ PAO_qiguan = {
         cost = 80
         days_remove = 80
         highlight_states = {
-            highlight_provinces = { 5918 }
+            highlight_provinces = { 15062 }
         }
         modifier = {
             civilian_factory_use = 20
@@ -1273,6 +1440,7 @@ PAO_qiguan = {
             }
         }
         state_target = yes
+        target_array = global.PAO_mgu_build_states
         target_root_trigger = {
             OR = {
                 has_country_flag = gtsc
@@ -1364,6 +1532,7 @@ PAO_qiguan = {
             }
         }
         state_target = yes
+        target_array = global.PAO_mgu_build_states
         target_root_trigger = {
             OR = {
                 has_country_flag = gtsc
@@ -1627,6 +1796,9 @@ PAO_BACK_PAM = {
     }
     PAO_nalaibani = {
         icon = GFX_PAO_back_PAM3
+        allowed = {
+            original_tag = PAO
+        }
         target_root_trigger = {
             tag = PAO
             is_subject = no
@@ -1785,24 +1957,25 @@ PAO_BACK_PAM = {
             set_capital = {
                 state = 845
             }
-            PAM_wldn = {
-                set_portraits = {
-                    army = {
-                        large = "gfx/leaders/PAM/wldn2.png"
-                    }
-                    army = {
-                        small = "gfx/leaders/PAM/small/wldn2_small.png"
-                    }
-                    civilian = {
-                        large = "gfx/leaders/PAM/wldn2.png"
-                    }
-                    civilian = {
-                        small = "gfx/leaders/PAM/small/wldn2_small.png"
-                    }
+            if = {
+                limit = {
+                    has_character = PAM_wldn
                 }
-                hidden_effect = {
-                    AH_SA_char_mark_changed_PAM_wldn = yes
-                    set_character_flag = AH_lp_PAM_wldn_wldn2
+                PAM_wldn = {
+                    set_portraits = {
+                        army = {
+                            large = "gfx/leaders/PAM/wldn2.png"
+                            small = "gfx/leaders/PAM/small/wldn2_small.png"
+                        }
+                        civilian = {
+                            large = "gfx/leaders/PAM/wldn2.png"
+                            small = "gfx/leaders/PAM/small/wldn2_small.png"
+                        }
+                    }
+                    hidden_effect = {
+                        AH_SA_char_mark_changed_PAM_wldn = yes
+                        set_character_flag = AH_lp_PAM_wldn_wldn2
+                    }
                 }
             }
             every_state = {
@@ -1810,8 +1983,22 @@ PAO_BACK_PAM = {
                     controller = {
                         OR = {
                             tag = PAO
-                            is_in_faction_with = PAO
                             is_subject_of = PAO
+                            AND = {
+                                is_in_faction_with = PAO
+                                is_ai = yes
+                            }
+                        }
+                    }
+                    owner = {
+                        OR = {
+                            tag = PAO
+                            is_subject_of = PAO
+                            has_capitulated = yes
+                            AND = {
+                                is_in_faction_with = PAO
+                                is_ai = yes
+                            }
                         }
                     }
                     or = {
@@ -1852,7 +2039,6 @@ PAO_BACK_PAM = {
             original_tag = PAO
         }
         available = {
-            has_political_power > 24
         }
         visible = {
             has_completed_focus = PAO_nhwj
@@ -1875,12 +2061,12 @@ PAO_BACK_PAM = {
             }
         }
         target_array = controlled_states
+        cost = 25
         days_remove = 10
         remove_effect = {
             FROM = {
                 add_core_of = PAO
             }
-            add_political_power = -25
         }
         ai_will_do = {
             base = 40
@@ -1924,15 +2110,37 @@ PAO_BACK_PAM = {
                 start = 0
                 end = 4
                 add = 1
-                capital_scope = {
-                    create_unit = {
-                        division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 0.4 start_equipment_factor = 1"
-                        owner = ROOT
+                if = {
+                    limit = {
+                        capital_scope = {
+                            is_controlled_by = ROOT
+                        }
+                    }
+                    capital_scope = {
+                        create_unit = {
+                            division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 0.4 start_equipment_factor = 1"
+                            owner = ROOT
+                        }
+                    }
+                }
+                else = {
+                    random_controlled_state = {
+                        create_unit = {
+                            division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 0.4 start_equipment_factor = 1"
+                            owner = ROOT
+                        }
                     }
                 }
             }
             hidden_effect = {
-                activate_mission = PAO_gzdrx
+                if = {
+                    limit = {
+                        has_capitulated = no
+                        has_war_with = LHS
+                        has_idea = LHS_zdwl
+                    }
+                    activate_mission = PAO_gzdrx
+                }
             }
         }
     }
@@ -1973,15 +2181,37 @@ PAO_BACK_PAM = {
                 start = 0
                 end = 1
                 add = 1
-                capital_scope = {
-                    create_unit = {
-                        division = "name = \"亡灵公主的亲卫\" division_template = \"亡灵公主的亲卫\" start_experience_factor = 0.5 start_equipment_factor = 1"
-                        owner = ROOT
+                if = {
+                    limit = {
+                        capital_scope = {
+                            is_controlled_by = ROOT
+                        }
+                    }
+                    capital_scope = {
+                        create_unit = {
+                            division = "name = \"亡灵公主的亲卫\" division_template = \"亡灵公主的亲卫\" start_experience_factor = 0.5 start_equipment_factor = 1"
+                            owner = ROOT
+                        }
+                    }
+                }
+                else = {
+                    random_controlled_state = {
+                        create_unit = {
+                            division = "name = \"亡灵公主的亲卫\" division_template = \"亡灵公主的亲卫\" start_experience_factor = 0.5 start_equipment_factor = 1"
+                            owner = ROOT
+                        }
                     }
                 }
             }
             hidden_effect = {
-                activate_mission = PAO_gzdrx1
+                if = {
+                    limit = {
+                        has_capitulated = no
+                        has_war_with = LHS
+                        has_idea = LHS_zdwl
+                    }
+                    activate_mission = PAO_gzdrx1
+                }
             }
         }
     }
@@ -2013,6 +2243,9 @@ PAO_BACK_PAM2 = {
             always = no
         }
         available = {
+            NOT = {
+                has_country_flag = PAO_war_plan_going_on
+            }
             FROM = {
                 has_offensive_war = yes
                 not = {
@@ -2022,12 +2255,10 @@ PAO_BACK_PAM2 = {
                         is_subject_of = ROOT
                     }
                 }
-                not = {
-                    has_country_flag = LHS_war_plan_going_on
-                }
             }
         }
         targeted_modifier = { #决议正在进行时的修正，可以专门指向某国（天数为days_remove设定的数）
+            tag = FROM
             custom_modifier_tooltip = PAM_die_attack_tt
         }
         ai_will_do = {
@@ -2103,6 +2334,7 @@ PAO_BACK_PAM2 = {
             add_to_variable = {
                 PAO_yyzx_army_org_factor = 0.10
             }
+            force_update_dynamic_modifier = yes
             custom_effect_tooltip = yyzx10_4_tt
         }
         remove_effect = {
@@ -2176,6 +2408,7 @@ PAO_BACK_PAM2 = {
             add_to_variable = {
                 PAO_yyzx_land_night_attack = 0.25
             }
+            force_update_dynamic_modifier = yes
             custom_effect_tooltip = yyzx25_3_tt
         }
 
@@ -2246,6 +2479,7 @@ PAO_BACK_PAM2 = {
             add_to_variable = {
                 PAO_yyzx_political_power_factor = 0.1
             }
+            force_update_dynamic_modifier = yes
             custom_effect_tooltip = yyzx10_1_tt
         }
         remove_effect = {
@@ -2371,9 +2605,9 @@ PAO_BACK_PAM2 = {
         }
         available = {
             FROM = {
-                has_war_with = PAO
+                has_war_with = ROOT
                 strength_ratio = {
-                    tag = PAO
+                    tag = ROOT
                     ratio > 1
                 }
             }
@@ -2386,9 +2620,9 @@ PAO_BACK_PAM2 = {
                 has_country_flag = PAM_yqrm
             }
             FROM = {
-                has_war_with = PAO
+                has_war_with = ROOT
                 strength_ratio = {
-                    tag = PAO
+                    tag = ROOT
                     ratio > 1
                 }
             }
@@ -2407,9 +2641,9 @@ PAO_BACK_PAM2 = {
         cancel_trigger = {
             FROM = {
                 or = {
-                    not = {has_war_with = PAO}
+                    not = {has_war_with = ROOT}
                     strength_ratio = {
-                        tag = PAO
+                        tag = ROOT
                         ratio < 0.8
                     }
                 }
@@ -2434,9 +2668,9 @@ PAO_BACK_PAM2 = {
         }
         available = {
             FROM = {
-                has_war_with = PAO
+                has_war_with = ROOT
                 casualties_inflicted_by = {
-                    opponent = PAO
+                    opponent = ROOT
                     thousands > 721
                 }
             }
@@ -2449,9 +2683,9 @@ PAO_BACK_PAM2 = {
                 has_country_flag = PAM_yqrm
             }
             FROM = {
-                has_war_with = PAO
+                has_war_with = ROOT
                 casualties_inflicted_by = {
-                    opponent = PAO
+                    opponent = ROOT
                     thousands > 721
                 }
                 not={
@@ -2502,8 +2736,8 @@ PAO_BACK_PAM2 = {
         }
         available = {
             FROM = {
-                has_war_with = PAO
-                PAO = {
+                has_war_with = ROOT
+                ROOT = {
                     casualties_inflicted_by = {
                         opponent = FROM
                         thousands > 10
@@ -2519,11 +2753,11 @@ PAO_BACK_PAM2 = {
                 has_country_flag = PAM_yqrm
             }
             FROM = {
-                has_war_with = PAO
+                has_war_with = ROOT
                 not = {
                     has_country_flag = PAO_zhjs_cf
                 }
-                PAO = {
+                ROOT = {
                     casualties_inflicted_by = {
                         opponent = FROM
                         thousands > 10
@@ -2572,7 +2806,7 @@ PAO_BACK_PAM2 = {
         }
         available = {
             FROM = {
-                is_subject_of = PAO
+                is_subject_of = ROOT
             }
         }
         cost = 100
@@ -2583,7 +2817,7 @@ PAO_BACK_PAM2 = {
                 has_country_flag = PAM_yqrm
             }
             FROM = {
-                is_subject_of = PAO
+                is_subject_of = ROOT
             }
         }
         #修正
@@ -2609,15 +2843,15 @@ PAO_BACK_PAM2 = {
             effect_tooltip = {
                 FROM = {
                     every_core_state = {
-                        add_claim_by = PAO
+                        add_claim_by = ROOT
                         add_compliance = 10
                     }
                     every_character = {
                         limit = { is_general_advisor = no }
-                        set_nationality = PAO
+                        set_nationality = ROOT
                     }
                 }
-                PAO = {
+                ROOT = {
                     FROM = { enable_country_integration_80_compliance = yes }
                 }
                 annex_country = {
@@ -2647,20 +2881,14 @@ PAO_BACK_PAM2 = {
         }
         available = {
             any_controlled_state = {
+                NOT = {
+                    is_core_of = ROOT
+                }
                 compliance < 60
                 is_core_of = FROM
             }
             FROM = {
-                has_war_with = PAO
-                any_core_state = {
-                    not = {
-                        is_core_of = PAO
-                    }
-                    or = {
-                        is_controlled_by = PAO
-                        is_owned_by = PAO
-                    }
-                }
+                has_war_with = ROOT
             }
         }
         target_trigger = {
@@ -2669,16 +2897,13 @@ PAO_BACK_PAM2 = {
                 has_country_flag = PAM_yqrm
             }
             FROM = {
-                has_war_with = PAO
+                has_war_with = ROOT
                 any_core_state = {
                     not = {
-                        is_core_of = PAO
+                        is_core_of = ROOT
                     }
                     compliance < 60
-                    or = {
-                        is_controlled_by = PAO
-                        is_owned_by = PAO
-                    }
+                    is_controlled_by = ROOT
                 }
             }
         }
@@ -2693,97 +2918,101 @@ PAO_BACK_PAM2 = {
         }
         fixed_random_seed = no
         remove_effect = {
-            FROM = {
-                random_state = {
-                    limit = {
-                        not = {
-                            is_core_of = PAO
-                        }
-                        compliance < 60
-                        is_core_of = FROM
-                        or = {
-                            is_controlled_by = PAO
-                            is_owned_by = PAO
-                        }
+            random_controlled_state = {
+                limit = {
+                    not = {
+                        is_core_of = ROOT
                     }
-                    add_compliance = 10
+                    compliance < 60
+                    is_core_of = FROM
+                    not = {
+                        has_state_flag = PAO_mbqw_hit_tmp
+                    }
                 }
-                random_list = {
-                    80 = {
-                        random_state = {
-                            limit = {
-                                not = {
-                                    is_core_of = PAO
-                                }
-                                compliance < 60
-                                is_core_of = FROM
-                                or = {
-                                    is_controlled_by = PAO
-                                    is_owned_by = PAO
-                                }
+                set_state_flag = PAO_mbqw_hit_tmp
+                add_compliance = 10
+            }
+            random_list = {
+                80 = {
+                    random_controlled_state = {
+                        limit = {
+                            not = {
+                                is_core_of = ROOT
                             }
-                            add_compliance = 10
-                        }
-                    }
-                    20 = {}
-                }
-                random_list = {
-                    60 = {
-                        random_state = {
-                            limit = {
-                                not = {
-                                    is_core_of = PAO
-                                }
-                                compliance < 60
-                                is_core_of = FROM
-                                or = {
-                                    is_controlled_by = PAO
-                                    is_owned_by = PAO
-                                }
+                            compliance < 60
+                            is_core_of = FROM
+                            not = {
+                                has_state_flag = PAO_mbqw_hit_tmp
                             }
-                            add_compliance = 10
                         }
+                        set_state_flag = PAO_mbqw_hit_tmp
+                        add_compliance = 10
                     }
-                    40 = {}
                 }
-                random_list = {
-                    40 = {
-                        random_state = {
-                            limit = {
-                                not = {
-                                    is_core_of = PAO
-                                }
-                                compliance < 60
-                                is_core_of = FROM
-                                or = {
-                                    is_controlled_by = PAO
-                                    is_owned_by = PAO
-                                }
+                20 = {}
+            }
+            random_list = {
+                60 = {
+                    random_controlled_state = {
+                        limit = {
+                            not = {
+                                is_core_of = ROOT
                             }
-                            add_compliance = 10
-                        }
-                    }
-                    60 = {}
-                }
-                random_list = {
-                    20 = {
-                        random_state = {
-                            limit = {
-                                not = {
-                                    is_core_of = PAO
-                                }
-                                compliance < 60
-                                is_core_of = FROM
-                                or = {
-                                    is_controlled_by = PAO
-                                    is_owned_by = PAO
-                                }
+                            compliance < 60
+                            is_core_of = FROM
+                            not = {
+                                has_state_flag = PAO_mbqw_hit_tmp
                             }
-                            add_compliance = 10
                         }
+                        set_state_flag = PAO_mbqw_hit_tmp
+                        add_compliance = 10
                     }
-                    80 = {}
                 }
+                40 = {}
+            }
+            random_list = {
+                40 = {
+                    random_controlled_state = {
+                        limit = {
+                            not = {
+                                is_core_of = ROOT
+                            }
+                            compliance < 60
+                            is_core_of = FROM
+                            not = {
+                                has_state_flag = PAO_mbqw_hit_tmp
+                            }
+                        }
+                        set_state_flag = PAO_mbqw_hit_tmp
+                        add_compliance = 10
+                    }
+                }
+                60 = {}
+            }
+            random_list = {
+                20 = {
+                    random_controlled_state = {
+                        limit = {
+                            not = {
+                                is_core_of = ROOT
+                            }
+                            compliance < 60
+                            is_core_of = FROM
+                            not = {
+                                has_state_flag = PAO_mbqw_hit_tmp
+                            }
+                        }
+                        set_state_flag = PAO_mbqw_hit_tmp
+                        add_compliance = 10
+                    }
+                }
+                80 = {}
+            }
+            every_controlled_state = {
+                limit = {
+                    has_state_flag = PAO_mbqw_hit_tmp
+                }
+                clr_state_flag = PAO_mbqw_hit_tmp
             }
         }
         cancel_trigger = {
@@ -2796,6 +3025,9 @@ PAO_BACK_PAM2 = {
 
     PAO_nalaibani2 = {
         icon = GFX_PAO_back_PAM3
+        allowed = {
+            original_tag = PAO
+        }
         target_root_trigger = {
             tag = PAO
             is_subject = no
