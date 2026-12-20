@@ -25,33 +25,36 @@ PAU_end_settlement = {
 }
 
 PAU_sync_desk_plum_frame = {
-    set_temp_variable = { PAU_plum_total = 0 }
     if = {
-        limit = { has_variable = PAU_mil_reform_progress }
-        add_to_temp_variable = { PAU_plum_total = PAU_mil_reform_progress }
+        limit = { is_ai = no }
+        set_temp_variable = { PAU_plum_total = 0 }
+        if = {
+            limit = { has_variable = PAU_mil_reform_progress }
+            add_to_temp_variable = { PAU_plum_total = PAU_mil_reform_progress }
+        }
+        if = {
+            limit = { has_variable = PAU_eco_reform_progress }
+            add_to_temp_variable = { PAU_plum_total = PAU_eco_reform_progress }
+        }
+        set_variable = { PAU_desk_plum_frame = 1 }
+        if = {
+            limit = { check_variable = { PAU_plum_total > 49 } }
+            set_variable = { PAU_desk_plum_frame = 5 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_plum_total > 29 } }
+            set_variable = { PAU_desk_plum_frame = 4 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_plum_total > 13 } }
+            set_variable = { PAU_desk_plum_frame = 3 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_plum_total > 0 } }
+            set_variable = { PAU_desk_plum_frame = 2 }
+        }
+        PAU_sync_reform_stamp_frames = yes
     }
-    if = {
-        limit = { has_variable = PAU_eco_reform_progress }
-        add_to_temp_variable = { PAU_plum_total = PAU_eco_reform_progress }
-    }
-    set_variable = { PAU_desk_plum_frame = 1 }
-    if = {
-        limit = { check_variable = { PAU_plum_total > 49 } }
-        set_variable = { PAU_desk_plum_frame = 5 }
-    }
-    else_if = {
-        limit = { check_variable = { PAU_plum_total > 29 } }
-        set_variable = { PAU_desk_plum_frame = 4 }
-    }
-    else_if = {
-        limit = { check_variable = { PAU_plum_total > 13 } }
-        set_variable = { PAU_desk_plum_frame = 3 }
-    }
-    else_if = {
-        limit = { check_variable = { PAU_plum_total > 0 } }
-        set_variable = { PAU_desk_plum_frame = 2 }
-    }
-    PAU_sync_reform_stamp_frames = yes
     PAU_sync_reform_durations = yes
 }
 
@@ -1766,8 +1769,13 @@ PAU_daily_reform_tick = {
     if = {
         limit = {
             OR = {
-                NOT = { has_variable = PAU_desk_plum_frame }
-                NOT = { has_variable = PAU_stf_axia_recon }
+                AND = {
+                    is_ai = no
+                    OR = {
+                        NOT = { has_variable = PAU_desk_plum_frame }
+                        NOT = { has_variable = PAU_stf_axia_recon }
+                    }
+                }
                 NOT = { has_variable = PAU_mil_reform_days }
                 NOT = { has_variable = PAU_eco_reform_days }
             }
@@ -1784,14 +1792,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_recon > 0 } }
         subtract_from_variable = { PAU_timer_axia_recon = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_recon > 0 } } }
-            set_variable = { PAU_dur_axia_recon = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_recon > 0 } } }
+                set_variable = { PAU_dur_axia_recon = 25 }
+            }
+            set_variable = { PAU_frame_axia_recon = PAU_dur_axia_recon }
+            subtract_from_variable = { PAU_frame_axia_recon = PAU_timer_axia_recon }
+            divide_variable = { PAU_frame_axia_recon = PAU_dur_axia_recon }
+            multiply_variable = { PAU_frame_axia_recon = 100 }
+            clamp_variable = { var = PAU_frame_axia_recon min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_recon = PAU_dur_axia_recon }
-        subtract_from_variable = { PAU_frame_axia_recon = PAU_timer_axia_recon }
-        divide_variable = { PAU_frame_axia_recon = PAU_dur_axia_recon }
-        multiply_variable = { PAU_frame_axia_recon = 100 }
-        clamp_variable = { var = PAU_frame_axia_recon min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_recon > 0 } } }
             set_variable = { PAU_timer_axia_recon = 0 }
@@ -1815,14 +1826,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_supply > 0 } }
         subtract_from_variable = { PAU_timer_axia_supply = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_supply > 0 } } }
-            set_variable = { PAU_dur_axia_supply = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_supply > 0 } } }
+                set_variable = { PAU_dur_axia_supply = 25 }
+            }
+            set_variable = { PAU_frame_axia_supply = PAU_dur_axia_supply }
+            subtract_from_variable = { PAU_frame_axia_supply = PAU_timer_axia_supply }
+            divide_variable = { PAU_frame_axia_supply = PAU_dur_axia_supply }
+            multiply_variable = { PAU_frame_axia_supply = 100 }
+            clamp_variable = { var = PAU_frame_axia_supply min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_supply = PAU_dur_axia_supply }
-        subtract_from_variable = { PAU_frame_axia_supply = PAU_timer_axia_supply }
-        divide_variable = { PAU_frame_axia_supply = PAU_dur_axia_supply }
-        multiply_variable = { PAU_frame_axia_supply = 100 }
-        clamp_variable = { var = PAU_frame_axia_supply min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_supply > 0 } } }
             set_variable = { PAU_timer_axia_supply = 0 }
@@ -1846,14 +1860,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_medics > 0 } }
         subtract_from_variable = { PAU_timer_axia_medics = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_medics > 0 } } }
-            set_variable = { PAU_dur_axia_medics = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_medics > 0 } } }
+                set_variable = { PAU_dur_axia_medics = 25 }
+            }
+            set_variable = { PAU_frame_axia_medics = PAU_dur_axia_medics }
+            subtract_from_variable = { PAU_frame_axia_medics = PAU_timer_axia_medics }
+            divide_variable = { PAU_frame_axia_medics = PAU_dur_axia_medics }
+            multiply_variable = { PAU_frame_axia_medics = 100 }
+            clamp_variable = { var = PAU_frame_axia_medics min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_medics = PAU_dur_axia_medics }
-        subtract_from_variable = { PAU_frame_axia_medics = PAU_timer_axia_medics }
-        divide_variable = { PAU_frame_axia_medics = PAU_dur_axia_medics }
-        multiply_variable = { PAU_frame_axia_medics = 100 }
-        clamp_variable = { var = PAU_frame_axia_medics min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_medics > 0 } } }
             set_variable = { PAU_timer_axia_medics = 0 }
@@ -1877,14 +1894,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_armor > 0 } }
         subtract_from_variable = { PAU_timer_axia_armor = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_armor > 0 } } }
-            set_variable = { PAU_dur_axia_armor = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_armor > 0 } } }
+                set_variable = { PAU_dur_axia_armor = 25 }
+            }
+            set_variable = { PAU_frame_axia_armor = PAU_dur_axia_armor }
+            subtract_from_variable = { PAU_frame_axia_armor = PAU_timer_axia_armor }
+            divide_variable = { PAU_frame_axia_armor = PAU_dur_axia_armor }
+            multiply_variable = { PAU_frame_axia_armor = 100 }
+            clamp_variable = { var = PAU_frame_axia_armor min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_armor = PAU_dur_axia_armor }
-        subtract_from_variable = { PAU_frame_axia_armor = PAU_timer_axia_armor }
-        divide_variable = { PAU_frame_axia_armor = PAU_dur_axia_armor }
-        multiply_variable = { PAU_frame_axia_armor = 100 }
-        clamp_variable = { var = PAU_frame_axia_armor min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_armor > 0 } } }
             set_variable = { PAU_timer_axia_armor = 0 }
@@ -1908,14 +1928,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_command > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_command = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_command > 0 } } }
-            set_variable = { PAU_dur_xfxy_command = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_command > 0 } } }
+                set_variable = { PAU_dur_xfxy_command = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_command = PAU_dur_xfxy_command }
+            subtract_from_variable = { PAU_frame_xfxy_command = PAU_timer_xfxy_command }
+            divide_variable = { PAU_frame_xfxy_command = PAU_dur_xfxy_command }
+            multiply_variable = { PAU_frame_xfxy_command = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_command min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_command = PAU_dur_xfxy_command }
-        subtract_from_variable = { PAU_frame_xfxy_command = PAU_timer_xfxy_command }
-        divide_variable = { PAU_frame_xfxy_command = PAU_dur_xfxy_command }
-        multiply_variable = { PAU_frame_xfxy_command = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_command min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_command > 0 } } }
             set_variable = { PAU_timer_xfxy_command = 0 }
@@ -1940,14 +1963,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_signal > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_signal = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_signal > 0 } } }
-            set_variable = { PAU_dur_xfxy_signal = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_signal > 0 } } }
+                set_variable = { PAU_dur_xfxy_signal = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_signal = PAU_dur_xfxy_signal }
+            subtract_from_variable = { PAU_frame_xfxy_signal = PAU_timer_xfxy_signal }
+            divide_variable = { PAU_frame_xfxy_signal = PAU_dur_xfxy_signal }
+            multiply_variable = { PAU_frame_xfxy_signal = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_signal min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_signal = PAU_dur_xfxy_signal }
-        subtract_from_variable = { PAU_frame_xfxy_signal = PAU_timer_xfxy_signal }
-        divide_variable = { PAU_frame_xfxy_signal = PAU_dur_xfxy_signal }
-        multiply_variable = { PAU_frame_xfxy_signal = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_signal min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_signal > 0 } } }
             set_variable = { PAU_timer_xfxy_signal = 0 }
@@ -1971,14 +1997,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_joint_defense > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_joint_defense = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_joint_defense > 0 } } }
-            set_variable = { PAU_dur_xfxy_joint_defense = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_joint_defense > 0 } } }
+                set_variable = { PAU_dur_xfxy_joint_defense = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_joint_defense = PAU_dur_xfxy_joint_defense }
+            subtract_from_variable = { PAU_frame_xfxy_joint_defense = PAU_timer_xfxy_joint_defense }
+            divide_variable = { PAU_frame_xfxy_joint_defense = PAU_dur_xfxy_joint_defense }
+            multiply_variable = { PAU_frame_xfxy_joint_defense = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_joint_defense min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_joint_defense = PAU_dur_xfxy_joint_defense }
-        subtract_from_variable = { PAU_frame_xfxy_joint_defense = PAU_timer_xfxy_joint_defense }
-        divide_variable = { PAU_frame_xfxy_joint_defense = PAU_dur_xfxy_joint_defense }
-        multiply_variable = { PAU_frame_xfxy_joint_defense = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_joint_defense min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_joint_defense > 0 } } }
             set_variable = { PAU_timer_xfxy_joint_defense = 0 }
@@ -2003,14 +2032,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xy_navy > 0 } }
         subtract_from_variable = { PAU_timer_xy_navy = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xy_navy > 0 } } }
-            set_variable = { PAU_dur_xy_navy = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xy_navy > 0 } } }
+                set_variable = { PAU_dur_xy_navy = 25 }
+            }
+            set_variable = { PAU_frame_xy_navy = PAU_dur_xy_navy }
+            subtract_from_variable = { PAU_frame_xy_navy = PAU_timer_xy_navy }
+            divide_variable = { PAU_frame_xy_navy = PAU_dur_xy_navy }
+            multiply_variable = { PAU_frame_xy_navy = 100 }
+            clamp_variable = { var = PAU_frame_xy_navy min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xy_navy = PAU_dur_xy_navy }
-        subtract_from_variable = { PAU_frame_xy_navy = PAU_timer_xy_navy }
-        divide_variable = { PAU_frame_xy_navy = PAU_dur_xy_navy }
-        multiply_variable = { PAU_frame_xy_navy = 100 }
-        clamp_variable = { var = PAU_frame_xy_navy min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xy_navy > 0 } } }
             set_variable = { PAU_timer_xy_navy = 0 }
@@ -2035,14 +2067,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xy_landing > 0 } }
         subtract_from_variable = { PAU_timer_xy_landing = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xy_landing > 0 } } }
-            set_variable = { PAU_dur_xy_landing = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xy_landing > 0 } } }
+                set_variable = { PAU_dur_xy_landing = 25 }
+            }
+            set_variable = { PAU_frame_xy_landing = PAU_dur_xy_landing }
+            subtract_from_variable = { PAU_frame_xy_landing = PAU_timer_xy_landing }
+            divide_variable = { PAU_frame_xy_landing = PAU_dur_xy_landing }
+            multiply_variable = { PAU_frame_xy_landing = 100 }
+            clamp_variable = { var = PAU_frame_xy_landing min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xy_landing = PAU_dur_xy_landing }
-        subtract_from_variable = { PAU_frame_xy_landing = PAU_timer_xy_landing }
-        divide_variable = { PAU_frame_xy_landing = PAU_dur_xy_landing }
-        multiply_variable = { PAU_frame_xy_landing = 100 }
-        clamp_variable = { var = PAU_frame_xy_landing min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xy_landing > 0 } } }
             set_variable = { PAU_timer_xy_landing = 0 }
@@ -2067,14 +2102,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xy_expedition > 0 } }
         subtract_from_variable = { PAU_timer_xy_expedition = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xy_expedition > 0 } } }
-            set_variable = { PAU_dur_xy_expedition = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xy_expedition > 0 } } }
+                set_variable = { PAU_dur_xy_expedition = 25 }
+            }
+            set_variable = { PAU_frame_xy_expedition = PAU_dur_xy_expedition }
+            subtract_from_variable = { PAU_frame_xy_expedition = PAU_timer_xy_expedition }
+            divide_variable = { PAU_frame_xy_expedition = PAU_dur_xy_expedition }
+            multiply_variable = { PAU_frame_xy_expedition = 100 }
+            clamp_variable = { var = PAU_frame_xy_expedition min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xy_expedition = PAU_dur_xy_expedition }
-        subtract_from_variable = { PAU_frame_xy_expedition = PAU_timer_xy_expedition }
-        divide_variable = { PAU_frame_xy_expedition = PAU_dur_xy_expedition }
-        multiply_variable = { PAU_frame_xy_expedition = 100 }
-        clamp_variable = { var = PAU_frame_xy_expedition min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xy_expedition > 0 } } }
             set_variable = { PAU_timer_xy_expedition = 0 }
@@ -2099,14 +2137,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_granary > 0 } }
         subtract_from_variable = { PAU_timer_axia_granary = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_granary > 0 } } }
-            set_variable = { PAU_dur_axia_granary = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_granary > 0 } } }
+                set_variable = { PAU_dur_axia_granary = 25 }
+            }
+            set_variable = { PAU_frame_axia_granary = PAU_dur_axia_granary }
+            subtract_from_variable = { PAU_frame_axia_granary = PAU_timer_axia_granary }
+            divide_variable = { PAU_frame_axia_granary = PAU_dur_axia_granary }
+            multiply_variable = { PAU_frame_axia_granary = 100 }
+            clamp_variable = { var = PAU_frame_axia_granary min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_granary = PAU_dur_axia_granary }
-        subtract_from_variable = { PAU_frame_axia_granary = PAU_timer_axia_granary }
-        divide_variable = { PAU_frame_axia_granary = PAU_dur_axia_granary }
-        multiply_variable = { PAU_frame_axia_granary = 100 }
-        clamp_variable = { var = PAU_frame_axia_granary min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_granary > 0 } } }
             set_variable = { PAU_timer_axia_granary = 0 }
@@ -2130,14 +2171,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_workshop > 0 } }
         subtract_from_variable = { PAU_timer_axia_workshop = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_workshop > 0 } } }
-            set_variable = { PAU_dur_axia_workshop = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_workshop > 0 } } }
+                set_variable = { PAU_dur_axia_workshop = 25 }
+            }
+            set_variable = { PAU_frame_axia_workshop = PAU_dur_axia_workshop }
+            subtract_from_variable = { PAU_frame_axia_workshop = PAU_timer_axia_workshop }
+            divide_variable = { PAU_frame_axia_workshop = PAU_dur_axia_workshop }
+            multiply_variable = { PAU_frame_axia_workshop = 100 }
+            clamp_variable = { var = PAU_frame_axia_workshop min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_workshop = PAU_dur_axia_workshop }
-        subtract_from_variable = { PAU_frame_axia_workshop = PAU_timer_axia_workshop }
-        divide_variable = { PAU_frame_axia_workshop = PAU_dur_axia_workshop }
-        multiply_variable = { PAU_frame_axia_workshop = 100 }
-        clamp_variable = { var = PAU_frame_axia_workshop min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_workshop > 0 } } }
             set_variable = { PAU_timer_axia_workshop = 0 }
@@ -2162,14 +2206,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_axia_trade > 0 } }
         subtract_from_variable = { PAU_timer_axia_trade = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_axia_trade > 0 } } }
-            set_variable = { PAU_dur_axia_trade = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_axia_trade > 0 } } }
+                set_variable = { PAU_dur_axia_trade = 25 }
+            }
+            set_variable = { PAU_frame_axia_trade = PAU_dur_axia_trade }
+            subtract_from_variable = { PAU_frame_axia_trade = PAU_timer_axia_trade }
+            divide_variable = { PAU_frame_axia_trade = PAU_dur_axia_trade }
+            multiply_variable = { PAU_frame_axia_trade = 100 }
+            clamp_variable = { var = PAU_frame_axia_trade min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_axia_trade = PAU_dur_axia_trade }
-        subtract_from_variable = { PAU_frame_axia_trade = PAU_timer_axia_trade }
-        divide_variable = { PAU_frame_axia_trade = PAU_dur_axia_trade }
-        multiply_variable = { PAU_frame_axia_trade = 100 }
-        clamp_variable = { var = PAU_frame_axia_trade min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_axia_trade > 0 } } }
             set_variable = { PAU_timer_axia_trade = 0 }
@@ -2194,14 +2241,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_audit > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_audit = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_audit > 0 } } }
-            set_variable = { PAU_dur_xfxy_audit = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_audit > 0 } } }
+                set_variable = { PAU_dur_xfxy_audit = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_audit = PAU_dur_xfxy_audit }
+            subtract_from_variable = { PAU_frame_xfxy_audit = PAU_timer_xfxy_audit }
+            divide_variable = { PAU_frame_xfxy_audit = PAU_dur_xfxy_audit }
+            multiply_variable = { PAU_frame_xfxy_audit = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_audit min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_audit = PAU_dur_xfxy_audit }
-        subtract_from_variable = { PAU_frame_xfxy_audit = PAU_timer_xfxy_audit }
-        divide_variable = { PAU_frame_xfxy_audit = PAU_dur_xfxy_audit }
-        multiply_variable = { PAU_frame_xfxy_audit = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_audit min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_audit > 0 } } }
             set_variable = { PAU_timer_xfxy_audit = 0 }
@@ -2225,14 +2275,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_wages > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_wages = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_wages > 0 } } }
-            set_variable = { PAU_dur_xfxy_wages = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_wages > 0 } } }
+                set_variable = { PAU_dur_xfxy_wages = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_wages = PAU_dur_xfxy_wages }
+            subtract_from_variable = { PAU_frame_xfxy_wages = PAU_timer_xfxy_wages }
+            divide_variable = { PAU_frame_xfxy_wages = PAU_dur_xfxy_wages }
+            multiply_variable = { PAU_frame_xfxy_wages = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_wages min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_wages = PAU_dur_xfxy_wages }
-        subtract_from_variable = { PAU_frame_xfxy_wages = PAU_timer_xfxy_wages }
-        divide_variable = { PAU_frame_xfxy_wages = PAU_dur_xfxy_wages }
-        multiply_variable = { PAU_frame_xfxy_wages = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_wages min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_wages > 0 } } }
             set_variable = { PAU_timer_xfxy_wages = 0 }
@@ -2256,14 +2309,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_currency > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_currency = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_currency > 0 } } }
-            set_variable = { PAU_dur_xfxy_currency = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_currency > 0 } } }
+                set_variable = { PAU_dur_xfxy_currency = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_currency = PAU_dur_xfxy_currency }
+            subtract_from_variable = { PAU_frame_xfxy_currency = PAU_timer_xfxy_currency }
+            divide_variable = { PAU_frame_xfxy_currency = PAU_dur_xfxy_currency }
+            multiply_variable = { PAU_frame_xfxy_currency = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_currency min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_currency = PAU_dur_xfxy_currency }
-        subtract_from_variable = { PAU_frame_xfxy_currency = PAU_timer_xfxy_currency }
-        divide_variable = { PAU_frame_xfxy_currency = PAU_dur_xfxy_currency }
-        multiply_variable = { PAU_frame_xfxy_currency = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_currency min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_currency > 0 } } }
             set_variable = { PAU_timer_xfxy_currency = 0 }
@@ -2287,14 +2343,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xfxy_procurement > 0 } }
         subtract_from_variable = { PAU_timer_xfxy_procurement = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xfxy_procurement > 0 } } }
-            set_variable = { PAU_dur_xfxy_procurement = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xfxy_procurement > 0 } } }
+                set_variable = { PAU_dur_xfxy_procurement = 25 }
+            }
+            set_variable = { PAU_frame_xfxy_procurement = PAU_dur_xfxy_procurement }
+            subtract_from_variable = { PAU_frame_xfxy_procurement = PAU_timer_xfxy_procurement }
+            divide_variable = { PAU_frame_xfxy_procurement = PAU_dur_xfxy_procurement }
+            multiply_variable = { PAU_frame_xfxy_procurement = 100 }
+            clamp_variable = { var = PAU_frame_xfxy_procurement min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xfxy_procurement = PAU_dur_xfxy_procurement }
-        subtract_from_variable = { PAU_frame_xfxy_procurement = PAU_timer_xfxy_procurement }
-        divide_variable = { PAU_frame_xfxy_procurement = PAU_dur_xfxy_procurement }
-        multiply_variable = { PAU_frame_xfxy_procurement = 100 }
-        clamp_variable = { var = PAU_frame_xfxy_procurement min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xfxy_procurement > 0 } } }
             set_variable = { PAU_timer_xfxy_procurement = 0 }
@@ -2317,14 +2376,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xy_market > 0 } }
         subtract_from_variable = { PAU_timer_xy_market = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xy_market > 0 } } }
-            set_variable = { PAU_dur_xy_market = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xy_market > 0 } } }
+                set_variable = { PAU_dur_xy_market = 25 }
+            }
+            set_variable = { PAU_frame_xy_market = PAU_dur_xy_market }
+            subtract_from_variable = { PAU_frame_xy_market = PAU_timer_xy_market }
+            divide_variable = { PAU_frame_xy_market = PAU_dur_xy_market }
+            multiply_variable = { PAU_frame_xy_market = 100 }
+            clamp_variable = { var = PAU_frame_xy_market min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xy_market = PAU_dur_xy_market }
-        subtract_from_variable = { PAU_frame_xy_market = PAU_timer_xy_market }
-        divide_variable = { PAU_frame_xy_market = PAU_dur_xy_market }
-        multiply_variable = { PAU_frame_xy_market = 100 }
-        clamp_variable = { var = PAU_frame_xy_market min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xy_market > 0 } } }
             set_variable = { PAU_timer_xy_market = 0 }
@@ -2348,14 +2410,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xy_land > 0 } }
         subtract_from_variable = { PAU_timer_xy_land = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xy_land > 0 } } }
-            set_variable = { PAU_dur_xy_land = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xy_land > 0 } } }
+                set_variable = { PAU_dur_xy_land = 25 }
+            }
+            set_variable = { PAU_frame_xy_land = PAU_dur_xy_land }
+            subtract_from_variable = { PAU_frame_xy_land = PAU_timer_xy_land }
+            divide_variable = { PAU_frame_xy_land = PAU_dur_xy_land }
+            multiply_variable = { PAU_frame_xy_land = 100 }
+            clamp_variable = { var = PAU_frame_xy_land min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xy_land = PAU_dur_xy_land }
-        subtract_from_variable = { PAU_frame_xy_land = PAU_timer_xy_land }
-        divide_variable = { PAU_frame_xy_land = PAU_dur_xy_land }
-        multiply_variable = { PAU_frame_xy_land = 100 }
-        clamp_variable = { var = PAU_frame_xy_land min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xy_land > 0 } } }
             set_variable = { PAU_timer_xy_land = 0 }
@@ -2379,14 +2444,17 @@ PAU_daily_reform_tick = {
         limit = { check_variable = { PAU_timer_xy_food > 0 } }
         subtract_from_variable = { PAU_timer_xy_food = 1 }
         if = {
-            limit = { NOT = { check_variable = { PAU_dur_xy_food > 0 } } }
-            set_variable = { PAU_dur_xy_food = 25 }
+            limit = { is_ai = no }
+            if = {
+                limit = { NOT = { check_variable = { PAU_dur_xy_food > 0 } } }
+                set_variable = { PAU_dur_xy_food = 25 }
+            }
+            set_variable = { PAU_frame_xy_food = PAU_dur_xy_food }
+            subtract_from_variable = { PAU_frame_xy_food = PAU_timer_xy_food }
+            divide_variable = { PAU_frame_xy_food = PAU_dur_xy_food }
+            multiply_variable = { PAU_frame_xy_food = 100 }
+            clamp_variable = { var = PAU_frame_xy_food min = 0 max = 100 }
         }
-        set_variable = { PAU_frame_xy_food = PAU_dur_xy_food }
-        subtract_from_variable = { PAU_frame_xy_food = PAU_timer_xy_food }
-        divide_variable = { PAU_frame_xy_food = PAU_dur_xy_food }
-        multiply_variable = { PAU_frame_xy_food = 100 }
-        clamp_variable = { var = PAU_frame_xy_food min = 0 max = 100 }
         if = {
             limit = { NOT = { check_variable = { PAU_timer_xy_food > 0 } } }
             set_variable = { PAU_timer_xy_food = 0 }
@@ -3514,106 +3582,109 @@ PAU_sync_baiye_gui_vars = {
 
 PAU_daily_baiye_tick = {
     if = {
-        limit = {
-            has_country_flag = PAU_baiye_morning_run_active
-            has_variable = PAU_baiye_morning_run_timer
-            NOT = { has_country_flag = PAU_baiye_away }
-        }
+        limit = { is_ai = no }
         if = {
-            limit = { check_variable = { PAU_baiye_morning_run_timer > 0 } }
-            subtract_from_variable = { PAU_baiye_morning_run_timer = 1 }
-        }
-        if = {
-            limit = { check_variable = { PAU_baiye_morning_run_timer < 1 } }
-            clear_variable = PAU_baiye_morning_run_timer
-            clr_country_flag = PAU_baiye_morning_run_active
-            set_country_flag = PAU_baiye_morning_run_done
-            if = {
-                limit = {
-                    has_character = PAU_baiye
-                    PAU_baiye = { has_trait = PAU_baiye_chubby }
-                }
-                PAU_baiye = {
-                    remove_unit_leader_trait = PAU_baiye_chubby
-                    add_unit_leader_trait = PAU_baiye_fit
-                    add_attack = 1
-                    add_defense = 1
-                    add_planning = 1
-                    add_logistics = 1
-                }
-                PAU_apply_baiye_form_portraits = yes
-                PAU_sync_baiye_gui_vars = yes
+            limit = {
+                has_country_flag = PAU_baiye_morning_run_active
+                has_variable = PAU_baiye_morning_run_timer
+                NOT = { has_country_flag = PAU_baiye_away }
             }
-            set_temp_variable = { pau_mail_id = 31 }
-            PAU_enqueue_mail = yes
-        }
-    }
-
-    if = {
-        limit = { check_variable = { PAU_baiye_mist_active > 0 } }
-        subtract_from_variable = { PAU_baiye_mist_active = 1 }
-    }
-    else_if = {
-        limit = { check_variable = { PAU_baiye_mist_cooldown > 0 } }
-        subtract_from_variable = { PAU_baiye_mist_cooldown = 1 }
-    }
-
-    if = {
-        limit = { check_variable = { PAU_baiye_lookout_active > 0 } }
-        subtract_from_variable = { PAU_baiye_lookout_active = 1 }
-    }
-    else_if = {
-        limit = { check_variable = { PAU_baiye_lookout_cooldown > 0 } }
-        subtract_from_variable = { PAU_baiye_lookout_cooldown = 1 }
-    }
-
-    if = {
-        limit = {
-            has_country_flag = PAU_baiye_sakura_active
-            has_variable = PAU_baiye_sakura_timer
-        }
-        if = {
-            limit = { check_variable = { PAU_baiye_sakura_timer > 0 } }
-            subtract_from_variable = { PAU_baiye_sakura_timer = 1 }
-        }
-        if = {
-            limit = { check_variable = { PAU_baiye_sakura_timer < 1 } }
-            clear_variable = PAU_baiye_sakura_timer
-            clr_country_flag = PAU_baiye_sakura_active
-            set_country_flag = PAU_baiye_sakura_done
-            set_temp_variable = { pau_mail_id = 30 }
-            PAU_enqueue_mail = yes
-        }
-    }
-
-    if = {
-        limit = { check_variable = { PAU_baiye_flare_active > 0 } }
-        subtract_from_variable = { PAU_baiye_flare_active = 1 }
-    }
-    else_if = {
-        limit = { check_variable = { PAU_baiye_flare_cooldown > 0 } }
-        subtract_from_variable = { PAU_baiye_flare_cooldown = 1 }
-    }
-
-    set_temp_variable = { temp_pau_bubble_just_cleared = 0 }
-    if = {
-        limit = { has_variable = PAU_baiye_pet_bubble_timer }
-        if = {
-            limit = { check_variable = { PAU_baiye_pet_bubble_timer > 7 } }
-            set_variable = { PAU_baiye_pet_bubble_timer = 7 }
-        }
-        if = {
-            limit = { check_variable = { PAU_baiye_pet_bubble_timer > 0 } }
-            subtract_from_variable = { PAU_baiye_pet_bubble_timer = 1 }
-        }
-        if = {
-            limit = { check_variable = { PAU_baiye_pet_bubble_timer < 1 } }
-            clear_variable = PAU_baiye_pet_bubble_timer
-            clear_variable = PAU_baiye_pet_egg_mode
-            set_temp_variable = { temp_pau_bubble_just_cleared = 1 }
             if = {
-                limit = { NOT = { has_country_flag = PAU_pet_advisor_cd } }
-                set_country_flag = { flag = PAU_pet_advisor_cd days = 15 value = 1 }
+                limit = { check_variable = { PAU_baiye_morning_run_timer > 0 } }
+                subtract_from_variable = { PAU_baiye_morning_run_timer = 1 }
+            }
+            if = {
+                limit = { check_variable = { PAU_baiye_morning_run_timer < 1 } }
+                clear_variable = PAU_baiye_morning_run_timer
+                clr_country_flag = PAU_baiye_morning_run_active
+                set_country_flag = PAU_baiye_morning_run_done
+                if = {
+                    limit = {
+                        has_character = PAU_baiye
+                        PAU_baiye = { has_trait = PAU_baiye_chubby }
+                    }
+                    PAU_baiye = {
+                        remove_unit_leader_trait = PAU_baiye_chubby
+                        add_unit_leader_trait = PAU_baiye_fit
+                        add_attack = 1
+                        add_defense = 1
+                        add_planning = 1
+                        add_logistics = 1
+                    }
+                    PAU_apply_baiye_form_portraits = yes
+                    PAU_sync_baiye_gui_vars = yes
+                }
+                set_temp_variable = { pau_mail_id = 31 }
+                PAU_enqueue_mail = yes
+            }
+        }
+
+        if = {
+            limit = { check_variable = { PAU_baiye_mist_active > 0 } }
+            subtract_from_variable = { PAU_baiye_mist_active = 1 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_baiye_mist_cooldown > 0 } }
+            subtract_from_variable = { PAU_baiye_mist_cooldown = 1 }
+        }
+
+        if = {
+            limit = { check_variable = { PAU_baiye_lookout_active > 0 } }
+            subtract_from_variable = { PAU_baiye_lookout_active = 1 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_baiye_lookout_cooldown > 0 } }
+            subtract_from_variable = { PAU_baiye_lookout_cooldown = 1 }
+        }
+
+        if = {
+            limit = {
+                has_country_flag = PAU_baiye_sakura_active
+                has_variable = PAU_baiye_sakura_timer
+            }
+            if = {
+                limit = { check_variable = { PAU_baiye_sakura_timer > 0 } }
+                subtract_from_variable = { PAU_baiye_sakura_timer = 1 }
+            }
+            if = {
+                limit = { check_variable = { PAU_baiye_sakura_timer < 1 } }
+                clear_variable = PAU_baiye_sakura_timer
+                clr_country_flag = PAU_baiye_sakura_active
+                set_country_flag = PAU_baiye_sakura_done
+                set_temp_variable = { pau_mail_id = 30 }
+                PAU_enqueue_mail = yes
+            }
+        }
+
+        if = {
+            limit = { check_variable = { PAU_baiye_flare_active > 0 } }
+            subtract_from_variable = { PAU_baiye_flare_active = 1 }
+        }
+        else_if = {
+            limit = { check_variable = { PAU_baiye_flare_cooldown > 0 } }
+            subtract_from_variable = { PAU_baiye_flare_cooldown = 1 }
+        }
+
+        set_temp_variable = { temp_pau_bubble_just_cleared = 0 }
+        if = {
+            limit = { has_variable = PAU_baiye_pet_bubble_timer }
+            if = {
+                limit = { check_variable = { PAU_baiye_pet_bubble_timer > 7 } }
+                set_variable = { PAU_baiye_pet_bubble_timer = 7 }
+            }
+            if = {
+                limit = { check_variable = { PAU_baiye_pet_bubble_timer > 0 } }
+                subtract_from_variable = { PAU_baiye_pet_bubble_timer = 1 }
+            }
+            if = {
+                limit = { check_variable = { PAU_baiye_pet_bubble_timer < 1 } }
+                clear_variable = PAU_baiye_pet_bubble_timer
+                clear_variable = PAU_baiye_pet_egg_mode
+                set_temp_variable = { temp_pau_bubble_just_cleared = 1 }
+                if = {
+                    limit = { NOT = { has_country_flag = PAU_pet_advisor_cd } }
+                    set_country_flag = { flag = PAU_pet_advisor_cd days = 15 value = 1 }
+                }
             }
         }
     }
@@ -8793,21 +8864,37 @@ PAU_cycle_auto_pp_reserve = {
 
 #每日倒计时递减
 PAU_tick_automation_cds_daily = {
-    if = { limit = { check_variable = { PAU_auto_fishing_cd > 0 } } subtract_from_variable = { PAU_auto_fishing_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_evacuate_cd > 0 } } subtract_from_variable = { PAU_auto_evacuate_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_counterattack_cd > 0 } } subtract_from_variable = { PAU_auto_counterattack_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_bombard_cd > 0 } } subtract_from_variable = { PAU_auto_bombard_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_barrage_cd > 0 } } subtract_from_variable = { PAU_auto_barrage_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_bop_boiler_cd > 0 } } subtract_from_variable = { PAU_auto_bop_boiler_cd = 1 } }
-    if = { limit = { check_variable = { PAU_auto_infra_cd > 0 } } subtract_from_variable = { PAU_auto_infra_cd = 1 } }
+    if = {
+        limit = { is_ai = no }
+        if = { limit = { check_variable = { PAU_auto_fishing_cd > 0 } } subtract_from_variable = { PAU_auto_fishing_cd = 1 } }
+        if = { limit = { check_variable = { PAU_auto_evacuate_cd > 0 } } subtract_from_variable = { PAU_auto_evacuate_cd = 1 } }
+        if = { limit = { check_variable = { PAU_auto_counterattack_cd > 0 } } subtract_from_variable = { PAU_auto_counterattack_cd = 1 } }
+        if = { limit = { check_variable = { PAU_auto_bombard_cd > 0 } } subtract_from_variable = { PAU_auto_bombard_cd = 1 } }
+        if = { limit = { check_variable = { PAU_auto_barrage_cd > 0 } } subtract_from_variable = { PAU_auto_barrage_cd = 1 } }
+        if = { limit = { check_variable = { PAU_auto_bop_boiler_cd > 0 } } subtract_from_variable = { PAU_auto_bop_boiler_cd = 1 } }
+        if = { limit = { check_variable = { PAU_auto_infra_cd > 0 } } subtract_from_variable = { PAU_auto_infra_cd = 1 } }
+        if = {
+            limit = {
+                has_country_flag = PAU_auto_ops_panel_open
+            }
+            PAU_sync_auto_ops_rows = yes
+        }
+    }
+    #议事厅冷却同步（仅当PAU为玩家，或已开议事厅且存在玩家盟友/附庸/表决会期时运行）
     if = {
         limit = {
-            is_ai = no
-            has_country_flag = PAU_auto_ops_panel_open
+            OR = {
+                is_ai = no
+                has_country_flag = PAU_vote_session_active
+                AND = {
+                    has_country_flag = PAU_south_america_super_fired
+                    OR = {
+                        any_allied_country = { is_ai = no }
+                        any_subject_country = { is_ai = no }
+                    }
+                }
+            }
         }
-        PAU_sync_auto_ops_rows = yes
-    }
-    #议事厅冷却同步
     set_temp_variable = { pau_cd_dirty = 0 }
     if = {
         limit = { has_country_flag = PAU_vote_session_active }
@@ -8960,6 +9047,7 @@ PAU_tick_automation_cds_daily = {
             PAU_refresh_council_batch_previews = yes
         }
         add_to_variable = { PAU_council_ui_dirty = 1 }
+    }
     }
     #联机盟友冷却同步
     if = {
