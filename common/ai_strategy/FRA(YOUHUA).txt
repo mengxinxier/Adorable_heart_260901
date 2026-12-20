@@ -4,7 +4,10 @@ FRA_stop_disbanding_your_army = {#扩军期陆军倾向
     }
     enable = {
         num_divisions < 300
-        check_variable = { Debt_ratio < 0.85 }
+        OR = {
+            has_war = yes
+            check_variable = { Debt_ratio < 1.10 }
+        }
         has_country_flag = KNM_ai
     }
     abort_when_not_enabled = yes
@@ -12,6 +15,32 @@ FRA_stop_disbanding_your_army = {#扩军期陆军倾向
     ai_strategy = {
         type = ai_wanted_divisions_factor
         value = 250
+    }
+}
+#陆军经验优先级
+FRA_knm_start_xp = {
+    allowed = {
+        original_tag = FRA
+    }
+    enable = {
+        has_country_flag = KNM_ai
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = land_xp_spend_priority
+        id = division_template
+        value = 200
+    }
+    ai_strategy = {
+        type = land_xp_spend_priority
+        id = equipment_variant
+        value = 150
+    }
+    ai_strategy = {
+        type = land_xp_spend_priority
+        id = unlock_doctrine
+        value = 100
     }
 }
 FRA_state_is_zhanlue = {#老爷爷，我给你踩地来咯
@@ -96,40 +125,107 @@ FRA_state_is_zhanlue = {#老爷爷，我给你踩地来咯
     }
 
 }
-FRA_wants_arms_factory11 = { #搓军工
+#前期民工建设
+FRA_knm_early_civ_builder = {
     allowed = {
         original_tag = FRA
     }
     enable = {
-        date > 1938.1.1
+        date < 1938.1.1
+        has_war = no
         has_country_flag = KNM_ai
     }
-    abort = {
-        num_of_military_factories > 500
-    }
-    ai_strategy = {
-        type = building_target
-        id = arms_factory
-        value = 100
-    }
+    abort_when_not_enabled = yes
+
     ai_strategy = {
         type = building_target
         id = industrial_complex
-        value = -50
+        value = 1000
     }
 }
-FRA_wartime_air_superiority = {#全力争夺制空权
+FRA_wants_arms_factory11 = {#中后期军工建设
+    allowed = {
+        original_tag = FRA
+    }
+    enable = {
+        OR = {
+            date > 1938.1.1
+            has_war = yes
+        }
+        num_of_military_factories < 450
+        has_country_flag = KNM_ai
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = {
+        type = building_target
+        id = arms_factory
+        value = 300
+    }
+}
+#空军机种配比
+FRA_knm_air_production = {
+    allowed = {
+        original_tag = FRA
+    }
+    enable = {
+        has_country_flag = KNM_ai
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = unit_ratio
+        id = fighter
+        value = 50
+    }
+    ai_strategy = {
+        type = unit_ratio
+        id = cas
+        value = 30
+    }
+    ai_strategy = {
+        type = unit_ratio
+        id = tactical_bomber
+        value = 10
+    }
+    ai_strategy = {
+        type = unit_ratio
+        id = naval_bomber
+        value = 10
+    }
+}
+#中期空军产线启动
+FRA_knm_midgame_air_start = {
+    allowed = {
+        original_tag = FRA
+    }
+    enable = {
+        num_of_military_factories > 24
+        num_of_military_factories < 51
+        has_tech = basic_small_airframe
+        has_country_flag = KNM_ai
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = fighter
+        value = 4
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = cas
+        value = 2
+    }
+}
+FRA_wartime_air_superiority = {#高工业制空保障
     allowed = { original_tag = FRA }
     enable = {
         num_of_military_factories > 50
-        OR = {
-            has_tech = basic_small_airframe
-        }
+        has_tech = basic_small_airframe
         has_country_flag = KNM_ai
-        is_in_faction_with = KNM
     }
     abort_when_not_enabled = yes
-    #大幅提升战斗机产能
+    #战斗机产能
     ai_strategy = {
         type = equipment_production_factor
         id = fighter
@@ -140,7 +236,7 @@ FRA_wartime_air_superiority = {#全力争夺制空权
         id = fighter
         value = 12
     }
-    #CAS配合地面攻势
+    #强击机产能
     ai_strategy = {
         type = equipment_production_factor
         id = cas
@@ -151,12 +247,428 @@ FRA_wartime_air_superiority = {#全力争夺制空权
         id = cas
         value = 8
     }
-    #提升空军工厂分配
+    #空军工厂比例
     ai_strategy = {
         type = air_factory_balance
         value = 15
     }
+}
+#步枪库存保底
+FRA_knm_production_infantry_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 15
+        has_equipment = { infantry_equipment < 10000 }
+    }
+    abort_when_not_enabled = yes
 
+    ai_strategy = {
+        type = equipment_production_factor
+        id = infantry
+        value = 180
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = infantry
+        value = 10
+    }
+}
+#支援装备库存保底
+FRA_knm_production_support_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 20
+        has_equipment = { support_equipment < 500 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = support
+        value = 4
+    }
+}
+#火炮库存保底
+FRA_knm_production_artillery_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 15
+        has_equipment = { artillery_equipment < 500 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = artillery
+        value = 4
+    }
+}
+#防空炮库存保底
+FRA_knm_production_anti_air_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        has_tech = interwar_antiair
+        num_of_military_factories > 35
+        has_equipment = { anti_air_equipment < 300 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = anti_air
+        value = 3
+    }
+}
+#反坦克炮库存保底
+FRA_knm_production_anti_tank_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        has_tech = interwar_antitank
+        num_of_military_factories > 45
+        has_equipment = { anti_tank_equipment < 200 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = anti_tank
+        value = 3
+    }
+}
+#卡车库存保底
+FRA_knm_production_motorized_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 35
+        has_equipment = { motorized_equipment < 1000 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = motorized
+        value = 4
+    }
+    ai_strategy = {
+        type = equipment_variant_production_factor
+        id = motorized_equipment
+        value = 50
+    }
+}
+#火车库存保底
+FRA_knm_production_train_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 35
+        has_equipment = { train_equipment < 50 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = train
+        value = 3
+    }
+}
+#运输船库存保底
+FRA_knm_production_convoy_floor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_naval_factories > 0
+        has_equipment = { convoy < 400 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = convoy
+        value = 6
+    }
+}
+#中坦精准底盘保底
+FRA_knm_medium_tank_production = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        has_tech = basic_medium_tank_chassis
+        num_of_military_factories > 30
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_factor
+        id = armor
+        value = 90
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories_archetype
+        id = medium_tank_chassis
+        value = 8
+    }
+}
+#喷火坦支援连保底
+FRA_knm_flame_tank_support_prod = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        has_tech = flamethrower
+        has_tech = basic_medium_tank_chassis
+        num_of_military_factories > 25
+        has_equipment = { medium_tank_flame_chassis < 400 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories_archetype
+        id = medium_tank_flame_chassis
+        value = 2
+    }
+}
+#装甲主力盈余导流
+FRA_knm_surplus_mainline_armor = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 20
+        has_tech = basic_medium_tank_chassis
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_surplus_management
+        id = medium_tank_chassis
+        value = 40
+    }
+    ai_strategy = {
+        type = equipment_production_surplus_management
+        id = mechanized_equipment
+        value = 20
+    }
+}
+#空军主力盈余导流
+FRA_knm_surplus_mainline_air = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        num_of_military_factories > 20
+        has_tech = basic_small_airframe
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_surplus_management
+        id = small_plane_airframe
+        value = 25
+    }
+}
+#中期装甲空军科研
+FRA_knm_ai_research_mid = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1938.1.1
+        NOT = {
+            AND = {
+                has_tech = basic_medium_tank_chassis
+                has_tech = armor_tech_1
+                has_tech = engine_tech_1
+                has_tech = flamethrower
+                has_tech = range_improvements
+                has_tech = aircraft_construction
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = basic_medium_tank_chassis value = 360 }
+    ai_strategy = { type = research_tech id = basic_medium_tank_chassis value = 100 }
+    ai_strategy = { type = research_weight_factor id = armor_tech_1 value = 220 }
+    ai_strategy = { type = research_tech id = armor_tech_1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = engine_tech_1 value = 220 }
+    ai_strategy = { type = research_tech id = engine_tech_1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = flamethrower value = 200 }
+    ai_strategy = { type = research_tech id = flamethrower value = 100 }
+    ai_strategy = { type = research_weight_factor id = range_improvements value = 220 }
+    ai_strategy = { type = research_tech id = range_improvements value = 100 }
+    ai_strategy = { type = research_weight_factor id = aircraft_construction value = 220 }
+    ai_strategy = { type = research_tech id = aircraft_construction value = 100 }
+}
+#1939步兵武器
+FRA_knm_ai_research_mid_1939_inf = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1938.4.1
+        has_tech = infantry_weapons2
+        NOT = { has_tech = improved_infantry_weapons }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = improved_infantry_weapons value = 360 }
+    ai_strategy = { type = research_tech id = improved_infantry_weapons value = 100 }
+}
+#1939生存研究
+FRA_knm_ai_research_mid_1939_air = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1938.4.1
+        has_tech = aa_lmg
+        NOT = { has_tech = survivability_studies }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = survivability_studies value = 250 }
+    ai_strategy = { type = research_tech id = survivability_studies value = 100 }
+}
+#1940中坦底盘
+FRA_knm_ai_research_mid_1940_tank = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1939.4.1
+        has_tech = basic_medium_tank_chassis
+        NOT = { has_tech = improved_medium_tank_chassis }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = improved_medium_tank_chassis value = 400 }
+    ai_strategy = { type = research_tech id = improved_medium_tank_chassis value = 100 }
+}
+#1940航空引擎
+FRA_knm_ai_research_mid_1940_eng = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1939.4.1
+        has_tech = engines_2
+        NOT = { has_tech = engines_3 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = engines_3 value = 320 }
+    ai_strategy = { type = research_tech id = engines_3 value = 100 }
+}
+#1940轻型机身
+FRA_knm_ai_research_mid_1940_air = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1939.4.1
+        has_tech = basic_small_airframe
+        NOT = { has_tech = improved_small_airframe }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = improved_small_airframe value = 320 }
+    ai_strategy = { type = research_tech id = improved_small_airframe value = 100 }
+}
+#后期装甲空军科研
+FRA_knm_ai_research_late = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1940.6.1
+        NOT = {
+            AND = {
+                has_tech = armor_tech_2
+                has_tech = armor_tech_3
+                has_tech = engine_tech_2
+                has_tech = engine_tech_3
+                has_tech = mechanised_infantry
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = armor_tech_2 value = 220 }
+    ai_strategy = { type = research_tech id = armor_tech_2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = armor_tech_3 value = 220 }
+    ai_strategy = { type = research_tech id = armor_tech_3 value = 100 }
+    ai_strategy = { type = research_weight_factor id = engine_tech_2 value = 220 }
+    ai_strategy = { type = research_tech id = engine_tech_2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = engine_tech_3 value = 220 }
+    ai_strategy = { type = research_tech id = engine_tech_3 value = 100 }
+    ai_strategy = { type = research_weight_factor id = mechanised_infantry value = 250 }
+    ai_strategy = { type = research_tech id = mechanised_infantry value = 100 }
+}
+#1942步兵武器
+FRA_knm_ai_research_late_1942_inf = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1941.4.1
+        has_tech = improved_infantry_weapons_2
+        NOT = { has_tech = advanced_infantry_weapons }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = advanced_infantry_weapons value = 360 }
+    ai_strategy = { type = research_tech id = advanced_infantry_weapons value = 100 }
+}
+#1943中坦底盘
+FRA_knm_ai_research_late_1943_tank = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1942.4.1
+        has_tech = improved_medium_tank_chassis
+        NOT = { has_tech = advanced_medium_tank_chassis }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = advanced_medium_tank_chassis value = 400 }
+    ai_strategy = { type = research_tech id = advanced_medium_tank_chassis value = 100 }
+}
+#1943机炮科技
+FRA_knm_ai_research_late_1943_aa = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1942.4.1
+        has_tech = aa_cannon_1
+        NOT = { has_tech = aa_cannon_2 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = aa_cannon_2 value = 220 }
+    ai_strategy = { type = research_tech id = aa_cannon_2 value = 100 }
+}
+#1944航空引擎
+FRA_knm_ai_research_late_1944_eng = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1943.4.1
+        has_tech = engines_3
+        NOT = { has_tech = engines_4 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = engines_4 value = 320 }
+    ai_strategy = { type = research_tech id = engines_4 value = 100 }
+}
+#1944轻型机身
+FRA_knm_ai_research_late_1944_air = {
+    allowed = { original_tag = FRA }
+    enable = {
+        has_country_flag = KNM_ai
+        date > 1943.4.1
+        has_tech = improved_small_airframe
+        NOT = { has_tech = advanced_small_airframe }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = { type = research_weight_factor id = advanced_small_airframe value = 320 }
+    ai_strategy = { type = research_tech id = advanced_small_airframe value = 100 }
 }
 FRA_crisis_iron_wall = {#身后就是人间之里
     allowed = { original_tag = FRA }
@@ -248,9 +760,7 @@ FRA_unit= { #单位倾向
         has_country_flag = KNM_ai
     }
 
-    abort = {
-        always = no
-    }
+    abort_when_not_enabled = yes
 
     ai_strategy = {
         type = air_factory_balance
@@ -292,12 +802,6 @@ FRA_unit= { #单位倾向
     ai_strategy = {
         type = equipment_variant_production_factor
         id = super_heavy_artillery_equipment
-        value = -99
-    }
-
-    ai_strategy = {
-        type = equipment_variant_production_factor
-        id = super_heavy_artillery_equipment
         value = -999
     }
     ai_strategy = {
@@ -305,12 +809,6 @@ FRA_unit= { #单位倾向
         id = self_propelled_super_heavy_artillery_equipment
         value = -99
     }
-    ai_strategy = {
-        type = equipment_variant_production_factor
-        id = self_propelled_super_heavy_artillery_equipment
-        value = -99
-    }
-
     ai_strategy = {
         type = equipment_variant_production_factor
         id = self_propelled_super_heavy_artillery_equipment
@@ -454,7 +952,6 @@ FRA_end_pocket = {#包围快速歼灭
                 }
             }
         }
-        ratio = 0.0
         priority = 190
         ordertype = front
         execution_type = rush_weak

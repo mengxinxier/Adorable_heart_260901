@@ -1580,8 +1580,7 @@ GRE_Iuno_decision = {
 }
 
 
-GRE_expand = {
-
+GRE_expand_decision_category = {
 	GRE_diplo_attck_FROM = {
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = {
@@ -1589,40 +1588,19 @@ GRE_expand = {
 		}
 		target_trigger = {
 			ROOT = { is_subject = no }
-			#FROM = {
-			#	not = {
-			#		or = {
-			#			has_war_with = ROOT
-			#			is_in_faction_with = ROOT
-			#			is_subject_of = ROOT
-			#		}
-			#	}
-			#}
+			FROM = {
+				has_country_flag = GRE_is_war_target_of_rinascita_flag
+				exists = yes
+				NOT = {
+					is_ally_with = ROOT
+				}
+			}
 		}
 		available = {
 			FROM = {
-				not = {
-					or = {
-						has_war_with = ROOT
-						is_in_faction_with = ROOT
-						is_subject_of = ROOT
-					}
-				}
-			}
-			or = {
-				any_home_area_neighbor_country = {
-					or = {
-						tag = FROM
-						is_in_faction_with = FROM
-					}
-				}
-				any_allied_country = {
-					any_home_area_neighbor_country = {
-						or = {
-							tag = FROM
-							is_in_faction_with = FROM
-						}
-					}
+				exists = yes
+				NOT = {
+					is_ally_with = ROOT
 				}
 			}
 		}
@@ -1633,9 +1611,20 @@ GRE_expand = {
 			FROM_country_is_defender_and_ROOT_is_accacker = yes
 		}
 		remove_effect = {
-			declare_war_on = {
-				target = FROM
-				type = annex_everything
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				declare_war_on = {
+					target = FROM
+					type = annex_everything
+				}
+			}
+			else = {
+				create_wargoal = {
+					target = FROM
+					type = annex_everything
+				}
 			}
 		}
 		ai_will_do = {
@@ -1655,46 +1644,139 @@ GRE_expand = {
 		}
 	}
 
-
-	GRE_protect_KVO = {
-
-		visible = {
-			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_16
-			country_exists = KVO
-		}
+ 	GRE_annex_MAC = {
 		available = {
-			has_completed_focus = GRE_Augusta_focus_16
-			country_exists = KVO
+			MAC = {
+				exists = yes
+				NOT = {
+					is_ally_with = ROOT
+				}
+			}
 		}
-
 		fire_only_once = yes
-
 		icon = eng_trade_unions_support
-
 		ai_will_do = {
-			base = 0
+			base = 10
 		}
-
 		cost = 10
-		days_remove = 14
-		
+		days_remove = 10
 		remove_effect = {	
-			KVO = { country_event = GRE_event.49 }
+			GRE = {
+				annex_country = {
+					target = MAC
+				}
+			}
 		}
-		
-	
-	
 	}
 
- 	GRE_annex_tur = {
+	GRE_protect_KVO = {
+		available = {
+			has_completed_focus = GRE_rd_expand_kiwotos
+			is_neighbor_of = KVO
+			KVO = {
+				exists = yes
+				NOT = {
+					is_ally_with = ROOT
+				}
+			}
+		}
+		fire_only_once = yes
+		icon = eng_trade_unions_support
+		ai_will_do = {
+			base = 10
+		}
+		cost = 10
+		days_remove = 14
+		remove_effect = {
+			KVO = { country_event = GRE_event.49 }
+		}
+	}
+	
+ 	GRE_annex_KVO = {
+		available = {
+			has_completed_focus = GRE_rd_balkan_ambition
+			KVO = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+		}
+		fire_only_once = yes
+		icon = eng_trade_unions_support
+		ai_will_do = {
+			base = 0
+			modifier = {
+				has_completed_focus = GRE_rd_balkan_ambition
+				add = 50
+			}
+		}
+		cost = 75
+		days_remove = 100
+		remove_effect = {	
+			if = { 
+				limit = {
+					KVO = { is_subject_of = GRE }
+				}
+				KVO = {
+					annex_country = {
+						target = BUL
+					}
+				}			
+			}
+		}
+	}
+	
+ 	GRE_annex_BUL = {
+		available = {
+			has_completed_focus = GRE_rd_smash_bulgaria
+			BUL = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+		}
+		fire_only_once = yes
+		icon = eng_trade_unions_support
+		ai_will_do = {
+			base = 0
+			modifier = {
+				has_completed_focus = GRE_rd_smash_bulgaria
+				add = 50
+			}
+		}
+		cost = 75
+		days_remove = 100
+		remove_effect = {	
+			if = { 
+				limit = {
+					BUL = { is_subject_of = GRE }
+				}
+				GRE = {
+					annex_country = {
+						target = BUL
+					}
+				}			
+			}
+			BUL = {
+				every_core_state = {
+					if = {
+						limit = {
+							NOT = { is_core_of = ROOT }
+						}
+						add_claim_by = ROOT
+					}
+				}
+				enable_country_integration_80_compliance = yes
+			}
+		}
+	}
+
+ 	GRE_annex_TUR = {
 
 		visible = {
 			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_37
 			TUR = { is_subject_of = GRE }
 		}
 		available = {
+			has_completed_focus = GRE_rd_middle_east_hegemon
 			TUR = { is_subject_of = GRE }
 		}
 
@@ -1721,85 +1803,15 @@ GRE_expand = {
 	
 	}
 
- 	GRE_annex_kvo = {
-
-		visible = {
-			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_38
-			KVO = { is_subject_of = GRE }
-		}
-		available = {
-			KVO = { is_subject_of = GRE }
-		}
-
-		fire_only_once = yes
-
-		icon = eng_trade_unions_support
-
-		ai_will_do = {
-			base = 10
-		}
-
-		cost = 100
-
-		days_remove = 100
-		
-		remove_effect = {	
-			GRE = {
-				annex_country = {
-					target = KVO
-				}
-			}
-			
-		}
-	
-	}
-
- 	GRE_annex_ARM = {
-
-		visible = {
-			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_38
-			ARM = { is_subject_of = GRE }
-		}
-		available = {
-			ARM = { is_subject_of = GRE }
-		}
-
-		fire_only_once = yes
-
-		icon = eng_trade_unions_support
-
-		ai_will_do = {
-			base = 10
-		}
-
-		cost = 50
-
-		days_remove = 50
-		
-		remove_effect = {	
-			GRE = {
-				annex_country = {
-					target = ARM
-				}
-			}
-			
-		}
-	
-	}
-
 
  	GRE_annex_ROM = {
 
-		visible = {
-			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_38
-			ROM = { is_in_faction_with = GRE }
-			ROM = { is_ai = yes }
-		}
 		available = {
-			ROM = { is_in_faction_with = GRE }
+			has_completed_focus = GRE_rd_balkan_ambition
+			ROM = {
+				exists = yes
+				is_subject_of = ROOT
+			}
 		}
 
 		fire_only_once = yes
@@ -1822,66 +1834,6 @@ GRE_expand = {
 			}
 			
 		}
-	
-	}
-	
- 	GRE_annex_BUL = {
-
-		visible = {
-			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_17
-
-		}
-		available = {
-			has_completed_focus = GRE_Augusta_focus_20
-			OR = {
-				BUL = { is_subject_of = GRE }
-				NOT = { country_exists = BUL }
-			}			
-		}
-
-		fire_only_once = yes
-
-		icon = eng_trade_unions_support
-
-		ai_will_do = {
-			base = 0
-			modifier = {
-				has_completed_focus = GRE_Augusta_focus_35
-				add = 50
-			}
-		}
-
-		cost = 75
-
-		days_remove = 100
-		
-		remove_effect = {	
-			if = { 
-				limit = {
-					BUL = { is_subject_of = GRE }
-				}
-				GRE = {
-					annex_country = {
-						target = BUL
-					}
-				}			
-			}
-			BUL = {
-				every_core_state = {
-					if = {
-						limit = {
-							not = { is_core_of = ROOT }
-						}
-						add_claim_by = ROOT
-					}
-				}
-				enable_country_integration_80_compliance = yes
-			}
-						
-			
-		}
-	
 	}
 	
 
@@ -1889,8 +1841,7 @@ GRE_expand = {
 
 		visible = {
 			original_tag = GRE
-			has_completed_focus = GRE_Augusta_focus_25
-			
+			has_completed_focus = GRE_rd_sicily_coup
 		}
 		available = {
 			GRE = {

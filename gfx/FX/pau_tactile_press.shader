@@ -54,9 +54,8 @@ VertexShader =
 		VS_OUTPUT main( const VS_INPUT v )
 		{
 			VS_OUTPUT Out;
-			float3 pos = v.vPosition.xyz;
-			pos.y -= 1.0f;
-			Out.vPosition = mul( WorldViewProjectionMatrix, float4( pos, 1.0f ) );
+			// Keep pixel-aligned with overlay text; press feedback is handled by pixel shader shading
+			Out.vPosition = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1.0f ) );
 			Out.vTexCoord = v.vTexCoord + Offset;
 			return Out;
 		}

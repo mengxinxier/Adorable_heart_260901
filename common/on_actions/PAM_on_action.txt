@@ -4,8 +4,10 @@ on_actions = {
             #对魔导国战争
             if = {
                 limit = {
-                    ROOT = {
+                    PAM = {
                         has_country_flag = PAM_yeying
+                    }
+                    ROOT = {
                         or = {
                             has_war_together_with = PAM
                             tag = PAM
@@ -44,6 +46,9 @@ on_actions = {
                         has_war = no
                         has_country_flag = PAM_sqbc
                         has_completed_focus = PAM_mtyyynh
+                        any_controlled_state = {
+                            always = yes
+                        }
                         or = {
                             not = {
                                 focus_progress = {
@@ -53,6 +58,7 @@ on_actions = {
                             }
                         }
                     }
+                    NOT = { country_exists = WL1 }
                 }
                 if = {
                     limit = {not = {has_completed_focus = PAM_cdcgdw}}
@@ -68,20 +74,19 @@ on_actions = {
                         days = 10
                     }
                 }
-                WL1 = {
-                    random_state = {
-                        limit = {
-                            is_controlled_by = PAM
-                        }
-                        WL1 = {
-                            transfer_state = prev
-                        }
+                PAM = {
+                    random_controlled_state = {
+                        transfer_state_to = WL1
                     }
+                }
+                WL1 = {
                     add_timed_idea = {
                         idea = LHS_zdwl
                         days = 180
                     }
-                    division_template = {
+                    if = {
+                        limit = { NOT = { has_template = "亡灵" } }
+                        division_template = {
                         name = "亡灵"
                         is_locked = yes
                         regiments = {
@@ -170,6 +175,7 @@ on_actions = {
                             #支援连
                         }
                     }
+                    }
                     random_owned_controlled_state = {
                         create_unit = {
                             division = "name = \"躁动的亡魂\" division_template = \"亡灵\" start_experience_factor = 1"
@@ -186,8 +192,10 @@ on_actions = {
             #南美大围猎
             if = {
                 limit = {
-                    ROOT = {
+                    PAM = {
                         has_completed_focus = PAM_lqslzs
+                    }
+                    ROOT = {
                         or = {
                             has_war_together_with = PAM
                             tag = PAM
@@ -202,6 +210,8 @@ on_actions = {
                             tag = PAQ
                             is_in_faction_with = PAQ
                             tag = MGU
+                            is_in_faction_with = MGU
+                            tag = ELF
                             is_in_faction_with = ELF
                         }
                     }
@@ -224,8 +234,10 @@ on_actions = {
             #最后一餐
             if = {
                 limit = {
-                    ROOT = {
+                    PAM = {
                         has_completed_focus = PAM_devour_the_old_world
+                    }
+                    ROOT = {
                         or = {
                             has_war_together_with = PAM
                             tag = PAM
@@ -466,9 +478,19 @@ on_actions = {
                 PAM = {
                     remove_ideas = LHS_zdwl
                     remove_ideas = LHS_zdwl1
-                    annex_country = {
-                        target = WRQ
-                        transfer_troops = no
+                    # 仅回收无政府临时土地，避免 annex_country 误伤全局角色暂存国 WRQ
+                    WRQ = {
+                        every_owned_state = {
+                            limit = {
+                                OR = {
+                                    is_core_of = PAM
+                                    is_core_of = PAU
+                                    is_core_of = LHS
+                                    is_core_of = CHL
+                                }
+                            }
+                            transfer_state_to = PAM
+                        }
                     }
                 }
             }
@@ -481,13 +503,18 @@ on_actions = {
                         }
                     }
                     ROOT = {
-                        PAM = {has_completed_focus = PAM_cztm}
-                        PAM = {
-                            not = {
-                                has_completed_focus = PAM_lqslzs
-                            }
+                        OR = {
+                            tag = PAM
+                            is_in_faction_with = PAM
+                            is_subject_of = PAM
                         }
-                        not = {has_country_flag = PAM_zswl}
+                    }
+                    PAM = {
+                        has_completed_focus = PAM_cztm
+                        NOT = {
+                            has_completed_focus = PAM_lqslzs
+                        }
+                        NOT = { has_country_flag = PAM_zswl }
                     }
                     FROM = {
                         tag = ZDW
@@ -539,6 +566,12 @@ on_actions = {
             if = {
                 #非傀儡国家被吞并后增加点数
                 limit = {
+                    ROOT = {
+                        OR = {
+                            tag = PAM
+                            is_in_faction_with = PAM
+                        }
+                    }
                     PAM = {
                         has_completed_focus = PAM_dmckz
                     }
@@ -561,6 +594,13 @@ on_actions = {
             if = {
                 #非傀儡国家被吞并添加flag
                 limit = {
+                    ROOT = {
+                        OR = {
+                            tag = PAM
+                            is_in_faction_with = PAM
+                        }
+                        has_war_with = FROM
+                    }
                     PAM = {
                         has_completed_focus = PAM_dmckz
                     }
@@ -591,11 +631,11 @@ on_actions = {
                             }
                         }
                     }
+                    PAM = {
+                        NOT = { has_country_flag = PAM_zswl2 }
+                    }
                     FROM = {
-                        NOT = {has_country_flag = PAM_zswl2}
-                        or = {
-                            tag = PAO
-                        }
+                        tag = PAO
                     }
                 }
                 ZDW = {
@@ -647,9 +687,18 @@ on_actions = {
                     }
                 }
                 PAM = {
-                    white_peace = {
-                        tag = LHS
-                        message = PAM_win_LHS #待填
+                    if = {
+                        limit = { LHS = { exists = yes has_war_with = PAM } }
+                        white_peace = {
+                            tag = LHS
+                            message = PAM_win_LHS #待填
+                        }
+                    }
+                    if = {
+                        limit = { CHL = { exists = yes has_war_with = PAM } }
+                        white_peace = {
+                            tag = CHL
+                        }
                     }
                     set_country_flag = PAM_lhs_cap
                 }
@@ -664,25 +713,78 @@ on_actions = {
                         }
                         complete_national_focus = LHS_hebing
                     }
-                    white_peace = {
-                        tag = PAU
+                    if = {
+                        limit = { PAU = { exists = yes has_war_with = LHS } }
+                        white_peace = {
+                            tag = PAU
+                        }
                     }
-                    LHS_xueyi = {
-                        set_nationality = WRQ
+                    if = {
+                        limit = { MGU = { exists = yes has_war_with = LHS } }
+                        white_peace = {
+                            tag = MGU
+                        }
                     }
-                    LHS_Nymph = {
-                        set_nationality = WRQ
+                    if = {
+                        limit = { LFC = { exists = yes has_war_with = LHS } }
+                        white_peace = {
+                            tag = LFC
+                        }
+                    }
+                    if = {
+                        limit = { has_character = LHS_xueyi }
+                        LHS_xueyi = {
+                            set_nationality = WRQ
+                        }
+                    }
+                    if = {
+                        limit = { has_character = LHS_Nymph }
+                        LHS_Nymph = {
+                            set_nationality = WRQ
+                        }
                     }
                 }
                 CHL = {
-                    LHS_xueyi = {
-                        set_nationality = WRQ
+                    if = {
+                        limit = { PAU = { exists = yes has_war_with = CHL } }
+                        white_peace = {
+                            tag = PAU
+                        }
+                    }
+                    if = {
+                        limit = { MGU = { exists = yes has_war_with = CHL } }
+                        white_peace = {
+                            tag = MGU
+                        }
+                    }
+                    if = {
+                        limit = { LFC = { exists = yes has_war_with = CHL } }
+                        white_peace = {
+                            tag = LFC
+                        }
+                    }
+                    if = {
+                        limit = { has_character = LHS_xueyi }
+                        LHS_xueyi = {
+                            set_nationality = WRQ
+                        }
                     }
                 }
-                LHS = {
-                    transfer_state = 1028
-                    set_capital = {
-                        state = 1028
+                if = {
+                    limit = {
+                        1028 = {
+                            OR = {
+                                is_owned_by = LHS
+                                is_owned_by = CHL
+                                is_owned_by = PAM
+                            }
+                        }
+                    }
+                    LHS = {
+                        transfer_state = 1028
+                        set_capital = {
+                            state = 1028
+                        }
                     }
                 }
                 every_state = {
@@ -690,6 +792,14 @@ on_actions = {
                         or = {
                             is_owned_by = LHS
                             is_owned_by = CHL
+                        }
+                        OR = {
+                            is_controlled_by = LHS
+                            is_controlled_by = CHL
+                            is_controlled_by = PAM
+                            is_controlled_by = MGU
+                            is_controlled_by = LFC
+                            is_controlled_by = PAU
                         }
                         NOT = {
                             state = 1028
@@ -709,36 +819,37 @@ on_actions = {
                     remove_ideas = LHS_huozhong
                     remove_ideas = LHS_koudai
 
-                    LHS_xiaoguo = {
-                        add_country_leader_role = {
-                            country_leader = {
-                                expire = "1999.1.1"
-                                id = -1
-                                desc = "LHS_heguo_Desc"
-                                ideology = Military_socialism
-                                traits = {
+                    if = {
+                        limit = { has_character = LHS_xiaoguo }
+                        LHS_xiaoguo = {
+                            add_country_leader_role = {
+                                country_leader = {
+                                    expire = "1999.1.1"
+                                    id = -1
+                                    desc = "LHS_heguo_Desc"
+                                    ideology = Military_socialism
+                                    traits = {
+                                    }
+                                }
+                                promote_leader = yes
+                            }
+                            set_portraits = {
+                                army = {
+                                    large = "gfx/leaders/LHS/xiaoguo2.png"
+                                }
+                                army = {
+                                    small = "gfx/leaders/LHS/small/xiaoguo2_small.png"
+                                }
+                                civilian = {
+                                    large = "gfx/leaders/LHS/xiaoguo2.png"
+                                }
+                                civilian = {
+                                    small = "gfx/leaders/LHS/small/xiaoguo2_small.png"
                                 }
                             }
-                            promote_leader = yes
+                            set_character_flag = AH_lp_LHS_xiaoguo_modified
+                            set_character_flag = AH_lp_LHS_xiaoguo_lhs2
                         }
-                    }
-                    LHS_xiaoguo = {
-                        set_portraits = {
-                            army = {
-                                large = "gfx/leaders/LHS/xiaoguo2.png"
-                            }
-                            army = {
-                                small = "gfx/leaders/LHS/small/xiaoguo2_small.png"
-                            }
-                            civilian = {
-                                large = "gfx/leaders/LHS/xiaoguo2.png"
-                            }
-                            civilian = {
-                                small = "gfx/leaders/LHS/small/xiaoguo2_small.png"
-                            }
-                        }
-                        set_character_flag = AH_lp_LHS_xiaoguo_modified
-                        set_character_flag = AH_lp_LHS_xiaoguo_lhs2
                     }
 
 
@@ -761,7 +872,7 @@ on_actions = {
 
             }
 
-            if = {
+            else_if = {
                 #投降傀儡
                 limit = {
                     ROOT = {
@@ -1085,8 +1196,19 @@ on_actions = {
                     annex_country = {
                         target = ZDW
                     }
-                    annex_country = {
-                        target = WRQ
+                }
+                # 仅回收无政府/焦土临时土地，避免 annex_country 误伤全局角色暂存国 WRQ
+                WRQ = {
+                    every_owned_state = {
+                        limit = {
+                            OR = {
+                                is_core_of = PAM
+                                is_core_of = PAU
+                                is_core_of = LHS
+                                is_core_of = CHL
+                            }
+                        }
+                        transfer_state_to = PAM
                     }
                 }
             }
