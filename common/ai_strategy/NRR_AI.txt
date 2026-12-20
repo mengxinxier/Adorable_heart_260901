@@ -1,0 +1,500 @@
+# ========================================================
+#  恒河共和国（NRR）AI 科研、产线、编制升级与空军部署策略
+#  目标：不超模、但具备二战主力大国水平（步兵+中坦+支援连 + 火车/卡车 + 小型战斗机/CAS）
+# ========================================================
+
+# 1. 基础科研与经验优先级（全程生效）
+NRR_ai_base_research_and_xp = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+
+	# 陆军经验优先升级主力编制（保证步兵平滑转为步坦协同师）
+	ai_strategy = {
+		type = land_xp_spend_priority
+		id = division_template
+		value = 220
+	}
+	ai_strategy = {
+		type = land_xp_spend_priority
+		id = upgrade_xp_cutoff
+		value = 100
+	}
+
+	# 核心通用科研引导（步兵武器、火炮、防空、后勤/维修、基础工业、基础小飞机）
+	ai_strategy = {
+		type = research_tech
+		id = infantry_weapons2
+		value = 800
+	}
+	ai_strategy = {
+		type = research_tech
+		id = interwar_artillery
+		value = 1200
+	}
+	ai_strategy = {
+		type = research_tech
+		id = interwar_antiair
+		value = 1500
+	}
+	ai_strategy = {
+		type = research_tech
+		id = tech_logistics_company
+		value = 1500
+	}
+	ai_strategy = {
+		type = research_tech
+		id = tech_maintenance_company
+		value = 1000
+	}
+	ai_strategy = {
+		type = research_tech
+		id = concentrated_industry
+		value = 300
+	}
+	ai_strategy = {
+		type = research_tech
+		id = basic_small_airframe
+		value = 2000
+	}
+	ai_strategy = {
+		type = research_tech
+		id = engines_2
+		value = 1500
+	}
+	ai_strategy = {
+		type = research_tech
+		id = aa_hmg
+		value = 1200
+	}
+	ai_strategy = {
+		type = research_tech
+		id = range_improvements
+		value = 800
+	}
+	ai_strategy = {
+		type = research_tech
+		id = survivability_studies
+		value = 800
+	}
+}
+
+# 2. 统一后（消灭 MOE 或军工 >= 25）强引导科研中坦与改良小飞机
+NRR_ai_research_post_civil_war = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		OR = {
+			NOT = { country_exists = MOE }
+			num_of_military_factories > 24
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = research_tech
+		id = gwtank_chassis
+		value = 6000
+	}
+	ai_strategy = {
+		type = research_tech
+		id = basic_medium_tank_chassis
+		value = 8000
+	}
+	ai_strategy = {
+		type = research_tech
+		id = improved_medium_tank_chassis
+		value = 4000
+	}
+	ai_strategy = {
+		type = research_tech
+		id = armor_tech_1
+		value = 1500
+	}
+	ai_strategy = {
+		type = research_tech
+		id = engine_tech_1
+		value = 1200
+	}
+	ai_strategy = {
+		type = research_tech
+		id = improved_small_airframe
+		value = 3500
+	}
+}
+
+# 3. 工业扩张与合理陆军规模（稳健扩张至 ~110 师，不爆兵卡顿也不缺兵）
+NRR_ai_industry_and_army_scale = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		NOT = { country_exists = MOE }
+		arms_factory < 80
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = building_target
+		id = arms_factory
+		value = 8000
+	}
+}
+
+NRR_ai_force_build_army = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_divisions < 110
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = force_build_armies
+		value = 80
+	}
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = 300
+	}
+}
+
+# 4. 陆军编制角色分配（步坦协同师占大头 + 中后期少量纯中坦突击师）
+NRR_ai_unit_roles_early = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		OR = {
+			num_of_military_factories < 45
+			NOT = {
+				has_tech = basic_medium_tank_chassis
+				has_tech = basic_medium_tank
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = role_ratio
+		id = infantry
+		value = 95
+	}
+	ai_strategy = {
+		type = role_ratio
+		id = armor
+		value = 5
+	}
+	ai_strategy = {
+		type = template_prio
+		id = infantry
+		value = 120
+	}
+}
+
+NRR_ai_unit_roles_mid_late = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 44
+		OR = {
+			has_tech = basic_medium_tank_chassis
+			has_tech = basic_medium_tank
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = role_ratio
+		id = infantry
+		value = 85
+	}
+	ai_strategy = {
+		type = role_ratio
+		id = armor
+		value = 15
+	}
+	ai_strategy = {
+		type = template_prio
+		id = infantry
+		value = 120
+	}
+	ai_strategy = {
+		type = template_prio
+		id = armor
+		value = 80
+	}
+	ai_strategy = {
+		type = build_army
+		id = armor
+		value = 60
+	}
+}
+
+# 5. 基础陆军产线（步枪 / 支援装备 / 火炮 / 防空炮）
+NRR_ai_base_production = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_factor
+		id = infantry
+		value = 100
+	}
+	ai_strategy = {
+		type = equipment_production_factor
+		id = support
+		value = 60
+	}
+	ai_strategy = {
+		type = equipment_production_factor
+		id = artillery
+		value = 55
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = infantry
+		value = 5
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = support
+		value = 2
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = artillery
+		value = 2
+	}
+}
+
+NRR_ai_support_and_aa_boost = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 20
+		OR = {
+			has_equipment = { support_equipment < 800 }
+			has_equipment = { artillery_equipment < 500 }
+			has_equipment = { anti_air_equipment < 300 }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = support
+		value = 3
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = artillery
+		value = 3
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = anti_air
+		value = 2
+	}
+}
+
+# 6. 后勤产线保底（火车 + 卡车，保障大型战线补给）
+NRR_ai_trains_production = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 15
+		has_equipment = { train_equipment < 50 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = train
+		value = 2
+	}
+}
+
+NRR_ai_trucks_production = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 20
+		has_equipment = { motorized_equipment < 700 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = motorized
+		value = 3
+	}
+}
+
+# 7. 中型坦克产线（解锁中坦底盘后立刻开线，随军工扩张逐步加码）
+NRR_ai_medium_tank_production_mid = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 24
+		num_of_military_factories < 65
+		OR = {
+			has_tech = basic_medium_tank_chassis
+			has_tech = basic_medium_tank
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_factor
+		id = armor
+		value = 90
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = armor
+		value = 5
+	}
+}
+
+NRR_ai_medium_tank_production_late = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 64
+		OR = {
+			has_tech = basic_medium_tank_chassis
+			has_tech = basic_medium_tank
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = equipment_production_factor
+		id = armor
+		value = 120
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = armor
+		value = 10
+	}
+}
+
+# 8. 空军产线与联队部署（小型战斗机 + 近地支援机 CAS，AI 将自动拉产线并向交战空域部署联队）
+NRR_ai_air_production_mid = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 24
+		num_of_military_factories < 65
+		OR = {
+			has_tech = basic_small_airframe
+			has_tech = fighter1
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = unit_ratio
+		id = fighter
+		value = 55
+	}
+	ai_strategy = {
+		type = unit_ratio
+		id = cas
+		value = 35
+	}
+	ai_strategy = {
+		type = equipment_production_factor
+		id = fighter
+		value = 100
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = fighter
+		value = 4
+	}
+	ai_strategy = {
+		type = equipment_production_factor
+		id = cas
+		value = 75
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = cas
+		value = 3
+	}
+	ai_strategy = {
+		type = air_factory_balance
+		value = 15
+	}
+}
+
+NRR_ai_air_production_late = {
+	allowed = {
+		original_tag = NRR
+	}
+	enable = {
+		num_of_military_factories > 64
+		OR = {
+			has_tech = basic_small_airframe
+			has_tech = fighter1
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = unit_ratio
+		id = fighter
+		value = 60
+	}
+	ai_strategy = {
+		type = unit_ratio
+		id = cas
+		value = 35
+	}
+	ai_strategy = {
+		type = equipment_production_factor
+		id = fighter
+		value = 130
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = fighter
+		value = 8
+	}
+	ai_strategy = {
+		type = equipment_production_factor
+		id = cas
+		value = 90
+	}
+	ai_strategy = {
+		type = equipment_production_min_factories
+		id = cas
+		value = 5
+	}
+	ai_strategy = {
+		type = air_factory_balance
+		value = 20
+	}
+}

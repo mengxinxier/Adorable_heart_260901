@@ -1,0 +1,86 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			# 开局 450 天后（1937年3月底）触发检测：若 MFD、LOS、NRR 均为 AI，则 MFD 获得 LOS 控制省份核心并宣战，确保 1939 前解决战斗
+			MFD = {
+				country_event = {
+					id = MFD.event.301
+					days = 450
+				}
+			}
+		}
+	}
+
+	# 全 AI 节奏保底：MFD 与 LOS 交战且三方均为 AI 时，赋予 MFD 隐藏战时优势（战后自动移除，绝不影响玩家）
+	on_daily_MFD = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = LOS
+					LOS = { is_ai = yes }
+					NRR = { is_ai = yes }
+				}
+				if = {
+					limit = { NOT = { has_idea = MFD_ai_vs_los_edge } }
+					add_ideas = MFD_ai_vs_los_edge
+				}
+				if = {
+					limit = { LOS = { NOT = { has_idea = LOS_ai_vs_mfd_handicap } } }
+					LOS = { add_ideas = LOS_ai_vs_mfd_handicap }
+				}
+			}
+		}
+	}
+
+	# 当 LOS 被吞并灭亡时，将 LOS 所有角色转入 PRE
+	on_annex = {
+		effect = {
+			if = {
+				limit = {
+					FROM = { tag = LOS }
+					country_exists = PRE
+					NOT = { has_global_flag = LOS_chars_moved_to_PRE }
+				}
+				set_global_flag = LOS_chars_moved_to_PRE
+				LOS = {
+					every_character = {
+						limit = {
+							OR = {
+								is_unit_leader = yes
+								is_character = LOS_QECK
+								is_character = LOS_maizuru
+							}
+						}
+						set_nationality = PRE
+					}
+				}
+			}
+		}
+	}
+
+	# 兜底检测：若 LOS 通过脚本吞并等方式灭亡，同样将所有角色转入 PRE
+	on_daily_PRE = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { country_exists = LOS }
+					NOT = { has_global_flag = LOS_chars_moved_to_PRE }
+				}
+				set_global_flag = LOS_chars_moved_to_PRE
+				LOS = {
+					every_character = {
+						limit = {
+							OR = {
+								is_unit_leader = yes
+								is_character = LOS_QECK
+								is_character = LOS_maizuru
+							}
+						}
+						set_nationality = PRE
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,102 @@
+add_namespace = MFD.event
+
+country_event = {
+    
+	id =  MFD.event.300
+
+	title = MFD.event.300.t
+	desc = MFD.event.300.d
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+	    name = MFD.event.300.a
+
+		NRR = { country_event = generic.2 }
+	}
+}
+
+# 开局 450 天后（1937年3月底）：若 MFD、LOS、NRR 均为 AI，MFD 获得 LOS 控制省份核心并向 LOS 宣战
+country_event = {
+	id = MFD.event.301
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		country_exists = MFD
+		country_exists = LOS
+		MFD = { is_ai = yes }
+		LOS = { is_ai = yes }
+		NRR = { is_ai = yes }
+		NOT = { MFD = { has_war_with = LOS } }
+	}
+
+	immediate = {
+		MFD = {
+			every_state = {
+				limit = {
+					is_controlled_by = LOS
+				}
+				add_core_of = MFD
+			}
+			declare_war_on = {
+				target = LOS
+				type = annex_everything
+			}
+		}
+	}
+}
+
+# 恒河共和国（NRR）国策「荣归故里」：向 MFD 提出南亚统一要求
+country_event = {
+	id = MFD.event.302
+	title = MFD.event.302.t
+	desc = MFD.event.302.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# 接受南亚统一要求（AI MFD 必定接受）：割让所有 NRR 核心领土并放弃核心，随后加入 NRR 阵营
+	option = {
+		name = MFD.event.302.a
+		ai_chance = {
+			base = 100
+		}
+		every_owned_state = {
+			limit = {
+				is_core_of = NRR
+			}
+			remove_core_of = MFD
+			transfer_state_to = NRR
+		}
+		if = {
+			limit = {
+				is_in_faction = yes
+				NOT = { is_in_faction_with = NRR }
+			}
+			leave_faction = yes
+		}
+		if = {
+			limit = {
+				NRR = { is_faction_leader = yes }
+				NOT = { is_in_faction_with = NRR }
+			}
+			NRR = { add_to_faction = MFD }
+		}
+		NRR = {
+			country_event = { id = NRR.event.120 days = 1 }
+		}
+	}
+
+	# 拒绝要求（仅玩家操控 MFD 时可选）
+	option = {
+		name = MFD.event.302.b
+		ai_chance = {
+			base = 0
+		}
+		NRR = {
+			country_event = { id = NRR.event.121 days = 1 }
+		}
+	}
+}
