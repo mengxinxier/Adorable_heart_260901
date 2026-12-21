@@ -1,323 +1,156 @@
 on_actions = {
-	# 首次解锁 PAQ_end_1 / PAQ_gj_7 当日立刻初始化对应窄数组，消除国策完成首周空窗（整局各最多触发 1 次，其余天仅 O(1) 判断）
-	on_daily_PAQ = {
-		effect = {
-			if = {
-				limit = {
-					NOT = { has_country_flag = paq_end_1_targets_init }
-					has_completed_focus = PAQ_end_1
-					is_subject = no
-					has_government = fascism
-					OR = {
-						has_country_flag = paq_zhanzhengxian_flag
-						has_country_flag = paq_guijixian_flag
-					}
-				}
-				set_country_flag = paq_end_1_targets_init
-				if = {
-					limit = { has_war = yes }
-					clear_array = paq_enemy_target_states
-					every_enemy_country = {
-						every_controlled_state = {
-							limit = {
-								OR = {
-									is_capital = yes
-									any_neighbor_state = {
-										controller = {
-											OR = {
-												tag = PAQ
-												is_in_faction_with = PAQ
-												is_subject_of = PAQ
-											}
-										}
-									}
-								}
-							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_enemy_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_enemy_target_states = paq_tmp_target_state }
-								}
-							}
-						}
-					}
-				}
-				if = {
-					limit = { has_country_flag = paq_guijixian_flag }
-					clear_array = paq_mojun_target_states
-					every_controlled_state = {
-						limit = {
-							OR = {
-								is_capital = yes
-								any_neighbor_state = {
-									controller = { has_war_with = PAQ }
-								}
-							}
-						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-							}
-						}
-					}
-					every_subject_country = {
-						every_controlled_state = {
-							limit = {
-								OR = {
-									is_capital = yes
-									any_neighbor_state = {
-										controller = { has_war_with = PAQ }
-									}
-								}
-							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-								}
-							}
-						}
-					}
-				}
-			}
-			if = {
-				limit = {
-					NOT = { has_country_flag = paq_gj_7_targets_init }
-					has_completed_focus = PAQ_gj_7
-					is_subject = no
-					has_government = fascism
-					has_country_flag = paq_guijixian_flag
-					NOT = { has_country_flag = paq_gj_collapsed_flag }
-				}
-				set_country_flag = paq_gj_7_targets_init
-				clear_array = paq_qiedi_target_states
-				every_controlled_state = {
-					every_neighbor_state = {
-						limit = {
-							is_capital = no
-							NOT = { is_owned_by = PAQ }
-							owner = {
-								NOT = { is_subject_of = PAQ }
-								NOT = { is_in_faction_with = PAQ }
-							}
-						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_qiedi_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_qiedi_target_states = paq_tmp_target_state }
-							}
-						}
-					}
-				}
-				every_other_country = {
-					limit = {
-						has_country_flag = paq_guijijiaotuan_flag
-						NOT = { is_subject_of = PAQ }
-						NOT = { is_in_faction_with = PAQ }
-					}
-					every_owned_state = {
-						limit = {
-							is_capital = no
-						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_qiedi_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_qiedi_target_states = paq_tmp_target_state }
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	# PAQ 州目标决议窄数组刷新：按周 + 战争/占领/附庸/停战变动刷新，替代每周期全图扫 1431 州
+	# PAQ 州目标决议窄数组刷新：全链路 is_ai = no 门控 + 脏标记按需重建（无变动周 O(1)，AI 局 0 开销）
 	on_weekly_PAQ = {
 		effect = {
-			# 1. 血神天罚 / 迷雾噬军：敌控首都 + 敌控接壤州（与 PAQ / 同阵营 / 附庸相邻）
 			if = {
-				limit = {
-					is_subject = no
-					has_government = fascism
-					has_completed_focus = PAQ_end_1
-					has_war = yes
-					OR = {
-						has_country_flag = paq_zhanzhengxian_flag
-						has_country_flag = paq_guijixian_flag
-					}
+				limit = { is_ai = no }
+				# 兼容控制台 tag PAQ 切换或旧存档首次接管
+				if = {
+					limit = { NOT = { has_country_flag = paq_targets_initialized_for_player } }
+					set_country_flag = paq_targets_initialized_for_player
+					set_country_flag = paq_enemy_targets_dirty
+					set_country_flag = paq_mojun_targets_dirty
+					set_country_flag = paq_qiedi_targets_dirty
 				}
-				clear_array = paq_enemy_target_states
-				every_enemy_country = {
-					every_controlled_state = {
-						limit = {
-							OR = {
-								is_capital = yes
-								any_neighbor_state = {
-									controller = {
-										OR = {
-											tag = PAQ
-											is_in_faction_with = PAQ
-											is_subject_of = PAQ
-										}
-									}
-								}
-							}
-						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_enemy_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_enemy_target_states = paq_tmp_target_state }
-							}
-						}
-					}
-				}
-			}
-			else_if = {
-				limit = { check_variable = { paq_enemy_target_states^num > 0 } }
-				clear_array = paq_enemy_target_states
-			}
 
-			# 2. 魔君降世：PAQ 与其附庸控制的首都或临敌州
-			if = {
-				limit = {
-					is_subject = no
-					has_government = fascism
-					has_country_flag = paq_guijixian_flag
-					has_completed_focus = PAQ_end_1
+				# 1. 血神天罚 / 迷雾噬军：脏标记触发反演重建；失去资格时 O(1) 清空
+				if = {
+					limit = { has_country_flag = paq_enemy_targets_dirty }
+					PAQ_rebuild_enemy_target_states = yes
 				}
-				clear_array = paq_mojun_target_states
-				every_controlled_state = {
+				else_if = {
 					limit = {
+						check_variable = { paq_enemy_target_states^num > 0 }
 						OR = {
-							is_capital = yes
-							any_neighbor_state = {
-								controller = { has_war_with = PAQ }
-							}
-						}
-					}
-					set_temp_variable = { paq_tmp_target_state = THIS }
-					PAQ = {
-						if = {
-							limit = {
-								NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-							}
-							add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-						}
-					}
-				}
-				every_subject_country = {
-					every_controlled_state = {
-						limit = {
-							OR = {
-								is_capital = yes
-								any_neighbor_state = {
-									controller = { has_war_with = PAQ }
+							is_subject = yes
+							NOT = { has_government = fascism }
+							NOT = { has_completed_focus = PAQ_end_1 }
+							has_war = no
+							NOT = {
+								OR = {
+									has_country_flag = paq_zhanzhengxian_flag
+									has_country_flag = paq_guijixian_flag
 								}
 							}
 						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-							}
-						}
 					}
+					clear_array = paq_enemy_target_states
 				}
-			}
-			else_if = {
-				limit = { check_variable = { paq_mojun_target_states^num > 0 } }
-				clear_array = paq_mojun_target_states
-			}
 
-			# 3. 万变之道①切地：PAQ 控州的非首都邻州 + 诡计教团国非首都自有州
-			if = {
-				limit = {
-					is_subject = no
-					has_government = fascism
-					has_country_flag = paq_guijixian_flag
-					has_completed_focus = PAQ_gj_7
-					NOT = { has_country_flag = paq_gj_collapsed_flag }
+				# 2. 魔君降世：脏标记触发重建（和平期 O(1+|Subjects|) 短接）；失去资格时 O(1) 清空
+				if = {
+					limit = { has_country_flag = paq_mojun_targets_dirty }
+					PAQ_rebuild_mojun_target_states = yes
 				}
-				clear_array = paq_qiedi_target_states
-				every_controlled_state = {
-					every_neighbor_state = {
-						limit = {
-							is_capital = no
-							NOT = { is_owned_by = PAQ }
-							owner = {
-								NOT = { is_subject_of = PAQ }
-								NOT = { is_in_faction_with = PAQ }
-							}
-						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_qiedi_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_qiedi_target_states = paq_tmp_target_state }
-							}
-						}
-					}
-				}
-				every_other_country = {
+				else_if = {
 					limit = {
-						has_country_flag = paq_guijijiaotuan_flag
-						NOT = { is_subject_of = PAQ }
-						NOT = { is_in_faction_with = PAQ }
-					}
-					every_owned_state = {
-						limit = {
-							is_capital = no
-						}
-						set_temp_variable = { paq_tmp_target_state = THIS }
-						PAQ = {
-							if = {
-								limit = {
-									NOT = { is_in_array = { array = paq_qiedi_target_states value = paq_tmp_target_state } }
-								}
-								add_to_array = { paq_qiedi_target_states = paq_tmp_target_state }
-							}
+						check_variable = { paq_mojun_target_states^num > 0 }
+						OR = {
+							is_subject = yes
+							NOT = { has_government = fascism }
+							NOT = { has_country_flag = paq_guijixian_flag }
+							NOT = { has_completed_focus = PAQ_end_1 }
 						}
 					}
+					clear_array = paq_mojun_target_states
+				}
+
+				# 3. 万变之道①切地：脏标记触发重建（paq_cult_countries 窄数组）；失去资格时 O(1) 清空
+				if = {
+					limit = { has_country_flag = paq_qiedi_targets_dirty }
+					PAQ_rebuild_qiedi_target_states = yes
+				}
+				else_if = {
+					limit = {
+						check_variable = { paq_qiedi_target_states^num > 0 }
+						OR = {
+							is_subject = yes
+							NOT = { has_government = fascism }
+							NOT = { has_country_flag = paq_guijixian_flag }
+							NOT = { has_completed_focus = PAQ_gj_7 }
+							has_country_flag = paq_gj_collapsed_flag
+						}
+					}
+					clear_array = paq_qiedi_target_states
 				}
 			}
-			else_if = {
-				limit = { check_variable = { paq_qiedi_target_states^num > 0 } }
-				clear_array = paq_qiedi_target_states
+			else = {
+				# AI 操控 PAQ 时清空残留数组与玩家初始化标记（4 个地图决议均为 ai_will_do = 0）
+				if = {
+					limit = { has_country_flag = paq_targets_initialized_for_player }
+					clr_country_flag = paq_targets_initialized_for_player
+				}
+				if = {
+					limit = { check_variable = { paq_enemy_target_states^num > 0 } }
+					clear_array = paq_enemy_target_states
+				}
+				if = {
+					limit = { check_variable = { paq_mojun_target_states^num > 0 } }
+					clear_array = paq_mojun_target_states
+				}
+				if = {
+					limit = { check_variable = { paq_qiedi_target_states^num > 0 } }
+					clear_array = paq_qiedi_target_states
+				}
+				clr_country_flag = paq_enemy_targets_dirty
+				clr_country_flag = paq_mojun_targets_dirty
+				clr_country_flag = paq_qiedi_targets_dirty
 			}
 		}
 	}
 
-	# 开战瞬间立即增量补入敌控州与前线魔君目标州
+	# 月度轻量兜底：仅玩家 PAQ 运行（战时阵营/白和同步 + 旧档教团数组自愈）
+	on_monthly_PAQ = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = no
+					is_subject = no
+					has_government = fascism
+				}
+				if = {
+					limit = {
+						has_completed_focus = PAQ_end_1
+						has_war = yes
+						OR = {
+							has_country_flag = paq_zhanzhengxian_flag
+							has_country_flag = paq_guijixian_flag
+						}
+					}
+					set_country_flag = paq_enemy_targets_dirty
+					if = {
+						limit = { has_country_flag = paq_guijixian_flag }
+						set_country_flag = paq_mojun_targets_dirty
+					}
+				}
+				if = {
+					limit = {
+						has_country_flag = paq_guijixian_flag
+						has_completed_focus = PAQ_gj_7
+						NOT = { has_country_flag = paq_gj_collapsed_flag }
+						check_variable = { paq_cult_countries^num = 0 }
+					}
+					every_other_country = {
+						limit = {
+							has_country_flag = paq_guijijiaotuan_flag
+							NOT = { is_in_array = { array = PAQ.paq_cult_countries value = THIS } }
+						}
+						add_to_array = { PAQ.paq_cult_countries = THIS }
+						PAQ = { set_country_flag = paq_qiedi_targets_dirty }
+					}
+				}
+			}
+		}
+	}
+
+	# 开战瞬间按单国增量补入（消除 N 国同刻参战的 O(N*S) 风暴），并置脏标记由周检兜底校准
 	on_war_relation_added = {
 		effect = {
 			if = {
 				limit = {
 					PAQ = {
 						exists = yes
+						is_ai = no
 						is_subject = no
 						has_government = fascism
 						has_completed_focus = PAQ_end_1
@@ -334,89 +167,33 @@ on_actions = {
 						FROM = { has_war_with = PAQ }
 					}
 				}
+				if = {
+					limit = { tag = PAQ }
+					FROM = { PAQ_add_single_enemy_war_targets = yes }
+				}
+				else_if = {
+					limit = { FROM = { tag = PAQ } }
+					PAQ_add_single_enemy_war_targets = yes
+				}
 				PAQ = {
-					every_enemy_country = {
-						every_controlled_state = {
-							limit = {
-								OR = {
-									is_capital = yes
-									any_neighbor_state = {
-										controller = {
-											OR = {
-												tag = PAQ
-												is_in_faction_with = PAQ
-												is_subject_of = PAQ
-											}
-										}
-									}
-								}
-							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_enemy_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_enemy_target_states = paq_tmp_target_state }
-								}
-							}
-						}
-					}
+					set_country_flag = paq_enemy_targets_dirty
 					if = {
 						limit = { has_country_flag = paq_guijixian_flag }
-						every_controlled_state = {
-							limit = {
-								OR = {
-									is_capital = yes
-									any_neighbor_state = {
-										controller = { has_war_with = PAQ }
-									}
-								}
-							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-								}
-							}
-						}
-						every_subject_country = {
-							every_controlled_state = {
-								limit = {
-									OR = {
-										is_capital = yes
-										any_neighbor_state = {
-											controller = { has_war_with = PAQ }
-										}
-									}
-								}
-								set_temp_variable = { paq_tmp_target_state = THIS }
-								PAQ = {
-									if = {
-										limit = {
-											NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-										}
-										add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-									}
-								}
-							}
-						}
+						set_country_flag = paq_mojun_targets_dirty
 					}
 				}
 			}
 		}
 	}
 
-	# 州控制权变更时 O(1) 增量补入变动州及其邻州，确保前线推进/反推零延迟
+	# 州控制权变更时 O(1) 增量补入变动州及其邻州 + 置脏标记，确保前线推进/反推零延迟
 	on_state_control_changed = {
 		effect = {
 			if = {
 				limit = {
 					PAQ = {
 						exists = yes
+						is_ai = no
 						is_subject = no
 						has_government = fascism
 						OR = {
@@ -449,6 +226,56 @@ on_actions = {
 						}
 					}
 				}
+				# 按变更涉及阵营置位脏标记
+				if = {
+					limit = {
+						PAQ = {
+							has_completed_focus = PAQ_end_1
+							has_war = yes
+							OR = {
+								has_country_flag = paq_zhanzhengxian_flag
+								has_country_flag = paq_guijixian_flag
+							}
+						}
+					}
+					PAQ = { set_country_flag = paq_enemy_targets_dirty }
+				}
+				if = {
+					limit = {
+						PAQ = {
+							has_country_flag = paq_guijixian_flag
+							has_completed_focus = PAQ_end_1
+						}
+						OR = {
+							tag = PAQ
+							is_subject_of = PAQ
+							has_war_with = PAQ
+							FROM = {
+								OR = {
+									tag = PAQ
+									is_subject_of = PAQ
+									has_war_with = PAQ
+								}
+							}
+						}
+					}
+					PAQ = { set_country_flag = paq_mojun_targets_dirty }
+				}
+				if = {
+					limit = {
+						PAQ = {
+							has_country_flag = paq_guijixian_flag
+							has_completed_focus = PAQ_gj_7
+							NOT = { has_country_flag = paq_gj_collapsed_flag }
+						}
+						OR = {
+							tag = PAQ
+							FROM = { tag = PAQ }
+						}
+					}
+					PAQ = { set_country_flag = paq_qiedi_targets_dirty }
+				}
+
 				# 变更州被 PAQ 敌方控制：加入敌控目标州，同时把邻近的 PAQ/附庸州加入魔君目标州
 				if = {
 					limit = {
@@ -477,16 +304,9 @@ on_actions = {
 										}
 									}
 								}
+								NOT = { is_in_array = { array = PAQ.paq_enemy_target_states value = THIS } }
 							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_enemy_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_enemy_target_states = paq_tmp_target_state }
-								}
-							}
+							add_to_array = { PAQ.paq_enemy_target_states = THIS }
 						}
 						if = {
 							limit = { PAQ = { has_country_flag = paq_guijixian_flag } }
@@ -498,16 +318,9 @@ on_actions = {
 											is_subject_of = PAQ
 										}
 									}
+									NOT = { is_in_array = { array = PAQ.paq_mojun_target_states value = THIS } }
 								}
-								set_temp_variable = { paq_tmp_target_state = THIS }
-								PAQ = {
-									if = {
-										limit = {
-											NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-										}
-										add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-									}
-								}
+								add_to_array = { PAQ.paq_mojun_target_states = THIS }
 							}
 						}
 					}
@@ -542,16 +355,9 @@ on_actions = {
 								if = {
 									limit = {
 										controller = { has_war_with = PAQ }
+										NOT = { is_in_array = { array = PAQ.paq_enemy_target_states value = THIS } }
 									}
-									set_temp_variable = { paq_tmp_target_state = THIS }
-									PAQ = {
-										if = {
-											limit = {
-												NOT = { is_in_array = { array = paq_enemy_target_states value = paq_tmp_target_state } }
-											}
-											add_to_array = { paq_enemy_target_states = paq_tmp_target_state }
-										}
-									}
+									add_to_array = { PAQ.paq_enemy_target_states = THIS }
 								}
 							}
 						}
@@ -571,16 +377,9 @@ on_actions = {
 							every_neighbor_state = {
 								limit = {
 									controller = { has_war_with = PAQ }
+									NOT = { is_in_array = { array = PAQ.paq_enemy_target_states value = THIS } }
 								}
-								set_temp_variable = { paq_tmp_target_state = THIS }
-								PAQ = {
-									if = {
-										limit = {
-											NOT = { is_in_array = { array = paq_enemy_target_states value = paq_tmp_target_state } }
-										}
-										add_to_array = { paq_enemy_target_states = paq_tmp_target_state }
-									}
-								}
+								add_to_array = { PAQ.paq_enemy_target_states = THIS }
 							}
 						}
 						if = {
@@ -601,16 +400,9 @@ on_actions = {
 										controller = { has_war_with = PAQ }
 									}
 								}
+								NOT = { is_in_array = { array = PAQ.paq_mojun_target_states value = THIS } }
 							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-								}
-							}
+							add_to_array = { PAQ.paq_mojun_target_states = THIS }
 						}
 						if = {
 							limit = {
@@ -629,16 +421,9 @@ on_actions = {
 										NOT = { is_subject_of = PAQ }
 										NOT = { is_in_faction_with = PAQ }
 									}
+									NOT = { is_in_array = { array = PAQ.paq_qiedi_target_states value = THIS } }
 								}
-								set_temp_variable = { paq_tmp_target_state = THIS }
-								PAQ = {
-									if = {
-										limit = {
-											NOT = { is_in_array = { array = paq_qiedi_target_states value = paq_tmp_target_state } }
-										}
-										add_to_array = { paq_qiedi_target_states = paq_tmp_target_state }
-									}
-								}
+								add_to_array = { PAQ.paq_qiedi_target_states = THIS }
 							}
 						}
 					}
@@ -647,13 +432,14 @@ on_actions = {
 		}
 	}
 
-	# 战后领土变更 / 和会结束时刷新 PAQ 目标州（涵盖和平划地、新边境、敌首都迁移等）
+	# 战后领土变更 / 和会结束时清爽重建 PAQ 目标州（仅玩家 PAQ 运行，先清再建不留失效州）
 	on_peaceconference_ended = {
 		effect = {
 			if = {
 				limit = {
 					PAQ = {
 						exists = yes
+						is_ai = no
 						is_subject = no
 						has_government = fascism
 						OR = {
@@ -673,150 +459,98 @@ on_actions = {
 					}
 				}
 				PAQ = {
-					if = {
-						limit = {
-							has_country_flag = paq_guijixian_flag
-							has_completed_focus = PAQ_end_1
-						}
-						every_controlled_state = {
-							limit = {
-								OR = {
-									is_capital = yes
-									any_neighbor_state = {
-										controller = { has_war_with = PAQ }
-									}
-								}
-							}
-							set_temp_variable = { paq_tmp_target_state = THIS }
-							PAQ = {
-								if = {
-									limit = {
-										NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-									}
-									add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-								}
-							}
-						}
-						every_subject_country = {
-							every_controlled_state = {
-								limit = {
-									OR = {
-										is_capital = yes
-										any_neighbor_state = {
-											controller = { has_war_with = PAQ }
-										}
-									}
-								}
-								set_temp_variable = { paq_tmp_target_state = THIS }
-								PAQ = {
-									if = {
-										limit = {
-											NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-										}
-										add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-									}
-								}
-							}
-						}
-					}
-					if = {
-						limit = {
-							has_country_flag = paq_guijixian_flag
-							has_completed_focus = PAQ_gj_7
-							NOT = { has_country_flag = paq_gj_collapsed_flag }
-						}
-						every_controlled_state = {
-							every_neighbor_state = {
-								limit = {
-									is_capital = no
-									NOT = { is_owned_by = PAQ }
-									owner = {
-										NOT = { is_subject_of = PAQ }
-										NOT = { is_in_faction_with = PAQ }
-									}
-								}
-								set_temp_variable = { paq_tmp_target_state = THIS }
-								PAQ = {
-									if = {
-										limit = {
-											NOT = { is_in_array = { array = paq_qiedi_target_states value = paq_tmp_target_state } }
-										}
-										add_to_array = { paq_qiedi_target_states = paq_tmp_target_state }
-									}
-								}
-							}
-						}
-					}
+					set_country_flag = paq_enemy_targets_dirty
+					set_country_flag = paq_mojun_targets_dirty
+					set_country_flag = paq_qiedi_targets_dirty
+					PAQ_rebuild_enemy_target_states = yes
+					PAQ_rebuild_mojun_target_states = yes
+					PAQ_rebuild_qiedi_target_states = yes
 				}
 			}
 		}
 	}
 
-	# 收附庸时补入该附庸的首都与临敌州（魔君降世）
+	# 收/放附庸与附庸独立时增量更新与置脏标记
 	on_puppet = {
 		effect = {
-			if = {
-				limit = {
-					FROM = {
-						tag = PAQ
-						is_subject = no
-						has_government = fascism
-						has_country_flag = paq_guijixian_flag
-						has_completed_focus = PAQ_end_1
-					}
-				}
-				every_controlled_state = {
-					limit = {
-						OR = {
-							is_capital = yes
-							any_neighbor_state = {
-								controller = { has_war_with = PAQ }
-							}
-						}
-					}
-					set_temp_variable = { paq_tmp_target_state = THIS }
-					PAQ = {
-						if = {
-							limit = {
-								NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-							}
-							add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
-						}
-					}
-				}
-			}
+			PAQ_on_puppet_gained_targets = yes
 		}
 	}
 	on_release_as_puppet = {
 		effect = {
+			PAQ_on_puppet_gained_targets = yes
+		}
+	}
+	on_subject_free = {
+		effect = {
 			if = {
 				limit = {
 					FROM = {
 						tag = PAQ
+						is_ai = no
 						is_subject = no
 						has_government = fascism
-						has_country_flag = paq_guijixian_flag
-						has_completed_focus = PAQ_end_1
 					}
 				}
-				every_controlled_state = {
+				FROM = {
+					set_country_flag = paq_enemy_targets_dirty
+					set_country_flag = paq_mojun_targets_dirty
+					set_country_flag = paq_qiedi_targets_dirty
+				}
+			}
+		}
+	}
+
+	# 吞并事件同步清理已灭亡教团国并置脏标记
+	on_annex = {
+		effect = {
+			if = {
+				limit = {
+					PAQ = {
+						exists = yes
+						is_ai = no
+						is_subject = no
+						has_government = fascism
+					}
+				}
+				if = {
+					limit = {
+						FROM = { is_in_array = { array = PAQ.paq_cult_countries value = THIS } }
+					}
+					FROM = { remove_from_array = { PAQ.paq_cult_countries = THIS } }
+					PAQ = { set_country_flag = paq_qiedi_targets_dirty }
+				}
+				if = {
 					limit = {
 						OR = {
-							is_capital = yes
-							any_neighbor_state = {
-								controller = { has_war_with = PAQ }
+							tag = PAQ
+							is_in_faction_with = PAQ
+							is_subject_of = PAQ
+							has_war_with = PAQ
+							FROM = {
+								OR = {
+									is_in_faction_with = PAQ
+									is_subject_of = PAQ
+									has_war_with = PAQ
+								}
 							}
 						}
 					}
-					set_temp_variable = { paq_tmp_target_state = THIS }
 					PAQ = {
-						if = {
-							limit = {
-								NOT = { is_in_array = { array = paq_mojun_target_states value = paq_tmp_target_state } }
-							}
-							add_to_array = { paq_mojun_target_states = paq_tmp_target_state }
+						set_country_flag = paq_enemy_targets_dirty
+						set_country_flag = paq_mojun_targets_dirty
+						set_country_flag = paq_qiedi_targets_dirty
+					}
+				}
+				else_if = {
+					limit = {
+						PAQ = {
+							has_country_flag = paq_guijixian_flag
+							has_completed_focus = PAQ_gj_7
+							NOT = { has_country_flag = paq_gj_collapsed_flag }
 						}
 					}
+					PAQ = { set_country_flag = paq_qiedi_targets_dirty }
 				}
 			}
 		}
