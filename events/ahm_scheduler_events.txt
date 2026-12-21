@@ -64,3 +64,58 @@ country_event = {
 		FRA_monthly_culture_population_tick = yes
 	}
 }
+
+# 每月 6 日 / 21 日（通过 on_monthly_AHM days = 5 / 20 调度）：AI 源翠石转煤一次性补齐（替代 adorable_heart_OEM_window 全局 GUI AI）
+country_event = {
+	id = ahm_scheduler.5
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		every_country = {
+			limit = {
+				is_ai = yes
+				check_variable = { resource@coal < -2 }
+				check_variable = { resource@originium > 0 }
+				has_tech = magic_weapons0
+			}
+			# 计算精确整数补煤量 min(-resource@coal, resource@originium)，并避免四舍五入透支源翠石
+			set_temp_variable = { oem_coal_need = 0 }
+			subtract_from_temp_variable = { oem_coal_need = resource@coal }
+			set_temp_variable = { oem_ori_avail = resource@originium }
+			clamp_temp_variable = {
+				var = oem_coal_need
+				min = 0
+				max = oem_ori_avail
+			}
+			round_temp_variable = oem_coal_need
+			if = {
+				limit = {
+					check_variable = { oem_coal_need > oem_ori_avail }
+				}
+				subtract_from_temp_variable = { oem_coal_need = 1 }
+			}
+			if = {
+				limit = {
+					check_variable = { oem_coal_need > 0 }
+				}
+				if = {
+					limit = {
+						NOT = { has_variable = OEM_country_resource_coal_var }
+					}
+					set_variable = { OEM_country_resource_coal_var = oem_coal_need }
+				}
+				else = {
+					add_to_variable = { OEM_country_resource_coal_var = oem_coal_need }
+				}
+				OEM_refresh_originium_energy_cost = yes
+				if = {
+					limit = {
+						NOT = { has_dynamic_modifier = { modifier = originium_energy_modifer } }
+					}
+					add_dynamic_modifier = { modifier = originium_energy_modifer }
+				}
+			}
+		}
+	}
+}

@@ -288,13 +288,28 @@ KMS_fleet_authority_decisions = {
 		days_re_enable = 180
 		complete_effect = {
 			if = {
-				limit = { check_variable = { deputy_country_leader_var = token:KMS_zhisui_deputy } }
+				limit = {
+					OR = {
+						has_idea = KMS_zhisui_deputy
+						check_variable = { deputy_country_leader_var = token:KMS_zhisui_deputy }
+					}
+				}
 				remove_ideas = KMS_zhisui_deputy
 				if = {
 					limit = { has_country_flag = KMS_route_friedrich }
 					add_ideas = KMS_Ulrich_deputy
+					hidden_effect = {
+						set_variable = { deputy_country_leader_var = token:KMS_Ulrich_deputy }
+						clear_variable = AH_deputy_portrait_override
+					}
 				}
-				else = { add_ideas = KMS_Tirpitz_deputy }
+				else = {
+					add_ideas = KMS_Tirpitz_deputy
+					hidden_effect = {
+						set_variable = { deputy_country_leader_var = token:KMS_Tirpitz_deputy }
+						clear_variable = AH_deputy_portrait_override
+					}
+				}
 			}
 			else = {
 				if = {
@@ -306,6 +321,10 @@ KMS_fleet_authority_decisions = {
 					remove_ideas = KMS_Ulrich_deputy
 				}
 				add_ideas = KMS_zhisui_deputy
+				hidden_effect = {
+					set_variable = { deputy_country_leader_var = token:KMS_zhisui_deputy }
+					clear_variable = AH_deputy_portrait_override
+				}
 			}
 			custom_effect_tooltip = KMS_appoint_shiho_deputy_tt
 		}
@@ -327,14 +346,85 @@ KMS_fleet_authority_decisions = {
 		cost = 15
 		days_re_enable = 180
 		complete_effect = {
+			842 = {
+				if = {
+					limit = { NOT = { is_core_of = ROOT } }
+					add_compliance = 50
+				}
+			}
 			set_capital = {
 				state = 842
 				remember_old_capital = no
 			}
-			add_stability = 0.05
-			add_political_power = 25
+			if = {
+				limit = { NOT = { has_country_flag = KMS_riga_capital_bonus_claimed } }
+				set_country_flag = KMS_riga_capital_bonus_claimed
+				add_stability = 0.05
+				add_political_power = 25
+			}
 		}
 		ai_will_do = { base = 0 }
+	}
+
+	KMS_relocate_capital_to_berlin = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			owns_state = 64
+			controls_state = 64
+			64 = { is_capital = no }
+			OR = {
+				has_country_flag = KMS_route_friedrich
+				has_cosmetic_tag = KMS_german_empire
+				GER = { exists = no }
+			}
+		}
+		available = {
+			owns_state = 64
+			controls_state = 64
+			64 = { is_capital = no }
+		}
+		cost = 0
+		days_re_enable = 180
+		complete_effect = {
+			set_capital = {
+				state = 64
+				remember_old_capital = no
+			}
+			if = {
+				limit = { NOT = { has_country_flag = KMS_berlin_capital_restored } }
+				set_country_flag = KMS_berlin_capital_restored
+				add_stability = 0.05
+			}
+		}
+		ai_will_do = { base = 100 }
+	}
+
+	KMS_absorb_ger_officers_and_advisors = {
+		icon = GFX_decision_generic_army_support
+		visible = {
+			GER = { exists = no }
+			NOT = { has_country_flag = KMS_absorbed_ger_talent_flag }
+			OR = {
+				has_country_flag = KMS_route_friedrich
+				has_cosmetic_tag = KMS_german_empire
+				has_completed_focus = KMS_march_into_berlin_north
+				owns_state = 64
+				owns_state = 4
+			}
+		}
+		available = {
+			GER = { exists = no }
+			OR = {
+				controls_state = 64
+				controls_state = 4
+			}
+		}
+		cost = 25
+		fire_only_once = yes
+		complete_effect = {
+			KMS_absorb_ger_officers_and_advisors_effect = yes
+		}
+		ai_will_do = { base = 100 }
 	}
 }
 
