@@ -128,6 +128,9 @@ ROC_Battle_in_GuangZhou = {
 					ROC_factional_influence_calculation = yes
 				}
 			}
+			hidden_effect = {
+				ROC_factional_influence_calculation = yes
+			}
 			if = {
 				limit = {
 					not = {
@@ -654,7 +657,23 @@ ROC_reunit_of_china_d_c = {
 		}
 		available = {
 			is_subject = no
-			has_country_flag = ROC_end_Battle_in_GuangZhou
+			custom_trigger_tooltip = {
+				tooltip = ROC_end_Battle_in_GuangZhou
+				has_country_flag = ROC_end_Battle_in_GuangZhou
+				OR = {
+					has_global_flag = ROC_RCKMT_party_win
+					has_global_flag = ROC_Constitutionalists_party_win
+					has_global_flag = ROC_CC_party_win
+					has_global_flag = ROC_Whampoa_party_win
+				}
+				NOT = { has_idea = ROC_jiangjingguo_idea }
+				NOT = {
+					has_country_leader = {
+						ruling_only = yes
+						character = ROC_Dai_Jitao
+					}
+				}
+			}
 			custom_trigger_tooltip = {
 				tooltip = not_other_competiter_for_China_reunification
 				not = {
@@ -695,7 +714,16 @@ ROC_reunit_of_china_d_c = {
 						days = 7
 					}
 				}
-				else = {
+				else_if = {
+					limit = {
+						NOT = {
+							has_country_leader = {
+								ruling_only = yes
+								character = ROC_Chen
+							}
+						}
+						NOT = { has_global_flag = ROC_CC_party_win }
+					}
 					country_event = {
 						id = roc.98
 						days = 7
@@ -739,7 +767,7 @@ ROC_reunit_of_china_d_c = {
 						ruling_only = yes
 						character = ROC_jiangjingguo
 					}
-					has_idea = ROC_Dai_Anlan_idea
+					has_government = communism
 				}
 				set_cosmetic_tag = ROC_Soviet_Republic
 				complete_national_focus = ROC_focus_Party_in_party_jiang_left
@@ -759,7 +787,10 @@ ROC_reunit_of_china_d_c = {
 						ruling_only = yes
 						character = ROC_jiangjingguo
 					}
-					has_idea = ROC_Hu_Zongnan_idea
+					OR = {
+						has_global_flag = ROC_jiangjingguo_right
+						has_government = neutrality
+					}
 				}
 				drop_cosmetic_tag = yes
 				effect_tooltip = { set_cosmetic_tag = ROC_CKUG }
@@ -851,6 +882,7 @@ ROC_reunit_of_china_d_c = {
 	ROC_attck_CHI_with_PRC = {
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = {
+			always = no
 		}
 		targets = { CHI }
 		target_trigger = {
@@ -945,6 +977,10 @@ ROC_reunit_of_china_d_c = {
 	}
 	##联合北伐
 	ROC_attck_CHI_with_KMT = {
+		target_root_trigger = {
+			is_subject = no
+			has_country_flag = Participate_in_the_competition_for_China_reunification
+		}
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = {
 		}
@@ -1424,7 +1460,16 @@ ROC_reunit_of_china_d_c = {
 					add_core_of = ROOT
 				}
 				every_character = {
-					limit = { is_general_advisor = no }
+					limit = {
+						is_general_advisor = no
+						NOT = {
+							AND = {
+								FROM = { has_character = YUN_Wang_Zhu }
+								is_character = YUN_Wang_Zhu
+								ROOT = { has_character = ROC_wong_tsu }
+							}
+						}
+					}
 					set_nationality = ROOT
 				}
 				ROOT = { annex_country = { target = PREV transfer_troops = yes } }
@@ -1778,6 +1823,11 @@ ROC_reunit_of_china_d_c = {
 	}
 
 	ROC_UP_build_local_autonoumous_in_state = {
+		target_array = owned_states
+		target_root_trigger = {
+			has_country_flag = Participate_in_the_competition_for_China_reunification
+			has_country_flag = has_build_UP_local_autonomous_build_flag
+		}
 		icon = GFX_decision_eng_trade_unions_support
 		fire_only_once = yes
 		on_map_mode = map_and_decisions_view
@@ -3578,6 +3628,83 @@ ROC_foreign_ministry = {
 		}
 	}
 
+	##隐藏/显示附庸意识形态指导决议开关
+	ROC_hide_align_subject_subideology_decision = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = {
+			original_tag = ROC
+		}
+		visible = {
+			is_ai = no
+			is_subject = no
+			has_global_flag = CHI_REUNIT
+			NOT = { has_global_flag = ROC_CC_party_win }
+			NOT = {
+				has_country_leader = {
+					character = ROC_Chen
+					ruling_only = yes
+				}
+			}
+			NOT = { has_country_flag = ROC_hide_align_subject_subideology_flag }
+			any_subject_country = {
+				is_chinese_country = no
+			}
+		}
+		available = {
+			is_ai = no
+		}
+		cost = 0
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			custom_effect_tooltip = ROC_hide_align_subject_subideology_decision_tt
+			hidden_effect = {
+				set_country_flag = ROC_hide_align_subject_subideology_flag
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+
+	ROC_show_align_subject_subideology_decision = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = {
+			original_tag = ROC
+		}
+		visible = {
+			is_ai = no
+			is_subject = no
+			has_global_flag = CHI_REUNIT
+			NOT = { has_global_flag = ROC_CC_party_win }
+			NOT = {
+				has_country_leader = {
+					character = ROC_Chen
+					ruling_only = yes
+				}
+			}
+			has_country_flag = ROC_hide_align_subject_subideology_flag
+			any_subject_country = {
+				is_chinese_country = no
+			}
+		}
+		available = {
+			is_ai = no
+		}
+		cost = 0
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			custom_effect_tooltip = ROC_show_align_subject_subideology_decision_tt
+			hidden_effect = {
+				clr_country_flag = ROC_hide_align_subject_subideology_flag
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+
 	##规训附庸意识形态
 	ROC_align_subject_subideology_FROM = {
 		icon = GFX_decision_generic_political_discourse
@@ -3587,6 +3714,7 @@ ROC_foreign_ministry = {
 		visible = {
 			is_subject = no
 			has_global_flag = CHI_REUNIT
+			NOT = { has_country_flag = ROC_hide_align_subject_subideology_flag }
 			NOT = { has_global_flag = ROC_CC_party_win }
 			NOT = {
 				has_country_leader = {
@@ -3599,6 +3727,7 @@ ROC_foreign_ministry = {
 		target_root_trigger = {
 			is_subject = no
 			has_global_flag = CHI_REUNIT
+			NOT = { has_country_flag = ROC_hide_align_subject_subideology_flag }
 			NOT = { has_global_flag = ROC_CC_party_win }
 			NOT = {
 				has_country_leader = {
@@ -3611,6 +3740,7 @@ ROC_foreign_ministry = {
 			ROOT = {
 				is_subject = no
 				has_global_flag = CHI_REUNIT
+				NOT = { has_country_flag = ROC_hide_align_subject_subideology_flag }
 				NOT = { has_global_flag = ROC_CC_party_win }
 				NOT = {
 					has_country_leader = {
@@ -4323,12 +4453,12 @@ ROC_Min_navy_buy_boat_plan = {#委托圣杯造舰
 			create_ship = {
 				type = ship_hull_pre_dreadnought
 				equipment_variant = "缅因猫级"
-				creator = EAS
+				creator = SAF
 			}
 			create_ship = {
 				type = ship_hull_pre_dreadnought
 				equipment_variant = "缅因猫级"
-				creator = EAS
+				creator = SAF
 			}
 		}
 
@@ -5303,7 +5433,7 @@ CHI_Industrialization_of_China = {
 		remove_effect = {
 			build_railway = {
 				level = 1
-				path = { 7137 7650 19451 10050 4028 19545 1597 }
+				path = { 7137 7650 5006 10050 4028 8088 1597 }
 			}
 			custom_effect_tooltip = {
 				localization_key = China_Industrial_Points_Var_up_tt
@@ -5597,6 +5727,10 @@ CHI_Industrialization_of_China = {
 	}
 
 	ROC_in_state_Solving_urbanization_problems = {#推进[ROOT.GetName]的城市化进程
+		target_array = owned_states
+		target_root_trigger = {
+			has_completed_focus = ROC_focus_chinese_style_modernization
+		}
 		icon = GFX_decision_generic_construction
 		state_target = yes
 		fire_only_once = yes
@@ -6873,6 +7007,9 @@ ROC_foreign_influence = {
 	}
 
 	ROC_dip_give_Tariff = {#给予关税优惠
+		target_root_trigger = {
+			check_variable = { ROOT.ROC_foreign_influence_array^num > 0 }
+		}
 		allowed = {
 			tag = ROC
 		}
@@ -6918,6 +7055,9 @@ ROC_foreign_influence = {
 	}
 
 	ROC_dip_give_Monopoly = {#给予垄断权
+		target_root_trigger = {
+			check_variable = { ROOT.ROC_foreign_influence_array^num > 0 }
+		}
 		allowed = {
 			tag = ROC
 		}
@@ -6973,6 +7113,9 @@ ROC_foreign_influence = {
 	}
 
 	ROC_Ting_ni_LaoGe = {#外交站台
+		target_root_trigger = {
+			check_variable = { ROOT.ROC_foreign_influence_array^num > 0 }
+		}
 		allowed = {
 			tag = ROC
 		}
@@ -7004,6 +7147,9 @@ ROC_foreign_influence = {
 	}
 
 	ROC_you_GetOut_of_my_IC = {#国有化[FROM]工业
+		target_root_trigger = {
+			check_variable = { ROOT.ROC_foreign_influence_array^num > 0 }
+		}
 		allowed = {
 			tag = ROC
 		}
@@ -7054,6 +7200,9 @@ ROC_foreign_influence = {
 	}
 
 	ROC_you_GetOut_advisor = {#驱逐顾问
+		target_root_trigger = {
+			check_variable = { ROOT.ROC_foreign_influence_array^num > 0 }
+		}
 		allowed = {
 			tag = ROC
 		}
