@@ -995,7 +995,7 @@ clear_dead_chinese_tag_core = {
 	}
 }
 
-#中原王朝危机：开局一次性预缓存15个分区州ID数组（旧档自动惰性初始化）
+#中原王朝危机：开局一次性预缓存18个分区州ID数组（旧档通过 v3 旗标自动惰性重建）
 CHI_init_crisis_area_arrays = {
 	clear_array = global.CHI_crisis_area_1
 	clear_array = global.CHI_crisis_area_2
@@ -1012,8 +1012,19 @@ CHI_init_crisis_area_arrays = {
 	clear_array = global.CHI_crisis_area_13
 	clear_array = global.CHI_crisis_area_14
 	clear_array = global.CHI_crisis_area_15
+	clear_array = global.CHI_crisis_area_16
+	clear_array = global.CHI_crisis_area_17
+	clear_array = global.CHI_crisis_area_18
 	every_state = {
-		if = { limit = { has_state_flag = Central_Plains_state_area } add_to_array = { global.CHI_crisis_area_1 = THIS } } # 中原
+		if = { # 中原直隶（剔除秦晋4州与西沙/南沙）
+			limit = {
+				has_state_flag = Central_Plains_state_area
+				NOT = { has_state_flag = SHX_state_area }
+				NOT = { state = 1303 }
+				NOT = { state = 1304 }
+			}
+			add_to_array = { global.CHI_crisis_area_1 = THIS }
+		}
 		if = { # 东北
 			limit = {
 				OR = {
@@ -1023,57 +1034,45 @@ CHI_init_crisis_area_arrays = {
 			}
 			add_to_array = { global.CHI_crisis_area_2 = THIS }
 		}
-		if = { limit = { has_state_flag = jiangzhe_state_area } add_to_array = { global.CHI_crisis_area_3 = THIS } } # 江南
-		if = { limit = { has_state_flag = liangguang_state_area } add_to_array = { global.CHI_crisis_area_4 = THIS } } # 两广
+		if = { limit = { has_state_flag = jiangzhe_state_area } add_to_array = { global.CHI_crisis_area_3 = THIS } } # 江浙
+		if = { limit = { has_state_flag = guangxi_state_area } add_to_array = { global.CHI_crisis_area_4 = THIS } } # 广西
 		if = { limit = { state = 326 } add_to_array = { global.CHI_crisis_area_5 = THIS } } # 香港
-		if = { # 湖广
-			limit = {
-				OR = {
-					has_state_flag = huguang_state_area
-					has_state_flag = mingan_state_area
-				}
-			}
-			add_to_array = { global.CHI_crisis_area_6 = THIS }
-		}
+		if = { limit = { has_state_flag = huguang_state_area } add_to_array = { global.CHI_crisis_area_6 = THIS } } # 湖广
 		if = { limit = { has_state_flag = menggu_start_state_area } add_to_array = { global.CHI_crisis_area_7 = THIS } } # 蒙古
 		if = { limit = { state = 729 } add_to_array = { global.CHI_crisis_area_8 = THIS } } # 澳门
-		if = { limit = { state = 743 } add_to_array = { global.CHI_crisis_area_9 = THIS } } # 上海
-		if = { limit = { has_state_flag = sichuan_state_area } add_to_array = { global.CHI_crisis_area_10 = THIS } } # 四川
+		if = { limit = { state = 1187 } add_to_array = { global.CHI_crisis_area_9 = THIS } } # 上海租界
+		if = { limit = { has_state_flag = sichuan_state_area } add_to_array = { global.CHI_crisis_area_10 = THIS } } # 川渝
 		if = { limit = { region = 221 } add_to_array = { global.CHI_crisis_area_11 = THIS } } # 新疆
 		if = { limit = { state = 524 } add_to_array = { global.CHI_crisis_area_12 = THIS } } # 台湾
-		if = { limit = { has_state_flag = xizang_state_area } add_to_array = { global.CHI_crisis_area_13 = THIS } } # 西藏
+		if = { limit = { has_state_flag = xizang_state_area } add_to_array = { global.CHI_crisis_area_13 = THIS } } # 谢拉格
 		if = { limit = { has_state_flag = Xibei_state_area } add_to_array = { global.CHI_crisis_area_14 = THIS } } # 西北
-		if = { limit = { has_state_flag = yungui_state_area } add_to_array = { global.CHI_crisis_area_15 = THIS } } # 云南
+		if = { limit = { has_state_flag = yungui_state_area } add_to_array = { global.CHI_crisis_area_15 = THIS } } # 云贵
+		if = { limit = { has_state_flag = mingan_state_area } add_to_array = { global.CHI_crisis_area_16 = THIS } } # 闽赣
+		if = { limit = { has_state_flag = SHX_state_area } add_to_array = { global.CHI_crisis_area_17 = THIS } } # 秦晋
+		if = { # 广东（含海南琼崖，剔除广西6州）
+			limit = {
+				has_state_flag = liangguang_state_area
+				NOT = { has_state_flag = guangxi_state_area }
+			}
+			add_to_array = { global.CHI_crisis_area_18 = THIS }
+		}
 	}
-	set_global_flag = CHI_crisis_areas_cached
+	set_global_flag = CHI_crisis_areas_cached_v3
 }
 
 #中原王朝危机
 Crisis_of_CHI_Dynasty_Variable_effect = {
 	if = {
-		limit = { NOT = { has_global_flag = CHI_crisis_areas_cached } }
+		limit = { NOT = { has_global_flag = CHI_crisis_areas_cached_v3 } }
 		CHI_init_crisis_area_arrays = yes
 	}
-	###   中原   ###
+	###   中原直隶 (608)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_1
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1084,20 +1083,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_1
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_1
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1108,48 +1105,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_1
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_1
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   东北   ###
+	else = {
+		608 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_1
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   东北 (716)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_2
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1160,20 +1186,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_2
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_2
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1184,48 +1208,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_2
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_2
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   江南   ###
+	else = {
+		716 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_2
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   江浙 (613)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_3
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1236,20 +1289,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_3
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_3
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1260,124 +1311,180 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_3
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_3
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   两广   ###
+	else = {
+		613 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_3
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   广西 (594)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_4
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
-		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 1 }
+		set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 1 }
 	}
 	else_if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_4
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
 				}
 			}
 		}
-		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 3 }
+		set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 5 }
 	}
 	else_if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_4
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
-		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 4 }
+		set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_4
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 4 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_4
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
 	else = {
-		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 2 }
+		594 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_4
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
 	}
-	###   香港   ###
+	###   香港 (326)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_5
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1388,20 +1495,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_5
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_5
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1412,48 +1517,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_5
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_5
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   湖广   ###
+	else = {
+		326 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_5
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 326.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   湖广 (1048)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_6
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1464,20 +1598,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_6
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_6
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1488,48 +1620,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_6
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_6
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   蒙古   ###
+	else = {
+		1048 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_6
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   蒙古 (330)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_7
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1540,20 +1701,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_7
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_7
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1564,48 +1723,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_7
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_7
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   澳门   ###
+	else = {
+		330 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_7
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   澳门 (729)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_8
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1616,20 +1804,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_8
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_8
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1640,124 +1826,180 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_8
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_8
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   上海   ###
+	else = {
+		729 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_8
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 729.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   上海租界 (1187)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_9
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
-		set_variable = { 743.Crisis_of_CHI_Dynasty_state_var = 1 }
+		set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 1 }
 	}
 	else_if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_9
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
 				}
 			}
 		}
-		set_variable = { 743.Crisis_of_CHI_Dynasty_state_var = 3 }
+		set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 5 }
 	}
 	else_if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_9
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
-		set_variable = { 743.Crisis_of_CHI_Dynasty_state_var = 4 }
+		set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_9
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 4 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_9
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
 	else = {
-		set_variable = { 743.Crisis_of_CHI_Dynasty_state_var = 2 }
+		1187 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_9
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 1187.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
 	}
-	###   四川   ###
+	###   川渝 (650)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_10
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1768,20 +2010,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_10
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_10
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1792,48 +2032,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_10
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_10
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   新疆   ###
+	else = {
+		650 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_10
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   新疆 (617)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_11
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1844,20 +2113,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_11
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_11
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1868,48 +2135,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_11
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_11
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   台湾   ###
+	else = {
+		617 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_11
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   台湾 (524)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_12
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1920,20 +2216,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_12
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_12
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -1944,48 +2238,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_12
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_12
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   西藏   ###
+	else = {
+		524 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_12
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 524.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   谢拉格 (322)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_13
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -1996,20 +2319,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_13
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_13
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -2020,48 +2341,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_13
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_13
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   西北   ###
+	else = {
+		322 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_13
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 322.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   西北 (604)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_14
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -2072,20 +2422,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_14
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_14
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -2096,48 +2444,77 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_14
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
-	else = {
-		set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 2 }
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_14
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 6 }
 	}
-	###   云南   ###
+	else = {
+		604 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_14
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   云贵 (325)   ###
 	if = {
 		limit = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_15
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = CHI
-										has_country_flag = CHI_country
-									}
-									is_subject = no
-								}
-								is_subject_of = CHI
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
 				}
 			}
 		}
@@ -2148,20 +2525,18 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_15
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = PRC
-										has_country_flag = PRC_country
-									}
-									is_subject = no
-								}
-								is_subject_of = PRC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_15
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
 				}
 			}
 		}
@@ -2172,27 +2547,846 @@ Crisis_of_CHI_Dynasty_Variable_effect = {
 			NOT = {
 				any_of_scopes = {
 					array = global.CHI_crisis_area_15
-					NOT = {
-						controller = {
-							OR = {
-								AND = {
-									OR = {
-										tag = ROC
-										has_country_flag = KMT_country
-									}
-									is_subject = no
-								}
-								is_subject_of = ROC
-							}
-						}
-					}
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
 				}
 			}
 		}
 		set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 4 }
 	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_15
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 6 }
+	}
 	else = {
-		set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 2 }
+		325 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_15
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   闽赣 (747)   ###
+	if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_16
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
+				}
+			}
+		}
+		set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 1 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_16
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_16
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_16
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 4 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_16
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 6 }
+	}
+	else = {
+		747 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_16
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   秦晋 (1072)   ###
+	if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_17
+					NOT = { controller = { tag = CHI } }
+				}
+			}
+			1072 = {
+				has_dynamic_modifier = { modifier = CHI_Taiyuan_Pacification_Office }
+			}
+		}
+		if = {
+			limit = { 1072 = { is_demilitarized_zone = yes } }
+			set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else = {
+			set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 5 }
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_17
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
+				}
+			}
+		}
+		set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 1 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_17
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_17
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_17
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 4 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_17
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 6 }
+	}
+	else = {
+		1072 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_17
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	###   广东 (592)   ###
+	if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_18
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } }
+				}
+			}
+		}
+		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 1 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_18
+					NOT = { controller = { CHI_crisis_ctrl_is_imperial_loyalist = yes } }
+				}
+			}
+		}
+		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 5 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_18
+					NOT = { controller = { CHI_crisis_ctrl_is_prc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_18
+					NOT = { controller = { CHI_crisis_ctrl_is_roc_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 4 }
+	}
+	else_if = {
+		limit = {
+			NOT = {
+				any_of_scopes = {
+					array = global.CHI_crisis_area_18
+					NOT = { controller = { CHI_crisis_ctrl_is_foreign_camp = yes } }
+				}
+			}
+		}
+		set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 6 }
+	}
+	else = {
+		592 = { controller = { save_event_target_as = CHI_crisis_anchor_ctrl } }
+		if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					tag = WUH
+					has_focus_tree = WUH_anarchy_empty_focus
+				}
+			}
+			set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+		else_if = {
+			limit = {
+				event_target:CHI_crisis_anchor_ctrl = {
+					NOT = { CHI_crisis_ctrl_is_imperial_loyalist = yes }
+					NOT = { CHI_crisis_ctrl_is_prc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_roc_camp = yes }
+					NOT = { CHI_crisis_ctrl_is_foreign_camp = yes }
+				}
+				NOT = {
+					any_of_scopes = {
+						array = global.CHI_crisis_area_18
+						NOT = {
+							controller = {
+								OR = {
+									tag = event_target:CHI_crisis_anchor_ctrl
+									is_subject_of = event_target:CHI_crisis_anchor_ctrl
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					event_target:CHI_crisis_anchor_ctrl = { CHI_crisis_ctrl_is_rival_contender = yes }
+				}
+				set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 7 }
+			}
+			else = {
+				set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 2 }
+			}
+		}
+		else = {
+			set_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 8 }
+		}
+	}
+	### ============================================================
+	### 13 处实时动态战火原因码（0=熄灭, 1/2/3=具体战火情景）
+	### ============================================================
+	# 1. 中原直隶 (608)
+	if = {
+		limit = {
+			CHI = { has_war = yes }
+			608 = { NOT = { controller = { CHI_crisis_ctrl_is_imperial_direct = yes } } }
+		}
+		set_variable = { 608.CHI_crisis_fire_var = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { 608.Crisis_of_CHI_Dynasty_state_var = 8 } }
+		set_variable = { 608.CHI_crisis_fire_var = 1 }
+	}
+	else = {
+		set_variable = { 608.CHI_crisis_fire_var = 0 }
+	}
+
+	# 2. 秦晋 (1072)
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					SHX = {
+						exists = yes
+						is_subject = no
+					}
+					OR = {
+						AND = {
+							has_global_flag = SHX_Anti_Peking
+							NOT = { has_global_flag = CHI_REUNIT }
+							SHX = { NOT = { is_in_faction_with = CHI } }
+						}
+						SHX = {
+							OR = {
+								has_war_with = CHI
+								has_war_with = PRC
+								has_war_with = ROC
+								has_war_with = MON
+							}
+						}
+					}
+				}
+				AND = {
+					check_variable = { 1072.Crisis_of_CHI_Dynasty_state_var = 8 }
+					1072 = { is_demilitarized_zone = no }
+				}
+			}
+		}
+		set_variable = { 1072.CHI_crisis_fire_var = 2 }
+	}
+	else_if = {
+		limit = {
+			1072 = {
+				has_dynamic_modifier = { modifier = CHI_Taiyuan_Pacification_Office }
+				is_demilitarized_zone = yes
+			}
+		}
+		set_variable = { 1072.CHI_crisis_fire_var = 1 }
+	}
+	else = {
+		set_variable = { 1072.CHI_crisis_fire_var = 0 }
+	}
+
+	# 3. 东北 (716)
+	if = {
+		limit = {
+			MAN = {
+				exists = yes
+				OR = {
+					has_war_with = CHI
+					has_war_with = JAP
+					has_war_with = SOV
+					has_war_with = ROC
+					has_war_with = PRC
+					has_war_with = MON
+				}
+			}
+		}
+		set_variable = { 716.CHI_crisis_fire_var = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { 716.Crisis_of_CHI_Dynasty_state_var = 8 } }
+		set_variable = { 716.CHI_crisis_fire_var = 1 }
+	}
+	else = {
+		set_variable = { 716.CHI_crisis_fire_var = 0 }
+	}
+
+	# 4. 江浙 (613)
+	if = {
+		limit = {
+			JSZ = {
+				exists = yes
+				NOT = { has_country_flag = Chinese_Battle_of_JZ_end }
+			}
+			OR = {
+				CHI = { has_country_flag = Chinese_Battle_of_JZ_start }
+				JSZ = { has_country_flag = Chinese_Battle_of_JZ_start }
+			}
+		}
+		set_variable = { 613.CHI_crisis_fire_var = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { 613.Crisis_of_CHI_Dynasty_state_var = 8 }
+				JSZ = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = ROC
+						has_war_with = PRC
+					}
+				}
+			}
+		}
+		set_variable = { 613.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 613.CHI_crisis_fire_var = 0 }
+	}
+
+	# 5. 湖广 (1048)
+	if = {
+		limit = {
+			NOT = { has_global_flag = rebellion_wars_in_south_china_end }
+			NOT = { has_global_flag = WUH_rebellion_wars_in_south_china_end }
+			WUH = {
+				exists = yes
+				OR = {
+					has_war_with = ROC
+					has_war_with = GXC
+				}
+			}
+		}
+		set_variable = { 1048.CHI_crisis_fire_var = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { 1048.Crisis_of_CHI_Dynasty_state_var = 8 }
+				WUH = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = PRC
+						has_war_with = ROC
+						has_war_with = GXC
+					}
+				}
+			}
+		}
+		set_variable = { 1048.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 1048.CHI_crisis_fire_var = 0 }
+	}
+
+	# 6. 闽赣 (747)
+	if = {
+		limit = {
+			NOT = { has_global_flag = rebellion_wars_in_south_china_end }
+			NOT = { has_global_flag = WUH_rebellion_wars_in_south_china_end }
+			FUJ = {
+				exists = yes
+				OR = {
+					has_war_with = ROC
+					has_war_with = GXC
+				}
+			}
+		}
+		set_variable = { 747.CHI_crisis_fire_var = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { 747.Crisis_of_CHI_Dynasty_state_var = 8 }
+				FUJ = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = PRC
+						has_war_with = ROC
+						has_war_with = GXC
+					}
+				}
+			}
+		}
+		set_variable = { 747.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 747.CHI_crisis_fire_var = 0 }
+	}
+
+	# 7. 广东 (592)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { 592.Crisis_of_CHI_Dynasty_state_var = 8 }
+				ROC = {
+					exists = yes
+					OR = {
+						has_war_with = GXC
+						has_war_with = CHI
+						has_war_with = JAP
+					}
+				}
+			}
+		}
+		set_variable = { 592.CHI_crisis_fire_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = { has_global_flag = rebellion_wars_in_south_china_end }
+			NOT = { has_global_flag = WUH_rebellion_wars_in_south_china_end }
+			ROC = {
+				exists = yes
+				OR = {
+					has_war_with = WUH
+					has_war_with = FUJ
+				}
+			}
+		}
+		set_variable = { 592.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 592.CHI_crisis_fire_var = 0 }
+	}
+
+	# 8. 广西 (594)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { 594.Crisis_of_CHI_Dynasty_state_var = 8 }
+				GXC = {
+					exists = yes
+					OR = {
+						has_war_with = ROC
+						has_war_with = CHI
+						has_war_with = JAP
+					}
+				}
+			}
+		}
+		set_variable = { 594.CHI_crisis_fire_var = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = { has_global_flag = rebellion_wars_in_south_china_end }
+			NOT = { has_global_flag = WUH_rebellion_wars_in_south_china_end }
+			GXC = {
+				exists = yes
+				OR = {
+					has_war_with = WUH
+					has_war_with = FUJ
+				}
+			}
+		}
+		set_variable = { 594.CHI_crisis_fire_var = 2 }
+	}
+	else_if = {
+		limit = {
+			NOT = { has_global_flag = CHI_REUNIT }
+			ROC = { exists = yes }
+			GXC = {
+				exists = yes
+				NOT = { is_in_faction_with = ROC }
+				NOT = { is_subject_of = ROC }
+			}
+		}
+		set_variable = { 594.CHI_crisis_fire_var = 1 }
+	}
+	else = {
+		set_variable = { 594.CHI_crisis_fire_var = 0 }
+	}
+
+	# 9. 蒙古 (330)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { 330.Crisis_of_CHI_Dynasty_state_var = 8 }
+				MON = {
+					exists = yes
+					is_subject = no
+					OR = {
+						AND = {
+							has_country_flag = MON_taoyuan_flag
+							NOT = { is_in_faction_with = CHI }
+							CHI = { CHI_is_yuan_keding_regime = yes }
+						}
+						has_war_with = CHI
+						has_war_with = MAN
+						has_war_with = SOV
+						has_war_with = XSM
+					}
+				}
+			}
+		}
+		set_variable = { 330.CHI_crisis_fire_var = 2 }
+	}
+	else_if = {
+		limit = {
+			NOT = { has_global_flag = CHI_REUNIT }
+			MON = {
+				exists = yes
+				NOT = { has_country_flag = MON_fucong_flag }
+				NOT = { has_country_flag = MON_caoyuanziyou_flag }
+				NOT = { has_country_flag = MON_juedingzhengba }
+			}
+		}
+		set_variable = { 330.CHI_crisis_fire_var = 1 }
+	}
+	else = {
+		set_variable = { 330.CHI_crisis_fire_var = 0 }
+	}
+
+	# 10. 川渝 (650)
+	if = {
+		limit = {
+			SIC = { exists = yes }
+			PRC = { exists = yes }
+			OR = {
+				SIC = { has_war_with = PRC }
+				check_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 8 }
+			}
+		}
+		set_variable = { 650.CHI_crisis_fire_var = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { 650.Crisis_of_CHI_Dynasty_state_var = 8 }
+				PRC = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = YUN
+						has_war_with = ROC
+					}
+				}
+				SIC = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = YUN
+						has_war_with = ROC
+					}
+				}
+			}
+		}
+		set_variable = { 650.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 650.CHI_crisis_fire_var = 0 }
+	}
+
+	# 11. 新疆 (617)
+	if = {
+		limit = {
+			SIK = { exists = yes }
+			OR = {
+				CHI = { has_country_flag = CHI_gambling_of_SIK_visible }
+				SIK = { has_country_flag = CHI_gambling_of_SIK_visible }
+				SOV = { has_country_flag = CHI_gambling_of_SIK_visible }
+			}
+		}
+		set_variable = { 617.CHI_crisis_fire_var = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { 617.Crisis_of_CHI_Dynasty_state_var = 8 }
+				SIK = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = SOV
+						has_war_with = PRC
+						has_war_with = MON
+					}
+				}
+			}
+		}
+		set_variable = { 617.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 617.CHI_crisis_fire_var = 0 }
+	}
+
+	# 12. 西北 (604)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { 604.Crisis_of_CHI_Dynasty_state_var = 8 }
+				XSM = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = PRC
+						has_war_with = MON
+						has_war_with = SIK
+						has_war_with = ROC
+					}
+				}
+			}
+		}
+		set_variable = { 604.CHI_crisis_fire_var = 1 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = chi_chaos
+			NOT = { has_global_flag = CHI_REUNIT }
+			XSM = {
+				exists = yes
+				is_subject = no
+				NOT = { has_country_flag = CHI_country }
+			}
+			CHI = { NOT = { has_completed_focus = CHI_focus_pacify_western } }
+		}
+		set_variable = { 604.CHI_crisis_fire_var = 2 }
+	}
+	else = {
+		set_variable = { 604.CHI_crisis_fire_var = 0 }
+	}
+
+	# 13. 云贵 (325)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { 325.Crisis_of_CHI_Dynasty_state_var = 8 }
+				YUN = {
+					exists = yes
+					OR = {
+						has_war_with = CHI
+						has_war_with = PRC
+						has_war_with = ROC
+						has_war_with = GXC
+					}
+				}
+			}
+		}
+		set_variable = { 325.CHI_crisis_fire_var = 1 }
+	}
+	else = {
+		set_variable = { 325.CHI_crisis_fire_var = 0 }
 	}
 }
 
