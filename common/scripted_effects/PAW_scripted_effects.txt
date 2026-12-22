@@ -1170,6 +1170,7 @@ PAW_sjshz_refresh = {
 			PAW = { add_to_variable = { paw_sjshz_cnt_neutral = 1 } }
 		}
 	}
+	PAW = { add_to_variable = { PAW_sjshz_map_dirty = 1 } }
 }
 
 #当前局势 · 刷新单个翁法罗斯州地块颜色并累计统计（1=正常核心 2=失守核心 3=黑潮侵蚀 4=控制非核 5=域外未控）
@@ -1570,20 +1571,13 @@ PAW_xl_refresh_book_stats = {
 	if = { limit = { has_completed_focus = PAW_75 } add_to_variable = { paw_xl_poems_done = 1 } }
 	if = { limit = { has_completed_focus = PAW_76 } add_to_variable = { paw_xl_poems_done = 1 } }
 
-	# 检测是否存在可命中的前线接壤州（敌控接壤州 或 己方接壤敌州的交战前线州）
+	# 检测是否存在可命中的前线接壤州（敌控接壤州与己方接壤敌州邻接关系对称，直接从己方控州扫描）
 	if = {
 		limit = {
 			has_war = yes
-			any_state = {
-				OR = {
-					AND = {
-						controller = { has_war_with = ROOT }
-						any_neighbor_state = { is_controlled_by = ROOT }
-					}
-					AND = {
-						is_controlled_by = ROOT
-						any_neighbor_state = { controller = { has_war_with = ROOT } }
-					}
+			any_controlled_state = {
+				any_neighbor_state = {
+					controller = { has_war_with = PREV.PREV.PREV }
 				}
 			}
 		}
@@ -1591,6 +1585,38 @@ PAW_xl_refresh_book_stats = {
 	}
 	else = {
 		set_variable = { paw_xl_has_front_enemy = 0 }
+	}
+
+	# 缓存是否存在可扩建建筑槽的本土核心州（替代 PAW_xl_book_window 每帧 2 次 any_owned_state）
+	if = {
+		limit = {
+			any_owned_state = {
+				is_controlled_by = PREV
+				is_core_of = PREV
+				arms_factory < 10
+				industrial_complex < 10
+				dockyard < 10
+			}
+		}
+		set_variable = { paw_xl_has_slot_state = 1 }
+	}
+	else = {
+		set_variable = { paw_xl_has_slot_state = 0 }
+	}
+
+	# 缓存是否存在可民转军的本土核心州（替代 PAW_xl_book_window 每帧 2 次 any_owned_state）
+	if = {
+		limit = {
+			any_owned_state = {
+				is_controlled_by = PREV
+				is_core_of = PREV
+				industrial_complex > 3
+			}
+		}
+		set_variable = { paw_xl_has_trans_state = 1 }
+	}
+	else = {
+		set_variable = { paw_xl_has_trans_state = 0 }
 	}
 
 	# 主战技按钮 3 帧切换：1=常规就绪，2=满24追忆超频就绪，3=冷却中/不可用

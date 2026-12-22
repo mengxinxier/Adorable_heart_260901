@@ -318,3 +318,163 @@ CHI_southern_warlords = {
 		tag = GDC
 	}
 }
+
+# ============================================================
+# 中原王朝危机 GUI 阵营归属与袁克定政权判定
+# ============================================================
+
+# 判断神州帝国是否由袁克定摄政掌权
+CHI_is_yuan_keding_regime = {
+	tag = CHI
+	OR = {
+		has_country_flag = CHI_regent_Yuan_flag
+		has_completed_focus = CHI_focus_new_regent
+		has_country_leader = {
+			ruling_only = yes
+			character = CHI_yuankeding
+		}
+	}
+}
+
+# Frame 1：神州直辖 / 直接附庸
+CHI_crisis_ctrl_is_imperial_direct = {
+	OR = {
+		tag = CHI
+		is_subject_of = CHI
+	}
+}
+
+# Frame 5：羁縻效忠北京（含直辖及独立忠京藩镇，用于全区归属判断）
+CHI_crisis_ctrl_is_imperial_loyalist = {
+	OR = {
+		CHI_crisis_ctrl_is_imperial_direct = yes
+		AND = {
+			is_subject = no
+			NOT = { has_war_with = CHI }
+			OR = {
+				has_country_flag = CHI_country
+				AND = {
+					tag = MON
+					has_country_flag = MON_fucong_flag
+					NOT = { has_country_flag = MON_taoyuan_flag }
+				}
+			}
+		}
+	}
+}
+
+# Frame 3：中共及左翼亲共阵营
+CHI_crisis_ctrl_is_prc_camp = {
+	OR = {
+		tag = PRC
+		is_subject_of = PRC
+		AND = {
+			is_subject = no
+			NOT = { has_war_with = PRC }
+			OR = {
+				has_country_flag = PRC_country
+				AND = {
+					OR = {
+						tag = SIK
+						tag = YUN
+						tag = MON
+						tag = WUH
+					}
+					has_government = communism
+				}
+			}
+		}
+	}
+}
+
+# Frame 4：国民党及亲国府阵营（排除未断樱的亲樱桂系与战前对峙期南宁桂系）
+CHI_crisis_ctrl_is_roc_camp = {
+	OR = {
+		tag = ROC
+		is_subject_of = ROC
+		AND = {
+			is_subject = no
+			NOT = { has_war_with = ROC }
+			has_country_flag = KMT_country
+			NOT = {
+				AND = {
+					tag = GXC
+					NOT = { has_country_flag = GXC_sakura_severed }
+					OR = {
+						has_country_flag = GXC_branch_A_chosen
+						has_country_flag = GXC_branch_C_chosen
+						has_country_flag = GXC_yuikawa_coup_flag
+						is_in_faction_with = JAP
+					}
+				}
+			}
+			NOT = {
+				AND = {
+					tag = GXC
+					has_country_flag = GXC_nanning_government_established
+					ROC = { exists = yes }
+					NOT = { is_in_faction_with = ROC }
+					NOT = { is_subject_of = ROC }
+				}
+			}
+		}
+	}
+}
+
+# Frame 6：外敌 / 租界 / 外国傀儡 / 亲樱附从
+CHI_crisis_ctrl_is_foreign_camp = {
+	OR = {
+		is_chinese_country = no
+		AND = {
+			is_subject = yes
+			OVERLORD = { is_chinese_country = no }
+		}
+		AND = {
+			tag = SHH
+			NOT = { is_subject_of = CHI }
+			NOT = { is_subject_of = ROC }
+			NOT = { is_subject_of = PRC }
+		}
+		AND = {
+			tag = GXC
+			NOT = { has_country_flag = GXC_sakura_severed }
+			OR = {
+				has_country_flag = GXC_branch_A_chosen
+				has_country_flag = GXC_branch_C_chosen
+				has_country_flag = GXC_yuikawa_coup_flag
+				is_in_faction_with = JAP
+			}
+		}
+	}
+}
+
+# Frame 7：逐鹿中原强敌 / 抗京叛藩
+CHI_crisis_ctrl_is_rival_contender = {
+	is_chinese_country = yes
+	NOT = { tag = CHI }
+	NOT = { tag = ROC }
+	NOT = { tag = PRC }
+	is_subject = no
+	OR = {
+		has_country_flag = Participate_in_the_competition_for_China_reunification
+		has_war_with = CHI
+		AND = {
+			tag = MON
+			OR = {
+				has_country_flag = MON_taoyuan_flag
+				has_country_flag = MON_juedingzhengba
+				has_country_flag = xuanze_beileite
+			}
+		}
+		AND = {
+			tag = JSZ
+			has_global_flag = JSZ_Anti_Peking
+		}
+		AND = {
+			tag = SHX
+			has_global_flag = SHX_Anti_Peking
+		}
+		has_cosmetic_tag = Patriotic_Army
+		has_country_flag = FUJ_restoration_route
+	}
+}
