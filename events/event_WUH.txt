@@ -5446,13 +5446,7 @@ country_event = {
 				country_leader = { ideology = Agrarian_socialism expire = "1965.1.1.1" traits = { WUH_leader_blade_of_the_starving } }
 			}
 		}
-		hidden_effect = {
-			every_country = {
-				limit = { is_ai = no }
-				news_event = { id = wuhan_news.4 days = 1 }
-			}
-		}
-		# 仅向存续且未与武汉交战的中共发出请求。
+		#向存续且未交战的中共发电
 		if = {
 			limit = { PRC = { exists = yes NOT = { has_war_with = ROOT } } }
 			PRC = { country_event = { id = wuhan.514 days = 3 } }
@@ -5528,17 +5522,33 @@ country_event = {
 	}
 }
 
-# 延安回电：红星与穗火的回应
+#三峡回信
 country_event = {
 	id = wuhan.515
 	title = wuhan.515.t
-	desc = wuhan.515.d
+	desc = {
+		trigger = { has_country_flag = WUH_sui_prc_full_aid }
+		text = wuhan.515.d.full
+	}
+	desc = {
+		trigger = {
+			has_country_flag = WUH_sui_prc_cautious_trade
+			NOT = { has_country_flag = WUH_sui_prc_full_aid }
+		}
+		text = wuhan.515.d.trade
+	}
+	desc = {
+		trigger = {
+			NOT = { has_country_flag = WUH_sui_prc_full_aid }
+			NOT = { has_country_flag = WUH_sui_prc_cautious_trade }
+		}
+		text = wuhan.515.d
+	}
 	picture = GFX_WUH_sui_red_night_school_event
 	is_triggered_only = yes
 	fire_only_once = yes
 
 	immediate = {
-		# 回电按中共选择的援助档次结算，答谢选项另行调整赈粮与复仇。
 		if = {
 			limit = { has_country_flag = WUH_sui_prc_full_aid }
 			add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 2500 producer = PRC }
@@ -5553,14 +5563,28 @@ country_event = {
 		else_if = {
 			limit = { has_country_flag = WUH_sui_prc_cautious_trade }
 			add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1000 producer = PRC }
-			add_to_variable = { China_Industrial_Points_Var = 10 }
+			custom_effect_tooltip = { localization_key = China_Industrial_Points_Var_up_tt POINT = "10" }
 			custom_effect_tooltip = { localization_key = WUH_sui_grain_add_tt VAL = "5" }
 			hidden_effect = {
+				add_to_variable = { China_Industrial_Points_Var = 10 }
 				add_to_variable = { WUH_sui_grain_relief = 5 }
 			}
 		}
 		hidden_effect = {
 			WUH_refresh_sui_suihuo = yes
+			if = {
+				limit = {
+					OR = {
+						has_country_flag = WUH_sui_prc_full_aid
+						has_country_flag = WUH_sui_prc_cautious_trade
+					}
+					PRC = { exists = yes NOT = { has_war_with = ROOT } }
+				}
+				every_country = {
+					limit = { is_ai = no }
+					news_event = { id = wuhan_news.4 days = 1 }
+				}
+			}
 		}
 	}
 
@@ -5587,11 +5611,18 @@ country_event = {
 	}
 }
 
-# 汉渝工农代表大会：夜校黑板上的第一个名字
+#江汉联席
 country_event = {
 	id = wuhan.516
 	title = wuhan.516.t
-	desc = wuhan.516.d
+	desc = {
+		trigger = { has_country_flag = WUH_prc_peaceful_unified }
+		text = wuhan.516.d.unified
+	}
+	desc = {
+		trigger = { NOT = { has_country_flag = WUH_prc_peaceful_unified } }
+		text = wuhan.516.d
+	}
 	picture = GFX_WUH_sui_red_night_school_event
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -6221,11 +6252,30 @@ country_event = {
 	}
 }
 
-# 满穗红线：向中共提议和平统一（发往 PRC）
+#和平统一倡议
 country_event = {
 	id = wuhan.540
 	title = wuhan.540.t
-	desc = wuhan.540.d
+	desc = {
+		trigger = {
+			WUH = {
+				OR = {
+					has_completed_focus = WUH_sui_night_school_first_name
+					has_completed_focus = WUH_sui_wuhan_chongqing_congress
+				}
+			}
+		}
+		text = wuhan.540.d
+	}
+	desc = {
+		trigger = {
+			WUH = {
+				NOT = { has_completed_focus = WUH_sui_night_school_first_name }
+				NOT = { has_completed_focus = WUH_sui_wuhan_chongqing_congress }
+			}
+		}
+		text = wuhan.540.d.early
+	}
 	picture = GFX_WUH_sui_red_night_school_event
 	is_triggered_only = yes
 	fire_only_once = yes
