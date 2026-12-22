@@ -26,6 +26,7 @@ NRR_init_parliament_if_needed = {
 		clr_country_flag = NRR_has_active_bill
 		set_variable = { NRR_active_bill_id = 0 }
 		set_variable = { NRR_bill_days_left = 0 }
+		set_variable = { NRR_bill_amendment = 0 }
 		clear_array = NRR_bill_queue
 		set_variable = { NRR_bill_queue_count = 0 }
 
@@ -54,11 +55,16 @@ NRR_calculate_parliament_all = {
 NRR_calculate_house_dots = {
 	clear_array = NRR_house_dots
 
-	# 1. Reconstruction Committee (Left / Frame 4)
+	# 1. Slot 4: Reconstruction Committee (Frame 4 Red) OR Lubbock Youth/Radical/DSP (Frame 6 Orange)
+	set_temp_variable = { t_slot4_frame = 4 }
+	if = {
+		limit = { has_country_flag = NRR_lubbock_party_split }
+		set_temp_variable = { t_slot4_frame = 6 }
+	}
 	set_temp_variable = { t_idx = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { t_idx < NRR_seats_rec } }
-		add_to_array = { array = NRR_house_dots value = 4 }
+		add_to_array = { array = NRR_house_dots value = t_slot4_frame }
 		add_to_temp_variable = { t_idx = 1 }
 	}
 
@@ -70,11 +76,16 @@ NRR_calculate_house_dots = {
 		add_to_temp_variable = { t_idx = 1 }
 	}
 
-	# 3. Democratic Republic Party (Centre-Right / Frame 1)
+	# 3. Democratic Republic Party (Centre-Right / Frame 1 Blue, or Frame 6 Orange after Orange Unified DRP ending)
+	set_temp_variable = { t_dem_frame = 1 }
+	if = {
+		limit = { has_country_flag = NRR_lbk_orange_unified_drp }
+		set_temp_variable = { t_dem_frame = 6 }
+	}
 	set_temp_variable = { t_idx = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { t_idx < NRR_seats_dem } }
-		add_to_array = { array = NRR_house_dots value = 1 }
+		add_to_array = { array = NRR_house_dots value = t_dem_frame }
 		add_to_temp_variable = { t_idx = 1 }
 	}
 
@@ -96,11 +107,16 @@ NRR_calculate_house_dots = {
 NRR_calculate_senate_dots = {
 	clear_array = NRR_senate_dots
 
-	# 1. Reconstruction Committee (Left / Frame 4)
+	# 1. Slot 4: Reconstruction Committee (Frame 4 Red) OR Lubbock Youth/Radical/DSP (Frame 6 Orange)
+	set_temp_variable = { t_slot4_frame = 4 }
+	if = {
+		limit = { has_country_flag = NRR_lubbock_party_split }
+		set_temp_variable = { t_slot4_frame = 6 }
+	}
 	set_temp_variable = { t_idx = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { t_idx < NRR_sen_seats_rec } }
-		add_to_array = { array = NRR_senate_dots value = 4 }
+		add_to_array = { array = NRR_senate_dots value = t_slot4_frame }
 		add_to_temp_variable = { t_idx = 1 }
 	}
 
@@ -112,11 +128,16 @@ NRR_calculate_senate_dots = {
 		add_to_temp_variable = { t_idx = 1 }
 	}
 
-	# 3. Democratic Republic Party (Centre-Right / Frame 1)
+	# 3. Democratic Republic Party (Centre-Right / Frame 1 Blue, or Frame 6 Orange after Orange Unified DRP ending)
+	set_temp_variable = { t_dem_frame = 1 }
+	if = {
+		limit = { has_country_flag = NRR_lbk_orange_unified_drp }
+		set_temp_variable = { t_dem_frame = 6 }
+	}
 	set_temp_variable = { t_idx = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { t_idx < NRR_sen_seats_dem } }
-		add_to_array = { array = NRR_senate_dots value = 1 }
+		add_to_array = { array = NRR_senate_dots value = t_dem_frame }
 		add_to_temp_variable = { t_idx = 1 }
 	}
 
@@ -206,6 +227,10 @@ NRR_lobby_rec_effect = {
 # Helper: Start bill countdown (if NRR_bill_days_left wasn't set by the bill, default to 42 days)
 NRR_start_bill_vote = {
 	set_country_flag = NRR_has_active_bill
+	set_variable = { NRR_bill_amendment = 0 }
+	clr_country_flag = NRR_bill_amend_flag_a
+	clr_country_flag = NRR_bill_amend_flag_b
+	clr_country_flag = NRR_bill_amend_flag_c
 	set_variable = { NRR_lobby_used_dem = 0 }
 	set_variable = { NRR_lobby_used_soc = 0 }
 	set_variable = { NRR_lobby_used_peo = 0 }
@@ -224,6 +249,10 @@ NRR_clear_active_bill = {
 	clr_country_flag = NRR_has_active_bill
 	set_variable = { NRR_active_bill_id = 0 }
 	set_variable = { NRR_bill_days_left = 0 }
+	set_variable = { NRR_bill_amendment = 0 }
+	clr_country_flag = NRR_bill_amend_flag_a
+	clr_country_flag = NRR_bill_amend_flag_b
+	clr_country_flag = NRR_bill_amend_flag_c
 	set_variable = { NRR_bill_yes_dem = 0 }
 	set_variable = { NRR_bill_yes_soc = 0 }
 	set_variable = { NRR_bill_yes_peo = 0 }
@@ -278,6 +307,120 @@ NRR_set_bill_yes_by_pct = {
 	set_variable = { NRR_sen_bill_yes_rec = NRR_sen_seats_rec }
 	multiply_variable = { NRR_sen_bill_yes_rec = t_rec_pct }
 	round_variable = NRR_sen_bill_yes_rec
+}
+
+# ========================================================
+#  【拉伯克线两层法案引擎】基准态度 ×「千变万化」实时态度自动叠加
+#  用法：只填 4 行基准比例（0~1），调用 NRR_set_bill_yes_by_lbk_dynamic = yes
+#    set_temp_variable = { t_dem_pct = 0.70 }  # 民共/元勋派基准
+#    set_temp_variable = { t_soc_pct = 0.35 }  # 社会党基准
+#    set_temp_variable = { t_peo_pct = 0.15 }  # 人民党基准
+#    set_temp_variable = { t_you_pct = 0.85 }  # 青年派/激民党/民社党基准（未分裂时自动忽略）
+#    NRR_set_bill_yes_by_lbk_dynamic = yes
+#  ※ 完全兼容旧版 1~17 号法案，零侵入！
+# ========================================================
+NRR_set_bill_yes_by_lbk_dynamic = {
+	# 1. 社会党态度偏置（敌对 -25% / 反感 -15% / 暧昧 0% / 支持 +15% / 盟友 +25%）
+	if = { limit = { check_variable = { NRR_lbk_soc_att = 1 } } add_to_temp_variable = { t_soc_pct = -0.25 } }
+	else_if = { limit = { check_variable = { NRR_lbk_soc_att = 2 } } add_to_temp_variable = { t_soc_pct = -0.15 } }
+	else_if = { limit = { check_variable = { NRR_lbk_soc_att = 4 } } add_to_temp_variable = { t_soc_pct = 0.15 } }
+	else_if = { limit = { check_variable = { NRR_lbk_soc_att = 5 } } add_to_temp_variable = { t_soc_pct = 0.25 } }
+
+	# 2. 人民党态度偏置（敌对 -25% / 反感 -15% / 暧昧 0% / 支持 +15% / 盟友 +25%）
+	if = { limit = { check_variable = { NRR_lbk_peo_att = 1 } } add_to_temp_variable = { t_peo_pct = -0.25 } }
+	else_if = { limit = { check_variable = { NRR_lbk_peo_att = 2 } } add_to_temp_variable = { t_peo_pct = -0.15 } }
+	else_if = { limit = { check_variable = { NRR_lbk_peo_att = 4 } } add_to_temp_variable = { t_peo_pct = 0.15 } }
+	else_if = { limit = { check_variable = { NRR_lbk_peo_att = 5 } } add_to_temp_variable = { t_peo_pct = 0.25 } }
+
+	# 3. 民共党 / 元勋派 & 第 4 槽（青年派）偏置
+	if = {
+		limit = { has_country_flag = NRR_lubbock_party_split }
+		# 已派系公开化/分裂：Slot 1 为元勋派/共和党（吃元勋派态度），Slot 4 为青年派/激民党/民社党（吃拉伯克支持度档位）
+		if = { limit = { check_variable = { NRR_lbk_founder_att = 1 } } add_to_temp_variable = { t_dem_pct = -0.25 } }
+		else_if = { limit = { check_variable = { NRR_lbk_founder_att = 2 } } add_to_temp_variable = { t_dem_pct = -0.15 } }
+		else_if = { limit = { check_variable = { NRR_lbk_founder_att = 4 } } add_to_temp_variable = { t_dem_pct = 0.15 } }
+		else_if = { limit = { check_variable = { NRR_lbk_founder_att = 5 } } add_to_temp_variable = { t_dem_pct = 0.25 } }
+
+		set_temp_variable = { t_sup_mod = NRR_lbk_support_tier }
+		subtract_from_temp_variable = { t_sup_mod = 3 }
+		multiply_temp_variable = { t_sup_mod = 0.05 }
+		add_to_temp_variable = { t_you_pct = t_sup_mod }
+		set_temp_variable = { t_rec_pct = t_you_pct }
+	}
+	else = {
+		# 未分裂：Slot 1 为统一民共党，综合拉伯克党内支持度档位（±10%）与党内凝聚力档位（±10%）
+		set_temp_variable = { t_sup_mod = NRR_lbk_support_tier }
+		subtract_from_temp_variable = { t_sup_mod = 3 }
+		multiply_temp_variable = { t_sup_mod = 0.05 }
+		set_temp_variable = { t_coh_mod = NRR_lbk_cohesion }
+		subtract_from_temp_variable = { t_coh_mod = 3 }
+		multiply_temp_variable = { t_coh_mod = 0.05 }
+		add_to_temp_variable = { t_dem_pct = t_sup_mod }
+		add_to_temp_variable = { t_dem_pct = t_coh_mod }
+		set_temp_variable = { t_rec_pct = 0 }
+	}
+
+	# 4. 全部钳位至 0.0 ~ 1.0 后按两院实时席位折算
+	clamp_temp_variable = { var = t_dem_pct min = 0 max = 1 }
+	clamp_temp_variable = { var = t_soc_pct min = 0 max = 1 }
+	clamp_temp_variable = { var = t_peo_pct min = 0 max = 1 }
+	clamp_temp_variable = { var = t_rec_pct min = 0 max = 1 }
+	NRR_set_bill_yes_by_pct = yes
+	NRR_calculate_bill_votes = yes
+}
+
+# ========================================================
+#  【一案多修】审议期动态修正案与两院调票工具
+#  - t_amend：修正案档位（0=保持原值 / 1=社党修正版 / 2=人党修正版 / 3=元勋妥协版 / 4=跨党修正版）
+#  - 众议院调票（支持固定票数 t_h_dem/soc/peo/rec 或按党内席位百分比 t_h_dem_pct/soc_pct/peo_pct/rec_pct）
+#  - 参议院调票（固定票数 t_s_dem / t_s_soc / t_s_peo / t_s_rec，专为审议期争取参院票设计！）
+# ========================================================
+NRR_apply_bill_amendment = {
+	if = {
+		limit = { check_variable = { t_amend > 0 } }
+		set_variable = { NRR_bill_amendment = t_amend }
+	}
+	# 众议院：百分比增量（如 t_h_soc_pct = 0.20 表示多争取社会党 20% 众议员）
+	if = {
+		limit = { NOT = { check_variable = { t_h_dem_pct = 0 } } }
+		set_temp_variable = { t_add = NRR_seats_dem }
+		multiply_temp_variable = { t_add = t_h_dem_pct }
+		round_temp_variable = t_add
+		add_to_variable = { NRR_bill_yes_dem = t_add }
+	}
+	if = {
+		limit = { NOT = { check_variable = { t_h_soc_pct = 0 } } }
+		set_temp_variable = { t_add = NRR_seats_soc }
+		multiply_temp_variable = { t_add = t_h_soc_pct }
+		round_temp_variable = t_add
+		add_to_variable = { NRR_bill_yes_soc = t_add }
+	}
+	if = {
+		limit = { NOT = { check_variable = { t_h_peo_pct = 0 } } }
+		set_temp_variable = { t_add = NRR_seats_peo }
+		multiply_temp_variable = { t_add = t_h_peo_pct }
+		round_temp_variable = t_add
+		add_to_variable = { NRR_bill_yes_peo = t_add }
+	}
+	if = {
+		limit = { NOT = { check_variable = { t_h_rec_pct = 0 } } }
+		set_temp_variable = { t_add = NRR_seats_rec }
+		multiply_temp_variable = { t_add = t_h_rec_pct }
+		round_temp_variable = t_add
+		add_to_variable = { NRR_bill_yes_rec = t_add }
+	}
+	# 众议院：固定票数增量
+	add_to_variable = { NRR_bill_yes_dem = t_h_dem }
+	add_to_variable = { NRR_bill_yes_soc = t_h_soc }
+	add_to_variable = { NRR_bill_yes_peo = t_h_peo }
+	add_to_variable = { NRR_bill_yes_rec = t_h_rec }
+	# 参议院：固定票数增量
+	add_to_variable = { NRR_sen_bill_yes_dem = t_s_dem }
+	add_to_variable = { NRR_sen_bill_yes_soc = t_s_soc }
+	add_to_variable = { NRR_sen_bill_yes_peo = t_s_peo }
+	add_to_variable = { NRR_sen_bill_yes_rec = t_s_rec }
+	# 统一钳位并实时刷新两院预计赞成票与进度条
+	NRR_calculate_bill_votes = yes
 }
 
 # Voting Resolution Effect (Triggered automatically when 42-day countdown reaches 0)
@@ -4025,13 +4168,24 @@ NRR_shift_reg_heart = {
 }
 
 # ========================================================
-#  【拉伯克线「党内纷争」与自立门户动态分流接口】
-#  - NRR_lubbock_influence（0 ~ 100）：拉伯克在民共党内的威望与影响力
-#  - 线性映射分裂占比：0 -> 40.0% | 50 -> 57.5% | 85 -> 69.8% | 100 -> 75.0%
-#  - NRR_lubbock_split_preview_pct：实时预计分流百分比（可直接放进决议组文本展示！）
+#  【拉伯克线「千变万化」五维博弈系统 & 四重政党终局重组接口】
+#  1. NRR_lubbock_influence（0~100）：民主共和党支持度（拉伯克党内拥护度，开局 40）
+#     -> NRR_lbk_support_tier（1~5）：人微望轻(0-19) / 名不副实(20-39) / 平平无奇(40-59) / 威望显著(60-79) / 众望所归(80-100)
+#     -> 线性映射分裂带走占比 NRR_lubbock_split_preview_pct（40.0% ~ 75.0%）
+#  2. NRR_lbk_cohesion（1~5）：民主共和党凝聚力（分崩离析/同室操戈/貌合神离/团结一致/万众一心，开局 3）
+#  3. NRR_lbk_soc_att（1~5）：恒河社会党态度（敌对/反感/暧昧/支持/盟友，开局 3；>=4 展开左翼国策树）
+#  4. NRR_lbk_peo_att（1~5）：恒河人民党态度（敌对/反感/暧昧/支持/盟友，开局 2；>=4 展开右翼国策树）
+#  5. NRR_lbk_founder_att（1~5）：元勋派态度（派系公开化后显示与生效，敌对~盟友）
 # ========================================================
 NRR_recalc_lubbock_split_preview = {
 	clamp_variable = { var = NRR_lubbock_influence min = 0 max = 100 }
+	# 同步计算五档支持度等级（1~5）
+	if = { limit = { check_variable = { NRR_lubbock_influence < 20 } } set_variable = { NRR_lbk_support_tier = 1 } }
+	else_if = { limit = { check_variable = { NRR_lubbock_influence < 40 } } set_variable = { NRR_lbk_support_tier = 2 } }
+	else_if = { limit = { check_variable = { NRR_lubbock_influence < 60 } } set_variable = { NRR_lbk_support_tier = 3 } }
+	else_if = { limit = { check_variable = { NRR_lubbock_influence < 80 } } set_variable = { NRR_lbk_support_tier = 4 } }
+	else = { set_variable = { NRR_lbk_support_tier = 5 } }
+	# 线性映射分裂预计占比（40.0% ~ 75.0%）
 	set_variable = { NRR_lubbock_split_preview_pct = NRR_lubbock_influence }
 	multiply_variable = { NRR_lubbock_split_preview_pct = 0.35 }
 	add_to_variable = { NRR_lubbock_split_preview_pct = 40 }
@@ -4039,42 +4193,161 @@ NRR_recalc_lubbock_split_preview = {
 	divide_variable = { NRR_lubbock_split_share = 100 }
 }
 
-# 开启「党内纷争」决议组时调用：从 0 威望（基础 40%）起步
-NRR_init_lubbock_influence = {
-	set_variable = { NRR_lubbock_influence = 0 }
+# 开启拉伯克线「千变万化」系统时调用：按设定初始化四维（40 平平无奇 / 貌合神离 / 暧昧 / 反感）
+NRR_lbk_init_system = {
+	set_country_flag = NRR_lubbock_route_active
+	set_variable = { NRR_lubbock_influence = 40 }
+	set_variable = { NRR_lbk_cohesion = 3 }
+	set_variable = { NRR_lbk_soc_att = 3 }
+	set_variable = { NRR_lbk_peo_att = 2 }
+	set_variable = { NRR_lbk_founder_att = 3 }
+	clr_country_flag = NRR_lbk_left_branch_open
+	clr_country_flag = NRR_lbk_right_branch_open
 	NRR_recalc_lubbock_split_preview = yes
 }
 
-# 在「党内纷争」决议/事件中增减拉伯克党内威望：
-# 用法：set_temp_variable = { t_inf = 10 } NRR_add_lubbock_influence = yes
-NRR_add_lubbock_influence = {
+# 旧别名兼容（指向新版初始化）
+NRR_init_lubbock_influence = {
+	NRR_lbk_init_system = yes
+}
+
+# 增减「民主共和党支持度」（0~100）：set_temp_variable = { t_delta = 10 } NRR_lbk_change_support = yes
+NRR_lbk_change_support = {
 	if = {
 		limit = { NOT = { has_variable = NRR_lubbock_influence } }
-		set_variable = { NRR_lubbock_influence = 0 }
+		set_variable = { NRR_lubbock_influence = 40 }
 	}
-	add_to_variable = { NRR_lubbock_influence = t_inf }
+	add_to_variable = { NRR_lubbock_influence = t_delta }
 	NRR_recalc_lubbock_split_preview = yes
 }
 
-# 触发拉伯克自立门户：按当前 NRR_lubbock_influence 动态拆分 18 大选区民意与议席预估
+# 旧别名兼容：set_temp_variable = { t_inf = 10 } NRR_add_lubbock_influence = yes
+NRR_add_lubbock_influence = {
+	set_temp_variable = { t_delta = t_inf }
+	NRR_lbk_change_support = yes
+}
+
+# 增减「民主共和党凝聚力」（1~5 档）：set_temp_variable = { t_delta = -1 } NRR_lbk_change_cohesion = yes
+NRR_lbk_change_cohesion = {
+	if = {
+		limit = { NOT = { has_variable = NRR_lbk_cohesion } }
+		set_variable = { NRR_lbk_cohesion = 3 }
+	}
+	add_to_variable = { NRR_lbk_cohesion = t_delta }
+	clamp_variable = { var = NRR_lbk_cohesion min = 1 max = 5 }
+}
+
+# 增减「元勋派态度」（1~5 档，派系公开化后生效）：set_temp_variable = { t_delta = 1 } NRR_lbk_change_founder_att = yes
+NRR_lbk_change_founder_att = {
+	if = {
+		limit = { NOT = { has_variable = NRR_lbk_founder_att } }
+		set_variable = { NRR_lbk_founder_att = 3 }
+	}
+	add_to_variable = { NRR_lbk_founder_att = t_delta }
+	clamp_variable = { var = NRR_lbk_founder_att min = 1 max = 5 }
+}
+
+# 检测并自动刷新拉伯克「走钢丝」左右翼国策树（allow_branch = NRR_lbk_left_branch_open / NRR_lbk_right_branch_open）
+NRR_lbk_check_wing_branches = {
+	# 左侧（社会党侧国策树）：达到 支持(4) 弹出事件显现；跌回 暧昧(3)及以下 弹出事件隐藏
+	if = {
+		limit = {
+			has_country_flag = NRR_lubbock_route_active
+			check_variable = { NRR_lbk_soc_att > 3 }
+			NOT = { has_country_flag = NRR_lbk_left_branch_open }
+		}
+		set_country_flag = NRR_lbk_left_branch_open
+		mark_focus_tree_layout_dirty = yes
+		country_event = { id = NRR.event.136 }
+	}
+	else_if = {
+		limit = {
+			has_country_flag = NRR_lubbock_route_active
+			check_variable = { NRR_lbk_soc_att < 4 }
+			has_country_flag = NRR_lbk_left_branch_open
+		}
+		clr_country_flag = NRR_lbk_left_branch_open
+		mark_focus_tree_layout_dirty = yes
+		country_event = { id = NRR.event.137 }
+	}
+	# 右侧（人民党侧国策树）：达到 支持(4) 弹出事件显现；跌回 暧昧(3)及以下 弹出事件隐藏
+	if = {
+		limit = {
+			has_country_flag = NRR_lubbock_route_active
+			check_variable = { NRR_lbk_peo_att > 3 }
+			NOT = { has_country_flag = NRR_lbk_right_branch_open }
+		}
+		set_country_flag = NRR_lbk_right_branch_open
+		mark_focus_tree_layout_dirty = yes
+		country_event = { id = NRR.event.138 }
+	}
+	else_if = {
+		limit = {
+			has_country_flag = NRR_lubbock_route_active
+			check_variable = { NRR_lbk_peo_att < 4 }
+			has_country_flag = NRR_lbk_right_branch_open
+		}
+		clr_country_flag = NRR_lbk_right_branch_open
+		mark_focus_tree_layout_dirty = yes
+		country_event = { id = NRR.event.139 }
+	}
+}
+
+# 增减「恒河社会党态度」（1~5 档，并自动判定左翼国策树显隐）：set_temp_variable = { t_delta = 1 } NRR_lbk_change_soc_att = yes
+NRR_lbk_change_soc_att = {
+	if = {
+		limit = { NOT = { has_variable = NRR_lbk_soc_att } }
+		set_variable = { NRR_lbk_soc_att = 3 }
+	}
+	add_to_variable = { NRR_lbk_soc_att = t_delta }
+	clamp_variable = { var = NRR_lbk_soc_att min = 1 max = 5 }
+	NRR_lbk_check_wing_branches = yes
+}
+
+# 增减「恒河人民党态度」（1~5 档，并自动判定右翼国策树显隐）：set_temp_variable = { t_delta = 1 } NRR_lbk_change_peo_att = yes
+NRR_lbk_change_peo_att = {
+	if = {
+		limit = { NOT = { has_variable = NRR_lbk_peo_att } }
+		set_variable = { NRR_lbk_peo_att = 2 }
+	}
+	add_to_variable = { NRR_lbk_peo_att = t_delta }
+	clamp_variable = { var = NRR_lbk_peo_att min = 1 max = 5 }
+	NRR_lbk_check_wing_branches = yes
+}
+
+# 触发拉伯克派系公开化（青年派正式登上两院议会第 4 槽 + 18 大选区地图；仍保留凝聚力并开启「元勋派态度」）
 NRR_trigger_lubbock_party_split = {
 	if = {
 		limit = { NOT = { has_country_flag = NRR_lubbock_party_split } }
+		NRR_init_parliament_if_needed = yes
 		NRR_init_constituencies_if_needed = yes
-		# 若未走「党内纷争」直接触发（如测试），默认给中等威望 50（约 57.5% 分流）
+		# 若未先跑 NRR_lbk_init_system 直接触发（如测试），默认给中等支持度 50（约 57.5% 分流）
 		if = {
 			limit = { NOT = { has_variable = NRR_lubbock_influence } }
 			set_variable = { NRR_lubbock_influence = 50 }
 		}
+		if = {
+			limit = { NOT = { has_variable = NRR_lbk_cohesion } }
+			set_variable = { NRR_lbk_cohesion = 2 }
+		}
 		NRR_recalc_lubbock_split_preview = yes
 		set_country_flag = NRR_lubbock_party_split
-		# 预计算议会席位分流数（供未来拉伯克蓝线接入四党议会圆点时直接读取）
+		# 按当前党内凝聚力初始化「元勋派态度」
+		if = { limit = { check_variable = { NRR_lbk_cohesion < 2 } } set_variable = { NRR_lbk_founder_att = 1 } }
+		else_if = { limit = { check_variable = { NRR_lbk_cohesion = 2 } } set_variable = { NRR_lbk_founder_att = 2 } }
+		else = { set_variable = { NRR_lbk_founder_att = 3 } }
+		# 实际拆分两院席位：将青年派席位从民共党划入第 4 槽（橙色圆点）
 		set_variable = { NRR_lubbock_split_house_seats = NRR_seats_dem }
 		multiply_variable = { NRR_lubbock_split_house_seats = NRR_lubbock_split_share }
 		round_variable = NRR_lubbock_split_house_seats
+		set_variable = { NRR_seats_rec = NRR_lubbock_split_house_seats }
+		subtract_from_variable = { NRR_seats_dem = NRR_lubbock_split_house_seats }
+
 		set_variable = { NRR_lubbock_split_senate_seats = NRR_sen_seats_dem }
 		multiply_variable = { NRR_lubbock_split_senate_seats = NRR_lubbock_split_share }
 		round_variable = NRR_lubbock_split_senate_seats
+		set_variable = { NRR_sen_seats_rec = NRR_lubbock_split_senate_seats }
+		subtract_from_variable = { NRR_sen_seats_dem = NRR_lubbock_split_senate_seats }
 		set_temp_variable = { t_ratio = NRR_lubbock_split_share }
 		add_to_temp_variable = { t_ratio = +0.05 }
 		clamp_temp_variable = { var = t_ratio min = 0.25 max = 0.85 }
@@ -4200,7 +4473,144 @@ NRR_trigger_lubbock_party_split = {
 		multiply_temp_variable = { t_split = t_ratio }
 		set_variable = { NRR_reg_18_you = t_split }
 		subtract_from_variable = { NRR_reg_18_dem = t_split }
+		NRR_calculate_parliament_all = yes
 		NRR_refresh_constituencies = yes
+	}
+}
+
+# ========================================================
+#  【拉伯克线国内政治最终胜利 · 四重党派重组接口】
+#  - 终局① NRR_lbk_ending_unified_blue ：从未分裂，维持统一天青蓝民主共和党
+#  - 终局② NRR_lbk_ending_orange_drp   ：派系公开化但凝聚力 > 1（非分崩离析），青年派吸纳元勋派重归崭新「橙色民主共和党」
+#  - 终局③ NRR_lbk_ending_full_split   ：凝聚力跌至「分崩离析」，青年派成立「激进民主党」，元勋派改称「共和党」
+#  - 终局④ NRR_lbk_ending_merge_dsp    ：凝聚力跌至「分崩离析」且社会党态度优异，青年派与社会党合流成立「民主社会党」
+# ========================================================
+NRR_lbk_ending_unified_blue = {
+	set_country_flag = NRR_lbk_party_fate_settled
+	NRR_calculate_parliament_all = yes
+	NRR_refresh_constituencies = yes
+}
+
+NRR_lbk_ending_orange_drp = {
+	set_country_flag = NRR_lbk_party_fate_settled
+	set_country_flag = NRR_lbk_orange_unified_drp
+	clr_country_flag = NRR_lubbock_party_split
+	# 两院席位合流回 Slot 1（崭新橙色民主共和党）
+	add_to_variable = { NRR_seats_dem = NRR_seats_rec }
+	set_variable = { NRR_seats_rec = 0 }
+	add_to_variable = { NRR_sen_seats_dem = NRR_sen_seats_rec }
+	set_variable = { NRR_sen_seats_rec = 0 }
+	# 18 大选区青年派民调合流回 dem
+	add_to_variable = { NRR_reg_1_dem = NRR_reg_1_you } set_variable = { NRR_reg_1_you = 0 }
+	add_to_variable = { NRR_reg_2_dem = NRR_reg_2_you } set_variable = { NRR_reg_2_you = 0 }
+	add_to_variable = { NRR_reg_3_dem = NRR_reg_3_you } set_variable = { NRR_reg_3_you = 0 }
+	add_to_variable = { NRR_reg_4_dem = NRR_reg_4_you } set_variable = { NRR_reg_4_you = 0 }
+	add_to_variable = { NRR_reg_5_dem = NRR_reg_5_you } set_variable = { NRR_reg_5_you = 0 }
+	add_to_variable = { NRR_reg_6_dem = NRR_reg_6_you } set_variable = { NRR_reg_6_you = 0 }
+	add_to_variable = { NRR_reg_7_dem = NRR_reg_7_you } set_variable = { NRR_reg_7_you = 0 }
+	add_to_variable = { NRR_reg_8_dem = NRR_reg_8_you } set_variable = { NRR_reg_8_you = 0 }
+	add_to_variable = { NRR_reg_9_dem = NRR_reg_9_you } set_variable = { NRR_reg_9_you = 0 }
+	add_to_variable = { NRR_reg_10_dem = NRR_reg_10_you } set_variable = { NRR_reg_10_you = 0 }
+	add_to_variable = { NRR_reg_11_dem = NRR_reg_11_you } set_variable = { NRR_reg_11_you = 0 }
+	add_to_variable = { NRR_reg_12_dem = NRR_reg_12_you } set_variable = { NRR_reg_12_you = 0 }
+	add_to_variable = { NRR_reg_13_dem = NRR_reg_13_you } set_variable = { NRR_reg_13_you = 0 }
+	add_to_variable = { NRR_reg_14_dem = NRR_reg_14_you } set_variable = { NRR_reg_14_you = 0 }
+	add_to_variable = { NRR_reg_15_dem = NRR_reg_15_you } set_variable = { NRR_reg_15_you = 0 }
+	add_to_variable = { NRR_reg_16_dem = NRR_reg_16_you } set_variable = { NRR_reg_16_you = 0 }
+	add_to_variable = { NRR_reg_17_dem = NRR_reg_17_you } set_variable = { NRR_reg_17_you = 0 }
+	add_to_variable = { NRR_reg_18_dem = NRR_reg_18_you } set_variable = { NRR_reg_18_you = 0 }
+	set_party_name = {
+		ideology = democratic
+		long_name = NRR_PARTY_ORANGE_DRP_LONG
+		name = NRR_PARTY_ORANGE_DRP_SHORT
+	}
+	NRR_calculate_parliament_all = yes
+	NRR_refresh_constituencies = yes
+}
+
+NRR_lbk_ending_full_split = {
+	if = {
+		limit = { NOT = { has_country_flag = NRR_lubbock_party_split } }
+		NRR_trigger_lubbock_party_split = yes
+	}
+	set_country_flag = NRR_lbk_party_fate_settled
+	set_country_flag = NRR_lbk_full_split
+	set_party_name = {
+		ideology = democratic
+		long_name = NRR_PARTY_RADICAL_DEM_LONG
+		name = NRR_PARTY_RADICAL_DEM_SHORT
+	}
+	NRR_calculate_parliament_all = yes
+	NRR_refresh_constituencies = yes
+}
+
+NRR_lbk_ending_merge_dsp = {
+	if = {
+		limit = { NOT = { has_country_flag = NRR_lubbock_party_split } }
+		NRR_trigger_lubbock_party_split = yes
+	}
+	set_country_flag = NRR_lbk_party_fate_settled
+	set_country_flag = NRR_lbk_full_split
+	set_country_flag = NRR_lbk_merged_dsp
+	# 两院社会党席位并入青年派（Slot 4 -> 民主社会党）
+	add_to_variable = { NRR_seats_rec = NRR_seats_soc }
+	set_variable = { NRR_seats_soc = 0 }
+	add_to_variable = { NRR_sen_seats_rec = NRR_sen_seats_soc }
+	set_variable = { NRR_sen_seats_soc = 0 }
+	# 18 大选区社会党民调全量并入青年派（民主社会党）
+	add_to_variable = { NRR_reg_1_you = NRR_reg_1_soc } set_variable = { NRR_reg_1_soc = 0 }
+	add_to_variable = { NRR_reg_2_you = NRR_reg_2_soc } set_variable = { NRR_reg_2_soc = 0 }
+	add_to_variable = { NRR_reg_3_you = NRR_reg_3_soc } set_variable = { NRR_reg_3_soc = 0 }
+	add_to_variable = { NRR_reg_4_you = NRR_reg_4_soc } set_variable = { NRR_reg_4_soc = 0 }
+	add_to_variable = { NRR_reg_5_you = NRR_reg_5_soc } set_variable = { NRR_reg_5_soc = 0 }
+	add_to_variable = { NRR_reg_6_you = NRR_reg_6_soc } set_variable = { NRR_reg_6_soc = 0 }
+	add_to_variable = { NRR_reg_7_you = NRR_reg_7_soc } set_variable = { NRR_reg_7_soc = 0 }
+	add_to_variable = { NRR_reg_8_you = NRR_reg_8_soc } set_variable = { NRR_reg_8_soc = 0 }
+	add_to_variable = { NRR_reg_9_you = NRR_reg_9_soc } set_variable = { NRR_reg_9_soc = 0 }
+	add_to_variable = { NRR_reg_10_you = NRR_reg_10_soc } set_variable = { NRR_reg_10_soc = 0 }
+	add_to_variable = { NRR_reg_11_you = NRR_reg_11_soc } set_variable = { NRR_reg_11_soc = 0 }
+	add_to_variable = { NRR_reg_12_you = NRR_reg_12_soc } set_variable = { NRR_reg_12_soc = 0 }
+	add_to_variable = { NRR_reg_13_you = NRR_reg_13_soc } set_variable = { NRR_reg_13_soc = 0 }
+	add_to_variable = { NRR_reg_14_you = NRR_reg_14_soc } set_variable = { NRR_reg_14_soc = 0 }
+	add_to_variable = { NRR_reg_15_you = NRR_reg_15_soc } set_variable = { NRR_reg_15_soc = 0 }
+	add_to_variable = { NRR_reg_16_you = NRR_reg_16_soc } set_variable = { NRR_reg_16_soc = 0 }
+	add_to_variable = { NRR_reg_17_you = NRR_reg_17_soc } set_variable = { NRR_reg_17_soc = 0 }
+	add_to_variable = { NRR_reg_18_you = NRR_reg_18_soc } set_variable = { NRR_reg_18_soc = 0 }
+	set_party_name = {
+		ideology = democratic
+		long_name = NRR_PARTY_DSP_LONG
+		name = NRR_PARTY_DSP_SHORT
+	}
+	NRR_calculate_parliament_all = yes
+	NRR_refresh_constituencies = yes
+}
+
+# 一键结算接口（未来在拉伯克线“国内政治最终胜利”事件/国策中调用，自动按凝聚力与社会党态度分流）
+NRR_lbk_resolve_party_fate = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = NRR_lubbock_party_split }
+			check_variable = { NRR_lbk_cohesion > 1 }
+		}
+		NRR_lbk_ending_unified_blue = yes
+	}
+	else_if = {
+		limit = {
+			has_country_flag = NRR_lubbock_party_split
+			check_variable = { NRR_lbk_cohesion > 1 }
+		}
+		NRR_lbk_ending_orange_drp = yes
+	}
+	else_if = {
+		limit = {
+			check_variable = { NRR_lbk_cohesion < 2 }
+			check_variable = { NRR_lbk_soc_att > 3 }
+		}
+		# 凝聚力已「分崩离析」且与社会党关系极佳：弹出抉择事件，由玩家决定成立「激进民主党」还是与社会党合并成立「民主社会党」！
+		country_event = { id = NRR.event.140 }
+	}
+	else = {
+		NRR_lbk_ending_full_split = yes
 	}
 }
 
