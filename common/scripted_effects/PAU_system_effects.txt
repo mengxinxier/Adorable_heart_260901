@@ -10453,13 +10453,11 @@ PAU_pgm_clear_war_tracking = {
                 has_country_flag = PAU_pgm_keep_war_tmp
                 has_country_flag = PAU_pgm_peace_target_tmp
                 has_country_flag = PAU_pgm_friendly_side_tmp
-                has_country_flag = PAU_pgm_temp_left_faction_tmp
             }
         }
         clr_country_flag = PAU_pgm_keep_war_tmp
         clr_country_flag = PAU_pgm_peace_target_tmp
         clr_country_flag = PAU_pgm_friendly_side_tmp
-        clr_country_flag = PAU_pgm_temp_left_faction_tmp
     }
 }
 
@@ -10503,26 +10501,51 @@ PAU_pgm_peace_scope_against_targets = {
     }
 }
 
-#港口托管领全盟双向白和执行
-PAU_pgm_force_white_peace_targets = {
-    #非领袖盟友与附庸先双向白和
+#港口托管领敌方单国对己方白和
+PAU_pgm_enemy_peace_against_friendly = {
+    save_event_target_as = pau_pgm_peace_enemy
     every_country = {
         limit = {
             has_country_flag = PAU_pgm_friendly_side_tmp
-            NOT = { tag = PAU }
-            is_faction_leader = no
-            any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp }
+            is_faction_leader = yes
+            has_war_with = event_target:pau_pgm_peace_enemy
         }
-        PAU_pgm_peace_scope_against_targets = yes
+        event_target:pau_pgm_peace_enemy = { white_peace = { tag = PREV } }
+        if = {
+            limit = { has_war_with = event_target:pau_pgm_peace_enemy }
+            white_peace = { tag = event_target:pau_pgm_peace_enemy }
+        }
     }
-    #我方阵营领袖白和
-    if = {
+    every_country = {
         limit = {
-            PAU = {
-                is_in_faction = yes
-                is_faction_leader = no
-            }
+            has_country_flag = PAU_pgm_friendly_side_tmp
+            is_subject = no
+            has_war_with = event_target:pau_pgm_peace_enemy
         }
+        event_target:pau_pgm_peace_enemy = { white_peace = { tag = PREV } }
+        if = {
+            limit = { has_war_with = event_target:pau_pgm_peace_enemy }
+            white_peace = { tag = event_target:pau_pgm_peace_enemy }
+        }
+    }
+    every_country = {
+        limit = {
+            has_country_flag = PAU_pgm_friendly_side_tmp
+            has_war_with = event_target:pau_pgm_peace_enemy
+        }
+        event_target:pau_pgm_peace_enemy = { white_peace = { tag = PREV } }
+        if = {
+            limit = { has_war_with = event_target:pau_pgm_peace_enemy }
+            white_peace = { tag = event_target:pau_pgm_peace_enemy }
+        }
+    }
+}
+
+#港口托管领全盟双向白和执行
+PAU_pgm_force_white_peace_targets = {
+    #我方阵营领袖优先全盟白和
+    if = {
+        limit = { PAU = { is_in_faction = yes } }
         PAU = {
             faction_leader = {
                 if = {
@@ -10539,7 +10562,17 @@ PAU_pgm_force_white_peace_targets = {
             PAU_pgm_peace_scope_against_targets = yes
         }
     }
-    #己方残留成员二次复扫
+    #己方其余独立盟友白和
+    every_country = {
+        limit = {
+            has_country_flag = PAU_pgm_friendly_side_tmp
+            NOT = { tag = PAU }
+            is_subject = no
+            any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp }
+        }
+        PAU_pgm_peace_scope_against_targets = yes
+    }
+    #己方残留成员与附庸复扫
     every_country = {
         limit = {
             has_country_flag = PAU_pgm_friendly_side_tmp
@@ -10547,64 +10580,37 @@ PAU_pgm_force_white_peace_targets = {
         }
         PAU_pgm_peace_scope_against_targets = yes
     }
-    #非领袖盟友残留交战瞬时离盟白和归队
+    #敌方阵营领袖与其余敌国反向复扫
     if = {
         limit = {
-            PAU = { is_in_faction = yes }
             any_country = {
-                has_country_flag = PAU_pgm_friendly_side_tmp
-                is_in_faction_with = PAU
-                is_faction_leader = no
-                is_subject = no
-                OR = {
-                    any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp }
-                    any_subject_country = {
-                        any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp }
-                    }
-                }
+                has_country_flag = PAU_pgm_peace_target_tmp
+                any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
             }
-        }
-        PAU = {
-            set_country_flag = PAU_faction_transition_in_progress
-            faction_leader = { save_event_target_as = pau_pgm_restore_faction_leader }
         }
         every_country = {
             limit = {
-                has_country_flag = PAU_pgm_friendly_side_tmp
-                is_in_faction_with = event_target:pau_pgm_restore_faction_leader
-                is_faction_leader = no
-                is_subject = no
-                OR = {
-                    any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp }
-                    any_subject_country = {
-                        any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp }
-                    }
-                }
+                has_country_flag = PAU_pgm_peace_target_tmp
+                is_faction_leader = yes
+                any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
             }
-            set_country_flag = PAU_pgm_temp_left_faction_tmp
-            set_country_flag = leave_faction_happily_flag
-            leave_faction = yes
-            PAU_pgm_peace_scope_against_targets = yes
-            every_subject_country = {
-                limit = { any_enemy_country = { has_country_flag = PAU_pgm_peace_target_tmp } }
-                PAU_pgm_peace_scope_against_targets = yes
-            }
+            PAU_pgm_enemy_peace_against_friendly = yes
         }
         every_country = {
-            limit = { has_country_flag = PAU_pgm_temp_left_faction_tmp }
-            set_global_flag = TEMPORARY_DISABLED_FACTION_POPUP
-            event_target:pau_pgm_restore_faction_leader = {
-                add_to_faction = PREV
-                remove_opinion_modifier = { target = PREV modifier = faction_traitor }
-                remove_opinion_modifier = { target = PREV modifier = faction_traitor_trade }
+            limit = {
+                has_country_flag = PAU_pgm_peace_target_tmp
+                is_subject = no
+                any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
             }
-            remove_opinion_modifier = { target = event_target:pau_pgm_restore_faction_leader modifier = faction_traitor }
-            remove_opinion_modifier = { target = event_target:pau_pgm_restore_faction_leader modifier = faction_traitor_trade }
-            clr_country_flag = leave_faction_happily_flag
-            clr_country_flag = PAU_pgm_temp_left_faction_tmp
+            PAU_pgm_enemy_peace_against_friendly = yes
         }
-        clr_global_flag = TEMPORARY_DISABLED_FACTION_POPUP
-        PAU = { clr_country_flag = PAU_faction_transition_in_progress }
+        every_country = {
+            limit = {
+                has_country_flag = PAU_pgm_peace_target_tmp
+                any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
+            }
+            PAU_pgm_enemy_peace_against_friendly = yes
+        }
     }
     #敌我双方建立短期停战防重新拉战
     every_country = {
@@ -10765,15 +10771,6 @@ PAU_pgm_settle_guarantor_peace = {
                 }
             }
             if = {
-                limit = {
-                    any_country = {
-                        has_country_flag = PAU_pgm_peace_target_tmp
-                        any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
-                    }
-                }
-                PAU_pgm_force_white_peace_targets = yes
-            }
-            if = {
                 limit = { country_exists = PGM }
                 if = {
                     limit = {
@@ -10787,25 +10784,86 @@ PAU_pgm_settle_guarantor_peace = {
                             }
                         }
                     }
+                    set_temp_variable = { pau_pgm_peace_msg_sent = 0 }
+                    #我方阵营领袖优先对PGM停战
                     if = {
-                        limit = { has_event_target = pau_pgm_victor_target }
-                        every_country = {
-                            limit = {
-                                has_country_flag = PAU_pgm_friendly_side_tmp
-                                NOT = { tag = event_target:pau_pgm_victor_target }
-                                has_war_with = PGM
-                            }
-                            white_peace = { tag = PGM }
-                            if = {
-                                limit = { has_war_with = PGM }
-                                PGM = { white_peace = { tag = PREV } }
+                        limit = { PAU = { is_in_faction = yes } }
+                        PAU = {
+                            faction_leader = {
+                                if = {
+                                    limit = { has_war_with = PGM }
+                                    white_peace = {
+                                        tag = PGM
+                                        message = PAU_win_PGM
+                                    }
+                                    set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
+                                }
                             }
                         }
+                    }
+                    #主攻方与PAU补白和
+                    if = {
+                        limit = { has_event_target = pau_pgm_victor_target }
                         event_target:pau_pgm_victor_target = {
+                            if = {
+                                limit = { has_war_with = PGM }
+                                if = {
+                                    limit = { check_variable = { pau_pgm_peace_msg_sent = 0 } }
+                                    white_peace = {
+                                        tag = PGM
+                                        message = PAU_win_PGM
+                                    }
+                                    set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
+                                }
+                                else = {
+                                    white_peace = { tag = PGM }
+                                }
+                            }
+                        }
+                    }
+                    else = {
+                        PAU = {
+                            if = {
+                                limit = { has_war_with = PGM }
+                                if = {
+                                    limit = { check_variable = { pau_pgm_peace_msg_sent = 0 } }
+                                    white_peace = {
+                                        tag = PGM
+                                        message = PAU_win_PGM
+                                    }
+                                    set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
+                                }
+                                else = {
+                                    white_peace = { tag = PGM }
+                                }
+                            }
+                        }
+                    }
+                    #其余己方残留对PGM停战
+                    every_country = {
+                        limit = {
+                            has_country_flag = PAU_pgm_friendly_side_tmp
+                            has_war_with = PGM
+                        }
+                        if = {
+                            limit = { check_variable = { pau_pgm_peace_msg_sent = 0 } }
                             white_peace = {
                                 tag = PGM
                                 message = PAU_win_PGM
                             }
+                            set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
+                        }
+                        else = {
+                            white_peace = { tag = PGM }
+                        }
+                        if = {
+                            limit = { has_war_with = PGM }
+                            PGM = { white_peace = { tag = PREV } }
+                        }
+                    }
+                    if = {
+                        limit = { has_event_target = pau_pgm_victor_target }
+                        event_target:pau_pgm_victor_target = {
                             annex_country = {
                                 target = PGM
                                 transfer_troops = no
@@ -10813,23 +10871,7 @@ PAU_pgm_settle_guarantor_peace = {
                         }
                     }
                     else = {
-                        every_country = {
-                            limit = {
-                                has_country_flag = PAU_pgm_friendly_side_tmp
-                                NOT = { tag = PAU }
-                                has_war_with = PGM
-                            }
-                            white_peace = { tag = PGM }
-                            if = {
-                                limit = { has_war_with = PGM }
-                                PGM = { white_peace = { tag = PREV } }
-                            }
-                        }
                         PAU = {
-                            white_peace = {
-                                tag = PGM
-                                message = PAU_win_PGM
-                            }
                             annex_country = {
                                 target = PGM
                                 transfer_troops = no
@@ -10857,28 +10899,18 @@ PAU_pgm_settle_guarantor_peace = {
                     }
                 }
             }
-            if = {
-                limit = {
-                    any_country = {
-                        has_country_flag = PAU_pgm_peace_target_tmp
-                        any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
-                    }
-                }
-                PAU_pgm_force_white_peace_targets = yes
-            }
+            PAU_pgm_force_white_peace_targets = yes
             every_possible_country = {
                 limit = {
                     OR = {
                         has_country_flag = PAU_pgm_keep_war_tmp
                         has_country_flag = PAU_pgm_peace_target_tmp
                         has_country_flag = PAU_pgm_friendly_side_tmp
-                        has_country_flag = PAU_pgm_temp_left_faction_tmp
                     }
                 }
                 clr_country_flag = PAU_pgm_keep_war_tmp
                 clr_country_flag = PAU_pgm_peace_target_tmp
                 clr_country_flag = PAU_pgm_friendly_side_tmp
-                clr_country_flag = PAU_pgm_temp_left_faction_tmp
             }
             if = {
                 limit = { PAU = { check_variable = { PAU_pgm_postpeace_targets^num > 0 } } }
@@ -10898,13 +10930,11 @@ PAU_pgm_settle_guarantor_peace = {
                         has_country_flag = PAU_pgm_keep_war_tmp
                         has_country_flag = PAU_pgm_peace_target_tmp
                         has_country_flag = PAU_pgm_friendly_side_tmp
-                        has_country_flag = PAU_pgm_temp_left_faction_tmp
                     }
                 }
                 clr_country_flag = PAU_pgm_keep_war_tmp
                 clr_country_flag = PAU_pgm_peace_target_tmp
                 clr_country_flag = PAU_pgm_friendly_side_tmp
-                clr_country_flag = PAU_pgm_temp_left_faction_tmp
             }
             if = {
                 limit = { NOT = { country_exists = PGM } }
@@ -11026,13 +11056,11 @@ PAU_pgm_settle_postpeace_stragglers = {
                     has_country_flag = PAU_pgm_keep_war_tmp
                     has_country_flag = PAU_pgm_peace_target_tmp
                     has_country_flag = PAU_pgm_friendly_side_tmp
-                    has_country_flag = PAU_pgm_temp_left_faction_tmp
                 }
             }
             clr_country_flag = PAU_pgm_keep_war_tmp
             clr_country_flag = PAU_pgm_peace_target_tmp
             clr_country_flag = PAU_pgm_friendly_side_tmp
-            clr_country_flag = PAU_pgm_temp_left_faction_tmp
         }
         PAU = { clr_country_flag = PAU_pgm_settlement_running }
     }

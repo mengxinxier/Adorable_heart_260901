@@ -185,6 +185,59 @@ on_actions = {
                     }
                 }
             }
+            #AI清剿无兵亡灵收尾
+            if = {
+                limit = {
+                    PAM = {
+                        exists = yes
+                        is_ai = yes
+                        is_subject = no
+                        has_completed_focus = PAM_cztm
+                        has_country_flag = PAM_wljg
+                        has_war_with = ZDW
+                        NOT = { has_war_with = LHS }
+                        NOT = { has_country_flag = PAM_cishawldn }
+                        NOT = { has_country_flag = PAM_zswl }
+                        NOT = { has_completed_focus = PAM_lqslzs }
+                    }
+                    NOT = { has_global_flag = PAU_jtpb }
+                    NOT = { LHS = { exists = yes has_country_flag = zhanzhengkaishi3 } }
+                    NOT = { LHS = { exists = yes has_country_flag = heguo has_completed_focus = LHS_jsgs } }
+                    ZDW = {
+                        exists = yes
+                        is_ai = yes
+                        num_divisions < 1
+                        NOT = { any_enemy_country = { is_ai = no } }
+                    }
+                }
+                ZDW = {
+                    add_equipment_to_stockpile = {
+                        type = wangling_equipment
+                        amount = -1500000
+                    }
+                    every_core_state = {
+                        remove_core_of = ZDW
+                    }
+                }
+                PAM = {
+                    white_peace = {
+                        tag = ZDW
+                    }
+                    annex_country = {
+                        target = ZDW
+                        transfer_troops = no
+                    }
+                    add_equipment_to_stockpile = {
+                        type = wangling_equipment
+                        amount = -1500000
+                    }
+                    set_country_flag = PAM_zswl
+                    country_event = {
+                        hours = 6
+                        id = PAM.13
+                    }
+                }
+            }
         }
     }
     on_declare_war = {
@@ -463,6 +516,51 @@ on_actions = {
                 MGR = { enable_country_integration_80_compliance = yes }
             }
             if = {
+                #吞并亡灵后清理残留亡灵精神
+                limit = {
+                    ROOT = {
+                        OR = {
+                            tag = PAM
+                            is_in_faction_with = PAM
+                            is_subject_of = PAM
+                        }
+                    }
+                    FROM = {
+                        tag = ZDW
+                    }
+                }
+                PAM = {
+                    remove_ideas = LHS_zdwl
+                    remove_ideas = LHS_zdwl1
+                    remove_ideas = LHS_zdwl2
+                }
+            }
+            if = {
+                #吞并野火后清理残留亡灵精神
+                limit = {
+                    ROOT = {
+                        OR = {
+                            tag = PAM
+                            is_in_faction_with = PAM
+                            is_subject_of = PAM
+                        }
+                    }
+                    FROM = {
+                        tag = LHS
+                    }
+                    PAM = {
+                        NOT = { has_war_with = ZDW }
+                        NOT = { has_war_with = WL1 }
+                    }
+                }
+                PAM = {
+                    remove_ideas = LHS_zdwl
+                    remove_ideas = LHS_zdwl1
+                    remove_ideas = LHS_zdwl_rush
+                    remove_ideas = LHS_zdwl2
+                }
+            }
+            if = {
                 limit = { #野火小果子线时击败亡灵会同步吞并无政府地区
                     ROOT = {
                         tag = PAM
@@ -657,10 +755,6 @@ on_actions = {
             if = {
                 #夜雀线第一次击败野火
                 limit = {
-                    OR = {
-                        PAU = { is_ai = yes }
-                        PAM = { is_ai = no }
-                    }
                     PAM = {
                         has_country_flag = PAM_yeying
                         not = {
@@ -701,6 +795,15 @@ on_actions = {
                         }
                     }
                     set_country_flag = PAM_lhs_cap
+                    if = {
+                        limit = {
+                            NOT = { has_war_with = ZDW }
+                            NOT = { has_war_with = WL1 }
+                        }
+                        remove_ideas = LHS_zdwl
+                        remove_ideas = LHS_zdwl_rush
+                        remove_ideas = LHS_zdwl2
+                    }
                 }
 
 
@@ -770,21 +873,10 @@ on_actions = {
                         }
                     }
                 }
-                if = {
-                    limit = {
-                        1028 = {
-                            OR = {
-                                is_owned_by = LHS
-                                is_owned_by = CHL
-                                is_owned_by = PAM
-                            }
-                        }
-                    }
-                    LHS = {
-                        transfer_state = 1028
-                        set_capital = {
-                            state = 1028
-                        }
+                LHS = {
+                    transfer_state = 1028
+                    set_capital = {
+                        state = 1028
                     }
                 }
                 every_state = {
@@ -792,14 +884,6 @@ on_actions = {
                         or = {
                             is_owned_by = LHS
                             is_owned_by = CHL
-                        }
-                        OR = {
-                            is_controlled_by = LHS
-                            is_controlled_by = CHL
-                            is_controlled_by = PAM
-                            is_controlled_by = MGU
-                            is_controlled_by = LFC
-                            is_controlled_by = PAU
                         }
                         NOT = {
                             state = 1028
@@ -1213,6 +1297,102 @@ on_actions = {
                 }
             }
 
+        }
+    }
+    on_capitulation_immediate = {
+        effect = {
+            #AI对亡灵防全吞兜底
+            if = {
+                limit = {
+                    ROOT = {
+                        tag = PAM
+                        is_ai = yes
+                        is_subject = no
+                        NOT = { has_war_with = LHS }
+                        NOT = { has_country_flag = PAM_cishawldn }
+                        NOT = {
+                            any_enemy_country = {
+                                NOT = { tag = ZDW }
+                                NOT = { tag = WL1 }
+                                NOT = { has_war_together_with = ZDW }
+                                NOT = { has_war_together_with = WL1 }
+                            }
+                        }
+                    }
+                    FROM = {
+                        OR = {
+                            tag = ZDW
+                            tag = WL1
+                        }
+                        is_ai = yes
+                    }
+                    NOT = { has_global_flag = PAU_jtpb }
+                    NOT = { LHS = { exists = yes has_country_flag = zhanzhengkaishi3 } }
+                    NOT = { LHS = { exists = yes has_country_flag = heguo has_completed_focus = LHS_jsgs } }
+                    NOT = { PAO = { exists = yes is_ai = no } }
+                }
+                FROM = {
+                    add_equipment_to_stockpile = {
+                        type = wangling_equipment
+                        amount = -1500000
+                    }
+                    every_core_state = {
+                        remove_core_of = PREV
+                    }
+                }
+                if = {
+                    limit = {
+                        PAO = {
+                            exists = yes
+                            has_war_with = FROM
+                        }
+                    }
+                    PAO = {
+                        white_peace = {
+                            tag = FROM
+                        }
+                        add_equipment_to_stockpile = {
+                            type = wangling_equipment
+                            amount = -1500000
+                        }
+                    }
+                }
+                PAM = {
+                    white_peace = {
+                        tag = FROM
+                    }
+                    annex_country = {
+                        target = FROM
+                        transfer_troops = no
+                    }
+                    if = {
+                        limit = {
+                            NOT = { has_war_with = ZDW }
+                            NOT = { has_war_with = WL1 }
+                        }
+                        remove_ideas = LHS_zdwl
+                        remove_ideas = LHS_zdwl1
+                        remove_ideas = LHS_zdwl2
+                    }
+                    add_equipment_to_stockpile = {
+                        type = wangling_equipment
+                        amount = -1500000
+                    }
+                    if = {
+                        limit = {
+                            FROM = { tag = ZDW }
+                            has_completed_focus = PAM_cztm
+                            NOT = { has_completed_focus = PAM_lqslzs }
+                            NOT = { has_country_flag = PAM_zswl }
+                        }
+                        set_country_flag = PAM_zswl
+                        country_event = {
+                            hours = 6
+                            id = PAM.13
+                        }
+                    }
+                }
+            }
         }
     }
 

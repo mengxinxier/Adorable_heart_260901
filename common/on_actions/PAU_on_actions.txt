@@ -432,6 +432,42 @@ on_actions = {
                     }
                     PAU_check_baiye_story_progression = yes
                 }
+                #AI反攻清剿无兵亡灵收尾
+                if = {
+                    limit = {
+                        is_ai = yes
+                        is_subject = no
+                        has_country_flag = PAU_counterattack_started
+                        NOT = { has_country_flag = PAU_undead_defeated }
+                        has_war_with = ZDW
+                        ZDW = {
+                            exists = yes
+                            is_ai = yes
+                            num_divisions < 1
+                            NOT = { any_enemy_country = { is_ai = no } }
+                        }
+                    }
+                    ZDW = {
+                        add_equipment_to_stockpile = {
+                            type = wangling_equipment
+                            amount = -1500000
+                        }
+                        every_core_state = {
+                            remove_core_of = ZDW
+                        }
+                    }
+                    white_peace = {
+                        tag = ZDW
+                    }
+                    annex_country = {
+                        target = ZDW
+                        transfer_troops = no
+                    }
+                    add_equipment_to_stockpile = {
+                        type = wangling_equipment
+                        amount = -1500000
+                    }
+                }
             }
             #pau_jap_defence_flag扫描已迁移至AHM调度
         }
@@ -489,6 +525,103 @@ on_actions = {
     }
     on_capitulation_immediate = {
         effect = {
+            #AI亡灵战防全吞兜底
+            if = {
+                limit = {
+                    ROOT = {
+                        tag = PAU
+                        is_ai = yes
+                        is_subject = no
+                        has_country_flag = PAU_undead_war
+                        NOT = { has_country_flag = PAU_undead_defeated }
+                        NOT = {
+                            any_enemy_country = {
+                                NOT = { tag = ZDW }
+                                NOT = { has_war_together_with = ZDW }
+                            }
+                        }
+                    }
+                    FROM = {
+                        tag = ZDW
+                        is_ai = yes
+                    }
+                }
+                if = {
+                    limit = {
+                        PAU = {
+                            NOT = { has_country_flag = PAU_counterattack_started }
+                            NOT = { has_country_flag = PAU_grail_camp }
+                            NOT = { has_war_with = ENG }
+                        }
+                    }
+                    PAU = {
+                        white_peace = {
+                            tag = ZDW
+                        }
+                        if = {
+                            limit = {
+                                NOT = { controls_state = 299 }
+                            }
+                            transfer_state = 299
+                        }
+                        set_capital = {
+                            state = 299
+                            remember_old_capital = no
+                        }
+                        set_country_flag = PAU_grail_camp
+                        299 = {
+                            set_state_flag = PAU_grail_camp
+                        }
+                        every_state = {
+                            limit = {
+                                has_state_flag = is_lldy_state_flag
+                                is_owned_by = PAU
+                            }
+                            teleport_armies = {
+                                limit = { tag = PAU }
+                                to_state = 299
+                            }
+                            transfer_state_to = ZDW
+                        }
+                        if = {
+                            limit = {
+                                NOT = { has_war_with = ZDW }
+                            }
+                            declare_war_on = {
+                                target = ZDW
+                                type = annex_everything
+                            }
+                        }
+                    }
+                }
+                else_if = {
+                    limit = {
+                        PAU = { has_country_flag = PAU_counterattack_started }
+                    }
+                    ZDW = {
+                        add_equipment_to_stockpile = {
+                            type = wangling_equipment
+                            amount = -1500000
+                        }
+                        every_core_state = {
+                            remove_core_of = ZDW
+                        }
+                    }
+                    PAU = {
+                        white_peace = {
+                            tag = ZDW
+                        }
+                        annex_country = {
+                            target = ZDW
+                            transfer_troops = no
+                        }
+                        add_equipment_to_stockpile = {
+                            type = wangling_equipment
+                            amount = -1500000
+                        }
+                    }
+                }
+            }
             if = {
                 limit = {
                     ROOT = { tag = PGM }
