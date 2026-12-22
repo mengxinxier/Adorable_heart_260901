@@ -64,8 +64,7 @@ KNM_spring_alliance = {
             country_exists = KFL
             has_country_flag = KNM_KFL_created
             has_war = yes
-            any_state = {
-                controller = { tag = KNM }
+            any_controlled_state = {
                 owner = {
                     has_war_with = KNM
                     NOT = { tag = KNM }
@@ -73,10 +72,7 @@ KNM_spring_alliance = {
                 }
                 NOT = { is_core_of = KNM }
                 NOT = { is_owned_by = KFL }
-                or = {
-                    is_fully_controlled_by = KFL
-                    is_fully_controlled_by = KNM
-                }
+                is_fully_controlled_by = KNM
             }
         }
 
@@ -95,13 +91,9 @@ KNM_spring_alliance = {
         }
 
         remove_effect = {
-            random_state = {
+            random_controlled_state = {
                 limit = {
                     is_fully_controlled_by = KNM
-                    or = {
-                        controller = { tag = KNM }
-                        controller = { tag = KFL }
-                    }
                     owner = {
                         has_war_with = KNM
                         NOT = { tag = KNM }
@@ -136,6 +128,7 @@ KNM_spring_alliance = {
                         }
                     }
                 }
+                hidden_effect = { force_update_dynamic_modifier = yes }
             }
         }
     }
@@ -182,6 +175,7 @@ KNM_spring_alliance = {
         available = {
             country_exists = KFL
             has_war = yes
+            NOT = { check_variable = { KNM_kfl_spawn_count > 2 } }
         }
 
         visible = {
@@ -196,6 +190,7 @@ KNM_spring_alliance = {
         ai_will_do = { base = 100 }
 
         complete_effect = {
+            add_to_variable = { KNM_kfl_spawn_count = 1 }
             KFL = {
                 custom_effect_tooltip = KNM_KFL_army_tt
                 random_list = {
@@ -218,6 +213,7 @@ KNM_spring_alliance = {
                         }
                     }
                 }
+                hidden_effect = { force_update_dynamic_modifier = yes }
                 every_country = {
                     limit = {
                         has_war_with = KNM
@@ -296,8 +292,12 @@ KNM_spring_alliance = {
         available = {
             country_exists = KFL
             has_country_flag = KNM_KFL_created
+            NOT = { has_country_flag = KNM_kfl_transfer1_cd }
             KFL = {
                 is_subject_of = KNM
+                has_army_size = {
+                    size > 0
+                }
             }
         }
 
@@ -311,6 +311,7 @@ KNM_spring_alliance = {
         ai_will_do = { base = 0 }
 
         complete_effect = {
+            set_country_flag = { flag = KNM_kfl_transfer1_cd value = 1 days = 180 }
             custom_effect_tooltip = KNM_KFL_transfer_1_tt
             hidden_effect = {
                 KFL = {
@@ -318,6 +319,8 @@ KNM_spring_alliance = {
                         target = KNM
                         size = 1
                         stockpile_ratio = 1
+                        target_organization = 1
+                        source_organization = 1
                         keep_unit_leaders_trigger = {
                             always = yes
                         }
@@ -363,7 +366,8 @@ KMK_KNM_WAR_descision = {
             }
         }
         timeout_effect = {
-            effect_tooltip = {
+            if = {
+                limit = { KMK = { exists = yes } }
                 if = {
                     limit = {
                         KNM = {
@@ -517,6 +521,38 @@ FRA_KNM_WAR_descision = {
                 }
             }
         }
+        timeout_effect = {
+            if = {
+                limit = { FRA = { exists = yes } }
+                if = {
+                    limit = {
+                        KNM = {
+                            has_government = communism
+                        }
+                    }
+                    FRA = {
+                        white_peace = {
+                            tag = KNM
+                            message = FRA_WIN_KNM_c
+                        }
+                    }
+                }
+                else = {
+                    FRA = {
+                        white_peace = {
+                            tag = KNM
+                            message = FRA_WIN_KNM_d
+                        }
+                    }
+                }
+                FRA = {
+                    annex_country = {
+                        target = KNM
+                        transfer_troops = yes
+                    }
+                }
+            }
+        }
         cancel_effect = {
             if = {
                 limit = {
@@ -585,6 +621,39 @@ FRA_KNM_WAR_descision = {
                                 mark_focus_tree_layout_dirty = yes
                             }
                         }
+                        effect_tooltip = {
+                            FRA = {
+                                set_country_flag = FRA_The_election_results_in
+                                FRA_remove_all_ideas = yes
+                                promote_character = FRA_Kasen
+                                meta_effect = {
+                                    text = {
+                                        set_politics = {
+                                            ruling_party = democratic
+                                            last_election = "[CURRENT_DATE]"
+                                            election_frequency = 60
+                                            elections_allowed = yes
+                                        }
+                                    }
+                                    CURRENT_DATE = "[?global.date.GetDateStringNoHour]"
+                                }
+                                custom_effect_tooltip = election_five_yeas_later
+                                add_to_variable = { support_of_PSG = 25 }
+                                set_variable = { FRA_Ruling_Party_VAR = 3 }
+                                FRA_set_rule_party_name = yes
+                                mark_focus_tree_layout_dirty = yes
+                                FRA_Initialization_of_seats_in_National_Assembly = yes
+                                complete_national_focus = FRA_first_term_of_Ibaraki_Kasen
+                                add_ideas = FRA_Reimu_idea
+                            }
+                        }
+                        hidden_effect = {
+                            FRA = {
+                                country_event = {
+                                    id = KNM_fra.1
+                                }
+                            }
+                        }
                     }
                     else = {
                         annex_country = {
@@ -596,39 +665,6 @@ FRA_KNM_WAR_descision = {
                     puppet_released_tag_and_old_govern = yes
                     set_temp_variable = { tag_to_release = COG }
                     puppet_released_tag_and_old_govern = yes
-                }
-                effect_tooltip = {
-                    FRA = {
-                        set_country_flag = FRA_The_election_results_in
-                        FRA_remove_all_ideas = yes
-                        promote_character = FRA_Kasen
-                        meta_effect = {
-                            text = {
-                                set_politics = {
-                                    ruling_party = democratic
-                                    last_election = "[CURRENT_DATE]"
-                                    election_frequency = 60
-                                    elections_allowed = yes
-                                }
-                            }
-                            CURRENT_DATE = "[?global.date.GetDateStringNoHour]"
-                        }
-                        custom_effect_tooltip = election_five_yeas_later
-                        add_to_variable = { support_of_PSG = 25 }
-                        set_variable = { FRA_Ruling_Party_VAR = 3 }
-                        FRA_set_rule_party_name = yes
-                        mark_focus_tree_layout_dirty = yes
-                        FRA_Initialization_of_seats_in_National_Assembly = yes
-                        complete_national_focus = FRA_first_term_of_Ibaraki_Kasen
-                        add_ideas = FRA_Reimu_idea
-                    }
-                }
-                hidden_effect = {
-                    FRA = {
-                        country_event = {
-                            id = KNM_fra.1
-                        }
-                    }
                 }
             }
             else = {
@@ -709,13 +745,14 @@ KNM_li_xj = {
         }
         visible = {
             not = {
-                has_country_flag = PAO_wrxj_AHaaa
+                has_country_flag = KNM_li_xj_hide_flag
             }
         }
         on_map_mode = map_and_decisions_view
         state_target = yes
         target_root_trigger = {
             has_completed_focus = KNM_tmcsj
+            NOT = { has_country_flag = KNM_li_xj_hide_flag }
         }
         target_trigger = {
             FROM = {
@@ -765,28 +802,31 @@ KNM_li_xj = {
         }
     }
     KNM_li_xj_showorhide = { #隐藏显示
-        icon = GFX_KNM_yc
+        icon = GFX_decision_generic_decision
         allowed = {
             original_tag = KNM
         }
         available = {
         }
         visible = {
-            has_completed_focus = KNM_tmcsj
+            OR = {
+                has_completed_focus = KNM_tmcsj
+                has_completed_focus = KNM_wqcgn
+            }
         }
         cost = 0
         days_remove = 0
-        remove_effect = { #flag沿用了夜莺
+        remove_effect = {
             if = {
                 limit = {
                     not = {
-                        has_country_flag = PAO_wrxj_AHaaa
+                        has_country_flag = KNM_li_xj_hide_flag
                     }
                 }
-                set_country_flag = PAO_wrxj_AHaaa
+                set_country_flag = KNM_li_xj_hide_flag
             }
             else = {
-                clr_country_flag = PAO_wrxj_AHaaa
+                clr_country_flag = KNM_li_xj_hide_flag
             }
         }
         ai_will_do = {
@@ -804,7 +844,7 @@ KNM_li_xj = {
         }
         visible = {
             not = {
-                has_country_flag = PAO_wrxj_AHaaa
+                has_country_flag = KNM_li_xj_hide_flag
             }
             #not = {
             #    has_country_flag = KNM_wqcgn_dec_showorhide_flag
@@ -812,16 +852,16 @@ KNM_li_xj = {
         }
         on_map_mode = map_and_decisions_view
         state_target = yes
+        target_array = controlled_states
         target_root_trigger = {
             has_completed_focus = KNM_wqcgn
+            NOT = { has_country_flag = KNM_li_xj_hide_flag }
         }
         target_trigger = {
             FROM = {
+                is_fully_controlled_by = ROOT
                 not = {
                     has_state_flag = KNM_wqcgn_dec_state_flag
-                }
-                any_neighbor_state = {
-                    is_controlled_by = ROOT
                 }
             }
         }
@@ -839,6 +879,17 @@ KNM_li_xj = {
                 add_dynamic_modifier = {
                     modifier = KNM_wqcgn_dm
                     scope = KFL
+                }
+                if = {
+                    limit = {
+                        FRA = {
+                            is_in_faction_with = KNM
+                        }
+                    }
+                    add_dynamic_modifier = {
+                        modifier = KNM_wqcgn_dm
+                        scope = FRA
+                    }
                 }
                 set_state_flag = KNM_wqcgn_dec_state_flag
             }
@@ -1055,6 +1106,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         remove_effect = {
             if = {
                 limit = {
+                    country_exists = KFL
                     KNM = {
                         is_in_faction = yes
                     }
@@ -1064,9 +1116,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         is_in_faction_with = KNM
                         is_faction_leader = yes
                     }
-                    PREV = {
-                        add_to_faction = KFL
-                    }
+                    add_to_faction = KFL
                 }
             }
             if = {
@@ -1123,9 +1173,9 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         timeout_effect = {
             custom_effect_tooltip = KNM_spring_market_effect_tt
             effect_tooltip = {
-                KNM = { add_dynamic_modifier = { modifier = KNM_spring_market_synergy_spirit } }
-                FRA = { add_dynamic_modifier = { modifier = KNM_spring_market_synergy_spirit2 } }
-                KFL = { add_dynamic_modifier = { modifier = KNM_spring_market_synergy_spirit3 } }
+                KNM = { remove_dynamic_modifier = { modifier = KNM_spring_market_synergy_spirit } }
+                FRA = { remove_dynamic_modifier = { modifier = KNM_spring_market_synergy_spirit2 } }
+                KFL = { remove_dynamic_modifier = { modifier = KNM_spring_market_synergy_spirit3 } }
             }
             hidden_effect = {
                 if = {
@@ -1167,6 +1217,9 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         icon = infiltrate_state
         priority = 1
         target_array = controlled_states
+        target_root_trigger = {
+            has_country_flag = KNM_industrial_migration_yes
+        }
         state_target = yes
         on_map_mode = map_and_decisions_view
         cost = 50
@@ -1188,6 +1241,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         target_trigger = {
             FROM = {
                 is_fully_controlled_by = ROOT
+                NOT = { has_state_flag = KNM_industrial_migrated }
                 OR = {
                     arms_factory > 0
                     industrial_complex > 0
@@ -1209,6 +1263,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             has_country_flag = KNM_industrial_migration_yes
             FROM = {
                 is_fully_controlled_by = ROOT
+                NOT = { has_state_flag = KNM_industrial_migrated }
                 OR = {
                     arms_factory > 0
                     industrial_complex > 0
@@ -1218,32 +1273,32 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         }
         remove_effect = {
             custom_effect_tooltip = KNM_industrial_migration_desc_effect_tt
+            FROM = { set_state_flag = KNM_industrial_migrated }
             if = {
                 limit = {
                     from = {
                         arms_factory > 0
                     }
                 }
-                set_temp_variable = { #当地70%给雾之湖
-                    temp_var_KNM_get_army = from.arms_factory_level
+                set_temp_variable = { temp_var_src_army = from.arms_factory_level }
+                set_temp_variable = { temp_var_KNM_get_army = temp_var_src_army }
+                if = {
+                    limit = { KFL = { exists = yes is_subject = no } }
+                    multiply_temp_variable = { temp_var_KNM_get_army = 0.5 }
                 }
-                multiply_temp_variable = {
-                    temp_var_KNM_get_army = 0.7
+                else = {
+                    multiply_temp_variable = { temp_var_KNM_get_army = 0.7 }
                 }
-                round_variable = temp_var_KNM_get_army
+                round_temp_variable = temp_var_KNM_get_army
 
                 add_offsite_building = {
                     type = arms_factory
                     level = temp_var_KNM_get_army
                 }
 
-                set_temp_variable = {
-                    temp_var_FRA_and_KFL_get_army = from.arms_factory_level
-                }
-                multiply_temp_variable = {
-                    temp_var_FRA_and_KFL_get_army = 0.15
-                }
-                round_variable = temp_var_FRA_and_KFL_get_army
+                set_temp_variable = { temp_var_FRA_get_army = temp_var_src_army }
+                multiply_temp_variable = { temp_var_FRA_get_army = 0.15 }
+                round_temp_variable = temp_var_FRA_get_army
                 if = { #当地15%给幻想乡
                     limit = {
                         FRA = {
@@ -1254,23 +1309,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     FRA = {
                         add_offsite_building = {
                             type = arms_factory
-                            level = temp_var_FRA_and_KFL_get_army
-                        }
-                        random_owned_state = {
-                            add_extra_state_shared_building_slots = 1
-                        }
-                    }
-                }
-                if = { #当地15%给小妖精
-                    limit = {
-                        KFL = {
-                            exists = yes
-                        }
-                    }
-                    KFL = {
-                        add_offsite_building = {
-                            type = arms_factory
-                            level = temp_var_FRA_and_KFL_get_army
+                            level = temp_var_FRA_get_army
                         }
                         random_owned_state = {
                             add_extra_state_shared_building_slots = 1
@@ -1278,25 +1317,29 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     }
                 }
 
-                if = { #小妖精独立后额外增加50%
+                set_temp_variable = { temp_var_KFL_get_army = temp_var_src_army }
+                if = { #小妖精独立后提高至35%（总量严格不超过100%）
                     limit = {
                         KFL = {
                             exists = yes
                             is_subject = no
                         }
                     }
-                    set_temp_variable = {
-                        temp_var_KFL_get_army = from.arms_factory_level
-                    }
-                    multiply_temp_variable = {
-                        temp_var_KFL_get_army = 0.5
-                    }
-                    round_variable = temp_var_KFL_get_army
-
+                    multiply_temp_variable = { temp_var_KFL_get_army = 0.35 }
+                }
+                else = {
+                    multiply_temp_variable = { temp_var_KFL_get_army = 0.15 }
+                }
+                round_temp_variable = temp_var_KFL_get_army
+                if = {
+                    limit = { KFL = { exists = yes } }
                     KFL = {
                         add_offsite_building = {
                             type = arms_factory
                             level = temp_var_KFL_get_army
+                        }
+                        random_owned_state = {
+                            add_extra_state_shared_building_slots = 1
                         }
                     }
                 }
@@ -1313,28 +1356,25 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         industrial_complex > 0
                     }
                 }
-                set_temp_variable = { #当地70%给雾之湖
-                    temp_var_knm_get_industrial = from.industrial_complex_level
+                set_temp_variable = { temp_var_src_ic = from.industrial_complex_level }
+                set_temp_variable = { temp_var_knm_get_industrial = temp_var_src_ic }
+                if = {
+                    limit = { KFL = { exists = yes is_subject = no } }
+                    multiply_temp_variable = { temp_var_knm_get_industrial = 0.5 }
                 }
-                multiply_temp_variable = {
-                    temp_var_knm_get_industrial = 0.7
+                else = {
+                    multiply_temp_variable = { temp_var_knm_get_industrial = 0.7 }
                 }
-                round_variable = temp_var_knm_get_industrial
+                round_temp_variable = temp_var_knm_get_industrial
 
                 add_offsite_building = {
                     type = industrial_complex
                     level = temp_var_knm_get_industrial
                 }
 
-                set_temp_variable = {
-                    temp_var_fra_and_kfl_get_industrial = from.industrial_complex_level
-                }
-                multiply_temp_variable = {
-                    temp_var_fra_and_kfl_get_industrial = 0.15
-                }
-                round_variable = temp_var_fra_and_kfl_get_industrial
-
-
+                set_temp_variable = { temp_var_fra_get_industrial = temp_var_src_ic }
+                multiply_temp_variable = { temp_var_fra_get_industrial = 0.15 }
+                round_temp_variable = temp_var_fra_get_industrial
                 if = { #当地15%给幻想乡
                     limit = {
                         FRA = {
@@ -1345,39 +1385,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     FRA = {
                         add_offsite_building = {
                             type = industrial_complex
-                            level = temp_var_fra_and_kfl_get_industrial
-                        }
-                    }
-                }
-                if = { #当地15%给小妖精
-                    limit = {
-                        KFL = {
-                            exists = yes
-                        }
-                    }
-                    KFL = {
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = temp_var_fra_and_kfl_get_industrial
+                            level = temp_var_fra_get_industrial
                         }
                     }
                 }
 
-                if = { #小妖精独立后额外增加50%
+                set_temp_variable = { temp_var_kfl_get_industrial = temp_var_src_ic }
+                if = { #小妖精独立后提高至35%（总量严格不超过100%）
                     limit = {
                         KFL = {
                             exists = yes
                             is_subject = no
                         }
                     }
-                    set_temp_variable = {
-                        temp_var_kfl_get_industrial = from.industrial_complex_level
-                    }
-                    multiply_temp_variable = {
-                        temp_var_kfl_get_industrial = 0.5
-                    }
-                    round_variable = temp_var_kfl_get_industrial
-
+                    multiply_temp_variable = { temp_var_kfl_get_industrial = 0.35 }
+                }
+                else = {
+                    multiply_temp_variable = { temp_var_kfl_get_industrial = 0.15 }
+                }
+                round_temp_variable = temp_var_kfl_get_industrial
+                if = {
+                    limit = { KFL = { exists = yes } }
                     KFL = {
                         add_offsite_building = {
                             type = industrial_complex
@@ -1398,26 +1426,25 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         dockyard > 0
                     }
                 }
-                set_temp_variable = {
-                    temp_var_knm_get_navy = from.building_level@dockyard
+                set_temp_variable = { temp_var_src_navy = from.building_level@dockyard }
+                set_temp_variable = { temp_var_knm_get_navy = temp_var_src_navy }
+                if = {
+                    limit = { KFL = { exists = yes is_subject = no } }
+                    multiply_temp_variable = { temp_var_knm_get_navy = 0.5 }
                 }
-                multiply_temp_variable = {
-                    temp_var_knm_get_navy = 0.7
+                else = {
+                    multiply_temp_variable = { temp_var_knm_get_navy = 0.7 }
                 }
-                round_variable = temp_var_knm_get_navy
+                round_temp_variable = temp_var_knm_get_navy
 
                 add_offsite_building = {
                     type = dockyard
                     level = temp_var_knm_get_navy
                 }
 
-                set_temp_variable = {
-                    temp_var_fra_and_kfl_get_navy = from.building_level@dockyard
-                }
-                multiply_temp_variable = {
-                    temp_var_fra_and_kfl_get_navy = 0.15
-                }
-                round_variable = temp_var_fra_and_kfl_get_navy
+                set_temp_variable = { temp_var_fra_get_navy = temp_var_src_navy }
+                multiply_temp_variable = { temp_var_fra_get_navy = 0.15 }
+                round_temp_variable = temp_var_fra_get_navy
                 if = { #当地15%给幻想乡
                     limit = {
                         FRA = {
@@ -1428,38 +1455,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     FRA = {
                         add_offsite_building = {
                             type = dockyard
-                            level = temp_var_fra_and_kfl_get_navy
-                        }
-                    }
-                }
-                if = { #当地15%给小妖精
-                    limit = {
-                        KFL = {
-                            exists = yes
-                        }
-                    }
-                    KFL = {
-                        add_offsite_building = {
-                            type = dockyard
-                            level = temp_var_fra_and_kfl_get_navy
+                            level = temp_var_fra_get_navy
                         }
                     }
                 }
 
-                if = { #小妖精独立后额外增加50%
+                set_temp_variable = { temp_var_kfl_get_navy = temp_var_src_navy }
+                if = { #小妖精独立后提高至35%（总量严格不超过100%）
                     limit = {
                         KFL = {
                             exists = yes
                             is_subject = no
                         }
                     }
-                    set_temp_variable = {
-                        temp_var_kfl_get_navy = from.building_level@dockyard
-                    }
-                    multiply_temp_variable = {
-                        temp_var_kfl_get_navy = 0.5
-                    }
-                    round_variable = temp_var_kfl_get_navy
+                    multiply_temp_variable = { temp_var_kfl_get_navy = 0.35 }
+                }
+                else = {
+                    multiply_temp_variable = { temp_var_kfl_get_navy = 0.15 }
+                }
+                round_temp_variable = temp_var_kfl_get_navy
+                if = {
+                    limit = { KFL = { exists = yes } }
                     KFL = {
                         add_offsite_building = {
                             type = dockyard
@@ -1530,10 +1546,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex < 125
-                industrial_complex < 120
-            }
+            industrial_complex < 125
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -1548,12 +1561,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 1
             NOT = { has_country_flag = KNM_buy_infantry_equipment_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
         days_remove = 90 #花费待定
@@ -1570,20 +1586,26 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
         complete_effect = {
             set_country_flag = KNM_buy_infantry_equipment_flag
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -1596,12 +1618,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -1
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -1
+                            }
                         }
                     }
                 }
@@ -1620,15 +1645,25 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_infantry_equipment
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_infantry_equipment2
+                }
+                else = {
+                    clr_country_flag = KNM_buy_infantry_equipment_flag
                 }
             }
             else = {
@@ -1647,10 +1682,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex < 125
-                industrial_complex < 120
-            }
+            industrial_complex < 125
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -1665,12 +1697,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 1
             NOT = { has_country_flag = KNM_buy_artillery_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -1697,21 +1732,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.1
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_artillery_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -1726,12 +1767,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -1
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -1
+                            }
                         }
                     }
                 }
@@ -1750,15 +1794,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_artillery
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_artillery2
+                }
+                else = {
+                    clear_variable = KNM_buy_artillery_type
+                    clr_country_flag = KNM_buy_artillery_flag
+                    clr_country_flag = KNM_buy_artillery_better_flag
                 }
             }
             else = {
@@ -1781,10 +1837,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex < 125
-                industrial_complex < 120
-            }
+            industrial_complex < 125
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -1799,12 +1852,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 1
             NOT = { has_country_flag = KNM_buy_military_vehicles_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -1831,21 +1887,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.2
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_vehicles_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -1862,12 +1924,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -1
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -1
+                            }
                         }
                     }
                 }
@@ -1903,15 +1968,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_military_vehicles
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_military_vehicles2
+                }
+                else = {
+                    clear_variable = KNM_buy_vehicles_type
+                    clr_country_flag = KNM_buy_military_vehicles_flag
+                    clr_country_flag = KNM_buy_mot_better_flag
                 }
             }
             else = {
@@ -1934,10 +2011,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex < 125
-                industrial_complex < 120
-            }
+            industrial_complex < 125
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -1952,12 +2026,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 1
             NOT = { has_country_flag = KNM_buy_armor_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -1984,21 +2061,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.3
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_armor_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -2013,6 +2096,8 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
@@ -2020,12 +2105,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -1
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -1
+                                }
                             }
                         }
                     }
@@ -2069,11 +2157,24 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_armor
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_armor2
+                }
+                else = {
+                    clear_variable = KNM_buy_armor_type
+                    clr_country_flag = KNM_buy_armor_flag
+                    clr_country_flag = KNM_buy_light_armor_flag
+                    clr_country_flag = KNM_buy_medium_armor_flag
+                    clr_country_flag = KNM_buy_heavy_armor_flag
+                    clr_country_flag = KNM_buy_armor_better_flag
                 }
             }
             else = {
@@ -2083,12 +2184,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -1
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -1
+                                }
                             }
                         }
                     }
@@ -2151,10 +2255,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex < 125
-                industrial_complex < 120
-            }
+            industrial_complex < 125
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -2169,12 +2270,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 1
             NOT = { has_country_flag = KNM_buy_aircraft_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -2201,21 +2305,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.4
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_aircraft_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -2229,6 +2339,8 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
@@ -2236,12 +2348,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -1
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -1
+                                }
                             }
                         }
                     }
@@ -2267,48 +2382,58 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_country_flag = KNM_buy_fighters_cas_flag
                     }
                     if = {
-                        limit = {
-                            has_tech = modern_small_airframe
+                        limit = { has_dlc = "By Blood Alone" }
+                        if = {
+                            limit = {
+                                has_tech = modern_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_4
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_4
-                            amount = 60
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = advanced_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_3
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = advanced_small_airframe
+                        else_if = {
+                            limit = {
+                                has_tech = improved_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_2
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_3
-                            amount = 60
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = basic_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = improved_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_2
-                            amount = 60
-                            producer = KNM
-                        }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = basic_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_1
-                            amount = 60
-                            producer = KNM
+                        else = {
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 60
+                                producer = KNM
+                            }
                         }
                     }
                     else = {
                         add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe
+                            type = CAS_equipment_1
                             amount = 60
                             producer = KNM
                         }
@@ -2317,11 +2442,23 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_aircraft
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_aircraft2
+                }
+                else = {
+                    clear_variable = KNM_buy_air_type
+                    clr_country_flag = KNM_buy_aircraft_flag
+                    clr_country_flag = KNM_buy_fighters_flag
+                    clr_country_flag = KNM_buy_fighters_cas_flag
+                    clr_country_flag = KNM_buy_air_better_flag
                 }
             }
             else = {
@@ -2331,12 +2468,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -1
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -1
+                                }
                             }
                         }
                     }
@@ -2363,48 +2503,58 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_country_flag = KNM_buy_fighters_cas_flag
                     }
                     if = {
-                        limit = {
-                            has_tech = modern_small_airframe
+                        limit = { has_dlc = "By Blood Alone" }
+                        if = {
+                            limit = {
+                                has_tech = modern_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_4
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_4
-                            amount = 60
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = advanced_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_3
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = advanced_small_airframe
+                        else_if = {
+                            limit = {
+                                has_tech = improved_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_2
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_3
-                            amount = 60
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = basic_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 60
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = improved_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_2
-                            amount = 60
-                            producer = KNM
-                        }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = basic_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_1
-                            amount = 60
-                            producer = KNM
+                        else = {
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 60
+                                producer = KNM
+                            }
                         }
                     }
                     else = {
                         add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe
+                            type = CAS_equipment_1
                             amount = 60
                             producer = KNM
                         }
@@ -2427,10 +2577,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex > 125
-                industrial_complex > 120
-            }
+            industrial_complex > 124
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -2445,12 +2592,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 4
             NOT = { has_country_flag = KNM_buy_infantry_equipment_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
         days_remove = 90 #花费待定
@@ -2467,20 +2617,26 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
         complete_effect = {
             set_country_flag = KNM_buy_infantry_equipment_flag
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 5
+                    }
                 }
             }
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -5
+                        }
                     }
                 }
             }
@@ -2493,12 +2649,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -5
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -5
+                            }
                         }
                     }
                 }
@@ -2508,12 +2667,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     type = industrial_complex
                     level = 1
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -4
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_infantry_equipment_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -4
+                            }
                         }
                     }
                 }
@@ -2526,15 +2688,25 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_infantry_equipment
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_infantry_equipment2
+                }
+                else = {
+                    clr_country_flag = KNM_buy_infantry_equipment_flag
                 }
             }
             else = {
@@ -2553,10 +2725,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex > 125
-                industrial_complex > 120
-            }
+            industrial_complex > 124
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -2571,12 +2740,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 4
             NOT = { has_country_flag = KNM_buy_artillery_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -2603,21 +2775,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.5
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 5
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_artillery1_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -5
+                        }
                     }
                 }
             }
@@ -2632,12 +2810,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -5
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -5
+                            }
                         }
                     }
                 }
@@ -2647,12 +2828,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     type = industrial_complex
                     level = 1
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -4
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_artillery_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -4
+                            }
                         }
                     }
                 }
@@ -2665,15 +2849,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_artillery
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_artillery2
+                }
+                else = {
+                    clear_variable = KNM_buy_artillery_type
+                    clr_country_flag = KNM_buy_artillery_flag
+                    clr_country_flag = KNM_buy_artillery_better_flag
                 }
             }
             else = {
@@ -2696,10 +2892,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex > 125
-                industrial_complex > 120
-            }
+            industrial_complex > 124
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -2714,12 +2907,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 4
             NOT = { has_country_flag = KNM_buy_military_vehicles_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -2746,21 +2942,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.6
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 5
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_vehicles1_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -5
+                        }
                     }
                 }
             }
@@ -2777,12 +2979,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -5
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -5
+                            }
                         }
                     }
                 }
@@ -2792,12 +2997,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     type = industrial_complex
                     level = 1
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -4
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_military_vehicles_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -4
+                            }
                         }
                     }
                 }
@@ -2827,15 +3035,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_military_vehicles
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_military_vehicles2
+                }
+                else = {
+                    clear_variable = KNM_buy_vehicles_type
+                    clr_country_flag = KNM_buy_military_vehicles_flag
+                    clr_country_flag = KNM_buy_mot_better_flag
                 }
             }
             else = {
@@ -2858,10 +3078,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex > 125
-                industrial_complex > 120
-            }
+            industrial_complex > 124
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -2876,12 +3093,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 4
             NOT = { has_country_flag = KNM_buy_armor_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -2908,21 +3128,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.7
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 5
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_armor1_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -5
+                        }
                     }
                 }
             }
@@ -2937,6 +3163,8 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
@@ -2944,12 +3172,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -5
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -5
+                                }
                             }
                         }
                     }
@@ -2959,12 +3190,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         type = industrial_complex
                         level = 1
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -4
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -4
+                                }
                             }
                         }
                     }
@@ -3002,11 +3236,24 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_armor
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_armor2
+                }
+                else = {
+                    clear_variable = KNM_buy_armor_type
+                    clr_country_flag = KNM_buy_armor_flag
+                    clr_country_flag = KNM_buy_light_armor_flag
+                    clr_country_flag = KNM_buy_medium_armor_flag
+                    clr_country_flag = KNM_buy_heavy_armor_flag
+                    clr_country_flag = KNM_buy_armor_better_flag
                 }
             }
             else = {
@@ -3016,12 +3263,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -5
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -5
+                                }
                             }
                         }
                     }
@@ -3031,12 +3281,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         type = industrial_complex
                         level = 1
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -4
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_armor_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -4
+                                }
                             }
                         }
                     }
@@ -3093,10 +3346,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             }
         }
         visible = {
-            or = {
-                industrial_complex > 125
-                industrial_complex > 120
-            }
+            industrial_complex > 124
             or= {
                 has_completed_focus = KNM_ydnghqtz
                 has_country_flag = KFL_xyjgw
@@ -3111,12 +3361,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 4
             NOT = { has_country_flag = KNM_buy_aircraft_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
 
@@ -3143,21 +3396,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                     country_event = KNM_buy.8
                 }
             }
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 5
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_aircraft1_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -5
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -5
+                        }
                     }
                 }
             }
@@ -3171,6 +3430,8 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
                 }
                 if = {
                     limit = {
@@ -3178,12 +3439,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -5
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -5
+                                }
                             }
                         }
                     }
@@ -3193,12 +3457,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         type = industrial_complex
                         level = 1
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -4
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -4
+                                }
                             }
                         }
                     }
@@ -3218,48 +3485,58 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_country_flag = KNM_buy_fighters_cas_flag
                     }
                     if = {
-                        limit = {
-                            has_tech = modern_small_airframe
+                        limit = { has_dlc = "By Blood Alone" }
+                        if = {
+                            limit = {
+                                has_tech = modern_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_4
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_4
-                            amount = 300
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = advanced_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_3
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = advanced_small_airframe
+                        else_if = {
+                            limit = {
+                                has_tech = improved_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_2
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_3
-                            amount = 300
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = basic_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = improved_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_2
-                            amount = 300
-                            producer = KNM
-                        }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = basic_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_1
-                            amount = 300
-                            producer = KNM
+                        else = {
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 300
+                                producer = KNM
+                            }
                         }
                     }
                     else = {
                         add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe
+                            type = CAS_equipment_1
                             amount = 300
                             producer = KNM
                         }
@@ -3268,11 +3545,23 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 if = {
                     limit = {
                         industrial_complex < 125
+                        num_of_civilian_factories_available_for_projects > 1
                     }
                     activate_decision = FRA_KNM_buy_aircraft
                 }
-                else = {
+                else_if = {
+                    limit = {
+                        industrial_complex > 124
+                        num_of_civilian_factories_available_for_projects > 4
+                    }
                     activate_decision = FRA_KNM_buy_aircraft2
+                }
+                else = {
+                    clear_variable = KNM_buy_air_type
+                    clr_country_flag = KNM_buy_aircraft_flag
+                    clr_country_flag = KNM_buy_fighters_flag
+                    clr_country_flag = KNM_buy_fighters_cas_flag
+                    clr_country_flag = KNM_buy_air_better_flag
                 }
             }
             else = {
@@ -3282,12 +3571,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                             has_completed_focus = KNM_mcxmhtg
                         }
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -5
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -5
+                                }
                             }
                         }
                     }
@@ -3297,12 +3589,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         type = industrial_complex
                         level = 1
                     }
-                    FRA = {
-                        if = {
-                            limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
-                            add_offsite_building = {
-                                type = industrial_complex
-                                level = -4
+                    if = {
+                        limit = { FRA = { exists = yes } }
+                        FRA = {
+                            if = {
+                                limit = { ROOT = { has_country_flag = KNM_buy_aircraft_flag } }
+                                add_offsite_building = {
+                                    type = industrial_complex
+                                    level = -4
+                                }
                             }
                         }
                     }
@@ -3323,48 +3618,58 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_country_flag = KNM_buy_fighters_cas_flag
                     }
                     if = {
-                        limit = {
-                            has_tech = modern_small_airframe
+                        limit = { has_dlc = "By Blood Alone" }
+                        if = {
+                            limit = {
+                                has_tech = modern_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_4
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_4
-                            amount = 300
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = advanced_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_3
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = advanced_small_airframe
+                        else_if = {
+                            limit = {
+                                has_tech = improved_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_2
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_3
-                            amount = 300
-                            producer = KNM
+                        else_if = {
+                            limit = {
+                                has_tech = basic_small_airframe
+                            }
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 300
+                                producer = KNM
+                            }
                         }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = improved_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_2
-                            amount = 300
-                            producer = KNM
-                        }
-                    }
-                    else_if = {
-                        limit = {
-                            has_tech = basic_small_airframe
-                        }
-                        add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe_1
-                            amount = 300
-                            producer = KNM
+                        else = {
+                            add_equipment_to_stockpile = {
+                                type = small_plane_cas_airframe_1
+                                amount = 300
+                                producer = KNM
+                            }
                         }
                     }
                     else = {
                         add_equipment_to_stockpile = {
-                            type = small_plane_cas_airframe
+                            type = CAS_equipment_1
                             amount = 300
                             producer = KNM
                         }
@@ -3403,13 +3708,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 0
             NOT = { has_country_flag = KNM_buy_technology_flag }
             NOT = { has_war_with = FRA }
-
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
         days_remove = 90
@@ -3423,21 +3730,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
         complete_effect = {
             set_country_flag = KNM_buy_technology_flag
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
             custom_effect_tooltip = KNM_buy_tec_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_buy_technology_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_buy_technology_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -3461,7 +3774,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 }
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_infantry_weapons_a"
+                        name = "KNM_card_support_tech"
                         bonus = 1
                         uses = 1
                         category = support_tech
@@ -3470,7 +3783,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_infantry_weapons_b"
+                        name = "KNM_card_motorized_equipment"
                         category = motorized_equipment
                         bonus = 1
                         uses = 1
@@ -3479,7 +3792,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_support_tech"
+                        name = "KNM_card_armor"
                         category = armor
                         bonus = 1
                         uses = 1
@@ -3488,7 +3801,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_motorized_equipment"
+                        name = "KNM_card_artillery"
                         bonus = 1
                         uses = 1
                         category = artillery
@@ -3496,7 +3809,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 }
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_armor"
+                        name = "KNM_card_naval_equipment"
                         bonus = 1
                         uses = 1
                         category = naval_equipment
@@ -3504,7 +3817,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 }
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_artillery"
+                        name = "KNM_card_air_equipment"
                         bonus = 1
                         uses = 1
                         category = air_equipment
@@ -3513,7 +3826,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_naval_equipment"
+                        name = "KNM_card_electronics"
                         bonus = 1
                         uses = 1
                         category = electronics
@@ -3522,7 +3835,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
 
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_air_equipment"
+                        name = "KNM_card_industry"
                         bonus = 1
                         uses = 1
                         category = industry
@@ -3530,7 +3843,7 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 }
                 1 = {
                     add_tech_bonus = {
-                        name = "KNM_tech_bonus_electronics"
+                        name = "KNM_card_magic_tech"
                         bonus = 1
                         uses = 1
                         category = magic_tech
@@ -3543,12 +3856,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_buy_technology_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -1
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_buy_technology_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -1
+                            }
                         }
                     }
                 }
@@ -3562,6 +3878,9 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
+                    num_of_civilian_factories_available_for_projects > 0
                 }
                 activate_decision = FRA_KNM_buy_technology
             }
@@ -3595,12 +3914,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 0
             NOT = { has_country_flag = KNM_military_exercise_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
         days_remove = 90
@@ -3614,21 +3936,27 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         }
         complete_effect = {
             set_country_flag = KNM_military_exercise_flag
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
             custom_effect_tooltip = KNM_exercise_tt
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_military_exercise_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_military_exercise_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -3643,10 +3971,13 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             army_experience = 25
             navy_experience = 25
             air_experience = 25
-            FRA = {
-                army_experience = 10
-                navy_experience = 10
-                air_experience = 10
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    army_experience = 10
+                    navy_experience = 10
+                    air_experience = 10
+                }
             }
             if = {
                 limit = {
@@ -3654,12 +3985,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_military_exercise_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -1
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_military_exercise_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -1
+                            }
                         }
                     }
                 }
@@ -3673,6 +4007,9 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
+                    num_of_civilian_factories_available_for_projects > 0
                 }
                 activate_decision = FRA_KNM_military_exercise
             }
@@ -3706,12 +4043,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             num_of_civilian_factories_available_for_projects > 0
             NOT = { has_country_flag = KNM_mas_flag }
             NOT = { has_war_with = FRA }
+            FRA = { exists = yes }
         }
 
         cancel_trigger = {
-            has_war_with = FRA
-            FRA = {
-                exists = no
+            OR = {
+                has_war_with = FRA
+                FRA = {
+                    exists = no
+                }
             }
         }
         days_remove = 90
@@ -3724,20 +4064,26 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
         }
         complete_effect = {
             set_country_flag = KNM_mas_flag
-            FRA = {
-                add_offsite_building = {
-                    type = industrial_complex
-                    level = 1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_offsite_building = {
+                        type = industrial_complex
+                        level = 1
+                    }
                 }
             }
         }
         cancel_effect = {
-            FRA = {
-                if = {
-                    limit = { ROOT = { has_country_flag = KNM_mas_flag } }
-                    add_offsite_building = {
-                        type = industrial_complex
-                        level = -1
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    if = {
+                        limit = { ROOT = { has_country_flag = KNM_mas_flag } }
+                        add_offsite_building = {
+                            type = industrial_complex
+                            level = -1
+                        }
                     }
                 }
             }
@@ -3755,12 +4101,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                 name = FRA_KNM_mas
                 folder = land
             }
-            FRA = {
-                add_daily_mastery = { #精通
-                    amount = 0.2
-                    days = 90
-                    name = FRA_KNM_mas
-                    folder = land
+            if = {
+                limit = { FRA = { exists = yes } }
+                FRA = {
+                    add_daily_mastery = { #精通
+                        amount = 0.2
+                        days = 90
+                        name = FRA_KNM_mas
+                        folder = land
+                    }
                 }
             }
             if = {
@@ -3769,12 +4118,15 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
                         has_completed_focus = KNM_mcxmhtg
                     }
                 }
-                FRA = {
-                    if = {
-                        limit = { ROOT = { has_country_flag = KNM_mas_flag } }
-                        add_offsite_building = {
-                            type = industrial_complex
-                            level = -1
+                if = {
+                    limit = { FRA = { exists = yes } }
+                    FRA = {
+                        if = {
+                            limit = { ROOT = { has_country_flag = KNM_mas_flag } }
+                            add_offsite_building = {
+                                type = industrial_complex
+                                level = -1
+                            }
                         }
                     }
                 }
@@ -3788,6 +4140,9 @@ FRA_KNM_buy = { #更加符合雾之湖的经互会（？）
             if = {
                 limit = {
                     has_country_flag = KNM_better_buy_flag
+                    FRA = { exists = yes }
+                    NOT = { has_war_with = FRA }
+                    num_of_civilian_factories_available_for_projects > 0
                 }
                 activate_decision = FRA_KNM_mas
             }
@@ -3814,6 +4169,7 @@ KNM_li_war = {
                         has_government = neutrality
                         has_government = fascism
                     }
+                    has_offensive_war = yes
                 }
             }
         }
@@ -3852,6 +4208,9 @@ KNM_li_war = {
         on_map_mode = map_and_decisions_view
 
         allowed = { tag = KNM }
+        target_root_trigger = {
+            has_completed_focus = KNM_focus1
+        }
         visible = {
             has_completed_focus = KNM_focus1
 
@@ -3873,6 +4232,7 @@ KNM_li_war = {
                 exists = yes
                 NOT = { tag = KNM }
                 NOT = { has_war_with = KNM }
+                NOT = { has_country_flag = KNM_ask }
                 AND = {
                     KNM = { has_government = democratic }
                     has_government = communism
@@ -3903,6 +4263,9 @@ KNM_li_war = {
         on_map_mode = map_and_decisions_view
 
         allowed = { tag = KNM }
+        target_root_trigger = {
+            has_completed_focus = KNM_focus3
+        }
         visible = {
             has_completed_focus = KNM_focus3
 
@@ -3925,6 +4288,7 @@ KNM_li_war = {
                 exists = yes
                 NOT = { tag = KNM }
                 NOT = { has_war_with = KNM }
+                NOT = { has_country_flag = KNM_ask }
                 AND = {
                     KNM = { has_government = democratic }
                     has_government = democratic

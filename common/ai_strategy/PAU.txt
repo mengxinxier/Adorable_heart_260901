@@ -43,21 +43,6 @@ PAU_start_base = {
         value = -99
     }
     ai_strategy = {
-        type = research_tech
-        id = infantry_weapons1
-        value = 2000
-    }
-    ai_strategy = {
-        type = research_tech
-        id = concentrated_industry
-        value = 200
-    }
-    ai_strategy = {
-        type = research_tech
-        id = electronic_mechanical_engineering
-        value = 200
-    }
-    ai_strategy = {
         type = garrison
         value = -80
     }
@@ -68,9 +53,40 @@ PAU_start_base = {
     }
     ai_strategy = {
         type = land_xp_spend_priority
-        id = upgrade_xp_cutoff
+        id = equipment_variant
+        value = 150
+    }
+    ai_strategy = {
+        type = land_xp_spend_priority
+        id = unlock_doctrine
         value = 100
     }
+}
+
+#开局工业科研
+PAU_ai_research_start = {
+    allowed = {
+        original_tag = PAU
+    }
+    enable = {
+        NOT = {
+            AND = {
+                has_tech = infantry_weapons1
+                has_tech = basic_machine_tools
+                has_tech = concentrated_industry
+                has_tech = electronic_mechanical_engineering
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = infantry_weapons1 value = 1000 }
+    ai_strategy = { type = research_tech id = infantry_weapons1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = basic_machine_tools value = 240 }
+    ai_strategy = { type = research_tech id = basic_machine_tools value = 100 }
+    ai_strategy = { type = research_weight_factor id = concentrated_industry value = 240 }
+    ai_strategy = { type = research_tech id = concentrated_industry value = 100 }
+    ai_strategy = { type = research_weight_factor id = electronic_mechanical_engineering value = 240 }
+    ai_strategy = { type = research_tech id = electronic_mechanical_engineering value = 100 }
 }
 
 #债务安全期内下兵
@@ -80,7 +96,10 @@ PAU_force_build_armies_debt_safe = {
     }
     enable = {
         num_divisions < 320
-        check_variable = { Debt_ratio < 0.85 }
+        OR = {
+            has_war = yes
+            check_variable = { Debt_ratio < 1.10 }
+        }
     }
     abort_when_not_enabled = yes
     ai_strategy = {
@@ -135,7 +154,10 @@ PAU_stop_disbanding_your_army = {
     }
     enable = {
         num_divisions < 320
-        check_variable = { Debt_ratio < 0.85 }
+        OR = {
+            has_war = yes
+            check_variable = { Debt_ratio < 1.10 }
+        }
     }
     abort_when_not_enabled = yes
 
@@ -211,6 +233,10 @@ PAU_offensive_against_ai_LHS = {
         LHS = { is_ai = yes }
         PAM = { is_ai = yes }
         country_exists = LHS
+        OR = {
+            date > 1937.2.27
+            LHS = { has_idea = LHS_lianhegongshi }
+        }
     }
     abort_when_not_enabled = yes
 
@@ -548,21 +574,58 @@ PAU_prepare_and_invade_JAP = {
         id = JAP
         value = 100
     }
-    ai_strategy = {
-        type = research_tech
-        id = mtg_transport
-        value = 1000
+}
+
+#1936两栖科研
+PAU_invade_JAP_research_1936 = {
+    allowed = {
+        original_tag = PAU
     }
-    ai_strategy = {
-        type = research_tech
-        id = mtg_landing_craft
-        value = 1000
+    enable = {
+        has_country_flag = has_PAU_xiaoyao7
+        country_exists = JAP
+        NOT = { has_country_flag = PAU_sakura_super_fired }
+        NOT = { has_tech = mtg_transport }
     }
-    ai_strategy = {
-        type = research_tech
-        id = amphibious_mechanized_infantry
-        value = 500
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = mtg_transport value = 800 }
+    ai_strategy = { type = research_tech id = mtg_transport value = 100 }
+}
+
+#1940两栖科研
+PAU_invade_JAP_research_1940 = {
+    allowed = {
+        original_tag = PAU
     }
+    enable = {
+        has_country_flag = has_PAU_xiaoyao7
+        country_exists = JAP
+        NOT = { has_country_flag = PAU_sakura_super_fired }
+        date > 1939.4.1
+        has_tech = mtg_transport
+        NOT = { has_tech = mtg_landing_craft }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = mtg_landing_craft value = 800 }
+    ai_strategy = { type = research_tech id = mtg_landing_craft value = 100 }
+}
+
+#1941两栖科研
+PAU_invade_JAP_research_1941 = {
+    allowed = {
+        original_tag = PAU
+    }
+    enable = {
+        has_country_flag = has_PAU_xiaoyao7
+        country_exists = JAP
+        NOT = { has_country_flag = PAU_sakura_super_fired }
+        date > 1940.4.1
+        has_tech = mechanised_infantry
+        NOT = { has_tech = amphibious_mechanized_infantry }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = amphibious_mechanized_infantry value = 600 }
+    ai_strategy = { type = research_tech id = amphibious_mechanized_infantry value = 100 }
 }
 
 PAU_war_with_DVL = {
@@ -997,6 +1060,27 @@ PAU_expedition_naval_buildup = {
     }
 }
 
+#七阶段后期扩军工
+PAU_late_game_mil_buildup = {
+    allowed = { original_tag = PAU }
+    enable = {
+        has_country_flag = has_PAU_xiaoyao7
+        num_of_military_factories < 400
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = building_target
+        id = arms_factory
+        value = 3000
+    }
+    ai_strategy = {
+        type = building_target
+        id = industrial_complex
+        value = 1000
+    }
+}
+
 PAU_convoy_production = {
     allowed = { original_tag = PAU }
     enable = {
@@ -1019,7 +1103,7 @@ PAU_convoy_production = {
 PAU_production_tier1_infantry = {
     allowed = { original_tag = PAU }
     enable = {
-        has_equipment = { infantry_equipment < 10000 }
+        has_equipment = { infantry_equipment < 8000 }
         num_of_military_factories > 15
     }
     abort_when_not_enabled = yes
@@ -1032,31 +1116,83 @@ PAU_production_tier1_infantry = {
     ai_strategy = {
         type = equipment_production_min_factories
         id = infantry
-        value = 12
+        value = 8
     }
 }
 
-PAU_production_support_and_armor = {
+#支援装备保底产线
+PAU_production_support_floor = {
     allowed = { original_tag = PAU }
     enable = {
         num_of_military_factories > 35
+        has_equipment = { support_equipment < 500 }
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = equipment_production_min_factories
         id = support
-        value = 4
+        value = 3
     }
+}
+
+#火炮装备保底产线
+PAU_production_artillery_floor = {
+    allowed = { original_tag = PAU }
+    enable = {
+        num_of_military_factories > 35
+        has_equipment = { artillery_equipment < 500 }
+    }
+    abort_when_not_enabled = yes
+
     ai_strategy = {
         type = equipment_production_min_factories
         id = artillery
+        value = 4
+    }
+}
+
+#中坦底盘保底产线
+PAU_production_armor_medium_floor = {
+    allowed = { original_tag = PAU }
+    enable = {
+        has_tech = basic_medium_tank_chassis
+        NOT = { has_country_flag = PAU_light_armor_doctrine_unlocked }
+        num_of_military_factories > 30
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories_archetype
+        id = medium_tank_chassis
+        value = 6
+    }
+    ai_strategy = {
+        type = equipment_production_factor
+        id = armor
+        value = 90
+    }
+}
+
+#轻坦底盘保底产线
+PAU_production_armor_light_floor = {
+    allowed = { original_tag = PAU }
+    enable = {
+        has_country_flag = PAU_light_armor_doctrine_unlocked
+        num_of_military_factories > 25
+        has_equipment = { light_tank_chassis < 2500 }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = equipment_production_min_factories_archetype
+        id = light_tank_chassis
         value = 5
     }
     ai_strategy = {
-        type = equipment_production_min_factories
+        type = equipment_production_factor
         id = armor
-        value = 6
+        value = 90
     }
 }
 
@@ -1089,47 +1225,265 @@ PAU_stop_overproducing_motorized = {
     }
 }
 
-PAU_mid_late_research = {
+#1936基础科研
+PAU_ai_research_1936 = {
     allowed = { original_tag = PAU }
     enable = {
-        date > 1938.1.1
+        NOT = {
+            AND = {
+                has_tech = armor_tech_1
+                has_tech = engine_tech_1
+                has_tech = interwar_artillery
+                has_tech = tech_logistics_company
+                has_tech = tech_maintenance_company
+                has_tech = mechanical_computing
+                has_tech = range_improvements
+                has_tech = aircraft_construction
+            }
+        }
     }
-    abort = { always = no }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = armor_tech_1 value = 240 }
+    ai_strategy = { type = research_tech id = armor_tech_1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = engine_tech_1 value = 240 }
+    ai_strategy = { type = research_tech id = engine_tech_1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = interwar_artillery value = 300 }
+    ai_strategy = { type = research_tech id = interwar_artillery value = 100 }
+    ai_strategy = { type = research_weight_factor id = tech_logistics_company value = 240 }
+    ai_strategy = { type = research_tech id = tech_logistics_company value = 100 }
+    ai_strategy = { type = research_weight_factor id = tech_maintenance_company value = 240 }
+    ai_strategy = { type = research_tech id = tech_maintenance_company value = 100 }
+    ai_strategy = { type = research_weight_factor id = mechanical_computing value = 260 }
+    ai_strategy = { type = research_tech id = mechanical_computing value = 100 }
+    ai_strategy = { type = research_weight_factor id = range_improvements value = 220 }
+    ai_strategy = { type = research_tech id = range_improvements value = 100 }
+    ai_strategy = { type = research_weight_factor id = aircraft_construction value = 220 }
+    ai_strategy = { type = research_tech id = aircraft_construction value = 100 }
+}
+
+#1937轻坦科研
+PAU_ai_research_1937 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1936.4.1
+        NOT = { has_tech = improved_light_tank_chassis }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = improved_light_tank_chassis value = 380 }
+    ai_strategy = { type = research_tech id = improved_light_tank_chassis value = 100 }
+}
+
+#1938装甲科研
+PAU_ai_research_1938 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1937.4.1
+        NOT = {
+            AND = {
+                has_tech = infantry_weapons2
+                has_tech = basic_medium_tank_chassis
+                has_tech = armor_tech_2
+                has_tech = engine_tech_2
+                has_tech = computing_machine
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = infantry_weapons2 value = 400 }
+    ai_strategy = { type = research_tech id = infantry_weapons2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = basic_medium_tank_chassis value = 400 }
+    ai_strategy = { type = research_tech id = basic_medium_tank_chassis value = 100 }
+    ai_strategy = { type = research_weight_factor id = armor_tech_2 value = 240 }
+    ai_strategy = { type = research_tech id = armor_tech_2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = engine_tech_2 value = 240 }
+    ai_strategy = { type = research_tech id = engine_tech_2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = computing_machine value = 280 }
+    ai_strategy = { type = research_tech id = computing_machine value = 100 }
+}
+
+#1939核心科研
+PAU_ai_research_1939 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1938.4.1
+        NOT = {
+            AND = {
+                has_tech = improved_infantry_weapons
+                has_tech = artillery1
+                has_tech = antitank1
+                has_tech = tech_logistics_company2
+                has_tech = tech_maintenance_company2
+                has_tech = survivability_studies
+                has_tech = aa_cannon_1
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = improved_infantry_weapons value = 450 }
+    ai_strategy = { type = research_tech id = improved_infantry_weapons value = 100 }
+    ai_strategy = { type = research_weight_factor id = artillery1 value = 280 }
+    ai_strategy = { type = research_tech id = artillery1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = antitank1 value = 200 }
+    ai_strategy = { type = research_tech id = antitank1 value = 100 }
+    ai_strategy = { type = research_weight_factor id = tech_logistics_company2 value = 260 }
+    ai_strategy = { type = research_tech id = tech_logistics_company2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = tech_maintenance_company2 value = 240 }
+    ai_strategy = { type = research_tech id = tech_maintenance_company2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = survivability_studies value = 220 }
+    ai_strategy = { type = research_tech id = survivability_studies value = 100 }
+    ai_strategy = { type = research_weight_factor id = aa_cannon_1 value = 240 }
+    ai_strategy = { type = research_tech id = aa_cannon_1 value = 100 }
+}
+
+#1940主力科研
+PAU_ai_research_1940 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1939.4.1
+        NOT = {
+            AND = {
+                has_tech = improved_infantry_weapons_2
+                has_tech = improved_medium_tank_chassis
+                has_tech = antitank2
+                has_tech = improved_small_airframe
+                has_tech = engines_3
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = improved_infantry_weapons_2 value = 400 }
+    ai_strategy = { type = research_tech id = improved_infantry_weapons_2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = improved_medium_tank_chassis value = 400 }
+    ai_strategy = { type = research_tech id = improved_medium_tank_chassis value = 100 }
+    ai_strategy = { type = research_weight_factor id = antitank2 value = 200 }
+    ai_strategy = { type = research_tech id = antitank2 value = 100 }
+    ai_strategy = { type = research_weight_factor id = improved_small_airframe value = 380 }
+    ai_strategy = { type = research_tech id = improved_small_airframe value = 100 }
+    ai_strategy = { type = research_weight_factor id = engines_3 value = 280 }
+    ai_strategy = { type = research_tech id = engines_3 value = 100 }
+}
+
+#1941机械化科研
+PAU_ai_research_1941 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1940.4.1
+        NOT = {
+            AND = {
+                has_tech = advanced_light_tank_chassis
+                has_tech = armor_tech_3
+                has_tech = engine_tech_3
+                has_tech = mechanised_infantry
+                has_tech = antitank3
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = advanced_light_tank_chassis value = 320 }
+    ai_strategy = { type = research_tech id = advanced_light_tank_chassis value = 100 }
+    ai_strategy = { type = research_weight_factor id = armor_tech_3 value = 220 }
+    ai_strategy = { type = research_tech id = armor_tech_3 value = 100 }
+    ai_strategy = { type = research_weight_factor id = engine_tech_3 value = 220 }
+    ai_strategy = { type = research_tech id = engine_tech_3 value = 100 }
+    ai_strategy = { type = research_weight_factor id = mechanised_infantry value = 280 }
+    ai_strategy = { type = research_tech id = mechanised_infantry value = 100 }
+    ai_strategy = { type = research_weight_factor id = antitank3 value = 200 }
+    ai_strategy = { type = research_tech id = antitank3 value = 100 }
+}
+
+#1942步兵科研
+PAU_ai_research_1942 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1941.4.1
+        NOT = { has_tech = advanced_infantry_weapons }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = advanced_infantry_weapons value = 450 }
+    ai_strategy = { type = research_tech id = advanced_infantry_weapons value = 100 }
+}
+
+#1943后期科研
+PAU_ai_research_1943 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1942.4.1
+        NOT = {
+            AND = {
+                has_tech = advanced_medium_tank_chassis
+                has_tech = aa_cannon_2
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = advanced_medium_tank_chassis value = 400 }
+    ai_strategy = { type = research_tech id = advanced_medium_tank_chassis value = 100 }
+    ai_strategy = { type = research_weight_factor id = aa_cannon_2 value = 260 }
+    ai_strategy = { type = research_tech id = aa_cannon_2 value = 100 }
+}
+
+#1944空军科研
+PAU_ai_research_1944 = {
+    allowed = { original_tag = PAU }
+    enable = {
+        date > 1943.4.1
+        NOT = {
+            AND = {
+                has_tech = advanced_small_airframe
+                has_tech = engines_4
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+    ai_strategy = { type = research_weight_factor id = advanced_small_airframe value = 400 }
+    ai_strategy = { type = research_tech id = advanced_small_airframe value = 100 }
+    ai_strategy = { type = research_weight_factor id = engines_4 value = 280 }
+    ai_strategy = { type = research_tech id = engines_4 value = 100 }
+}
+
+#轻坦主力盈余导流
+PAU_surplus_mainline_light_armor = {
+    allowed = { original_tag = PAU }
+    enable = {
+        has_country_flag = PAU_light_armor_doctrine_unlocked
+    }
+    abort_when_not_enabled = yes
 
     ai_strategy = {
-        type = research_tech
-        id = improved_infantry_weapons
-        value = 2000
+        type = equipment_production_surplus_management
+        id = light_tank_chassis
+        value = 40
     }
-    ai_strategy = {
-        type = research_tech
-        id = basic_medium_tank_chassis
-        value = 800
+}
+
+#中坦主力盈余导流
+PAU_surplus_mainline_medium_armor = {
+    allowed = { original_tag = PAU }
+    enable = {
+        has_tech = basic_medium_tank_chassis
+        NOT = { has_country_flag = PAU_light_armor_doctrine_unlocked }
     }
+    abort_when_not_enabled = yes
+
     ai_strategy = {
-        type = research_tech
-        id = interwar_artillery
-        value = 400
+        type = equipment_production_surplus_management
+        id = medium_tank_chassis
+        value = 40
     }
-    ai_strategy = {
-        type = research_tech
-        id = artillery1
-        value = 400
+}
+
+#空军主力盈余导流
+PAU_surplus_mainline_air = {
+    allowed = { original_tag = PAU }
+    enable = {
+        has_tech = basic_small_airframe
     }
+    abort_when_not_enabled = yes
+
     ai_strategy = {
-        type = research_tech
-        id = tech_logistics_company2
-        value = 400
-    }
-    ai_strategy = {
-        type = research_tech
-        id = tech_maintenance_company2
-        value = 400
-    }
-    ai_strategy = {
-        type = research_tech
-        id = computing_machine
-        value = 400
+        type = equipment_production_surplus_management
+        id = small_plane_airframe
+        value = 25
     }
 }
 
@@ -1166,18 +1520,13 @@ PAU_unit_role_ratios = {
         value = 0
     }
     ai_strategy = {
-        type = template_prio
-        id = infantry
-        value = 0
-    }
-    ai_strategy = {
         type = role_ratio
         id = PAU_infantry
         value = 80
     }
     ai_strategy = {
         type = template_prio
-        id = PAU_infantry
+        id = infantry
         value = 100
     }
     ai_strategy = {
@@ -1255,10 +1604,28 @@ PAU_coastal_defense_buffer = {
 
     ai_strategy = {
         type = put_unit_buffers
-        ratio = 0.08
+        ratio = 0.02
         area = south_america
+        subtract_invasions_from_need = no
+        subtract_fronts_from_need = yes
+    }
+    ai_strategy = {
+        type = put_unit_buffers
+        ratio = 0.02
         area = north_america
+        subtract_invasions_from_need = no
+        subtract_fronts_from_need = yes
+    }
+    ai_strategy = {
+        type = put_unit_buffers
+        ratio = 0.02
         area = asia
+        subtract_invasions_from_need = no
+        subtract_fronts_from_need = yes
+    }
+    ai_strategy = {
+        type = put_unit_buffers
+        ratio = 0.02
         area = europe
         subtract_invasions_from_need = no
         subtract_fronts_from_need = yes

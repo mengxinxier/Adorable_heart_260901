@@ -97,7 +97,20 @@ GER_BACK = {
 		}
 	}
 	if = {
-		limit = { KMS = { is_in_axis = yes } }
+		limit = {
+			KMS = {
+				exists = yes
+				is_in_axis = yes
+				is_ai = yes
+				NOT = {
+					OR = {
+						has_country_flag = KMS_autonomous_fief_flag
+						has_country_flag = KMS_route_bismarck
+						has_country_flag = KMS_route_friedrich
+					}
+				}
+			}
+		}
 		KMS = {
 			every_character = {
 				limit = { is_general_advisor = no }
@@ -116,6 +129,33 @@ GER_BACK = {
 			}
 		}
 	}
+	else_if = {
+		limit = {
+			KMS = {
+				exists = yes
+				is_in_axis = yes
+				NOT = { has_country_flag = KMS_route_friedrich }
+				OR = {
+					is_ai = no
+					has_country_flag = KMS_route_bismarck
+					has_country_flag = KMS_autonomous_fief_flag
+				}
+			}
+		}
+		#方案 1 俾斯麦忠臣线分流：绝不吞并 KMS，改为触发勃兰登堡门下 / 德土换东方领核心链
+		KMS = {
+			set_country_flag = KMS_autonomous_fief_flag
+			set_country_flag = KMS_berlin_liberated_loyalist_flag
+			if = {
+				limit = { NOT = { has_country_flag = KMS_berlin_loyalist_event_fired } }
+				set_country_flag = KMS_berlin_loyalist_event_fired
+				country_event = {
+					id = kms.33
+					days = 1
+				}
+			}
+		}
+	}
 	GER = { complete_national_focus = GER_01 }
 	every_country = {
 		limit = {
@@ -129,11 +169,29 @@ GER_BACK = {
 		}
 		every_controlled_state = {
 			limit = {
-				has_state_flag = L_GER
+				GER_has_L_GER_claim_state = yes
 				not = {
 					or = {
 						is_core_of = PREV
 						is_claimed_by = PREV
+					}
+				}
+				NOT = {
+					AND = {
+						PREV = { tag = KMS }
+						OR = {
+							state = 124
+							state = 5
+							state = 188
+							state = 776
+							state = 777
+							state = 86
+							state = 782
+							state = 58
+							is_core_of = KMS
+							has_state_flag = KMS_eastern_fief_state
+							has_state_flag = Baltic_Reichskommissariat
+						}
 					}
 				}
 			}
@@ -157,7 +215,25 @@ GER_BACK = {
 		}
 		every_controlled_state = {
 			limit = {
-				has_state_flag = L_GER
+				GER_has_L_GER_claim_state = yes
+				NOT = {
+					AND = {
+						PREV = { tag = KMS }
+						OR = {
+							state = 124
+							state = 5
+							state = 188
+							state = 776
+							state = 777
+							state = 86
+							state = 782
+							state = 58
+							is_core_of = KMS
+							has_state_flag = KMS_eastern_fief_state
+							has_state_flag = Baltic_Reichskommissariat
+						}
+					}
+				}
 			}
 			GER = {
 				transfer_state = PREV
@@ -171,7 +247,7 @@ GER_BACK = {
 	}
 	every_state = {
 		limit = {
-			has_state_flag = L_GER
+			GER_has_L_GER_claim_state = yes
 		}
 		add_core_of = GER
 	}
@@ -186,6 +262,12 @@ GER_BACK = {
 			is_claimed_by = DVL
 		}
 		remove_claim_by = DVL
+	}
+	every_state = {
+		limit = {
+			has_contested_owner = DVL
+		}
+		remove_contested_owner = DVL
 	}
 	every_state = {
 		limit = {
@@ -450,26 +532,26 @@ sheri_faction = {
 GER_get_a_governor_to_PREV = {
 	if = {
 		limit = {
-			has_character = KMS_Bismarck
-			KMS_Bismarck = {
-				not = {
-					has_character_flag = has_been_a_governor
-				}
+			KMS = { exists = no }
+			any_character = {
+				is_character = KMS_Bismarck
 				is_country_leader = no
+				NOT = { has_character_flag = has_been_a_governor }
 			}
 		}
 		PREV = {
 			create_country_leader = {
-				name = "DEN_Bismarck_leader"
+				name = "GER_governor_Bismarck"
 				desc = ""
-				picture = "gfx/leaders/GER/Konrad_Adenauer.dds"
+				picture = "gfx/leaders/KMS/KMS_Bismarck.dds"
 				expire = "1985.1.1"
 				ideology = nazism
 				traits = {
 				}
 			}
 		}
-		KMS_Bismarck = {
+		every_character = {
+			limit = { is_character = KMS_Bismarck }
 			set_character_flag = has_been_a_governor
 		}
 	}
@@ -829,6 +911,81 @@ GER_get_a_governor_to_PREV = {
 			set_character_flag = has_been_a_governor
 		}
 	}
+	else_if = {
+		limit = {
+			has_character = GER_heinz_guderian
+			GER_heinz_guderian = {
+				not = {
+					has_character_flag = has_been_a_governor
+				}
+				is_country_leader = no
+			}
+		}
+		PREV = {
+			create_country_leader = {
+				name = "GER_heinz_guderian"
+				desc = ""
+				picture = "gfx/leaders/GER/GER_heinz_guderian.dds"
+				expire = "1985.1.1"
+				ideology = nazism
+				traits = {
+				}
+			}
+		}
+		GER_heinz_guderian = {
+			set_character_flag = has_been_a_governor
+		}
+	}
+	else_if = {
+		limit = {
+			has_character = GER_fedor_von_bock
+			GER_fedor_von_bock = {
+				not = {
+					has_character_flag = has_been_a_governor
+				}
+				is_country_leader = no
+			}
+		}
+		PREV = {
+			create_country_leader = {
+				name = "GER_fedor_von_bock"
+				desc = ""
+				picture = "gfx/leaders/GER/GER_fedor_von_bock.dds"
+				expire = "1985.1.1"
+				ideology = nazism
+				traits = {
+				}
+			}
+		}
+		GER_fedor_von_bock = {
+			set_character_flag = has_been_a_governor
+		}
+	}
+	else_if = {
+		limit = {
+			has_character = GER_walter_model
+			GER_walter_model = {
+				not = {
+					has_character_flag = has_been_a_governor
+				}
+				is_country_leader = no
+			}
+		}
+		PREV = {
+			create_country_leader = {
+				name = "GER_walter_model"
+				desc = ""
+				picture = "gfx/leaders/GER/GER_walter_model.dds"
+				expire = "1985.1.1"
+				ideology = nazism
+				traits = {
+				}
+			}
+		}
+		GER_walter_model = {
+			set_character_flag = has_been_a_governor
+		}
+	}
 }
 
 #刷新欧盟
@@ -892,7 +1049,12 @@ GER_Compute_European_Union = {
 #计算德意志领土数量
 GER_compute_germany_state_num = {
 	every_country = {
-		limit = { is_germany_tag = yes }
+		limit = {
+			OR = {
+				is_germany_tag = yes
+				tag = KMS
+			}
+		}
 		set_variable = { unm_of_control_germany_state = 0 }
 		every_controlled_state = {
 			limit = { has_state_flag = L_GER }
@@ -2351,6 +2513,14 @@ GER_utena_unlock_note_1 = {
 							logistics_skill = 3
 						}
 					}
+					remove_trait = {
+						slot = political_advisor
+						trait = MGU_Homura_traits
+					}
+					add_trait = {
+						slot = political_advisor
+						trait = GER_utena_corrupted_homura_trait
+					}
 				}
 			}
 			every_possible_country = {
@@ -2365,6 +2535,7 @@ GER_utena_unlock_note_1 = {
 			}
 			if = {
 				limit = { has_character = MGU_Kaname_Madoka }
+				set_country_flag = MGU_madoka_army_leader_flag
 				every_character = {
 					limit = { is_character = MGU_Kaname_Madoka }
 					if = {
@@ -2379,6 +2550,27 @@ GER_utena_unlock_note_1 = {
 							defense_skill = 4
 							planning_skill = 4
 							logistics_skill = 4
+						}
+					}
+					if = {
+						limit = { has_ideology = Left_wing_nationalism }
+						remove_country_leader_role = {
+							ideology = Left_wing_nationalism
+						}
+					}
+					remove_advisor_role = {
+						slot = political_advisor
+					}
+					add_advisor_role = {
+						activate = no
+						advisor = {
+							slot = political_advisor
+							idea_token = GER_utena_MGU_Madoka
+							cost = 150
+							traits = { GER_utena_corrupted_madoka_trait }
+							ai_will_do = {
+								factor = 10
+							}
 						}
 					}
 				}
@@ -2443,6 +2635,20 @@ GER_utena_unlock_note_2 = {
 							planning_skill = 3
 							logistics_skill = 3
 						}
+					}
+					if = {
+						limit = { has_ideology = leninism }
+						remove_country_leader_role = {
+							ideology = leninism
+						}
+					}
+					remove_trait = {
+						slot = political_advisor
+						trait = Staunch_Leninist
+					}
+					add_trait = {
+						slot = political_advisor
+						trait = GER_utena_corrupted_illya_trait
 					}
 				}
 			}
@@ -2884,6 +3090,21 @@ GER_utena_unlock_note_7 = {
 							logistics_skill = 4
 						}
 					}
+					remove_advisor_role = {
+						slot = political_advisor
+					}
+					add_advisor_role = {
+						activate = no
+						advisor = {
+							slot = political_advisor
+							idea_token = GER_utena_SOV_Temoyu
+							cost = 150
+							traits = { GER_utena_corrupted_tomoyo_trait }
+							ai_will_do = {
+								factor = 10
+							}
+						}
+					}
 				}
 			}
 			if = {
@@ -3076,6 +3297,14 @@ GER_utena_unlock_note_10 = {
 							logistics_skill = 3
 						}
 					}
+					remove_trait = {
+						slot = political_advisor
+						trait = BAL_labor_minister
+					}
+					add_trait = {
+						slot = political_advisor
+						trait = GER_utena_corrupted_yuna_trait
+					}
 				}
 			}
 			every_possible_country = {
@@ -3105,6 +3334,14 @@ GER_utena_unlock_note_10 = {
 							planning_skill = 3
 							logistics_skill = 4
 						}
+					}
+					remove_trait = {
+						slot = political_advisor
+						trait = BAL_nationalist
+					}
+					add_trait = {
+						slot = political_advisor
+						trait = GER_utena_corrupted_mimori_trait
 					}
 				}
 			}

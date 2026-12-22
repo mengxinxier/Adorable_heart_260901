@@ -1501,7 +1501,7 @@ reduce_state_category_by_one_level = {
         limit = { has_state_category = one }
         set_state_category = zero
     }
-    if = {
+    else_if = {
         limit = { has_state_category = two }
         set_state_category = one
     }
@@ -1545,8 +1545,7 @@ reduce_state_category_by_one_level = {
         limit = { has_state_category = twelve }
         set_state_category = eleven
     }
-    else = { add_extra_state_shared_building_slots = 1 }
-    #custom_effect_tooltip = increase_state_category_by_one_level_tt
+    # 已为 zero/zero_island/one_island 等最低档时不反向送槽
 }
 
 clear_volunteers_to_PREV = {
@@ -1588,25 +1587,25 @@ clear_volunteers_to_PREV = {
 puppet_released_tag_and_old_govern = {
 	var:tag_to_release = {
 		hidden_effect = {
-			set_variable = { old_govern_democratic_popularity = ROOT.party_popularity_100@democratic }
+			set_variable = { old_govern_democratic_popularity = THIS.party_popularity_100@democratic }
 			clamp_variable = {
 				var = old_govern_democratic_popularity
 				min = 0
 				max = 100
 			}
-			set_variable = { old_govern_communism_popularity = ROOT.party_popularity_100@communism }
+			set_variable = { old_govern_communism_popularity = THIS.party_popularity_100@communism }
 			clamp_variable = {
 				var = old_govern_communism_popularity
 				min = 0
 				max = 100
 			}
-			set_variable = { old_govern_neutrality_popularity = ROOT.party_popularity_100@neutrality }
+			set_variable = { old_govern_neutrality_popularity = THIS.party_popularity_100@neutrality }
 			clamp_variable = {
 				var = old_govern_neutrality_popularity
 				min = 0
 				max = 100
 			}
-			set_variable = { old_govern_fascism_popularity = ROOT.party_popularity_100@fascism }
+			set_variable = { old_govern_fascism_popularity = THIS.party_popularity_100@fascism }
 			clamp_variable = {
 				var = old_govern_fascism_popularity
 				min = 0
@@ -2182,6 +2181,88 @@ OEM_clear_energy_vars = {
 	set_variable = { OEM_country_resource_chromium_var = 0 }
 	set_variable = { OEM_country_resource_coal_var = 0 }
 	set_variable = { OEM_country_resource_originium_var = 0 }
+}
+
+# 巴尔干一体化排名刷新（写点与吞并/附庸事件即时调用，on_weekly_AHM 兜底；未激活时仅一次全局旗标判定）
+AHM_refresh_balkan_integration_ranking = {
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = {
+					has_global_flag = UBF_united_balkan_federation_has_built
+				}
+				has_global_flag = UBF_united_balkan_federation_will_start
+			}
+			clear_array = global.Balkan_integration_members
+			every_country = {
+				limit = {
+					exists = yes
+					is_subject = no
+					has_country_flag = jion_in_the_Balkan_integration
+					capital_scope = {
+						BUL_is_balkan_state = yes
+					}
+				}
+				add_to_array = {
+					global.Balkan_integration_members = THIS
+				}
+			}
+			get_sorted_scored_countries = {
+				scorer = Balkan_integration_scorer
+				array = global.Balkan_integration_members
+			}
+			for_each_scope_loop = {
+				array = global.Balkan_integration_members
+				add_to_variable = {
+					global.Balkan_integration_members_index = 1
+				}
+				set_variable = {
+					Balkan_integration_ranking = global.Balkan_integration_members_index
+				}
+			}
+			clear_variable = global.Balkan_integration_members_index
+		}
+	}
+}
+
+# 北欧一体化排名刷新（写点与吞并/附庸事件即时调用，on_weekly_AHM 兜底；未激活时仅一次全局旗标判定）
+AHM_refresh_nordic_integration_ranking = {
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = {
+					has_global_flag = Nordic_integration_has_built
+				}
+				has_global_flag = SWE_Start_Nordic_integration_agenda
+			}
+			clear_array = global.Nordic_integration_members
+			every_country = {
+				limit = {
+					exists = yes
+					is_subject = no
+					has_country_flag = jion_in_the_Nordic_integration
+					NORDIC_is_nordic = yes
+				}
+				add_to_array = {
+					global.Nordic_integration_members = THIS
+				}
+			}
+			get_sorted_scored_countries = {
+				scorer = Nordic_integration_scorer
+				array = global.Nordic_integration_members
+			}
+			for_each_scope_loop = {
+				array = global.Nordic_integration_members
+				add_to_variable = {
+					global.Nordic_integration_members_index = 1
+				}
+				set_variable = {
+					Nordic_integration_ranking = global.Nordic_integration_members_index
+				}
+			}
+			clear_variable = global.Nordic_integration_members_index
+		}
+	}
 }
 
 ### BEGIN AUTO-GENERATED copy_missing_tech_TARGET ###

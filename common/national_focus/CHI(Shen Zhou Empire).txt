@@ -1146,11 +1146,11 @@ focus_tree = {
 			hidden_effect = {
 				country_lock_all_division_template = no
 			}
-			remove_from_array = { CHI_main_party_array = 9 }
-			remove_from_array = { CHI_minor_party_array = 9 }
+			if = { limit = { is_in_array = { CHI_main_party_array = 9 } } remove_from_array = { CHI_main_party_array = 9 } }
+			if = { limit = { is_in_array = { CHI_minor_party_array = 9 } } remove_from_array = { CHI_minor_party_array = 9 } }
 			custom_effect_tooltip = North_Army_faction_Remove_tt
-			remove_from_array = { CHI_main_party_array = 10 }
-			remove_from_array = { CHI_minor_party_array = 10 }
+			if = { limit = { is_in_array = { CHI_main_party_array = 10 } } remove_from_array = { CHI_main_party_array = 10 } }
+			if = { limit = { is_in_array = { CHI_minor_party_array = 10 } } remove_from_array = { CHI_minor_party_array = 10 } }
 			CHI_faction_influence_calculate = yes
 			custom_effect_tooltip = South_Army_faction_Remove_tt
 
@@ -3945,8 +3945,8 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = 0.05
-			remove_from_array = { CHI_main_party_array = 9 }
-			remove_from_array = { CHI_minor_party_array = 9 }
+			if = { limit = { is_in_array = { CHI_main_party_array = 9 } } remove_from_array = { CHI_main_party_array = 9 } }
+			if = { limit = { is_in_array = { CHI_minor_party_array = 9 } } remove_from_array = { CHI_minor_party_array = 9 } }
 			add_to_variable = {
 				var = Honour_Emperor_faction_influence_var
 				value = 0.05
@@ -4115,8 +4115,8 @@ focus_tree = {
 			base = 30
 		}
 		completion_reward = {
-			remove_from_array = { CHI_main_party_array = 10 }
-			remove_from_array = { CHI_minor_party_array = 10 }
+			if = { limit = { is_in_array = { CHI_main_party_array = 10 } } remove_from_array = { CHI_main_party_array = 10 } }
+			if = { limit = { is_in_array = { CHI_minor_party_array = 10 } } remove_from_array = { CHI_minor_party_array = 10 } }
 			CHI_faction_influence_calculate = yes
 			custom_effect_tooltip = South_Army_faction_Remove_tt
 			hidden_effect = {
@@ -6308,6 +6308,14 @@ focus_tree = {
 				exists = no
 			}
 			OR = {
+				YUN = {
+					exists = no
+				}
+				YUN = {
+					is_subject_of = ROOT
+				}
+			}
+			OR = {
 				XSM = {
 					exists = no
 				}
@@ -6349,6 +6357,34 @@ focus_tree = {
 			activate_targeted_decision = {
 				target = PRC
 				decision = CHI_attck_FROM
+			}
+			if = {
+				limit = {
+					YUN = {
+						exists = yes
+						NOT = { is_subject_of = ROOT }
+					}
+				}
+				if = {
+					limit = { YUN = { has_country_flag = Participate_in_the_competition_for_China_reunification } }
+					activate_targeted_decision = {
+						target = YUN
+						decision = CHI_attck_FROM
+					}
+				}
+				else_if = {
+					limit = { YUN = { has_country_flag = CHI_country } }
+					activate_targeted_decision = {
+						target = YUN
+						decision = CHI_Seek_FROM_cooperation
+					}
+				}
+				else = {
+					activate_targeted_decision = {
+						target = YUN
+						decision = CHI_Ask_FROM_for_submission
+					}
+				}
 			}
 			custom_effect_tooltip = if_SIK_is_CHI_country
 			effect_tooltip = {
@@ -6417,6 +6453,14 @@ focus_tree = {
 					exists = no
 				}
 			}
+			OR = {
+				GXC = {
+					is_subject_of = ROOT
+				}
+				GXC = {
+					exists = no
+				}
+			}
 
 		}
 		completion_reward = {
@@ -6478,6 +6522,34 @@ focus_tree = {
 				activate_targeted_decision = {
 					target = JSZ
 					decision = CHI_Ask_FROM_for_submission
+				}
+			}
+			if = {
+				limit = {
+					GXC = {
+						exists = yes
+						NOT = { is_subject_of = ROOT }
+					}
+				}
+				if = {
+					limit = { GXC = { has_country_flag = Participate_in_the_competition_for_China_reunification } }
+					activate_targeted_decision = {
+						target = GXC
+						decision = CHI_attck_FROM
+					}
+				}
+				else_if = {
+					limit = { GXC = { has_country_flag = CHI_country } }
+					activate_targeted_decision = {
+						target = GXC
+						decision = CHI_Seek_FROM_cooperation
+					}
+				}
+				else = {
+					activate_targeted_decision = {
+						target = GXC
+						decision = CHI_Ask_FROM_for_submission
+					}
 				}
 			}
 			activate_targeted_decision = {
@@ -6577,10 +6649,23 @@ focus_tree = {
 						}
 					}
 				}
-				ROOT = {
-					activate_targeted_decision = {
-						target = PREV
-						decision = CHI_attck_FROM
+				if = {
+					limit = {
+						MON_can_be_negotiated_for_submission = yes
+					}
+					ROOT = {
+						activate_targeted_decision = {
+							target = PREV
+							decision = CHI_Ask_FROM_for_submission
+						}
+					}
+				}
+				else = {
+					ROOT = {
+						activate_targeted_decision = {
+							target = PREV
+							decision = CHI_attck_FROM
+						}
 					}
 				}
 			}
@@ -6653,6 +6738,38 @@ focus_tree = {
 					}
 				}
 				if = {
+					limit = {
+						tag = MON
+						is_subject = no
+						has_country_flag = MON_fucong_flag
+						NOT = { has_country_flag = MON_taoyuan_flag }
+						OR = {
+							has_country_leader = {
+								ruling_only = yes
+								character = MON_xushuzheng
+							}
+							ROOT = { NOT = { CHI_is_yuan_keding_regime = yes } }
+						}
+					}
+					ROOT = {
+						activate_targeted_decision = {
+							target = PREV
+							decision = CHI_Seek_FROM_cooperation
+						}
+					}
+				}
+				else_if = {
+					limit = {
+						MON_can_be_negotiated_for_submission = yes
+					}
+					ROOT = {
+						activate_targeted_decision = {
+							target = PREV
+							decision = CHI_Ask_FROM_for_submission
+						}
+					}
+				}
+				else_if = {
 					limit = {
 						has_country_flag = Participate_in_the_competition_for_China_reunification
 						is_subject = no
@@ -7009,6 +7126,11 @@ focus_tree = {
 				enable_state_integration_80_compliance = yes
 				subject_state_tranfer_to_ROOT = yes
 			}
+			1430 = {
+				add_claim_by_ROOT_if_has_no_core = yes
+				enable_state_integration_80_compliance = yes
+				subject_state_tranfer_to_ROOT = yes
+			}
 			589 = {
 				add_claim_by_ROOT_if_has_no_core = yes
 				enable_state_integration_80_compliance = yes
@@ -7024,12 +7146,7 @@ focus_tree = {
 				enable_state_integration_80_compliance = yes
 				subject_state_tranfer_to_ROOT = yes
 			}
-			407 = {
-				add_claim_by_ROOT_if_has_no_core = yes
-				enable_state_integration_80_compliance = yes
-				subject_state_tranfer_to_ROOT = yes
-			}
-			1240 = {
+			586 = {
 				add_claim_by_ROOT_if_has_no_core = yes
 				enable_state_integration_80_compliance = yes
 				subject_state_tranfer_to_ROOT = yes
@@ -7044,12 +7161,17 @@ focus_tree = {
 				enable_state_integration_80_compliance = yes
 				subject_state_tranfer_to_ROOT = yes
 			}
-			1408 = {
+			1042 = {
 				add_claim_by_ROOT_if_has_no_core = yes
 				enable_state_integration_80_compliance = yes
 				subject_state_tranfer_to_ROOT = yes
 			}
-			586 = {
+			1431 = {
+				add_claim_by_ROOT_if_has_no_core = yes
+				enable_state_integration_80_compliance = yes
+				subject_state_tranfer_to_ROOT = yes
+			}
+			1408 = {
 				add_claim_by_ROOT_if_has_no_core = yes
 				enable_state_integration_80_compliance = yes
 				subject_state_tranfer_to_ROOT = yes

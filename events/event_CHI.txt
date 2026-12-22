@@ -546,23 +546,28 @@ add_namespace = CHI_ShanXi_auto
 				tooltip = South_Army_faction_influence_var_down_small
 			}
 			CHI_faction_influence_calculate = yes
-			# 湖广北逃后续与联机新闻
+			# 仅在湖广仍存（洞庭之变易帜北逃）时派发湖广后续事件与「湖广易帜」新闻，避免被吞并时误触发
 			hidden_effect = {
-				WUH = {
-					country_event = { id = wuhan.103 days = 2 }
-					country_event = { id = wuhan.106 days = 10 }
-				}
-				every_country = {
-					# 中国势力及开启中国次要新闻的玩家可接收此消息
+				if = {
 					limit = {
-						is_ai = no
-						OR = {
-							original_tag = WUH
-							is_chinese_country = yes
-							check_variable = { THIS.Chinese_Secondary_News_button_var = 2 }
-						}
+						WUH = { exists = yes }
 					}
-					news_event = { id = wuhan_news.1 days = 1 }
+					WUH = {
+						country_event = { id = wuhan.103 days = 2 }
+						country_event = { id = wuhan.106 days = 10 }
+					}
+					every_country = {
+						# 中国势力及开启中国次要新闻的玩家可接收此消息
+						limit = {
+							is_ai = no
+							OR = {
+								original_tag = WUH
+								is_chinese_country = yes
+								check_variable = { THIS.Chinese_Secondary_News_button_var = 2 }
+							}
+						}
+						news_event = { id = wuhan_news.1 days = 1 }
+					}
 				}
 			}
 			ai_chance = {
@@ -629,6 +634,410 @@ add_namespace = CHI_ShanXi_auto
 			CHI_faction_influence_calculate = yes
 			ai_chance = {
 				base = 10
+			}
+		}
+	}
+
+	#云贵总督府凯旋归附
+	country_event = {
+		id = China.825
+		title = China.825.title
+		desc = China.825.desc
+		picture = GFX_CHI_call_for_unification_event
+		is_triggered_only = yes
+		fire_only_once = no
+		trigger = {
+			exists = yes
+			is_subject = no
+			NOT = { has_war_with = YUN }
+			YUN = {
+				exists = yes
+				is_subject = no
+				YUN_kowloon = yes
+			}
+		}
+		option = {
+			name = China.825.a
+			if = {
+				limit = {
+					YUN = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+				YUN = { leave_faction = yes }
+			}
+			set_temp_variable = { tag_to_release = YUN }
+			CHI_puppet_released_tag_and_old_govern = yes
+			clr_country_flag = CHI_war_plan_going_on
+			if = {
+				limit = {
+					YUN = {
+						any_owned_state = {
+							has_state_flag = sichuan_state_area
+						}
+					}
+				}
+				custom_effect_tooltip = China.825.sichuan_transfer_tt
+				hidden_effect = {
+					YUN = {
+						every_owned_state = {
+							limit = {
+								has_state_flag = sichuan_state_area
+							}
+							transfer_state_to = ROOT
+							add_compliance = 10
+						}
+					}
+				}
+			}
+			add_to_variable = {
+				var = Crisis_of_CHI_Dynasty_Var
+				value = -5
+				tooltip = Crisis_of_CHI_Dynasty_Var_down_5
+			}
+			Crisis_of_CHI_Dynasty_Var_effect = yes
+			add_power_balance_value = {
+				id = CHI_Mandate_of_Heaven_bop
+				value = 0.05
+			}
+			ai_chance = {
+				base = 100
+			}
+		}
+		option = {
+			name = China.825.b
+			if = {
+				limit = {
+					YUN = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+				YUN = { leave_faction = yes }
+			}
+			set_temp_variable = { tag_to_release = YUN }
+			CHI_puppet_released_tag_and_old_govern = yes
+			clr_country_flag = CHI_war_plan_going_on
+			add_to_variable = {
+				var = Crisis_of_CHI_Dynasty_Var
+				value = -5
+				tooltip = Crisis_of_CHI_Dynasty_Var_down_5
+			}
+			Crisis_of_CHI_Dynasty_Var_effect = yes
+			add_power_balance_value = {
+				id = CHI_Mandate_of_Heaven_bop
+				value = 0.05
+			}
+			ai_chance = {
+				base = 0
+			}
+		}
+	}
+
+	#湖广总督府凯旋称臣
+	country_event = {
+		id = China.826
+		title = China.826.title
+		desc = {
+			text = China.826.desc.liangguang
+			trigger = {
+				OR = {
+					ROC = { exists = no }
+					WUH = {
+						any_owned_state = {
+							has_state_flag = liangguang_state_area
+						}
+					}
+				}
+			}
+		}
+		desc = {
+			text = China.826.desc
+			trigger = {
+				ROC = { exists = yes }
+				WUH = {
+					NOT = {
+						any_owned_state = {
+							has_state_flag = liangguang_state_area
+						}
+					}
+				}
+			}
+		}
+		picture = GFX_CHI_call_for_unification_event
+		is_triggered_only = yes
+		fire_only_once = no
+		trigger = {
+			exists = yes
+			is_subject = no
+			NOT = { has_war_with = WUH }
+			NOT = { has_country_flag = CHI_regent_Yuan_flag }
+			NOT = { has_completed_focus = CHI_focus_new_regent }
+			NOT = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+			WUH = {
+				exists = yes
+				is_subject = no
+				has_focus_tree = WUH_tdm_focus
+			}
+		}
+		option = {
+			name = China.826.a
+			if = {
+				limit = {
+					WUH = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+				WUH = { leave_faction = yes }
+			}
+			set_temp_variable = { tag_to_release = WUH }
+			CHI_puppet_released_tag_and_old_govern = yes
+			clr_country_flag = CHI_war_plan_going_on
+			if = {
+				limit = { ROC = { exists = no } }
+				set_global_flag = WUH_rebellion_wars_in_south_china_end
+			}
+			if = {
+				limit = { has_country_flag = CHI_shared_tree_leader }
+				WUH = {
+					set_country_flag = CHI_shared_tree_member
+					mark_focus_tree_layout_dirty = yes
+					if = {
+						limit = { ROOT = { has_completed_focus = CHI_shared_Ducu_Zongdu } }
+						hidden_effect = {
+							unlock_national_focus = CHI_shared_Ducu_Zongdu
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					WUH = {
+						any_owned_state = {
+							has_state_flag = liangguang_state_area
+						}
+					}
+				}
+				custom_effect_tooltip = China.826.liangguang_transfer_tt
+				hidden_effect = {
+					WUH = {
+						every_owned_state = {
+							limit = {
+								has_state_flag = liangguang_state_area
+							}
+							transfer_state_to = ROOT
+							add_compliance = 10
+						}
+					}
+				}
+			}
+			add_to_variable = {
+				var = Crisis_of_CHI_Dynasty_Var
+				value = -5
+				tooltip = Crisis_of_CHI_Dynasty_Var_down_5
+			}
+			Crisis_of_CHI_Dynasty_Var_effect = yes
+			add_power_balance_value = {
+				id = CHI_Mandate_of_Heaven_bop
+				value = 0.05
+			}
+			ai_chance = {
+				base = 100
+			}
+		}
+		option = {
+			name = China.826.b
+			trigger = {
+				WUH = {
+					any_owned_state = {
+						has_state_flag = liangguang_state_area
+					}
+				}
+			}
+			if = {
+				limit = {
+					WUH = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+				WUH = { leave_faction = yes }
+			}
+			set_temp_variable = { tag_to_release = WUH }
+			CHI_puppet_released_tag_and_old_govern = yes
+			clr_country_flag = CHI_war_plan_going_on
+			if = {
+				limit = { ROC = { exists = no } }
+				set_global_flag = WUH_rebellion_wars_in_south_china_end
+			}
+			if = {
+				limit = { has_country_flag = CHI_shared_tree_leader }
+				WUH = {
+					set_country_flag = CHI_shared_tree_member
+					mark_focus_tree_layout_dirty = yes
+					if = {
+						limit = { ROOT = { has_completed_focus = CHI_shared_Ducu_Zongdu } }
+						hidden_effect = {
+							unlock_national_focus = CHI_shared_Ducu_Zongdu
+						}
+					}
+				}
+			}
+			add_to_variable = {
+				var = Crisis_of_CHI_Dynasty_Var
+				value = -5
+				tooltip = Crisis_of_CHI_Dynasty_Var_down_5
+			}
+			Crisis_of_CHI_Dynasty_Var_effect = yes
+			add_power_balance_value = {
+				id = CHI_Mandate_of_Heaven_bop
+				value = 0.05
+			}
+			ai_chance = {
+				base = 0
+			}
+		}
+	}
+
+	#闽赣总督府凯旋归附
+	country_event = {
+		id = China.827
+		title = China.827.title
+		desc = China.827.desc
+		picture = GFX_CHI_call_for_unification_event
+		is_triggered_only = yes
+		fire_only_once = no
+		trigger = {
+			exists = yes
+			is_subject = no
+			NOT = { has_war_with = FUJ }
+			NOT = { has_country_flag = CHI_regent_Yuan_flag }
+			NOT = { has_completed_focus = CHI_focus_new_regent }
+			NOT = { has_country_leader = { character = CHI_yuankeding ruling_only = yes } }
+			FUJ = {
+				exists = yes
+				is_subject = no
+				has_country_leader = { character = CHI_wupeifu ruling_only = yes }
+			}
+		}
+		option = {
+			name = China.827.a
+			if = {
+				limit = {
+					FUJ = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+				FUJ = { leave_faction = yes }
+			}
+			set_temp_variable = { tag_to_release = FUJ }
+			CHI_puppet_released_tag_and_old_govern = yes
+			clr_country_flag = CHI_war_plan_going_on
+			if = {
+				limit = { ROC = { exists = no } }
+				set_global_flag = WUH_rebellion_wars_in_south_china_end
+			}
+			if = {
+				limit = { has_country_flag = CHI_shared_tree_leader }
+				FUJ = {
+					set_country_flag = CHI_shared_tree_member
+					mark_focus_tree_layout_dirty = yes
+					if = {
+						limit = { ROOT = { has_completed_focus = CHI_shared_Ducu_Zongdu } }
+						hidden_effect = {
+							unlock_national_focus = CHI_shared_Ducu_Zongdu
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					FUJ = {
+						any_owned_state = {
+							has_state_flag = liangguang_state_area
+						}
+					}
+				}
+				custom_effect_tooltip = China.827.liangguang_transfer_tt
+				hidden_effect = {
+					FUJ = {
+						every_owned_state = {
+							limit = {
+								has_state_flag = liangguang_state_area
+							}
+							transfer_state_to = ROOT
+							add_compliance = 10
+						}
+					}
+				}
+			}
+			add_to_variable = {
+				var = Crisis_of_CHI_Dynasty_Var
+				value = -5
+				tooltip = Crisis_of_CHI_Dynasty_Var_down_5
+			}
+			Crisis_of_CHI_Dynasty_Var_effect = yes
+			add_power_balance_value = {
+				id = CHI_Mandate_of_Heaven_bop
+				value = 0.05
+			}
+			ai_chance = {
+				base = 100
+			}
+		}
+		option = {
+			name = China.827.b
+			trigger = {
+				FUJ = {
+					any_owned_state = {
+						has_state_flag = liangguang_state_area
+					}
+				}
+			}
+			if = {
+				limit = {
+					FUJ = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+				FUJ = { leave_faction = yes }
+			}
+			set_temp_variable = { tag_to_release = FUJ }
+			CHI_puppet_released_tag_and_old_govern = yes
+			clr_country_flag = CHI_war_plan_going_on
+			if = {
+				limit = { ROC = { exists = no } }
+				set_global_flag = WUH_rebellion_wars_in_south_china_end
+			}
+			if = {
+				limit = { has_country_flag = CHI_shared_tree_leader }
+				FUJ = {
+					set_country_flag = CHI_shared_tree_member
+					mark_focus_tree_layout_dirty = yes
+					if = {
+						limit = { ROOT = { has_completed_focus = CHI_shared_Ducu_Zongdu } }
+						hidden_effect = {
+							unlock_national_focus = CHI_shared_Ducu_Zongdu
+						}
+					}
+				}
+			}
+			add_to_variable = {
+				var = Crisis_of_CHI_Dynasty_Var
+				value = -5
+				tooltip = Crisis_of_CHI_Dynasty_Var_down_5
+			}
+			Crisis_of_CHI_Dynasty_Var_effect = yes
+			add_power_balance_value = {
+				id = CHI_Mandate_of_Heaven_bop
+				value = 0.05
+			}
+			ai_chance = {
+				base = 0
 			}
 		}
 	}
@@ -721,7 +1130,7 @@ add_namespace = CHI_ShanXi_auto
 		desc = China.013.desc
 		is_triggered_only = yes
 		fire_only_once = yes
-		picture = GFX_ROC_JinXi_event_02
+		picture = GFX_CHI_Lu_Yuguang_report_event
 		option = {
 			name = China.013.a
 			ai_chance = {
@@ -1007,14 +1416,28 @@ add_namespace = CHI_ShanXi_auto
 				WUH = { end_puppet_this = yes }
 				FUJ = { end_puppet_this = yes }
 				SIC = { drop_cosmetic_tag = yes }
-				YUN = { drop_cosmetic_tag = yes }
+				YUN = { if = { limit = { has_cosmetic_tag = YUN_CHI } drop_cosmetic_tag = yes } }
 				MON = { drop_cosmetic_tag = yes }
 				TIB = { drop_cosmetic_tag = yes }
 				JSZ = { drop_cosmetic_tag = yes }
-				FUJ = { drop_cosmetic_tag = yes }
-				WUH = { drop_cosmetic_tag = yes }
+				FUJ = { if = { limit = { has_cosmetic_tag = FUJ_CHI } drop_cosmetic_tag = yes } }
+				WUH = { if = { limit = { has_cosmetic_tag = WUH_CHI } drop_cosmetic_tag = yes } }
 				JSZ = { set_country_flag = CHI_country }
-				YUN = { set_country_flag = CHI_country }
+				YUN = { if = { limit = { YUN_kowloon = yes } set_country_flag = CHI_country } }
+				FUJ = { if = { limit = { has_country_leader = { character = CHI_wupeifu ruling_only = yes } } set_country_flag = CHI_country } }
+				WUH = {
+					if = {
+						limit = {
+							OR = {
+								has_country_leader = { character = WUH_Mystical_heavenly_evil_emperor ruling_only = yes }
+								has_country_leader = { character = WUH_Mystical_heavenly_empress_princess ruling_only = yes }
+							}
+							NOT = { has_country_flag = WUH_tdm_hegemon_revolt_flag }
+							NOT = { has_country_flag = Participate_in_the_competition_for_China_reunification }
+						}
+						set_country_flag = CHI_country
+					}
+				}
 				clr_country_flag = MON_fire_visible
 			}
 		}
@@ -1057,8 +1480,8 @@ add_namespace = CHI_ShanXi_auto
 			name = China.021.a
 			set_country_flag = CHI_Yuan_liquidation
 			custom_effect_tooltip = Innovation_Alliance_illegal
-			remove_from_array = { CHI_main_party_array = 12 }
-			remove_from_array = { CHI_main_party_array = 12 }
+			if = { limit = { is_in_array = { CHI_main_party_array = 12 } } remove_from_array = { CHI_main_party_array = 12 } }
+			if = { limit = { is_in_array = { CHI_minor_party_array = 12 } } remove_from_array = { CHI_minor_party_array = 12 } }
 			add_to_array = { CHI_illegal_party_array = 12 }
 			add_to_variable = {
 				var = Honour_Emperor_faction_influence_var
@@ -1185,8 +1608,8 @@ add_namespace = CHI_ShanXi_auto
 		option = {
 			name = China.025.a
 			custom_effect_tooltip = Innovation_Alliance_collapse
-			remove_from_array = { CHI_main_party_array = 12 }
-			remove_from_array = { CHI_minor_party_array = 12 }
+			if = { limit = { is_in_array = { CHI_main_party_array = 12 } } remove_from_array = { CHI_main_party_array = 12 } }
+			if = { limit = { is_in_array = { CHI_minor_party_array = 12 } } remove_from_array = { CHI_minor_party_array = 12 } }
 			add_to_array = { CHI_main_party_array = 3 }
 			add_to_array = { CHI_main_party_array = 7 }
 			divide_variable = { Innovation_Alliance_faction_influence_var = 2 }
@@ -1323,6 +1746,49 @@ add_namespace = CHI_ShanXi_auto
 						country_event = {
 							id = mon_politics.20
 						}
+					}
+				}
+				if = {
+					limit = {
+						WUH = {
+							is_subject_of = ROOT
+							has_focus_tree = WUH_tdm_focus
+						}
+					}
+					WUH = {
+						end_puppet_this = yes
+						if = {
+							limit = { is_in_faction_with = ROOT }
+							leave_faction = yes
+						}
+						if = {
+							limit = { has_cosmetic_tag = WUH_CHI }
+							drop_cosmetic_tag = yes
+						}
+						clr_country_flag = WUH_tdm_imperial_loyalist_flag
+						clr_country_flag = CHI_shared_tree_member
+						mark_focus_tree_layout_dirty = yes
+					}
+				}
+				if = {
+					limit = {
+						FUJ = {
+							is_subject_of = ROOT
+							has_country_leader = { character = CHI_wupeifu ruling_only = yes }
+						}
+					}
+					FUJ = {
+						end_puppet_this = yes
+						if = {
+							limit = { is_in_faction_with = ROOT }
+							leave_faction = yes
+						}
+						if = {
+							limit = { has_cosmetic_tag = FUJ_CHI }
+							drop_cosmetic_tag = yes
+						}
+						clr_country_flag = CHI_shared_tree_member
+						mark_focus_tree_layout_dirty = yes
 					}
 				}
 			}
@@ -2593,6 +3059,27 @@ add_namespace = CHI_ShanXi_auto
 					decision = CHI_integration_FROM
 				}
 			}
+			if = {
+				limit = {
+					any_state = {
+						has_state_flag = liangguang_state_area
+						owner = {
+							is_subject_of = ROOT
+							NOT = { tag = GDC }
+						}
+					}
+				}
+				every_state = {
+					limit = {
+						has_state_flag = liangguang_state_area
+						owner = {
+							is_subject_of = ROOT
+							NOT = { tag = GDC }
+						}
+					}
+					transfer_state_to = ROOT
+				}
+			}
 			every_state = {
 				limit = {
 					has_state_flag = liangguang_state_area
@@ -3400,10 +3887,10 @@ add_namespace = CHI_ShanXi_auto
 		title = China.054.title
 		desc = China.054.desc
 		trigger = {
-			is_chinese_country = yes
 			owns_state = 799
 			controls_state = 799
 			date > 1941.1.1
+			is_chinese_country = yes
 		}
 		fire_only_once = yes
 		option = {
@@ -4944,139 +5431,139 @@ add_namespace = CHI_ShanXi_auto
 			}
 			trigger = { has_country_flag = CHI_Democracy_HanGeKi_flag }
 			every_possible_country = {
-				limit = { has_character = ROC_sunliren }
+				limit = { exists = no has_character = ROC_sunliren }
 				ROC_sunliren = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_lizongren }
+				limit = { exists = no has_character = ROC_lizongren }
 				ROC_lizongren = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_songqingling }
+				limit = { exists = no has_character = ROC_songqingling }
 				ROC_songqingling = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Dai_Anlan }
+				limit = { exists = no has_character = ROC_Dai_Anlan }
 				ROC_Dai_Anlan = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Feng_Yuxiang }
+				limit = { exists = no has_character = ROC_Feng_Yuxiang }
 				ROC_Feng_Yuxiang = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Rossi }
+				limit = { exists = no has_character = ROC_Rossi }
 				ROC_Rossi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Zhuang_Fangyi }
+				limit = { exists = no has_character = ROC_Zhuang_Fangyi }
 				ROC_Zhuang_Fangyi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Li_Zhiyan }
+				limit = { exists = no has_character = ROC_Li_Zhiyan }
 				ROC_Li_Zhiyan = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Song_Jiaoren }
+				limit = { exists = no has_character = ROC_Song_Jiaoren }
 				ROC_Song_Jiaoren = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Perlica }
+				limit = { exists = no has_character = ROC_Perlica }
 				ROC_Perlica = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_h_h_kung }
+				limit = { exists = no has_character = ROC_h_h_kung }
 				ROC_h_h_kung = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_chen_yi }
+				limit = { exists = no has_character = ROC_chen_yi }
 				ROC_chen_yi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chen_Jitang }
+				limit = { exists = no has_character = ROC_Chen_Jitang }
 				ROC_Chen_Jitang = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_tangenbo }
+				limit = { exists = no has_character = ROC_tangenbo }
 				ROC_tangenbo = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_guzhutong }
+				limit = { exists = no has_character = ROC_guzhutong }
 				ROC_guzhutong = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chen }
+				limit = { exists = no has_character = ROC_Chen }
 				ROC_Chen = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chen_Qianyu }
+				limit = { exists = no has_character = ROC_Chen_Qianyu }
 				ROC_Chen_Qianyu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Hoshiguma }
+				limit = { exists = no has_character = ROC_Hoshiguma }
 				ROC_Hoshiguma = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Swire }
+				limit = { exists = no has_character = ROC_Swire }
 				ROC_Swire = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_weiyanwu }
+				limit = { exists = no has_character = ROC_weiyanwu }
 				ROC_weiyanwu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Xu_Tingyao }
+				limit = { exists = no has_character = ROC_Xu_Tingyao }
 				ROC_Xu_Tingyao = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Sun_Ke }
+				limit = { exists = no has_character = ROC_Sun_Ke }
 				ROC_Sun_Ke = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_wangyaowu }
+				limit = { exists = no has_character = ROC_wangyaowu }
 				ROC_wangyaowu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_tangshengzhi }
+				limit = { exists = no has_character = ROC_tangshengzhi }
 				ROC_tangshengzhi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_baichongxi }
+				limit = { exists = no has_character = ROC_baichongxi }
 				ROC_baichongxi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Zhang_Zizhong }
+				limit = { exists = no has_character = ROC_Zhang_Zizhong }
 				ROC_Zhang_Zizhong = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Tse_ven_Soong }
+				limit = { exists = no has_character = ROC_Tse_ven_Soong }
 				ROC_Tse_ven_Soong = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_yingrui }
+				limit = { exists = no has_character = ROC_yingrui }
 				ROC_yingrui = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_zhaohe }
+				limit = { exists = no has_character = ROC_zhaohe }
 				ROC_zhaohe = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Hwah_Jah }
+				limit = { exists = no has_character = ROC_Hwah_Jah }
 				ROC_Hwah_Jah = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chang_Wu }
+				limit = { exists = no has_character = ROC_Chang_Wu }
 				ROC_Chang_Wu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chi_An }
+				limit = { exists = no has_character = ROC_Chi_An }
 				ROC_Chi_An = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Ning_Hai }
+				limit = { exists = no has_character = ROC_Ning_Hai }
 				ROC_Ning_Hai = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Ping_Hai }
+				limit = { exists = no has_character = ROC_Ping_Hai }
 				ROC_Ping_Hai = { set_nationality = ROOT }
 			}
 		}
@@ -5087,110 +5574,110 @@ add_namespace = CHI_ShanXi_auto
 			}
 			trigger = { has_country_flag = CHI_Imperial_comeback_flag }
 			every_possible_country = {
-				limit = { has_character = ROC_lizongren }
+				limit = { exists = no has_character = ROC_lizongren }
 				ROC_lizongren = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chen }
+				limit = { exists = no has_character = ROC_Chen }
 				ROC_Chen = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chen_Qianyu }
+				limit = { exists = no has_character = ROC_Chen_Qianyu }
 				ROC_Chen_Qianyu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_sunliren }
+				limit = { exists = no has_character = ROC_sunliren }
 				ROC_sunliren = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Xu_Tingyao }
+				limit = { exists = no has_character = ROC_Xu_Tingyao }
 				ROC_Xu_Tingyao = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_tangenbo }
+				limit = { exists = no has_character = ROC_tangenbo }
 				ROC_tangenbo = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_guzhutong }
+				limit = { exists = no has_character = ROC_guzhutong }
 				ROC_guzhutong = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_wangyaowu }
+				limit = { exists = no has_character = ROC_wangyaowu }
 				ROC_wangyaowu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_tangshengzhi }
+				limit = { exists = no has_character = ROC_tangshengzhi }
 				ROC_tangshengzhi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_baichongxi }
+				limit = { exists = no has_character = ROC_baichongxi }
 				ROC_baichongxi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Zhang_Zizhong }
+				limit = { exists = no has_character = ROC_Zhang_Zizhong }
 				ROC_Zhang_Zizhong = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_yingrui }
+				limit = { exists = no has_character = ROC_yingrui }
 				ROC_yingrui = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_zhaohe }
+				limit = { exists = no has_character = ROC_zhaohe }
 				ROC_zhaohe = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Hwah_Jah }
+				limit = { exists = no has_character = ROC_Hwah_Jah }
 				ROC_Hwah_Jah = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chang_Wu }
+				limit = { exists = no has_character = ROC_Chang_Wu }
 				ROC_Chang_Wu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Chi_An }
+				limit = { exists = no has_character = ROC_Chi_An }
 				ROC_Chi_An = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Ning_Hai }
+				limit = { exists = no has_character = ROC_Ning_Hai }
 				ROC_Ning_Hai = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Ping_Hai }
+				limit = { exists = no has_character = ROC_Ping_Hai }
 				ROC_Ping_Hai = { set_nationality = ROOT }
 			}
 		}
 		option = {
 			name = China.072.c
 			every_possible_country = {
-				limit = { has_character = ROC_sunliren }
+				limit = { exists = no has_character = ROC_sunliren }
 				ROC_sunliren = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_xueyue }
+				limit = { exists = no has_character = ROC_xueyue }
 				ROC_xueyue = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Herrscher_of_Sentience }
+				limit = { exists = no has_character = ROC_Herrscher_of_Sentience }
 				ROC_Herrscher_of_Sentience = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_wangyaowu }
+				limit = { exists = no has_character = ROC_wangyaowu }
 				ROC_wangyaowu = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_tangshengzhi }
+				limit = { exists = no has_character = ROC_tangshengzhi }
 				ROC_tangshengzhi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_baichongxi }
+				limit = { exists = no has_character = ROC_baichongxi }
 				ROC_baichongxi = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Zhang_Zizhong }
+				limit = { exists = no has_character = ROC_Zhang_Zizhong }
 				ROC_Zhang_Zizhong = { set_nationality = ROOT }
 			}
 			every_possible_country = {
-				limit = { has_character = ROC_Tse_ven_Soong }
+				limit = { exists = no has_character = ROC_Tse_ven_Soong }
 				ROC_Tse_ven_Soong = { set_nationality = ROOT }
 			}
 			ai_chance = {
@@ -7936,8 +8423,8 @@ add_namespace = CHI_ShanXi_auto
 		fire_only_once = yes
 		picture = GFX_CHI_call_for_unification_event
 		trigger = {
-			is_chinese_country = yes
 			has_country_flag = Participate_in_the_competition_for_China_reunification
+			is_chinese_country = yes
 			is_subject = no
 			not = {
 				any_other_country = {

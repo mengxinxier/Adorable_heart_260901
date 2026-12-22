@@ -5,6 +5,7 @@ YSS_stability_crisis_category = {
 		priority = 100
 		days_mission_timeout = 30
 		activation = {
+			is_debug = yes
 			original_tag = YSS
 			has_stability < 0.04
 			NOT = { has_country_flag = YSS_2_triggered }
@@ -33,21 +34,25 @@ YSS_stability_crisis_category = {
 		}
 	}
 
-	# 应急稳局救火决议：稳定度低于 20% 时可用，50 PP 换 +5% 稳定度，60 天冷却
+	# 应急稳局救火决议：稳定度低于 45% 时可用，50 PP 换 +5% 稳定度，60 天冷却
 	YSS_emergency_stabilize_decision = {
 		icon = YSS_politburo_task
 		priority = 90
 		visible = {
 			original_tag = YSS
-			has_stability < 0.20
+			has_stability < 0.45
 		}
 		available = {
-			has_stability < 0.20
+			has_stability < 0.45
 		}
 		cost = 50
 		days_re_enable = 60
 		ai_will_do = {
-			factor = 200
+			factor = 40
+			modifier = {
+				factor = 5.0
+				has_stability < 0.25
+			}
 		}
 		complete_effect = {
 			add_stability = 0.05
@@ -1180,6 +1185,28 @@ YSS_postwar_transition_category = {
 			}
 			clr_country_flag = YSS_old_republic_army_reorganized
 			army_experience = 10
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { has_template = "东非抗战民兵旅" }
+					has_template = "联盟红军步兵师序列"
+					has_template = "旧共和整编步兵师"
+				}
+				hidden_effect = {
+					every_country_division = {
+						limit = {
+							division_has_majority_template = infantry
+							NOT = { division_has_battalion_in_template = military_police }
+						}
+						change_division_template = {
+							division_template = "联盟红军步兵师序列"
+						}
+					}
+					delete_unit_template_and_units = {
+						division_template = "旧共和整编步兵师"
+					}
+				}
+			}
 		}
 
 		ai_will_do = {
@@ -1188,7 +1215,7 @@ YSS_postwar_transition_category = {
 	}
 
 	YSS_establish_african_autarky_decision = {
-		icon = YSS_renwu
+		icon = YSS_fyp_industry
 		cost = 50
 		days_remove = 30
 		fire_only_once = yes
@@ -1348,7 +1375,7 @@ YSS_civil_war_category = {
 		}
 
 		ai_will_do = {
-			base = 15
+			base = 80
 			modifier = {
 				factor = 0
 				has_stability < 0.25
@@ -1380,7 +1407,7 @@ YSS_civil_war_category = {
 		}
 
 		ai_will_do = {
-			base = 20
+			base = 120
 		}
 	}
 
@@ -1424,7 +1451,7 @@ YSS_civil_war_category = {
 		}
 
 		ai_will_do = {
-			base = 25
+			base = 150
 		}
 	}
 }
@@ -1465,10 +1492,20 @@ YSS_dao_category = {
 		cost = 25
 		days_remove = 31
 		fire_only_once = yes
+		visible = {
+			548 = {
+				NOT = { is_owned_by = YSS }
+				owner = {
+					NOT = { is_subject_of = YSS }
+					NOT = { is_in_faction_with = YSS }
+				}
+			}
+		}
 		available = {
 			548 = {
 				controller = {
 					NOT = { tag = YSS }
+					NOT = { is_subject_of = YSS }
 				}
 			}
 		}
@@ -1494,6 +1531,10 @@ YSS_dao_category = {
 		visible = {
 			1007 = {
 				NOT = { is_owned_by = YSS }
+				owner = {
+					NOT = { is_subject_of = YSS }
+					NOT = { is_in_faction_with = YSS }
+				}
 			}
 		}
 		available = {
@@ -1894,6 +1935,60 @@ YSS_kj_buy_category = {
 	}
 }
 
+YSS_purge_choice_category = {
+	YSS_purge_major_choice_mission = {
+		icon = YSS_revolution
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 50
+		activation = {
+			always = no
+		}
+		available = {
+			OR = {
+				has_completed_focus = YSS_expand_investigation_scope
+				has_completed_focus = YSS_curb_nkvd_authority
+			}
+		}
+		cancel_trigger = {
+			OR = {
+				has_completed_focus = YSS_expand_investigation_scope
+				has_completed_focus = YSS_curb_nkvd_authority
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				clr_country_flag = YSS_purge_major_choice_pending
+				clr_country_flag = YSS_purge_choice_alert_dismissed
+				clear_variable = YSS_purge_choice_days_left
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				clr_country_flag = YSS_purge_major_choice_pending
+				clr_country_flag = YSS_purge_choice_alert_dismissed
+				clear_variable = YSS_purge_choice_days_left
+			}
+		}
+		timeout_effect = {
+			hidden_effect = {
+				clr_country_flag = YSS_purge_major_choice_pending
+				clr_country_flag = YSS_purge_choice_alert_dismissed
+				clear_variable = YSS_purge_choice_days_left
+			}
+			if = {
+				limit = {
+					NOT = { has_completed_focus = YSS_expand_investigation_scope }
+					NOT = { has_completed_focus = YSS_curb_nkvd_authority }
+					NOT = { focus_progress = { focus = YSS_expand_investigation_scope progress > 0 } }
+					NOT = { is_ai = yes }
+				}
+				complete_national_focus = YSS_curb_nkvd_authority
+			}
+		}
+	}
+}
+
 YSS_geming_category = {
 	YSS_gm_1 = {
 		icon = YSS_rev_sabotage
@@ -2181,7 +2276,14 @@ YSS_geming_category = {
 	YSS_gm_6 = {
 		icon = YSS_rev_reform
 		ai_will_do = {
-			factor = 1
+			factor = 100
+			modifier = {
+				factor = 0.2
+				OR = {
+					NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+					check_variable = { YSS_liedu_mind_value < 15 }
+				}
+			}
 		}
 		cost = 20
 		days_remove = 30
@@ -2208,7 +2310,14 @@ YSS_geming_category = {
 	YSS_gm_7 = {
 		icon = YSS_rev_reform
 		ai_will_do = {
-			factor = 1
+			factor = 120
+			modifier = {
+				factor = 0.2
+				OR = {
+					NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+					check_variable = { YSS_liedu_mind_value < 15 }
+				}
+			}
 		}
 		cost = 30
 		days_remove = 35
@@ -2235,7 +2344,14 @@ YSS_geming_category = {
 	YSS_gm_8 = {
 		icon = YSS_rev_reform
 		ai_will_do = {
-			factor = 1
+			factor = 100
+			modifier = {
+				factor = 0.2
+				OR = {
+					NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+					check_variable = { YSS_liedu_mind_value < 15 }
+				}
+			}
 		}
 		cost = 20
 		days_remove = 30
@@ -2262,7 +2378,14 @@ YSS_geming_category = {
 	YSS_gm_9 = {
 		icon = YSS_rev_reform
 		ai_will_do = {
-			factor = 1
+			factor = 120
+			modifier = {
+				factor = 0.2
+				OR = {
+					NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+					check_variable = { YSS_liedu_mind_value < 15 }
+				}
+			}
 		}
 		cost = 30
 		days_remove = 35
@@ -2289,7 +2412,14 @@ YSS_geming_category = {
 	YSS_gm_10 = {
 		icon = YSS_rev_reform
 		ai_will_do = {
-			factor = 1
+			factor = 110
+			modifier = {
+				factor = 0
+				OR = {
+					NOT = { check_variable = { YSS_liedu_mind_value < 42 } }
+					has_stability < 0.35
+				}
+			}
 		}
 		cost = 45
 		days_remove = 30
@@ -2318,7 +2448,15 @@ YSS_geming_category = {
 	YSS_gm_11 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 60
+				check_variable = { YSS_liedu_mind_value < 30 }
+			}
+			modifier = {
+				add = 160
+				check_variable = { YSS_liedu_mind_value < 20 }
+			}
 		}
 		cost = 20
 		days_remove = 30
@@ -2345,7 +2483,15 @@ YSS_geming_category = {
 	YSS_gm_12 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 70
+				check_variable = { YSS_liedu_mind_value < 30 }
+			}
+			modifier = {
+				add = 170
+				check_variable = { YSS_liedu_mind_value < 20 }
+			}
 		}
 		cost = 15
 		days_remove = 25
@@ -2372,7 +2518,15 @@ YSS_geming_category = {
 	YSS_gm_13 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 50
+				check_variable = { YSS_liedu_mind_value < 30 }
+			}
+			modifier = {
+				add = 150
+				check_variable = { YSS_liedu_mind_value < 20 }
+			}
 		}
 		cost = 25
 		days_remove = 30
@@ -2399,7 +2553,19 @@ YSS_geming_category = {
 	YSS_gm_14 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 40
+				NOT = { check_variable = { YSS_liedu_mind_value < 45 } }
+			}
+			modifier = {
+				add = 180
+				NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+			}
+			modifier = {
+				add = 300
+				NOT = { check_variable = { YSS_liedu_mind_value < 75 } }
+			}
 		}
 		cost = 25
 		days_remove = 25
@@ -2426,7 +2592,19 @@ YSS_geming_category = {
 	YSS_gm_15 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 40
+				NOT = { check_variable = { YSS_liedu_mind_value < 45 } }
+			}
+			modifier = {
+				add = 200
+				NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+			}
+			modifier = {
+				add = 350
+				NOT = { check_variable = { YSS_liedu_mind_value < 75 } }
+			}
 		}
 		cost = 35
 		days_remove = 30
@@ -2453,7 +2631,19 @@ YSS_geming_category = {
 	YSS_gm_16 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 40
+				NOT = { check_variable = { YSS_liedu_mind_value < 45 } }
+			}
+			modifier = {
+				add = 180
+				NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+			}
+			modifier = {
+				add = 300
+				NOT = { check_variable = { YSS_liedu_mind_value < 75 } }
+			}
 		}
 		cost = 20
 		days_remove = 25
@@ -2480,7 +2670,19 @@ YSS_geming_category = {
 	YSS_gm_17 = {
 		icon = YSS_rev_intensity
 		ai_will_do = {
-			factor = 1
+			factor = 0
+			modifier = {
+				add = 40
+				NOT = { check_variable = { YSS_liedu_mind_value < 45 } }
+			}
+			modifier = {
+				add = 180
+				NOT = { check_variable = { YSS_liedu_mind_value < 55 } }
+			}
+			modifier = {
+				add = 300
+				NOT = { check_variable = { YSS_liedu_mind_value < 75 } }
+			}
 		}
 		cost = 20
 		days_remove = 25
@@ -2567,7 +2769,11 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 8
+			modifier = {
+				factor = 3.0
+				has_war = yes
+			}
 		}
 	}
 	YSS_publicity_B = {
@@ -2606,7 +2812,11 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 12
+			modifier = {
+				factor = 1.5
+				has_stability > 0.60
+			}
 		}
 	}
 	YSS_publicity_C = {
@@ -2644,7 +2854,7 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 5
 		}
 	}
 	YSS_publicity_D = {
@@ -2684,7 +2894,11 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 10
+			modifier = {
+				factor = 4.0
+				has_stability < 0.65
+			}
 		}
 	}
 	YSS_publicity_E = {
@@ -2724,7 +2938,7 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 6
 		}
 	}
 	YSS_publicity_F = {
@@ -2764,7 +2978,11 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 12
+			modifier = {
+				factor = 4.0
+				has_stability < 0.65
+			}
 		}
 	}
 	YSS_publicity_G = {
@@ -2804,7 +3022,11 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 12
+			modifier = {
+				factor = 4.0
+				has_stability < 0.65
+			}
 		}
 	}
 	YSS_publicity_H = {
@@ -2842,7 +3064,7 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 10
 		}
 	}
 	YSS_publicity_I = {
@@ -2882,7 +3104,11 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 8
+			modifier = {
+				factor = 3.0
+				has_war = yes
+			}
 		}
 	}
 	YSS_publicity_J = {
@@ -2920,7 +3146,7 @@ YSS_xcgdb = {
 			YSS_clr_pubilcity_slot = yes
 		}
 		ai_will_do = {
-			base = 1
+			base = 12
 		}
 	}
 }
@@ -3044,7 +3270,7 @@ YSS_srgdtm_category = {
 				category = industry
 			}
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = { factor = 200 }
 	}
 
 	YSS_sov_aid_arms_blueprints = {
@@ -3086,7 +3312,7 @@ YSS_srgdtm_category = {
 				category = artillery
 			}
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = { factor = 200 }
 	}
 
 	YSS_sov_aid_agri_tractors = {
@@ -3123,7 +3349,7 @@ YSS_srgdtm_category = {
 				category = synth_resources
 			}
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = { factor = 200 }
 	}
 
 
@@ -3422,7 +3648,7 @@ YSS_sannianjihua_category = {
 
 	# 工程 2：阿拉比卡咖啡与农垦示范带（35 金 / 15 点 / 120 天：+1 民工 + 1 基建 + 对苏咖啡红利）
 	YSS_gy_2 = {
-		icon = YSS_coffee_plantation
+		icon = YSS_agri_farm
 		cost = 5
 		days_remove = 120
 		fire_only_once = yes
@@ -3482,7 +3708,7 @@ YSS_sannianjihua_category = {
 
 	# 工程 3：阿法尔化肥与裂谷化工基地（75 金 / 20 点 / 150 天：+1 民工 + 1 炼油厂 + 8 石油）
 	YSS_gy_3 = {
-		icon = YSS_oil_well
+		icon = YSS_chemical_plant
 		cost = 5
 		days_remove = 150
 		fire_only_once = yes
@@ -3655,7 +3881,7 @@ YSS_sannianjihua_category = {
 
 	# 工程 6：东非机电与拖拉机装配中心（125 金 / 35 点 / 180 天：+4 民工 + 1 基建）
 	YSS_gy_6 = {
-		icon = YSS_tractor_plant
+		icon = YSS_fyp_industry
 		cost = 5
 		days_remove = 180
 		fire_only_once = yes
@@ -3719,7 +3945,7 @@ YSS_sannianjihua_category = {
 
 	# 工程 7：亚的斯亚贝巴与咖法总兵工厂（150 金 / 40 点 / 180 天：+6 军工）
 	YSS_gy_7 = {
-		icon = YSS_tank_arsenal
+		icon = YSS_arms_arsenal
 		cost = 5
 		days_remove = 180
 		fire_only_once = yes
@@ -3784,7 +4010,7 @@ YSS_sannianjihua_category = {
 
 	# 工程 8：红海航空、汽车与摩加迪沙船厂群（175 金 / 45 点 / 180 天：+4 军工 + 4 船坞）
 	YSS_gy_8 = {
-		icon = YSS_red_sea_shipyard
+		icon = YSS_naval_air_dock
 		cost = 5
 		days_remove = 180
 		fire_only_once = yes
@@ -4185,6 +4411,94 @@ YSS_debug_category = {
 			}
 		}
 	}
+
+	YSS_debug_start_second_revolution = {
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			original_tag = YSS
+			is_debug = yes
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_focus_tree = YSS_focus_tree } }
+				set_country_flag = YSS_win_war
+				load_focus_tree = YSS_focus_tree
+			}
+			set_country_flag = YSS_daqingxi_begin
+			mark_focus_tree_layout_dirty = yes
+			country_event = { id = YSS.63 }
+		}
+	}
+
+	YSS_debug_start_replace_cadres = {
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			original_tag = YSS
+			is_debug = yes
+		}
+		available = {
+			is_debug = yes
+		}
+		cost = 0
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_focus_tree = YSS_focus_tree } }
+				set_country_flag = YSS_win_war
+				load_focus_tree = YSS_focus_tree
+			}
+			set_country_flag = YSS_daqingxi_begin
+			mark_focus_tree_layout_dirty = yes
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_report_on_party_revolutionary_character } }
+				unlock_national_focus = YSS_report_on_party_revolutionary_character
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_audit_party_archives } }
+				unlock_national_focus = YSS_audit_party_archives
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_hidden_opposition_within } }
+				unlock_national_focus = YSS_hidden_opposition_within
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_rectify_nkvd } }
+				unlock_national_focus = YSS_rectify_nkvd
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_reestablish_central_investigation_committee } }
+				unlock_national_focus = YSS_reestablish_central_investigation_committee
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_yilma_counterrevolutionary_clique } }
+				unlock_national_focus = YSS_yilma_counterrevolutionary_clique
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_preserve_party_purity } }
+				unlock_national_focus = YSS_preserve_party_purity
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = YSS_reassert_central_party_authority } }
+				unlock_national_focus = YSS_reassert_central_party_authority
+			}
+			country_event = { id = YSS.71 }
+		}
+	}
 }
 
 # ==================== 后门柯思图时代决议 ====================
@@ -4443,7 +4757,7 @@ YSS_houmenkesitu_category = {
 
 	YSS_dc_speech_locked = {
 		name = YSS_dc_speech_3
-		icon = GFX_YSS_tuanjiedu_lock_row
+		icon = YSS_tuanjiedu_lock_row
 		cost = 0
 		fire_only_once = no
 		visible = {
@@ -4459,7 +4773,7 @@ YSS_houmenkesitu_category = {
 
 	YSS_dc_politics_locked = {
 		name = YSS_dc_politics_3
-		icon = GFX_YSS_tuanjiedu_lock_row
+		icon = YSS_tuanjiedu_lock_row
 		cost = 0
 		fire_only_once = no
 		visible = {
@@ -4475,7 +4789,7 @@ YSS_houmenkesitu_category = {
 
 	YSS_dc_tour_locked = {
 		name = YSS_dc_tour_3
-		icon = GFX_YSS_tuanjiedu_lock_row
+		icon = YSS_tuanjiedu_lock_row
 		cost = 0
 		fire_only_once = no
 		visible = {
@@ -4491,7 +4805,7 @@ YSS_houmenkesitu_category = {
 
 	YSS_dc_neiwubu_locked = {
 		name = YSS_dc_neiwubu_3
-		icon = GFX_YSS_tuanjiedu_lock_row
+		icon = YSS_tuanjiedu_lock_row
 		cost = 0
 		fire_only_once = no
 		visible = {
@@ -4507,7 +4821,7 @@ YSS_houmenkesitu_category = {
 
 	YSS_dc_army_locked = {
 		name = YSS_dc_army_3
-		icon = GFX_YSS_tuanjiedu_lock_row
+		icon = YSS_tuanjiedu_lock_row
 		cost = 0
 		fire_only_once = no
 		visible = {
@@ -4528,8 +4842,9 @@ YSS_houmenkesitu_category = {
 YSS_tudigeming_category = {
 	YSS_tudigeming_1 = {
 		icon = YSS_land_reform_act
+		priority = 95
 		ai_will_do = {
-			factor = 1
+			base = 500
 		}
 		cost = 50
 		days_remove = 90
@@ -4545,6 +4860,7 @@ YSS_tudigeming_category = {
 		remove_effect = {
 			every_owned_state = {
 				limit = {
+					NOT = { is_core_of = YSS }
 					OR = {
 						is_core_of = ETH
 						is_core_of = AOI
@@ -4558,8 +4874,9 @@ YSS_tudigeming_category = {
 
 	YSS_tudigeming_2 = {
 		icon = YSS_land_reform_act
+		priority = 95
 		ai_will_do = {
-			factor = 1
+			base = 500
 		}
 		cost = 50
 		days_remove = 90
@@ -4576,6 +4893,7 @@ YSS_tudigeming_category = {
 		remove_effect = {
 			every_owned_state = {
 				limit = {
+					NOT = { is_core_of = YSS }
 					OR = {
 						is_core_of = ETH
 						is_core_of = AOI
@@ -4589,8 +4907,9 @@ YSS_tudigeming_category = {
 
 	YSS_tudigeming_3 = {
 		icon = YSS_land_reform_act
+		priority = 95
 		ai_will_do = {
-			factor = 1
+			base = 500
 		}
 		cost = 50
 		days_remove = 90
@@ -4620,6 +4939,186 @@ YSS_tudigeming_category = {
 }
 
 YSS_sudan_crisis_category = {
+	# 完成《应对三国联合干涉》后解锁：抢修高地与首都防线（给亚的斯贝巴及周边城市与核心山地隘口抢修 2 级要塞，首都区配 1 级防空炮）
+	YSS_rush_fortify_defense_line = {
+		icon = YSS_arms_arsenal
+		priority = 105
+		cost = 25
+		days_remove = 35
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_completed_focus = YSS_nile_headwaters_question
+		}
+		available = {
+			controls_state = 1410
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_50_tt
+				NOT = { check_variable = { ubs_save < 50 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1410
+				state = 271
+				state = 919
+				state = 920
+				state = 921
+				state = 944
+			}
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -50 tooltip = UBS_SAVE_down_50 }
+		}
+		remove_effect = {
+			set_country_flag = YSS_rushed_fortify_defense_line
+			# 1. 亚的斯贝巴首都区：1 级防空炮 + 首都 5010 及拱卫山地 13239、14098 各 2 级要塞
+			if = {
+				limit = { controls_state = 1410 }
+				1410 = {
+					add_building_construction = {
+						type = anti_air_building
+						level = 1
+						instant_build = yes
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 5010
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 13239
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 14098
+					}
+				}
+			}
+			# 2. 亚的斯西翼高地（271）：环首都三处山地隘口（14078、15562、15563）与西境苏丹门户山地（14095）各 2 级要塞
+			if = {
+				limit = { controls_state = 271 }
+				271 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 14078
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 15562
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 15563
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 14095
+					}
+				}
+			}
+			# 3. 周边核心城市与通往东、北、南线的关键山地隘口
+			if = {
+				limit = { controls_state = 920 }
+				920 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 1984
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 1924
+					}
+				}
+			}
+			if = {
+				limit = { controls_state = 921 }
+				921 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 7980
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 14085
+					}
+				}
+			}
+			if = {
+				limit = { controls_state = 944 }
+				944 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 10775
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 15561
+					}
+				}
+			}
+			if = {
+				limit = { controls_state = 919 }
+				919 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 8036
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 10734
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 5000
+			modifier = {
+				factor = 5
+				OR = {
+					has_country_flag = YSS_tripartite_prewarning_fired
+					has_country_flag = YSS_tripartite_active
+					has_war = yes
+				}
+			}
+		}
+	}
+
 	# 战后外交预警：距离三国联合干涉倒计时（135 天，提前点国策或期满进入 15 天备战）
 	YSS_tripartite_countdown_mission = {
 		icon = YSS_revolution
@@ -4802,7 +5301,7 @@ YSS_sudan_crisis_category = {
 				producer = YSS
 			}
 			add_equipment_to_stockpile = {
-				type = support_equipment
+				type = support_equipment_1
 				amount = 200
 				producer = YSS
 			}
@@ -4947,6 +5446,113 @@ YSS_sudan_crisis_category = {
 		}
 	}
 
+	# 三国干涉战结束后圣杯东非干涉军反扑预警：60 天后 YSE 将从亚丁跨海发起反攻（强度随三国战期间所取地盘递进）
+	YSS_eng_djibouti_invasion_mission = {
+		icon = YSS_revolution
+		priority = 99
+		allowed = {
+			original_tag = YSS
+		}
+		activation = {
+			always = no
+		}
+		available = {
+			hidden_trigger = { always = no }
+		}
+		cancel_trigger = {
+			OR = {
+				has_country_flag = YSS_eng_djibouti_war_started
+				has_country_flag = YSS_eng_djibouti_war_ended
+			}
+		}
+		is_good = no
+		days_mission_timeout = 60
+		highlight_states = {
+			highlight_state_targets = {
+				state = 268
+				state = 550
+				state = 970
+			}
+			highlight_color_while_active = 1
+			highlight_color_before_active = 2
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = YSS_eng_djibouti_war_started }
+					NOT = { has_country_flag = YSS_eng_djibouti_war_ended }
+				}
+				country_event = { id = YSS_diplo.126 }
+			}
+		}
+	}
+
+	# 圣杯干涉军反扑战 270 天三港清剿任务：将 YSE 逐出厄立特里亚(550)、吉布提(268)与蒙巴萨(970)全部滩头（或夺下亚丁 659）即获大捷；超时或首都失守判负
+	YSS_eng_djibouti_defense_mission = {
+		icon = YSS_revolution
+		priority = 99
+		allowed = {
+			original_tag = YSS
+		}
+		activation = {
+			always = no
+		}
+		available = {
+			OR = {
+				AND = {
+					550 = { NOT = { is_controlled_by = YSE } }
+					268 = { NOT = { is_controlled_by = YSE } }
+					970 = { NOT = { is_controlled_by = YSE } }
+				}
+				659 = { controller = { OR = { tag = YSS is_subject_of = YSS is_in_faction_with = YSS } } }
+			}
+		}
+		cancel_trigger = {
+			NOT = { has_country_flag = YSS_eng_djibouti_war_active }
+		}
+		is_good = no
+		days_mission_timeout = 270
+		highlight_states = {
+			highlight_state_targets = {
+				state = 550
+				state = 268
+				state = 970
+				state = 1410
+			}
+			highlight_color_while_active = 1
+			highlight_color_before_active = 2
+		}
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = YSS_eng_djibouti_war_ended } }
+				set_country_flag = YSS_eng_djibouti_war_ended
+				YSS_end_eng_djibouti_invasion_cleanup = yes
+				country_event = { id = YSS_diplo.127 }
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = YSS_eng_djibouti_war_ended } }
+				if = {
+					limit = {
+						1410 = { controller = { OR = { tag = YSS is_subject_of = YSS is_in_faction_with = YSS } } }
+						550 = { NOT = { is_controlled_by = YSE } }
+						268 = { NOT = { is_controlled_by = YSE } }
+						970 = { NOT = { is_controlled_by = YSE } }
+					}
+					set_country_flag = YSS_eng_djibouti_war_ended
+					YSS_end_eng_djibouti_invasion_cleanup = yes
+					country_event = { id = YSS_diplo.127 }
+				}
+				else = {
+					set_country_flag = YSS_eng_djibouti_war_ended
+					YSS_end_eng_djibouti_invasion_cleanup = yes
+					country_event = { id = YSS_diplo.128 }
+				}
+			}
+		}
+	}
+
 	# 第二幕满 45 天后可点击：急电莫斯科斡旋停战（赔款白和）
 	YSS_request_soviet_mediation = {
 		icon = YSS_soviet_mediation
@@ -5025,7 +5631,7 @@ YSS_sudan_crisis_category = {
 	# 重点工程 1：青尼罗河水电大坝（阿姆哈拉 920，需打赢三国干涉 + 苏联专家支援或流亡苏联专家）
 	# 修筑亚的斯亚贝巴至贡德尔高原铁路
 	YSS_build_addis_gondar_railway_decision = {
-		icon = generic_construction
+		icon = YSS_railway
 		priority = 82
 		cost = 25
 		days_remove = 60
@@ -5067,7 +5673,7 @@ YSS_sudan_crisis_category = {
 
 	# 修筑阿姆萨拉特至阿尔巴城铁路
 	YSS_build_amsarat_alba_railway_decision = {
-		icon = generic_construction
+		icon = YSS_railway
 		priority = 82
 		cost = 25
 		days_remove = 60
@@ -5089,7 +5695,7 @@ YSS_sudan_crisis_category = {
 			build_railway = {
 				level = 2
 				build_only_on_allied = yes
-				path = { 7980 17893 13240 5041 13236 14420 5091 15554 13250 }
+				path = { 7980 16994 13240 5041 13236 14420 5091 15554 13250 }
 			}
 			if = {
 				limit = { controls_state = 550 }
@@ -5101,6 +5707,298 @@ YSS_sudan_crisis_category = {
 					}
 				}
 			}
+		}
+		ai_will_do = {
+			base = 40
+		}
+	}
+
+	# 修筑叶诗谷德—共青城—千歌特马沿平原干线铁路（1411 -> 922 -> 919 -> 944 纯平原铺设）
+	YSS_build_yeshigude_komsomolsk_chika_railway_decision = {
+		icon = YSS_railway
+		priority = 81
+		cost = 25
+		days_remove = 60
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_win_war
+		}
+		available = {
+			controls_state = 1411
+			controls_state = 922
+			controls_state = 919
+			controls_state = 944
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_50_tt
+				NOT = { check_variable = { ubs_save < 50 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 2
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -50 tooltip = UBS_SAVE_down_50 }
+		}
+		remove_effect = {
+			build_railway = {
+				level = 2
+				build_only_on_allied = yes
+				path = { 16792 14027 1000 15566 14029 917 10775 }
+			}
+			if = {
+				limit = { controls_state = 922 }
+				922 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { controls_state = 919 }
+				919 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			set_country_flag = YSS_komsomolsk_plains_railway_built
+		}
+		ai_will_do = {
+			base = 45
+		}
+	}
+
+	# 建设共青城 阶段一：在 922 省 15566 地块设市奠基并建起补给中心与首批厂房
+	YSS_build_komsomolsk_stage_1 = {
+		icon = YSS_sannian_power
+		priority = 78
+		cost = 25
+		days_remove = 75
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_win_war
+			NOT = { has_country_flag = YSS_komsomolsk_stage_1_done }
+		}
+		available = {
+			controls_state = 922
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_75_tt
+				NOT = { check_variable = { ubs_save < 75 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 2
+		}
+		highlight_states = {
+			highlight_state_targets = { state = 922 }
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -75 tooltip = UBS_SAVE_down_75 }
+		}
+		remove_effect = {
+			set_country_flag = YSS_komsomolsk_stage_1_done
+			set_victory_points = {
+				province = 15566
+				value = 5
+			}
+			922 = {
+				add_building_construction = {
+					type = supply_node
+					level = 1
+					instant_build = yes
+					province = 15566
+				}
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
+				YSS_upgrade_state_dev = yes
+			}
+			country_event = { id = YSS.248 }
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+
+	# 建设共青城 阶段二：按 YSS.248 选定的民工/军工路线扩建共青城工业与机修区
+	YSS_build_komsomolsk_stage_2 = {
+		icon = YSS_sannian_steel
+		priority = 77
+		cost = 35
+		days_remove = 90
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_komsomolsk_stage_1_done
+			NOT = { has_country_flag = YSS_komsomolsk_stage_2_done }
+		}
+		available = {
+			controls_state = 922
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_100_tt
+				NOT = { check_variable = { ubs_save < 100 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 2
+		}
+		highlight_states = {
+			highlight_state_targets = { state = 922 }
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -100 tooltip = UBS_SAVE_down_100 }
+		}
+		remove_effect = {
+			set_country_flag = YSS_komsomolsk_stage_2_done
+			set_victory_points = {
+				province = 15566
+				value = 10
+			}
+			922 = {
+				add_extra_state_shared_building_slots = 2
+				if = {
+					limit = { ROOT = { has_country_flag = YSS_komsomolsk_civ_focus } }
+					add_building_construction = {
+						type = industrial_complex
+						level = 2
+						instant_build = yes
+					}
+				}
+				else_if = {
+					limit = { ROOT = { has_country_flag = YSS_komsomolsk_mil_focus } }
+					add_building_construction = {
+						type = arms_factory
+						level = 2
+						instant_build = yes
+					}
+				}
+				else = {
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+				add_resource = { type = steel amount = 5 }
+			}
+		}
+		ai_will_do = {
+			base = 45
+		}
+	}
+
+	# 建设共青城 阶段三：共青城青年先锋示范城市总成（延续民工或军工路线）
+	YSS_build_komsomolsk_stage_3 = {
+		icon = YSS_sannian_power
+		priority = 76
+		cost = 50
+		days_remove = 120
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_komsomolsk_stage_2_done
+			NOT = { has_country_flag = YSS_komsomolsk_stage_3_done }
+		}
+		available = {
+			controls_state = 922
+			922 = {
+				infrastructure > 2
+			}
+			custom_trigger_tooltip = {
+				tooltip = YSS_need_ubs_save_125_tt
+				NOT = { check_variable = { ubs_save < 125 } }
+			}
+		}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		highlight_states = {
+			highlight_state_targets = { state = 922 }
+		}
+		complete_effect = {
+			add_to_variable = { var = ubs_save value = -125 tooltip = UBS_SAVE_down_125 }
+		}
+		remove_effect = {
+			set_country_flag = YSS_komsomolsk_stage_3_done
+			set_victory_points = {
+				province = 15566
+				value = 15
+			}
+			922 = {
+				if = {
+					limit = {
+						OR = {
+							has_state_category = one
+							has_state_category = two
+							has_state_category = three
+							has_state_category = four
+							has_state_category = five
+						}
+					}
+					set_state_category = six
+				}
+				add_extra_state_shared_building_slots = 2
+				if = {
+					limit = { ROOT = { has_country_flag = YSS_komsomolsk_civ_focus } }
+					add_building_construction = {
+						type = industrial_complex
+						level = 2
+						instant_build = yes
+					}
+				}
+				else_if = {
+					limit = { ROOT = { has_country_flag = YSS_komsomolsk_mil_focus } }
+					add_building_construction = {
+						type = arms_factory
+						level = 2
+						instant_build = yes
+					}
+				}
+				else = {
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+				YSS_upgrade_state_admin = yes
+				YSS_upgrade_state_dev = yes
+			}
+			add_ideas = YSS_komsomolsk_youth_city_idea
+			add_political_power = 50
+			add_stability = 0.05
 		}
 		ai_will_do = {
 			base = 40
@@ -5219,10 +6117,11 @@ YSS_sudan_crisis_category = {
 }
 
 YSS_international_volunteers_category = {
+	# ===== 野火革命军（LHS） =====
 	YSS_send_volunteers_lhs = {
 		icon = YSS_international_volunteers
-		cost = 15
-		days_remove = 30
+		cost = 10
+		days_remove = 7
 		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
@@ -5237,13 +6136,38 @@ YSS_international_volunteers_category = {
 			}
 		}
 		complete_effect = {
-			give_market_access = LHS
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = LHS
+					NOT = {
+						has_war_with = LHS
+						has_market_access_with = LHS
+						is_embargoing = LHS
+						is_embargoed_by = LHS
+					}
+				}
+				give_market_access = LHS
+			}
 			LHS = {
-				give_market_access = YSS
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
 				add_opinion_modifier = { target = YSS modifier = medium_increase }
 			}
 		}
 		remove_effect = {
+			set_country_flag = YSS_supported_lhs
 			army_experience = 10
 			add_war_support = 0.05
 			LHS = {
@@ -5254,12 +6178,113 @@ YSS_international_volunteers_category = {
 				}
 			}
 		}
-		ai_will_do = { base = 15 }
+		ai_will_do = { base = 80 }
 	}
 
-	YSS_send_volunteers_prc = {
+	YSS_reinforce_volunteers_lhs = {
 		icon = YSS_international_volunteers
 		cost = 15
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_lhs
+			country_exists = LHS
+		}
+		available = {
+			LHS = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				LHS = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_lhs = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_lhs
+			country_exists = LHS
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			LHS = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			LHS = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					LHS = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 中华苏维埃（PRC） =====
+	YSS_send_volunteers_prc = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
 		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
@@ -5273,16 +6298,117 @@ YSS_international_volunteers_category = {
 				NOT = { has_war_with = YSS }
 			}
 		}
-		complete_effect = {
+		remove_effect = {
+			set_country_flag = YSS_supported_prc
 			country_event = { id = YSS_diplo.60 }
 		}
-		ai_will_do = { base = 15 }
+		ai_will_do = { base = 80 }
 	}
 
-	YSS_send_volunteers_tam = {
+	YSS_reinforce_volunteers_prc = {
 		icon = YSS_international_volunteers
 		cost = 15
-		days_remove = 30
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_prc
+			country_exists = PRC
+		}
+		available = {
+			PRC = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				PRC = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_prc = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_prc
+			country_exists = PRC
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			PRC = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			PRC = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					PRC = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 特雷森苏维埃（TAM） =====
+	YSS_send_volunteers_tam = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
 		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
@@ -5297,13 +6423,38 @@ YSS_international_volunteers_category = {
 			}
 		}
 		complete_effect = {
-			give_market_access = TAM
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = TAM
+					NOT = {
+						has_war_with = TAM
+						has_market_access_with = TAM
+						is_embargoing = TAM
+						is_embargoed_by = TAM
+					}
+				}
+				give_market_access = TAM
+			}
 			TAM = {
-				give_market_access = YSS
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
 				add_opinion_modifier = { target = YSS modifier = medium_increase }
 			}
 		}
 		remove_effect = {
+			set_country_flag = YSS_supported_tam
 			army_experience = 10
 			add_war_support = 0.05
 			TAM = {
@@ -5314,13 +6465,113 @@ YSS_international_volunteers_category = {
 				}
 			}
 		}
-		ai_will_do = { base = 15 }
+		ai_will_do = { base = 80 }
 	}
 
-	YSS_send_volunteers_pan = {
+	YSS_reinforce_volunteers_tam = {
 		icon = YSS_international_volunteers
 		cost = 15
-		days_remove = 30
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_tam
+			country_exists = TAM
+		}
+		available = {
+			TAM = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				TAM = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_tam = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_tam
+			country_exists = TAM
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			TAM = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			TAM = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					TAM = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 瓦尔哈拉社（PAN） =====
+	YSS_send_volunteers_pan = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
 		fire_only_once = yes
 		allowed = {
 			original_tag = YSS
@@ -5335,13 +6586,38 @@ YSS_international_volunteers_category = {
 			}
 		}
 		complete_effect = {
-			give_market_access = PAN
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = PAN
+					NOT = {
+						has_war_with = PAN
+						has_market_access_with = PAN
+						is_embargoing = PAN
+						is_embargoed_by = PAN
+					}
+				}
+				give_market_access = PAN
+			}
 			PAN = {
-				give_market_access = YSS
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
 				add_opinion_modifier = { target = YSS modifier = medium_increase }
 			}
 		}
 		remove_effect = {
+			set_country_flag = YSS_supported_pan
 			army_experience = 10
 			add_war_support = 0.05
 			PAN = {
@@ -5352,7 +6628,782 @@ YSS_international_volunteers_category = {
 				}
 			}
 		}
-		ai_will_do = { base = 15 }
+		ai_will_do = { base = 80 }
+	}
+
+	YSS_reinforce_volunteers_pan = {
+		icon = YSS_international_volunteers
+		cost = 15
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_pan
+			country_exists = PAN
+		}
+		available = {
+			PAN = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				PAN = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_pan = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_pan
+			country_exists = PAN
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			PAN = {
+				exists = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			PAN = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					PAN = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 社会主义精灵之国（USA，仅在共产主义化后出现） =====
+	YSS_send_volunteers_usa = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = USA
+			USA = { has_government = communism }
+		}
+		available = {
+			USA = {
+				has_government = communism
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = USA
+					NOT = {
+						has_war_with = USA
+						has_market_access_with = USA
+						is_embargoing = USA
+						is_embargoed_by = USA
+					}
+				}
+				give_market_access = USA
+			}
+			USA = {
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			set_country_flag = YSS_supported_usa
+			army_experience = 10
+			add_war_support = 0.05
+			USA = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 80 }
+	}
+
+	YSS_reinforce_volunteers_usa = {
+		icon = YSS_international_volunteers
+		cost = 15
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_usa
+			country_exists = USA
+			USA = { has_government = communism }
+		}
+		available = {
+			USA = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				USA = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_usa = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_usa
+			country_exists = USA
+			USA = { has_government = communism }
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			USA = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			USA = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					USA = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 黎博利社会主义共和国（MOR，仅在共产主义化后出现） =====
+	YSS_send_volunteers_mor = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = MOR
+			MOR = { has_government = communism }
+		}
+		available = {
+			MOR = {
+				has_government = communism
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = MOR
+					NOT = {
+						has_war_with = MOR
+						has_market_access_with = MOR
+						is_embargoing = MOR
+						is_embargoed_by = MOR
+					}
+				}
+				give_market_access = MOR
+			}
+			MOR = {
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			set_country_flag = YSS_supported_mor
+			army_experience = 10
+			add_war_support = 0.05
+			MOR = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 80 }
+	}
+
+	YSS_reinforce_volunteers_mor = {
+		icon = YSS_international_volunteers
+		cost = 15
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_mor
+			country_exists = MOR
+			MOR = { has_government = communism }
+		}
+		available = {
+			MOR = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				MOR = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_mor = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_mor
+			country_exists = MOR
+			MOR = { has_government = communism }
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			MOR = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			MOR = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					MOR = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 执念人民共和国（POL，执念共和国共产线） =====
+	YSS_send_volunteers_pol = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = POL
+			POL = { has_government = communism }
+		}
+		available = {
+			POL = {
+				has_government = communism
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = POL
+					NOT = {
+						has_war_with = POL
+						has_market_access_with = POL
+						is_embargoing = POL
+						is_embargoed_by = POL
+					}
+				}
+				give_market_access = POL
+			}
+			POL = {
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			set_country_flag = YSS_supported_pol
+			army_experience = 10
+			add_war_support = 0.05
+			POL = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 80 }
+	}
+
+	YSS_reinforce_volunteers_pol = {
+		icon = YSS_international_volunteers
+		cost = 15
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_pol
+			country_exists = POL
+			POL = { has_government = communism }
+		}
+		available = {
+			POL = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				POL = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_pol = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_pol
+			country_exists = POL
+			POL = { has_government = communism }
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			POL = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			POL = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					POL = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
+	}
+
+	# ===== 杜伦布联盟（DEN，共产主义化后显示） =====
+	YSS_send_volunteers_den = {
+		icon = YSS_international_volunteers
+		cost = 10
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			country_exists = DEN
+			DEN = { has_government = communism }
+		}
+		available = {
+			DEN = {
+				has_government = communism
+				has_war = yes
+				NOT = { has_war_with = YSS }
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_dlc = "Arms Against Tyranny"
+					country_exists = DEN
+					NOT = {
+						has_war_with = DEN
+						has_market_access_with = DEN
+						is_embargoing = DEN
+						is_embargoed_by = DEN
+					}
+				}
+				give_market_access = DEN
+			}
+			DEN = {
+				if = {
+					limit = {
+						has_dlc = "Arms Against Tyranny"
+						country_exists = YSS
+						NOT = {
+							has_war_with = YSS
+							has_market_access_with = YSS
+							is_embargoing = YSS
+							is_embargoed_by = YSS
+						}
+					}
+					give_market_access = YSS
+				}
+				add_opinion_modifier = { target = YSS modifier = medium_increase }
+			}
+		}
+		remove_effect = {
+			set_country_flag = YSS_supported_den
+			army_experience = 10
+			add_war_support = 0.05
+			DEN = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = 1000
+					producer = YSS
+				}
+			}
+		}
+		ai_will_do = { base = 80 }
+	}
+
+	YSS_reinforce_volunteers_den = {
+		icon = YSS_international_volunteers
+		cost = 15
+		days_remove = 7
+		fire_only_once = yes
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_den
+			country_exists = DEN
+			DEN = { has_government = communism }
+		}
+		available = {
+			DEN = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier } } }
+					remove_ideas = YSS_internationalist_volunteer_corps_idea
+					set_variable = { YSS_ivc_send_volunteer_size = 3 }
+					set_variable = { YSS_ivc_send_volunteers_tension = -1.0 }
+					set_variable = { YSS_ivc_air_volunteer_cap = 2 }
+					set_variable = { YSS_ivc_lend_lease_tension = -0.5 }
+					set_variable = { YSS_ivc_experience_gain_army = 0 }
+					set_variable = { YSS_ivc_experience_gain_factor = 0 }
+					add_dynamic_modifier = { modifier = YSS_internationalist_volunteer_corps_modifier }
+				}
+			}
+			custom_effect_tooltip = YSS_ivc_upgrade_header_tt
+			add_to_variable = {
+				YSS_ivc_send_volunteer_size = 1
+				tooltip = YSS_ivc_send_volunteer_size_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_army = 0.02
+				tooltip = YSS_ivc_experience_gain_army_tt
+			}
+			add_to_variable = {
+				YSS_ivc_experience_gain_factor = 0.03
+				tooltip = YSS_ivc_experience_gain_factor_tt
+			}
+		}
+		ai_will_do = {
+			base = 60
+			modifier = {
+				factor = 2
+				DEN = { has_war = yes }
+			}
+		}
+	}
+
+	YSS_send_arms_den = {
+		icon = YSS_arms_arsenal
+		cost = 10
+		days_remove = 7
+		days_re_enable = 60
+		fire_only_once = no
+		allowed = {
+			original_tag = YSS
+		}
+		visible = {
+			has_country_flag = YSS_supported_den
+			country_exists = DEN
+			DEN = { has_government = communism }
+		}
+		available = {
+			has_equipment = { infantry_equipment > 2000 }
+			DEN = {
+				exists = yes
+				has_government = communism
+				NOT = { has_war_with = YSS }
+			}
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			army_experience = 5
+			custom_effect_tooltip = YSS_send_arms_dispatch_tt
+			DEN = {
+				country_event = { id = YSS_diplo.150 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				OR = {
+					DEN = { has_war = no }
+					has_political_power < 60
+					NOT = { has_equipment = { infantry_equipment > 4000 } }
+				}
+			}
+		}
 	}
 }
 
@@ -5566,5 +7617,85 @@ prospect_for_resources = {
 			}
 		}
 		ai_will_do = { base = 2 }
+	}
+}
+
+YSS_african_uprising_category = {
+	# 罗德西亚起义进攻任务：夺取首都索尔兹伯里（545 州 / 10929 格）即刻胜利，240 天超时才判败
+	YSS_march_on_salisbury_mission = {
+		icon = YSS_revolution
+		priority = 100
+		allowed = {
+			original_tag = YSS
+		}
+		activation = {
+			always = no
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = YSS_salisbury_captured_tt
+				OR = {
+					YJB = { controls_province = 10929 }
+					YSS = { controls_province = 10929 }
+					545 = {
+						controller = {
+							OR = {
+								tag = YJB
+								tag = YSS
+								is_in_faction_with = YSS
+								is_in_faction_with = YJB
+							}
+						}
+					}
+				}
+			}
+		}
+		cancel_trigger = {
+			OR = {
+				YJB = { has_country_flag = YSS_revoluntion_victory }
+				YJB = { exists = no }
+				ZIM = { exists = no }
+				ZIM = { has_country_flag = YSS_uprising_failed }
+			}
+		}
+		is_good = no
+		selectable_mission = yes
+		days_mission_timeout = 240
+		highlight_states = {
+			highlight_state_targets = {
+				state = 545
+			}
+			highlight_color_while_active = 1
+			highlight_color_before_active = 2
+		}
+		complete_effect = {
+			custom_effect_tooltip = YSS_march_on_salisbury_win_tt
+			hidden_effect = {
+				if = {
+					limit = {
+						YJB = {
+							exists = yes
+							NOT = { has_country_flag = YSS_revoluntion_victory }
+						}
+					}
+					YJB = { YSS_complete_africa_uprising_victory = yes }
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = YSS_march_on_salisbury_fail_tt
+			hidden_effect = {
+				if = {
+					limit = {
+						YJB = {
+							exists = yes
+							has_war_with = ZIM
+							NOT = { has_country_flag = YSS_revoluntion_victory }
+						}
+					}
+					YJB = { YSS_handle_africa_uprising_defeat = yes }
+				}
+			}
+		}
 	}
 }

@@ -3209,13 +3209,16 @@ ROC_recalc_policy_owned_count = {  ##统计累计已拥有的政策卡总数（�
 
 ROC_policy_toast_daily_tick = {
 	ROC_check_generic_policy_card_unlocks = yes
-	ROC_recalc_policy_owned_count = yes
 	if = {
-		limit = { check_variable = { ROC_policy_toast_current > 0 } }
-		subtract_from_variable = { ROC_policy_toast_timer = 1 }
+		limit = { is_ai = no }
+		ROC_recalc_policy_owned_count = yes
 		if = {
-			limit = { NOT = { check_variable = { ROC_policy_toast_timer > 0 } } }
-			ROC_policy_toast_next_or_close = yes
+			limit = { check_variable = { ROC_policy_toast_current > 0 } }
+			subtract_from_variable = { ROC_policy_toast_timer = 1 }
+			if = {
+				limit = { NOT = { check_variable = { ROC_policy_toast_timer > 0 } } }
+				ROC_policy_toast_next_or_close = yes
+			}
 		}
 	}
 }
@@ -3592,6 +3595,12 @@ ROC_policy_ai_refresh_cards = {  ##AI按全局优先级无消耗重排已解锁�
 }
 
 ROC_factional_influence_calculation = {  ##计算广府派系影响力
+	clamp_variable = { var = kmt_party_percent^2 min = 0 }
+	clamp_variable = { var = kmt_party_percent^3 min = 0 }
+	clamp_variable = { var = kmt_party_percent^4 min = 0 }
+	clamp_variable = { var = kmt_party_percent^5 min = 0 }
+	clamp_variable = { var = kmt_party_percent^6 min = 0 }
+	clamp_variable = { var = kmt_party_percent^7 min = 0 }
 	set_variable = { ROC_total_influence_var = 0 }
 	if = {
 		limit = { is_in_array = { KMT_main_party_array = 2 } }
@@ -3617,12 +3626,15 @@ ROC_factional_influence_calculation = {  ##计算广府派系影响力
 		limit = { is_in_array = { KMT_main_party_array = 7 } }
 		add_to_variable = { ROC_total_influence_var = kmt_party_percent^7 }
 	}
-	divide_variable = { kmt_party_percent^2 = ROC_total_influence_var }
-	divide_variable = { kmt_party_percent^3 = ROC_total_influence_var }
-	divide_variable = { kmt_party_percent^4 = ROC_total_influence_var }
-	divide_variable = { kmt_party_percent^5 = ROC_total_influence_var }
-	divide_variable = { kmt_party_percent^6 = ROC_total_influence_var }
-	divide_variable = { kmt_party_percent^7 = ROC_total_influence_var }
+	if = {
+		limit = { check_variable = { ROC_total_influence_var > 0 } }
+		divide_variable = { kmt_party_percent^2 = ROC_total_influence_var }
+		divide_variable = { kmt_party_percent^3 = ROC_total_influence_var }
+		divide_variable = { kmt_party_percent^4 = ROC_total_influence_var }
+		divide_variable = { kmt_party_percent^5 = ROC_total_influence_var }
+		divide_variable = { kmt_party_percent^6 = ROC_total_influence_var }
+		divide_variable = { kmt_party_percent^7 = ROC_total_influence_var }
+	}
 	clear_array = kmt_party_percent_true
 	set_variable = { kmt_party_percent_true^2 = kmt_party_percent^2 }  ##民革
 	set_variable = { kmt_party_percent_true^3 = kmt_party_percent^3 }  ##宪政会
@@ -3645,12 +3657,16 @@ ROC_factional_influence_calculation = {  ##计算广府派系影响力
 	else = { set_variable = { kmt_party_percent_true^7 = 0 } }
 }
 ROC_factional_influence_calculation_monthly = {  ##计算广府派系影响力（每月）
-	add_to_variable = { kmt_party_percent^2 = modifier@ROC_RCKMT_influence_monthly }  ##民革
-	add_to_variable = { kmt_party_percent^3 = modifier@ROC_Constitutionalists_influence_monthly }  ##民宪会
-	add_to_variable = { kmt_party_percent^4 = modifier@ROC_CC_influence_monthly }  ##CC
-	add_to_variable = { kmt_party_percent^5 = modifier@ROC_Whampoa_influence_monthly }  ##中正社
-	add_to_variable = { kmt_party_percent^6 = modifier@ROC_CNRS_influence_monthly }  ##蓝衣社
-	#add_to_variable = { kmt_party_percent^7 = modifier@ROC_RCAK_influence_monthly }  ##改组派
+	if = {
+		limit = { NOT = { has_country_flag = ROC_end_Battle_in_GuangZhou } }
+		add_to_variable = { kmt_party_percent^2 = modifier@ROC_RCKMT_influence_monthly }  ##民革
+		add_to_variable = { kmt_party_percent^3 = modifier@ROC_Constitutionalists_influence_monthly }  ##民宪会
+		add_to_variable = { kmt_party_percent^4 = modifier@ROC_CC_influence_monthly }  ##CC
+		add_to_variable = { kmt_party_percent^5 = modifier@ROC_Whampoa_influence_monthly }  ##中正社
+		add_to_variable = { kmt_party_percent^6 = modifier@ROC_CNRS_influence_monthly }  ##蓝衣社
+		#add_to_variable = { kmt_party_percent^7 = modifier@ROC_RCAK_influence_monthly }  ##改组派
+		ROC_factional_influence_calculation = yes
+	}
 }
 
 ROC_if_not_have_give_EM_modifier_effect = {
@@ -3731,10 +3747,10 @@ ROC_monthly_check_effect = {
 						ruling_only = yes
 						character = ROC_jiangjingguo
 					}
-					has_idea = ROC_Dai_Anlan_idea
+					has_government = communism
 				}
 				country_event = {
-					id = roc.185
+					id = roc.188
 					days = 7
 				}
 			}
@@ -3744,7 +3760,10 @@ ROC_monthly_check_effect = {
 						ruling_only = yes
 						character = ROC_jiangjingguo
 					}
-					has_idea = ROC_Hu_Zongnan_idea
+					OR = {
+						has_global_flag = ROC_jiangjingguo_right
+						has_government = neutrality
+					}
 				}
 				country_event = {
 					id = roc.308
@@ -3831,6 +3850,40 @@ ROC_monthly_check_effect = {
 	}
 	if = {
 		limit = {
+			has_global_flag = ROC_win_CHI
+			GXC = { exists = no }
+			NOT = { has_country_flag = ROC_wang_trial_fired }
+		}
+		if = {
+			limit = {
+				has_country_leader = {
+					ruling_only = yes
+					character = ROC_songqingling
+				}
+			}
+			set_country_flag = ROC_wang_trial_fired
+			country_event = {
+				id = roc.153
+				days = 10
+			}
+		}
+		else_if = {
+			limit = {
+				has_country_leader = {
+					ruling_only = yes
+					character = ROC_jiangjingguo
+				}
+				has_government = communism
+			}
+			set_country_flag = ROC_wang_trial_fired
+			country_event = {
+				id = roc.212
+				days = 10
+			}
+		}
+	}
+	if = {
+		limit = {
 			has_completed_focus = ROC_focus_first_five_year_plan
 		}
 		add_to_variable = {
@@ -3879,7 +3932,7 @@ ROC_monthly_check_effect = {
 						ruling_only = yes
 						character = ROC_jiangjingguo
 					}
-					has_idea = ROC_Dai_Anlan_idea
+					has_government = communism
 				}
 				country_event = {
 					id = roc.200
@@ -3892,7 +3945,10 @@ ROC_monthly_check_effect = {
 						ruling_only = yes
 						character = ROC_jiangjingguo
 					}
-					has_idea = ROC_Hu_Zongnan_idea
+					OR = {
+						has_global_flag = ROC_jiangjingguo_right
+						has_government = neutrality
+					}
 				}
 				country_event = {
 					id = roc.317
@@ -3906,9 +3962,20 @@ ROC_monthly_check_effect = {
 						character = ROC_Song_Jiaoren
 					}
 				}
-				country_event = {
-					id = roc.333
-					days = 7
+				if = {
+					limit = {
+						has_country_flag = ROC_Form_coalition_government
+					}
+					country_event = {
+						id = roc.445
+						days = 7
+					}
+				}
+				else = {
+					country_event = {
+						id = roc.333
+						days = 7
+					}
 				}
 			}
 			else_if = {

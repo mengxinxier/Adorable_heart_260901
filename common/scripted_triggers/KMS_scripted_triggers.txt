@@ -1,0 +1,206 @@
+# KMS 帝国海军部脚本触发器
+
+# 判定 KMS 是否处于玩家主导或已激活方案 1 路线状态（用于跨国兼容双轨分流）
+KMS_is_player_route_active = {
+	tag = KMS
+	OR = {
+		is_ai = no
+		has_country_flag = KMS_route_bismarck
+		has_country_flag = KMS_route_friedrich
+		has_country_flag = KMS_autonomous_fief_flag
+	}
+}
+
+# 判定当前州是否为波罗的海德裔团结体系目标州（四圈全量 15 州 ID）
+KMS_is_baltic_target_state = {
+	OR = {
+		# 第一圈：东普鲁士复兴区
+		state = 5
+		state = 188
+		# 第二圈：西普鲁士与但泽
+		state = 776
+		state = 777
+		state = 86
+		# 第三圈：波海汉萨港城带（沿海 4 州 + 内陆 4 州）
+		state = 842
+		state = 190
+		state = 12
+		state = 13
+		state = 191
+		state = 11
+		state = 189
+		state = 880
+		# 第四圈：北境德裔回流区
+		state = 782
+		state = 58
+	}
+}
+
+# 判定当前州是否为忠臣线「德土换东方领核心」全部 20 个东方领目标州
+KMS_is_ostland_charter_state = {
+	OR = {
+		# 10 个 Baltic_Reichskommissariat 州
+		has_state_flag = Baltic_Reichskommissariat
+		state = 11
+		state = 12
+		state = 13
+		state = 189
+		state = 190
+		state = 191
+		state = 208
+		state = 209
+		state = 842
+		state = 880
+		# 10 个明文东方领州（对齐 GER_FIN_CREATE）
+		state = 96
+		state = 94
+		state = 207
+		state = 204
+		state = 206
+		state = 655
+		state = 210
+		state = 755
+		state = 1087
+		state = 243
+	}
+}
+
+# 判定当前州（State 作用域）是否满足启用波海德裔 50% 顺从度整合的条件
+KMS_can_core_this_baltic_state = {
+	KMS_is_baltic_target_state = yes
+	is_controlled_by = KMS
+	NOT = { is_core_of = KMS }
+	NOT = { has_variable = can_integrate_@KMS }
+	OR = {
+		# 第一圈（东普鲁士 5 / 梅梅尔 188）：联络度 >= 70
+		AND = {
+			OR = {
+				state = 5
+				state = 188
+			}
+			check_variable = {
+				var = KMS_baltic_german_ties
+				value = 70
+				compare = greater_than_or_equals
+			}
+		}
+		# 第二圈（776/777/86）：联络度 >= 75
+		AND = {
+			OR = {
+				state = 776
+				state = 777
+				state = 86
+			}
+			check_variable = {
+				var = KMS_baltic_german_ties
+				value = 75
+				compare = greater_than_or_equals
+			}
+		}
+		# 第三/四圈：联络度 >= 75（完成国民校国策后 >= 60）
+		AND = {
+			OR = {
+				state = 842
+				state = 190
+				state = 12
+				state = 13
+				state = 191
+				state = 11
+				state = 189
+				state = 880
+				state = 782
+				state = 58
+			}
+			OR = {
+				check_variable = {
+					var = KMS_baltic_german_ties
+					value = 75
+					compare = greater_than_or_equals
+				}
+				AND = {
+					KMS = { has_completed_focus = KMS_civic_integration_schools }
+					check_variable = {
+						var = KMS_baltic_german_ties
+						value = 60
+						compare = greater_than_or_equals
+					}
+				}
+			}
+		}
+	}
+}
+
+# 各圈层全核心化触发器
+KMS_has_baltic_ring_1_cored = {
+	5 = { is_core_of = KMS }
+	188 = { is_core_of = KMS }
+}
+
+KMS_has_baltic_ring_2_cored = {
+	776 = { is_core_of = KMS }
+	777 = { is_core_of = KMS }
+	86 = { is_core_of = KMS }
+}
+
+KMS_has_baltic_ring_3_coastal_cored = {
+	842 = { is_core_of = KMS }
+	190 = { is_core_of = KMS }
+	12 = { is_core_of = KMS }
+	13 = { is_core_of = KMS }
+}
+
+KMS_has_baltic_ring_3_inland_cored = {
+	191 = { is_core_of = KMS }
+	11 = { is_core_of = KMS }
+	189 = { is_core_of = KMS }
+	880 = { is_core_of = KMS }
+}
+
+KMS_has_baltic_ring_4_cored = {
+	782 = { is_core_of = KMS }
+	58 = { is_core_of = KMS }
+}
+
+# 波海战时合法破交目标校验（仅限交战国）
+KMS_has_valid_war_raiding_target_baltic = {
+	OR = {
+		has_war_with = PRE
+		has_war_with = BAL
+		has_war_with = POL
+		has_war_with = SWE
+		has_war_with = FIN
+	}
+}
+
+# 北海/巴伦支海远洋合法破交目标校验（仅限交战国）
+KMS_has_valid_war_raiding_target_north_sea = {
+	OR = {
+		has_war_with = SOV
+		has_war_with = ENG
+		has_war_with = FRA
+		has_war_with = DEN
+	}
+}
+
+# 忠臣线：检测 KMS 是否仍持有可交还 GER 的德国本土核心州（且有保底领土防自吞）
+KMS_owns_any_returnable_german_core = {
+	GER = {
+		exists = yes
+		NOT = { has_war_with = KMS }
+	}
+	any_owned_state = {
+		OR = {
+			state = 124
+			KMS_is_ostland_charter_state = yes
+		}
+	}
+	any_owned_state = {
+		OR = {
+			is_core_of = GER
+			has_state_flag = L_GER
+		}
+		NOT = { state = 124 }
+		NOT = { has_state_flag = Baltic_Reichskommissariat }
+		NOT = { KMS_is_ostland_charter_state = yes }
+	}
+}

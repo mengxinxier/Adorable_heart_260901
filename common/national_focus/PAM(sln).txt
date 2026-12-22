@@ -349,7 +349,7 @@ focus_tree = {
         relative_position_id = PAM_zlyzhaj
         completion_reward = {
             custom_effect_tooltip = PAM_xgz_js_tt
-            add_to_variable = { var = PAM_xgz_enemy_army_bonus_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
+            add_to_variable = { var = PAM_xgz_enemy_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
             add_to_variable = { var = PAM_xgz_acclimatization_cold_climate_gain_factor value = 0.05 tooltip = acclimatization_cold_climate_gain_factor_tt }
             add_ideas = PAO_jgwb
             country_event = { id = PAM.1002 hours = 6 }
@@ -933,6 +933,7 @@ focus_tree = {
                         value = -5
                         tooltip = PAM_liba_tt
                     }
+                    clamp_variable = { var = liba min = 7 }
                 }
             }
         }
@@ -1012,7 +1013,7 @@ focus_tree = {
                 add_extra_state_shared_building_slots = 1
             }
             custom_effect_tooltip = PAM_living_world_mod_tt
-            add_to_variable = { var = PAM_lw_monthly_pop value = 0.30 tooltip = monthly_population_tt }
+            add_to_variable = { var = PAM_lw_monthly_population value = 0.30 tooltip = monthly_population_tt }
             add_to_variable = { var = PAM_lw_compliance value = 0.10 tooltip = compliance_growth_tt }
             add_to_variable = { var = PAM_lw_construction value = 0.10 tooltip = production_speed_buildings_factor_tt }
             every_country = {
@@ -1022,7 +1023,10 @@ focus_tree = {
                         is_on_continent = south_america
                     }
                 }
-                every_core_state = { add_core_of = PAM }
+                every_core_state = {
+                    limit = { is_owned_by = PREV }
+                    add_core_of = PAM
+                }
                 PAM = { annex_country = { target = PREV transfer_troops = yes } }
             }
             set_cosmetic_tag = XJLX
@@ -1055,7 +1059,6 @@ focus_tree = {
 
         relative_position_id = PAM_zlyzhaj
         available = {
-            has_war = no
         }
         prerequisite = { focus = PAM_zl_lr_ynds }
         allow_branch = {
@@ -1103,10 +1106,6 @@ focus_tree = {
         completion_reward = {
             add_political_power = 200
             custom_effect_tooltip = PAM_lycl_tt
-            add_to_variable = {
-                PAM_lycl_combat_width_factor = -0.05
-                tooltip = combat_width_factor_tt
-            }
             add_to_variable = {
                 PAM_lycl_land_reinforce_rate = 0.02
                 tooltip = land_reinforce_rate_tt
@@ -1286,10 +1285,6 @@ focus_tree = {
             add_war_support = 0.15
             custom_effect_tooltip = PAM_lycl_tt
             add_to_variable = {
-                PAM_lycl_combat_width_factor = -0.05
-                tooltip = combat_width_factor_tt
-            }
-            add_to_variable = {
                 PAM_lycl_land_reinforce_rate = 0.02
                 tooltip = land_reinforce_rate_tt
             }
@@ -1376,10 +1371,6 @@ focus_tree = {
             custom_effect_tooltip = PAM_ytl_tt
             custom_effect_tooltip = PAM_lycl_tt
             add_to_variable = {
-                PAM_lycl_combat_width_factor = -0.05
-                tooltip = combat_width_factor_tt
-            }
-            add_to_variable = {
                 PAM_lycl_land_reinforce_rate = 0.02
                 tooltip = land_reinforce_rate_tt
             }
@@ -1450,10 +1441,6 @@ focus_tree = {
                 tooltip = PAM_yeyingam_tt
             }
             custom_effect_tooltip = PAM_lycl_tt
-            add_to_variable = {
-                PAM_lycl_combat_width_factor = -0.05
-                tooltip = combat_width_factor_tt
-            }
             add_to_variable = {
                 PAM_lycl_land_reinforce_rate = 0.02
                 tooltip = land_reinforce_rate_tt
@@ -1602,9 +1589,19 @@ focus_tree = {
                     country_exists = WRQ
                 }
                 hidden_effect = {
-                    annex_country = {
-                        target = WRQ
-                        transfer_troops = no
+                    # 仅回收无政府/焦土临时土地，避免 annex_country 误伤全局角色暂存国 WRQ
+                    WRQ = {
+                        every_owned_state = {
+                            limit = {
+                                OR = {
+                                    is_core_of = PAM
+                                    is_core_of = PAU
+                                    is_core_of = LHS
+                                    is_core_of = CHL
+                                }
+                            }
+                            transfer_state_to = PAM
+                        }
                     }
                 }
             }
@@ -1654,10 +1651,6 @@ focus_tree = {
             if = {
                 limit = {
                     has_country_flag = PAM_sqbc
-                }
-                add_to_variable = {
-                    PAM_lycl_combat_width_factor = -0.01
-                    tooltip = combat_width_factor_tt
                 }
                 add_to_variable = {
                     PAM_lycl_industrial_capacity_factory = 0.01
@@ -2009,6 +2002,10 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/lili4_small.png"
                         }
                     }
+                    hidden_effect = {
+                        AH_SA_char_mark_changed_PAO_lili = yes
+                        set_character_flag = AH_lp_PAO_lili_pam4
+                    }
                 }
                 every_character = {
                     limit = { is_general_advisor = no }
@@ -2130,6 +2127,10 @@ focus_tree = {
                         civilian = {
                             small = "gfx/leaders/PAM/small/xiaoguo4_small.png"
                         }
+                    }
+                    hidden_effect = {
+                        AH_SA_char_mark_changed_LHS_xiaoguo = yes
+                        set_character_flag = AH_lp_LHS_xiaoguo_pam4
                     }
                     set_nationality = PAM
                 }
@@ -2294,6 +2295,8 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/yq2_small.png"
                         }
                     }
+                    AH_SA_char_mark_changed_PAM_yq = yes
+                    set_character_flag = AH_lp_PAM_yq_pam2
                 }
                 every_country = {
                 	limit = { is_ai = no }
@@ -2337,7 +2340,15 @@ focus_tree = {
                     is_subject_of = PAM
                     exists = no
                     is_subject_of = MGU
+                    is_in_faction_with = PAM
                 }
+            }
+        }
+        bypass = {
+            PAQ = {
+                exists = yes
+                is_in_faction_with = PAM
+                NOT = { is_subject_of = PAM }
             }
         }
         prerequisite = {
@@ -2502,12 +2513,11 @@ focus_tree = {
         icon = GFX_mtyyynh
         x = 0
         y = 13
-        cost = 7
+        cost = 5
         ai_will_do = {
             factor = 10
         }
         available = {
-            has_war = no
         }
         prerequisite = {
             focus = PAM_ssmhcb
@@ -3129,7 +3139,6 @@ focus_tree = {
             focus = PAM_hwzjsqll
         }
         available = {
-            has_war = no
         }
         allow_branch = {
             has_country_flag = PAM_yeying5
@@ -3357,7 +3366,7 @@ focus_tree = {
             add_to_variable = { var = pam_xgz_awake value = 2 tooltip = PAM_xgz_awake_tt }
             custom_effect_tooltip = PAM_xgz_js_tt
             add_to_variable = { var = PAM_xgz_naval_speed_factor value = 0.04 tooltip = naval_speed_factor_tt }
-            add_to_variable = { var = PAM_xgz_enemy_army_bonus_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
+            add_to_variable = { var = PAM_xgz_enemy_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
             custom_effect_tooltip = PAM_hfyxfx_effect_tt
             country_event = { id = PAM.121 hours = 6 }
         }
@@ -3390,7 +3399,7 @@ focus_tree = {
             }
             add_to_variable = { var = pam_xgz_awake value = 3 tooltip = PAM_xgz_awake_tt }
             custom_effect_tooltip = PAM_xgz_js_tt
-            add_to_variable = { var = PAM_xgz_enemy_army_bonus_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
+            add_to_variable = { var = PAM_xgz_enemy_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
             add_to_variable = { var = PAM_xgz_acclimatization_cold_climate_gain_factor value = 0.05 tooltip = acclimatization_cold_climate_gain_factor_tt }
             custom_effect_tooltip = PAM_hlajxll_effect_tt
             country_event = { id = PAM.122 hours = 6 }
@@ -3557,9 +3566,9 @@ focus_tree = {
             focus = PAM_hsdslyj
         }
         available = {
-            has_war = no
         }
         continue_if_invalid = yes
+        cancelable = no
         allow_branch = {
             has_country_flag = PAM_yeying8
             has_country_flag = PAM_xiaoguoguoce2
@@ -3579,6 +3588,7 @@ focus_tree = {
                 value = -5
                 tooltip = PAM_liba_tt
             }
+            clamp_variable = { var = liba min = 7 }
             add_to_variable = { var = PAM_xgz_recon_factor value = 0.05 tooltip = recon_factor_tt }
             add_to_variable = { var = PAM_xgz_army_speed_factor value = 0.025 tooltip = army_speed_factor_tt }
             if = {
@@ -3636,7 +3646,7 @@ focus_tree = {
         completion_reward = {
             add_research_slot = 1
             custom_effect_tooltip = PAM_xgz_js_tt
-            add_to_variable = { var = PAM_xgz_enemy_army_bonus_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
+            add_to_variable = { var = PAM_xgz_enemy_air_superiority_factor value = -0.05 tooltip = enemy_army_bonus_air_superiority_factor_tt }
             add_to_variable = { var = PAM_xgz_acclimatization_cold_climate_gain_factor value = 0.05 tooltip = acclimatization_cold_climate_gain_factor_tt }
             add_ideas = PAO_jgwb
             country_event = { id = PAM.128 hours = 6 }
@@ -3722,7 +3732,6 @@ focus_tree = {
             }
         }
         available = {
-            has_war = no
         }
         continue_if_invalid = yes
         relative_position_id = PAM_zlyzhaj
@@ -3780,6 +3789,7 @@ focus_tree = {
                 value = -5
                 tooltip = PAM_liba_tt
             }
+            clamp_variable = { var = liba min = 7 }
             PAM = {
                 declare_war_on = { target = ZDW type = annex_everything}
             }
@@ -4026,7 +4036,10 @@ focus_tree = {
                 limit = {
                     is_subject_of = PAM
                 }
-                every_core_state = { add_core_of = PAM }
+                every_core_state = {
+                    limit = { is_owned_by = PREV }
+                    add_core_of = PAM
+                }
                 PAM = { annex_country = { target = PREV transfer_troops = yes } }
             }
             every_owned_state = {
@@ -4165,6 +4178,7 @@ focus_tree = {
                 NOT = {
                     any_country = {
                         exists = yes
+                        is_major = yes
                         NOT = { is_in_faction_with = PAM }
                         capital_scope = {
                             OR = {
@@ -4250,6 +4264,7 @@ focus_tree = {
                 NOT = {
                     any_country = {
                         exists = yes
+                        is_major = yes
                         capital_scope = { is_on_continent = asia }
                         NOT = { is_in_faction_with = PAM }
                     }
@@ -4381,12 +4396,31 @@ focus_tree = {
         allow_branch = { has_country_flag = PAM_yeying157 }
         relative_position_id = PAM_zlyzhaj
         completion_reward = {
-            leave_faction = yes
-            MGU = {
+            if = {
+                limit = {
+                    NOT = {
+                        AND = {
+                            is_in_faction = yes
+                            is_faction_leader = yes
+                        }
+                    }
+                }
                 leave_faction = yes
+                create_faction_from_template = faction_template_jjyl
             }
-            create_faction_from_template = faction_template_jjyl
-            PAM = {
+            if = {
+                limit = {
+                    MGU = {
+                        exists = yes
+                        NOT = { is_in_faction_with = PAM }
+                    }
+                }
+                MGU = {
+                    if = {
+                        limit = { is_in_faction = yes }
+                        leave_faction = yes
+                    }
+                }
                 add_to_faction = MGU
             }
             add_command_power = 100
@@ -4551,7 +4585,10 @@ focus_tree = {
                 limit = {
                     is_subject_of = PAM
                 }
-                every_core_state = { add_core_of = PAM }
+                every_core_state = {
+                    limit = { is_owned_by = PREV }
+                    add_core_of = PAM
+                }
                 PAM = { annex_country = { target = PREV transfer_troops = yes } }
             }
         }
@@ -4563,7 +4600,7 @@ focus_tree = {
         icon = GFX_PAM_zxh
         x = -9
         y = 10
-        cost = 7
+        cost = 5
         ai_will_do = { factor = 10 }
         allow_branch = { has_country_flag = PAM_yeying160 }
         relative_position_id = PAM_zlyzhaj
@@ -6304,6 +6341,7 @@ focus_tree = {
                 hidden_effect = {
                     PAM = {
                         add_to_variable = { var = liba value = -1 tooltip = PAM_liba_tt }
+                        clamp_variable = { var = liba min = 7 }
                     }
                 }
                 custom_effect_tooltip = PAM_fwrt_wwtls_tt
@@ -6374,12 +6412,11 @@ focus_tree = {
         icon = GFX_zgghrj
         x = -9
         y = 9
-        cost = 7
+        cost = 5
         allow_branch = {
             has_country_flag = PAM_xiaoguoguoce3
         }
         available = {
-            has_war = no
         }
         prerequisite = { focus = PAM_fwrt_wwtls }
         prerequisite = { focus = PAM_ttbz_zwdny }
@@ -6440,6 +6477,7 @@ focus_tree = {
                     }
                 }
                 PAQ = {
+                    remove_ideas = PAQ_sishnbuxuan
                     PAQ_weilian = {
                         add_country_leader_role = {
                             country_leader = {
@@ -6808,6 +6846,10 @@ focus_tree = {
         relative_position_id = PAM_xtzy
         completion_reward = {
             add_ideas = PAM_bxaj
+            country_event = {
+                id = PAM.4
+                hours = 6
+            }
         }
     }
 
@@ -6835,7 +6877,16 @@ focus_tree = {
                     controls_state = 512
                 }
             }
-            controls_state = 279
+            279 = {
+                controller = {
+                    OR = {
+                        tag = PAM
+                        tag = PAU
+                        is_in_faction_with = PAM
+                        is_subject_of = PAM
+                    }
+                }
+            }
             NOT = {
                 has_global_flag = PAU_jtpb
             }
@@ -6860,15 +6911,18 @@ focus_tree = {
                         state = 848
                     }
                 }
-                PREV = {
-                    add_core_of = ZDW
-                }
+                add_core_of = ZDW
                 ZDW = {
                     transfer_state = PREV
-                    add_timed_idea = {
-                        idea = LHS_zdwl1
-                        days = 365
-                    }
+                }
+            }
+            ZDW = {
+                add_timed_idea = {
+                    idea = LHS_zdwl1
+                    days = 365
+                }
+                if = {
+                    limit = { NOT = { has_template = "亡灵" } }
                     division_template = {
                         name = "亡灵"
                         is_locked = yes
@@ -6966,6 +7020,25 @@ focus_tree = {
                             }
                         }
                     }
+                }
+                if = {
+                    limit = { PAM = { is_ai = yes } }
+                    random_owned_controlled_state = {
+                        create_unit = {
+                            division = "name = \"躁动的亡魂\" division_template = \"亡灵\" start_experience_factor = 0.3"
+                            count = 16
+                            owner = ZDW
+                        }
+                    }
+                }
+                else = {
+                    random_owned_controlled_state = {
+                        create_unit = {
+                            division = "name = \"躁动的亡魂\" division_template = \"亡灵\" start_experience_factor = 1"
+                            count = 20
+                            owner = ZDW
+                        }
+                    }
                     random_owned_controlled_state = {
                         create_unit = {
                             division = "name = \"躁动的亡魂\" division_template = \"亡灵\" start_experience_factor = 1"
@@ -7027,9 +7100,17 @@ focus_tree = {
                         exists = yes
                     }
                 }
-                annex_country = {
-                    target = WRQ
-                    transfer_troops = no
+                # 仅回收 PAU/PAM 焦土与无政府临时土地，避免 annex_country 误伤全局角色暂存国 WRQ
+                WRQ = {
+                    every_owned_state = {
+                        limit = {
+                            OR = {
+                                is_core_of = PAM
+                                is_core_of = PAU
+                            }
+                        }
+                        transfer_state_to = PAM
+                    }
                 }
             }
         }
@@ -7155,113 +7236,179 @@ focus_tree = {
         bypass = {
         }
         select_effect = {
-            PAO = {
-                add_timed_idea = {
-                    idea = LHS_zdwl
-                    days = 365
+            if = {
+                limit = {
+                    PAO = { exists = yes }
                 }
-                division_template = {
-                    name = "亡灵公主的侍卫"
-                    is_locked = yes
-                    regiments = {
-                        wangling = {
-                            x = 0
-                            y = 0
+                PAO = {
+                    add_timed_idea = {
+                        idea = LHS_zdwl
+                        days = 365
+                    }
+                    division_template = {
+                        name = "亡灵公主的侍卫"
+                        is_locked = yes
+                        regiments = {
+                            wangling = {
+                                x = 0
+                                y = 0
+                            }
+                            wangling = {
+                                x = 0
+                                y = 1
+                            }
+                            wangling = {
+                                x = 0
+                                y = 2
+                            }
+                            wangling = {
+                                x = 0
+                                y = 3
+                            }
+                            wangling = {
+                                x = 1
+                                y = 0
+                            }
+                            wangling = {
+                                x = 1
+                                y = 1
+                            }
+                            wangling = {
+                                x = 1
+                                y = 2
+                            }
+                            wangling = {
+                                x = 1
+                                y = 3
+                            }
+                            wangling = {
+                                x = 2
+                                y = 0
+                            }
+                            wangling = {
+                                x = 2
+                                y = 1
+                            }
+                            wangling = {
+                                x = 2
+                                y = 2
+                            }
+                            wangling = {
+                                x = 2
+                                y = 3
+                            }
+                            wangling = {
+                                x = 3
+                                y = 0
+                            }
+                            wangling = {
+                                x = 3
+                                y = 1
+                            }
+                            wangling = {
+                                x = 3
+                                y = 2
+                            }
+                            wangling = {
+                                x = 3
+                                y = 3
+                            }
+                            wangling = {
+                                x = 4
+                                y = 0
+                            }
+                            wangling = {
+                                x = 4
+                                y = 1
+                            }
+                            wangling = {
+                                x = 4
+                                y = 2
+                            }
+                            wangling = {
+                                x = 4
+                                y = 3
+                            }
                         }
-                        wangling = {
-                            x = 0
-                            y = 1
-                        }
-                        wangling = {
-                            x = 0
-                            y = 2
-                        }
-                        wangling = {
-                            x = 0
-                            y = 3
-                        }
-                        wangling = {
-                            x = 1
-                            y = 0
-                        }
-                        wangling = {
-                            x = 1
-                            y = 1
-                        }
-                        wangling = {
-                            x = 1
-                            y = 2
-                        }
-                        wangling = {
-                            x = 1
-                            y = 3
-                        }
-                        wangling = {
-                            x = 2
-                            y = 0
-                        }
-                        wangling = {
-                            x = 2
-                            y = 1
-                        }
-                        wangling = {
-                            x = 2
-                            y = 2
-                        }
-                        wangling = {
-                            x = 2
-                            y = 3
-                        }
-                        wangling = {
-                            x = 3
-                            y = 0
-                        }
-                        wangling = {
-                            x = 3
-                            y = 1
-                        }
-                        wangling = {
-                            x = 3
-                            y = 2
-                        }
-                        wangling = {
-                            x = 3
-                            y = 3
-                        }
-                        wangling = {
-                            x = 4
-                            y = 0
-                        }
-                        wangling = {
-                            x = 4
-                            y = 1
-                        }
-                        wangling = {
-                            x = 4
-                            y = 2
-                        }
-                        wangling = {
-                            x = 4
-                            y = 3
+                        support = {
+                            #支援连
+                            engineer = {
+                                x = 0
+                                y = 0
+                            }
+                            recon = {
+                                x = 0
+                                y = 1
+                            }
                         }
                     }
-                    support = {
-                        #支援连
-                        engineer = {
-                            x = 0
-                            y = 0
+                    if = {
+                        limit = { controls_state = 301 }
+                        301 = {
+                            create_unit = {
+                                division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 1"
+                                count = 50
+                                owner = PAO
+                            }
                         }
-                        recon = {
-                            x = 0
-                            y = 1
+                    }
+                    else = {
+                        random_owned_controlled_state = {
+                            create_unit = {
+                                division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 1"
+                                count = 50
+                                owner = PAO
+                            }
                         }
                     }
                 }
-                301 = {
-                    create_unit = {
-                        division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 1"
-                        count = 50
-                        owner = PAO
+            }
+            else = {
+                hidden_effect = {
+                    set_technology = {
+                        wangling_tech = 1
+                        popup = no
+                    }
+                    add_timed_idea = {
+                        idea = LHS_zdwl
+                        days = 365
+                    }
+                    division_template = {
+                        name = "亡灵公主的侍卫"
+                        is_locked = yes
+                        regiments = {
+                            wangling = { x = 0 y = 0 }
+                            wangling = { x = 0 y = 1 }
+                            wangling = { x = 0 y = 2 }
+                            wangling = { x = 0 y = 3 }
+                            wangling = { x = 1 y = 0 }
+                            wangling = { x = 1 y = 1 }
+                            wangling = { x = 1 y = 2 }
+                            wangling = { x = 1 y = 3 }
+                            wangling = { x = 2 y = 0 }
+                            wangling = { x = 2 y = 1 }
+                            wangling = { x = 2 y = 2 }
+                            wangling = { x = 2 y = 3 }
+                            wangling = { x = 3 y = 0 }
+                            wangling = { x = 3 y = 1 }
+                            wangling = { x = 3 y = 2 }
+                            wangling = { x = 3 y = 3 }
+                            wangling = { x = 4 y = 0 }
+                            wangling = { x = 4 y = 1 }
+                            wangling = { x = 4 y = 2 }
+                            wangling = { x = 4 y = 3 }
+                        }
+                        support = {
+                            engineer = { x = 0 y = 0 }
+                            recon = { x = 0 y = 1 }
+                        }
+                    }
+                    random_owned_controlled_state = {
+                        create_unit = {
+                            division = "name = \"亡灵公主的侍卫\" division_template = \"亡灵公主的侍卫\" start_experience_factor = 1"
+                            count = 30
+                            owner = PAM
+                        }
                     }
                 }
             }
@@ -7439,6 +7586,8 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/lili_small.png"
                         }
                     }
+                    AH_SA_char_mark_changed_PAO_lili = yes
+                    set_character_flag = AH_lp_PAO_lili_pam1
                 }
                 PAM_wldn = {
                     set_portraits = {
@@ -7455,6 +7604,8 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/sln_small.png"
                         }
                     }
+                    AH_SA_char_mark_changed_PAM_wldn = yes
+                    set_character_flag = AH_lp_PAM_wldn_pam1
                 }
                 LHS_Nymph = {
                     set_portraits = {
@@ -7471,6 +7622,8 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/xiaofeng_small.png"
                         }
                     }
+                    AH_SA_char_mark_changed_LHS_Nymph = yes
+                    set_character_flag = AH_lp_LHS_Nymph_pam1
                 }
                 LHS_xueyi = {
                     set_portraits = {
@@ -7487,6 +7640,8 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/xueyi_small.png"
                         }
                     }
+                    AH_SA_char_mark_changed_LHS_xueyi = yes
+                    set_character_flag = AH_lp_LHS_xueyi_pam1
                 }
                 LHS_xiaoguo = {
                     set_portraits = {
@@ -7503,9 +7658,13 @@ focus_tree = {
                             small = "gfx/leaders/PAM/small/xiaoguo_small.png"
                         }
                     }
+                    AH_SA_char_mark_changed_LHS_xiaoguo = yes
+                    set_character_flag = AH_lp_LHS_xiaoguo_pam1
                 }
                 remove_ideas = PAO_hidden_idea_lili5
                 add_ideas = PAO_hidden_idea_lili6
+                set_country_flag = AH_dp_lili_pam0
+                clear_variable = AH_deputy_portrait_override
             }
         }
     }
@@ -7581,6 +7740,9 @@ focus_tree = {
                     }
                     promote_leader = yes
                 }
+            }
+            hidden_effect = {
+                PAM_wldn = { AH_SA_char_unlock_default_PAM_wldn = yes }
             }
             set_politics = {
                 ruling_party = fascism
@@ -8412,6 +8574,10 @@ focus_tree = {
                 PAM_mflqb_experience_loss_factor = -0.10
                 tooltip = experience_loss_factor_tt
             }
+            country_event = {
+                id = PAM.24
+                hours = 6
+            }
         }
     }
 
@@ -8975,7 +9141,6 @@ focus_tree = {
             focus = PAM_devour_the_old_world #前置国策 下述表示 你需要同时完成两个国策 才可进行下面的国策
         }
         available = {
-            has_war = no
             64 = {
                 owner = {
                     or = {
@@ -9163,6 +9328,7 @@ focus_tree = {
                     SOV = {
                         exists = yes
                         is_subject = no
+                        has_government = communism
                     }
                 }
                 SOV = {
@@ -9920,7 +10086,7 @@ focus_tree = {
         icon = GFX_xzbldty
         x = 10
         y = 3
-        cost = 8
+        cost = 6
         prerequisite = {
             focus = PAM_tbmddztb #前置国策 下述表示 你需要同时完成两个国策 才可进行下面的国策
         }
@@ -10260,6 +10426,10 @@ focus_tree = {
             add_equipment_to_stockpile = {
                 type = wangling_equipment
                 amount = 500
+            }
+            country_event = {
+                id = PAM.25
+                hours = 6
             }
         }
     }
@@ -11066,7 +11236,7 @@ focus_tree = {
         icon = GFX_yybsdwy
         x = -10
         y = 3
-        cost = 8
+        cost = 6
         prerequisite = {
             focus = PAM_nlzc #前置国策 下述表示 你需要同时完成两个国策 才可进行下面的国策
         }

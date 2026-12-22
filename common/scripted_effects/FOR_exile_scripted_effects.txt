@@ -8,6 +8,10 @@ FOR_execute_taiwan_exile_effect = {
 
 	# 记录流亡前ROC执政意识形态与领袖，用于台湾行都衔接
 	if = {
+		limit = { has_government = communism }
+		FOR = { set_country_flag = FOR_init_communism }
+	}
+	else_if = {
 		limit = { has_government = democratic }
 		FOR = { set_country_flag = FOR_init_democratic }
 	}
@@ -40,8 +44,18 @@ FOR_execute_taiwan_exile_effect = {
 		FOR = { set_country_flag = FOR_prev_leader_Chen }
 	}
 	if = {
-		limit = { has_country_leader = { character = ROC_songqingling ruling_only = yes } }
-		FOR = { set_country_flag = FOR_prev_leader_songqingling }
+		limit = { has_country_leader = { character = ROC_Herrscher_of_Sentience ruling_only = yes } }
+		FOR = { set_country_flag = FOR_prev_leader_Herrscher_of_Sentience }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_cosmetic_tag = Yan_Empire
+				has_country_leader_ideology = Absolute_monarchy
+			}
+		}
+		set_global_flag = FOR_yan_empire_exiled
+		FOR = { set_country_flag = FOR_prev_yan_empire }
 	}
 	if = {
 		limit = { has_country_leader_ideology = Chiang_Kai_shekism_subtype }
@@ -236,12 +250,15 @@ FOR_execute_taiwan_exile_effect = {
 			limit = { has_character = ROC_Deng_Yanda }
 			ROC_Deng_Yanda = { set_nationality = event_target:FOR_socialist_mainland }
 		}
-		# 非右线蒋巾帼一并转投社会主义大陆政府；右线/当前非共执政蒋巾帼随行迁台
+		# 非右线蒋巾帼一并转投社会主义大陆政府；右线/非共执政蒋巾帼随行迁台
 		if = {
 			limit = {
 				has_character = ROC_jiangjingguo
 				NOT = { has_global_flag = ROC_jiangjingguo_right }
-				NOT = { FOR = { has_country_flag = FOR_prev_leader_jiangjingguo } }
+				OR = {
+					FOR = { has_country_flag = FOR_init_communism }
+					NOT = { FOR = { has_country_flag = FOR_prev_leader_jiangjingguo } }
+				}
 			}
 			ROC_jiangjingguo = { set_nationality = event_target:FOR_socialist_mainland }
 		}
@@ -263,7 +280,18 @@ FOR_execute_taiwan_exile_effect = {
 		set_country_flag = FOR_ROC_exile_active
 		clr_country_flag = Participate_in_the_competition_for_China_reunification
 		clear_variable = deputy_country_leader_var
-		set_cosmetic_tag = FOR_ROC_Exile
+		if = {
+			limit = { has_country_flag = FOR_prev_yan_empire }
+			set_cosmetic_tag = Yan_Empire
+			set_party_name = {
+				ideology = neutrality
+				name = ROC_Yan_party
+				long_name = ROC_Yan_party_long
+			}
+		}
+		else = {
+			set_cosmetic_tag = FOR_ROC_Exile
+		}
 		set_capital = { state = 524 remember_old_capital = no }
 		inherit_technology = ROC
 
@@ -608,6 +636,7 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Song_Jiaoren = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Song_Jiaoren_desc_2
 							ideology = Three_Principles_of_the_People_d
 							traits = { }
 							expire = "1999.1.1.1"
@@ -657,6 +686,7 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Hu_Zongnan = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Hu_Zongnan_desc_2
 							ideology = Three_Principles_of_the_People_n
 							traits = { }
 							expire = "1999.1.1.1"
@@ -693,6 +723,7 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Tangtang = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Tangtang_desc_2
 							ideology = bandit_state_subideology
 							traits = { }
 							expire = "1999.1.1.1"
@@ -709,30 +740,151 @@ FOR_execute_taiwan_exile_effect = {
 				has_character = ROC_Chen
 			}
 			set_politics = { ruling_party = neutrality elections_allowed = no }
+			if = {
+				limit = { has_country_flag = FOR_prev_yan_empire }
+				set_party_name = {
+					ideology = neutrality
+					name = ROC_Yan_party
+					long_name = ROC_Yan_party_long
+				}
+				promote_character = {
+					character = ROC_Chen
+					ideology = Absolute_monarchy
+				}
+				if = {
+					limit = {
+						NOT = {
+							has_country_leader = {
+								character = ROC_Chen
+								ruling_only = yes
+							}
+						}
+					}
+					promote_character = {
+						character = ROC_Chen
+						ideology = Three_Principles_of_the_People_n
+					}
+				}
+				if = {
+					limit = {
+						NOT = {
+							has_country_leader = {
+								character = ROC_Chen
+								ruling_only = yes
+							}
+						}
+					}
+					ROC_Chen = {
+						add_country_leader_role = {
+							country_leader = {
+								desc = ROC_Chen_desc_yan
+								ideology = Absolute_monarchy
+								traits = { ROC_Dragon_of_LGD }
+								expire = "1999.1.1.1"
+								id = -1
+							}
+							promote_leader = yes
+						}
+					}
+				}
+				set_country_leader_ideology = Absolute_monarchy
+				set_country_leader_description = {
+					ideology = neutrality
+					desc = ROC_Chen_desc_yan
+				}
+				set_portraits = {
+					character = ROC_Chen
+					civilian = {
+						large = "gfx/leaders/ROC/ROC_Chen2.dds"
+					}
+				}
+			}
+			else = {
+				promote_character = {
+					character = ROC_Chen
+					ideology = Three_Principles_of_the_People_n
+				}
+				if = {
+					limit = {
+						NOT = {
+							has_country_leader = {
+								character = ROC_Chen
+								ruling_only = yes
+							}
+						}
+					}
+					promote_character = {
+						character = ROC_Chen
+						ideology = Absolute_monarchy
+					}
+				}
+				if = {
+					limit = {
+						NOT = {
+							has_country_leader = {
+								character = ROC_Chen
+								ruling_only = yes
+							}
+						}
+					}
+					ROC_Chen = {
+						add_country_leader_role = {
+							country_leader = {
+								desc = ROC_Chen_desc_yan
+								ideology = Absolute_monarchy
+								traits = { ROC_Dragon_of_LGD }
+								expire = "1999.1.1.1"
+								id = -1
+							}
+							promote_leader = yes
+						}
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_character = ROC_Herrscher_of_Sentience
+				OR = {
+					has_country_flag = FOR_prev_leader_Herrscher_of_Sentience
+					has_country_flag = FOR_init_fascism
+				}
+			}
+			set_politics = { ruling_party = fascism elections_allowed = no }
+			set_party_name = {
+				ideology = fascism
+				name = ROC_CNRS_party
+				long_name = ROC_CNRS_party_long
+			}
 			promote_character = {
-				character = ROC_Chen
-				ideology = Absolute_monarchy
+				character = ROC_Herrscher_of_Sentience
+				ideology = digital_fascism
 			}
 			if = {
 				limit = {
 					NOT = {
 						has_country_leader = {
-							character = ROC_Chen
+							character = ROC_Herrscher_of_Sentience
 							ruling_only = yes
 						}
 					}
 				}
-				ROC_Chen = {
+				ROC_Herrscher_of_Sentience = {
 					add_country_leader_role = {
 						country_leader = {
-							ideology = Absolute_monarchy
-							traits = { }
+							desc = ROC_Herrscher_of_Sentience_desc_2
+							ideology = digital_fascism
+							traits = { ROC_Great_Commander }
 							expire = "1999.1.1.1"
 							id = -1
 						}
 						promote_leader = yes
 					}
 				}
+			}
+			set_country_leader_description = {
+				ideology = fascism
+				desc = ROC_Herrscher_of_Sentience_desc_2
 			}
 		}
 		else_if = {
@@ -754,6 +906,7 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Song_Jiaoren = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Song_Jiaoren_desc_2
 							ideology = Three_Principles_of_the_People_d
 							traits = { }
 							expire = "1999.1.1.1"
@@ -783,6 +936,7 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Hu_Zongnan = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Hu_Zongnan_desc_2
 							ideology = Three_Principles_of_the_People_n
 							traits = { }
 							expire = "1999.1.1.1"
@@ -812,6 +966,7 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Tangtang = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Tangtang_desc_2
 							ideology = bandit_state_subideology
 							traits = { }
 							expire = "1999.1.1.1"
@@ -827,7 +982,21 @@ FOR_execute_taiwan_exile_effect = {
 			set_politics = { ruling_party = neutrality elections_allowed = no }
 			promote_character = {
 				character = ROC_Chen
-				ideology = Absolute_monarchy
+				ideology = Three_Principles_of_the_People_n
+			}
+			if = {
+				limit = {
+					NOT = {
+						has_country_leader = {
+							character = ROC_Chen
+							ruling_only = yes
+						}
+					}
+				}
+				promote_character = {
+					character = ROC_Chen
+					ideology = Absolute_monarchy
+				}
 			}
 			if = {
 				limit = {
@@ -841,8 +1010,9 @@ FOR_execute_taiwan_exile_effect = {
 				ROC_Chen = {
 					add_country_leader_role = {
 						country_leader = {
+							desc = ROC_Chen_desc_yan
 							ideology = Absolute_monarchy
-							traits = { }
+							traits = { ROC_Dragon_of_LGD }
 							expire = "1999.1.1.1"
 							id = -1
 						}
@@ -857,6 +1027,7 @@ FOR_execute_taiwan_exile_effect = {
 			ROC_Sun_Ke = {
 				add_country_leader_role = {
 					country_leader = {
+						desc = ROC_Sun_Ke_desc
 						ideology = Three_Principles_of_the_People_d
 						traits = { }
 						expire = "1999.1.1.1"
@@ -899,7 +1070,13 @@ FOR_merge_victorious_remnant_effect = {
 			transfer_troops = yes
 		}
 	}
-	set_cosmetic_tag = FOR_ROC_Restored
+	if = {
+		limit = { has_country_flag = FOR_prev_yan_empire }
+		set_cosmetic_tag = Yan_Empire
+	}
+	else = {
+		set_cosmetic_tag = FOR_ROC_Restored
+	}
 	set_country_flag = Participate_in_the_competition_for_China_reunification
 	if = {
 		limit = { NOT = { has_idea = FOR_zhongxing_triumph_idea } }
@@ -970,7 +1147,6 @@ FOR_enable_mainland_compliance_coring_effect = {
 		612 = { enable_state_integration_50_compliance = yes }
 		621 = { enable_state_integration_50_compliance = yes }
 		1402 = { enable_state_integration_80_compliance = yes }
-		561 = { enable_state_integration_80_compliance = yes }
 		657 = { enable_state_integration_80_compliance = yes }
 		560 = { enable_state_integration_80_compliance = yes }
 		409 = { enable_state_integration_80_compliance = yes }
