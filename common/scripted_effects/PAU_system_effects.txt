@@ -2662,368 +2662,798 @@ PAU_record_pre_mercenary_wars = {
     }
 }
 
-#雇佣系统：登记雇佣目标敌国
+#出兵准备
+PAU_begin_contract = {
+    if = {
+        limit = {
+            FROM = {
+                NOT = { has_country_flag = PAU_contract_fighting }
+                PAU_contract_route_open = yes
+            }
+        }
+        add_to_variable = { PAU_mercenary_reputation = 10 tooltip = PAU_guyong_dianshu_tt }
+        custom_effect_tooltip = PAU_guyong_join_employer_war_tt
+        hidden_effect = {
+            FROM = {
+                set_country_flag = PAU_contract_fighting
+                set_country_flag = { flag = PAU_guyong_service_warmup days = 30 value = 1 }
+                set_variable = { PAU_contract_grade = 0 }
+            }
+            if = {
+                limit = { NOT = { has_idea = PAU_annex_debuff } }
+                add_ideas = PAU_annex_debuff
+            }
+            set_variable = { PAU_next_contract_days = 365 }
+            activate_targeted_decision = { target = FROM decision = PAU_guyong_attack }
+            FROM = { PAU_join_contract_wars = yes }
+        }
+    }
+    else_if = {
+        limit = { FROM = { NOT = { has_country_flag = PAU_contract_fighting } } }
+        hidden_effect = {
+            FROM = { save_event_target_as = PAU_client }
+            PAU_close_contract = yes
+        }
+    }
+}
+
+#远征编制
+PAU_deploy_contract_unit = {
+    if = {
+        limit = { NOT = { has_template = "远征雇佣兵团 ($CLIENT$)" } }
+        division_template = {
+            name = "远征雇佣兵团 ($CLIENT$)"
+            is_locked = yes
+            regiments = {
+                infantry = { x = 0 y = 0 }
+                infantry = { x = 0 y = 1 }
+                infantry = { x = 0 y = 2 }
+                infantry = { x = 1 y = 0 }
+                infantry = { x = 1 y = 1 }
+                infantry = { x = 1 y = 2 }
+                infantry = { x = 2 y = 0 }
+                infantry = { x = 2 y = 1 }
+                infantry = { x = 3 y = 0 }
+            }
+            support = {
+                engineer = { x = 0 y = 0 }
+                artillery = { x = 0 y = 1 }
+            }
+        }
+    }
+    event_target:PAU_landing = {
+        create_unit = {
+            division = "name = \"远征雇佣兵团 ($CLIENT$)\" division_template = \"远征雇佣兵团 ($CLIENT$)\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+            count = 1
+            allow_spawning_on_enemy_provs = no
+            owner = PAU
+        }
+    }
+    FROM = { set_country_flag = PAU_guyong_deployed }
+    add_manpower = -9500
+    add_equipment_to_stockpile = { type = infantry_equipment amount = -900 }
+    add_equipment_to_stockpile = { type = support_equipment amount = -30 }
+    add_equipment_to_stockpile = { type = artillery_equipment amount = -12 }
+}
+
+PAU_recall_contract_units = {
+    if = {
+        limit = { has_template = "远征雇佣兵团 ($CLIENT$)" }
+        if = {
+            limit = { event_target:PAU_client = { has_country_flag = PAU_guyonged_touxiang_flag } }
+            delete_unit_template_and_units = { division_template = "远征雇佣兵团 ($CLIENT$)" disband = no }
+            add_manpower = 5000
+            add_equipment_to_stockpile = { type = infantry_equipment amount = 600 producer = PAU }
+            add_equipment_to_stockpile = { type = support_equipment amount = 20 producer = PAU }
+            add_equipment_to_stockpile = { type = artillery_equipment amount = 8 producer = PAU }
+        }
+        else = {
+            delete_unit_template_and_units = { division_template = "远征雇佣兵团 ($CLIENT$)" disband = yes }
+        }
+    }
+}
+
+#合同敌国
 PAU_record_mercenary_enemy = {
-    hidden_effect = {
-    set_country_flag = PAU_will_guyonged_touxiang_flag
+    if = {
+        limit = { NOT = { is_in_array = { array = PREV.PAU_service_enemies value = THIS } } }
+        add_to_array = { PREV.PAU_service_enemies = THIS }
+        every_owned_state = {
+            limit = { NOT = { is_in_array = { array = PREV.PREV.PAU_service_states value = THIS } } }
+            add_to_array = { PREV.PREV.PAU_service_states = THIS }
+        }
+    }
     if = {
         limit = { NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } } }
         add_to_array = { PAU.PAU_contract_enemies = THIS }
     }
-    set_country_flag = PAU_mercenary_enemy_seed_tmp
-    every_allied_country = { set_country_flag = PAU_mercenary_enemy_seed_tmp }
-    every_subject_country = { set_country_flag = PAU_mercenary_enemy_seed_tmp }
-    if = {
-        limit = { is_subject = yes }
-        overlord = {
-            set_country_flag = PAU_mercenary_enemy_seed_tmp
-            every_allied_country = { set_country_flag = PAU_mercenary_enemy_seed_tmp }
-            every_subject_country = { set_country_flag = PAU_mercenary_enemy_seed_tmp }
-        }
-    }
-    every_country = {
-        limit = {
-            has_country_flag = PAU_mercenary_enemy_seed_tmp
-            NOT = { tag = PAU }
-            NOT = { is_in_faction_with = PAU }
-            NOT = { is_subject_of = PAU }
-            NOT = { has_country_flag = PAU_bop_loan_active }
-            OR = {
-                NOT = { PAU = { has_variable = PAU_loan_provider } }
-                var:PAU.PAU_loan_provider = {
-                    OR = {
-                        exists = no
-                        is_subject = yes
-                        has_war_with = PAU
-                    }
-                }
-                AND = {
-                    NOT = { tag = var:PAU.PAU_loan_provider }
-                    NOT = { is_in_faction_with = var:PAU.PAU_loan_provider }
-                    NOT = { is_subject_of = var:PAU.PAU_loan_provider }
-                    has_war_with = var:PAU.PAU_loan_provider
+}
+
+PAU_join_contract_wars = {
+    every_enemy_country = {
+        limit = { PAU_contract_opponent = yes }
+        PAU_record_mercenary_enemy = yes
+        if = {
+            limit = { NOT = { has_war_with = PAU } }
+            PAU = {
+                add_to_war = {
+                    targeted_alliance = PREV.PREV
+                    enemy = PREV
+                    hostility_reason = asked_to_join
                 }
             }
         }
-        set_country_flag = PAU_will_guyonged_touxiang_flag
-        if = {
-            limit = { NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } } }
-            add_to_array = { PAU.PAU_contract_enemies = THIS }
-        }
-        clr_country_flag = PAU_mercenary_enemy_seed_tmp
-    }
-    every_country = {
-        limit = { has_country_flag = PAU_mercenary_enemy_seed_tmp }
-        clr_country_flag = PAU_mercenary_enemy_seed_tmp
-    }
     }
 }
-#雇佣系统：补录中途参战敌国
+
 PAU_sync_contract_enemies = {
-    hidden_effect = {
-    if = {
-        limit = {
-            PAU = {
-                has_country_flag = PAU_guyong_tracking_active
-                has_active_mission = PAU_guyong_attack
-            }
-        }
-        PAU = {
+    for_each_scope_loop = {
+        array = PAU.PAU_mercenary_access_partners
+        if = {
+            limit = { has_country_flag = PAU_contract_fighting }
             every_enemy_country = {
                 limit = {
-                    NOT = { has_country_flag = PAU_bop_loan_active }
+                    has_war_with = PAU
+                    PAU_contract_opponent = yes
                     NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
-                    NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } }
-                    NOT = { has_country_flag = PAU_will_guyonged_touxiang_flag }
-                    OR = {
-                        AND = {
-                            PAU = { has_variable = PAU_loan_provider }
-                            var:PAU.PAU_loan_provider = {
-                                exists = yes
-                                is_subject = no
-                                NOT = { has_war_with = PAU }
-                            }
-                            NOT = { tag = var:PAU.PAU_loan_provider }
-                            NOT = { is_in_faction_with = var:PAU.PAU_loan_provider }
-                            NOT = { is_subject_of = var:PAU.PAU_loan_provider }
-                            has_war_with = var:PAU.PAU_loan_provider
-                        }
-                        any_allied_country = {
-                            OR = {
-                                has_country_flag = PAU_will_guyonged_touxiang_flag
-                                is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                            }
-                        }
-                        any_subject_country = {
-                            OR = {
-                                has_country_flag = PAU_will_guyonged_touxiang_flag
-                                is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                            }
-                        }
-                        AND = {
-                            is_subject = yes
-                            overlord = {
-                                OR = {
-                                    has_country_flag = PAU_will_guyonged_touxiang_flag
-                                    is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                }
-                            }
-                        }
-                    }
+                    NOT = { is_in_array = { array = PREV.PAU_service_enemies value = THIS } }
                 }
                 PAU_record_mercenary_enemy = yes
             }
         }
     }
+}
+
+PAU_remember_other_wars = {
+    every_enemy_country = {
+        limit = {
+            NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } }
+            NOT = { is_in_array = { array = PREV.PAU_pre_contract_enemies value = THIS } }
+        }
+        add_to_array = { PREV.PAU_pre_contract_enemies = THIS }
     }
 }
 
-#雇佣系统：撤军白和雇佣敌国
-PAU_mercenary_retreat_peace = {
-    hidden_effect = {
+PAU_sync_active_ally_pre_contract_wars = {
     PAU_sync_contract_enemies = yes
-    every_country = {
-        limit = {
-            OR = {
-                has_country_flag = PAU_will_guyonged_touxiang_flag
-                has_country_flag = PAU_guzhu_cap
-                is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-            }
-        }
-        set_country_flag = PAU_contract_enemy_side_tmp
-        every_allied_country = { set_country_flag = PAU_contract_enemy_side_tmp }
-        every_subject_country = { set_country_flag = PAU_contract_enemy_side_tmp }
-        if = {
-            limit = { is_subject = yes }
-            overlord = {
-                set_country_flag = PAU_contract_enemy_side_tmp
-                every_allied_country = { set_country_flag = PAU_contract_enemy_side_tmp }
-                every_subject_country = { set_country_flag = PAU_contract_enemy_side_tmp }
-            }
+    PAU = {
+        PAU_remember_other_wars = yes
+        every_allied_country = { PAU_remember_other_wars = yes }
+        every_subject_country = { PAU_remember_other_wars = yes }
+    }
+}
+
+#撤出战场
+PAU_protect_war_side = {
+    set_country_flag = $FLAG$
+    every_allied_country = { set_country_flag = $FLAG$ }
+    every_subject_country = { set_country_flag = $FLAG$ }
+    if = {
+        limit = { is_subject = yes }
+        overlord = {
+            set_country_flag = $FLAG$
+            every_allied_country = { set_country_flag = $FLAG$ }
+            every_subject_country = { set_country_flag = $FLAG$ }
         }
     }
-    every_country = {
-        limit = {
-            NOT = { tag = PAU }
-            NOT = { is_in_faction_with = PAU }
-            NOT = { is_subject_of = PAU }
-            NOT = { has_country_flag = PAU_bop_loan_active }
-            OR = {
-                NOT = { PAU = { has_variable = PAU_loan_provider } }
-                NOT = { tag = var:PAU.PAU_loan_provider }
+}
+
+PAU_leave_contract_wars = {
+    save_event_target_as = PAU_retreating_country
+    for_each_scope_loop = {
+        array = PAU_pre_contract_enemies
+        PAU_protect_war_side = { FLAG = PAU_keep_war_tmp }
+    }
+    for_each_scope_loop = {
+        array = PAU.PAU_retreat_enemies
+        if = {
+            limit = {
+                exists = yes
+                has_war_with = event_target:PAU_retreating_country
+                NOT = { has_country_flag = PAU_keep_war_tmp }
+                NOT = { has_country_flag = PAU_bop_loan_active }
+                NOT = { tag = event_target:PAU_client }
             }
-            OR = {
-                has_country_flag = PAU_will_guyonged_touxiang_flag
-                has_country_flag = PAU_guzhu_cap
-                is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                AND = {
-                    OR = {
-                        NOT = { PAU = { has_variable = PAU_loan_provider } }
-                        var:PAU.PAU_loan_provider = {
-                            OR = {
-                                exists = no
-                                is_subject = yes
-                                has_war_with = PAU
-                            }
-                        }
-                        AND = {
-                            NOT = { is_in_faction_with = var:PAU.PAU_loan_provider }
-                            NOT = { is_subject_of = var:PAU.PAU_loan_provider }
+            if = {
+                limit = {
+                    event_target:PAU_retreating_country = { tag = PAU }
+                    event_target:PAU_client = {
+                        OR = {
+                            has_country_flag = PAU_guyonged_touxiang_flag
+                            has_war_with = PAU
                         }
                     }
-                    has_country_flag = PAU_contract_enemy_side_tmp
-                    has_war_with = PAU
                 }
+                country_event = { id = PAU.178 hours = 6 }
             }
-        }
-        set_country_flag = PAU_retreat_target_enemy_tmp
-    }
-    every_country = {
-        limit = { has_country_flag = PAU_contract_enemy_side_tmp }
-        clr_country_flag = PAU_contract_enemy_side_tmp
-    }
-    #处理PAU本体白和
-    PAU = {
-        every_country = {
-            limit = {
-                is_in_array = { array = PREV.PAU_pre_contract_enemies value = THIS }
-            }
-            set_country_flag = PAU_ally_keep_war_tmp
-            every_allied_country = { set_country_flag = PAU_ally_keep_war_tmp }
-            every_subject_country = { set_country_flag = PAU_ally_keep_war_tmp }
-            if = {
-                limit = { is_subject = yes }
-                overlord = {
-                    set_country_flag = PAU_ally_keep_war_tmp
-                    every_allied_country = { set_country_flag = PAU_ally_keep_war_tmp }
-                    every_subject_country = { set_country_flag = PAU_ally_keep_war_tmp }
-                }
-            }
-        }
-        every_country = {
-            limit = {
-                has_country_flag = PAU_retreat_target_enemy_tmp
-                is_subject = no
-                has_war_with = PREV
-                NOT = { has_country_flag = PAU_ally_keep_war_tmp }
-            }
-            white_peace = { tag = PREV }
-        }
-        every_country = {
-            limit = {
-                has_country_flag = PAU_retreat_target_enemy_tmp
-                has_war_with = PREV
-                NOT = { has_country_flag = PAU_ally_keep_war_tmp }
-            }
-            white_peace = { tag = PREV }
-        }
-        every_country = {
-            limit = { has_country_flag = PAU_ally_keep_war_tmp }
-            clr_country_flag = PAU_ally_keep_war_tmp
+            white_peace = { tag = event_target:PAU_retreating_country }
         }
     }
-    #处理盟友与附庸白和
-    every_country = {
-        limit = {
-            NOT = { tag = PAU }
-            OR = {
-                is_in_faction_with = PAU
-                is_subject_of = PAU
-            }
+    if = {
+        limit = { check_variable = { PAU_pre_contract_enemies^num > 0 } }
+        every_possible_country = {
+            limit = { has_country_flag = PAU_keep_war_tmp }
+            clr_country_flag = PAU_keep_war_tmp
         }
-        every_country = {
-            limit = {
-                is_in_array = { array = PREV.PAU_pre_contract_enemies value = THIS }
-            }
-            set_country_flag = PAU_ally_keep_war_tmp
-            every_allied_country = { set_country_flag = PAU_ally_keep_war_tmp }
-            every_subject_country = { set_country_flag = PAU_ally_keep_war_tmp }
-            if = {
-                limit = { is_subject = yes }
-                overlord = {
-                    set_country_flag = PAU_ally_keep_war_tmp
-                    every_allied_country = { set_country_flag = PAU_ally_keep_war_tmp }
-                    every_subject_country = { set_country_flag = PAU_ally_keep_war_tmp }
-                }
-            }
-        }
-        every_country = {
-            limit = {
-                has_country_flag = PAU_retreat_target_enemy_tmp
-                is_subject = no
-                has_war_with = PREV
-                NOT = { has_country_flag = PAU_ally_keep_war_tmp }
-            }
-            white_peace = { tag = PREV }
-        }
-        every_country = {
-            limit = {
-                has_country_flag = PAU_retreat_target_enemy_tmp
-                has_war_with = PREV
-                NOT = { has_country_flag = PAU_ally_keep_war_tmp }
-            }
-            white_peace = { tag = PREV }
-        }
-        every_country = {
-            limit = { has_country_flag = PAU_ally_keep_war_tmp }
-            clr_country_flag = PAU_ally_keep_war_tmp
-        }
-    }
-    every_possible_country = {
-        limit = {
-            OR = {
-                has_country_flag = PAU_retreat_target_enemy_tmp
-                has_country_flag = PAU_will_guyonged_touxiang_flag
-            }
-        }
-        clr_country_flag = PAU_retreat_target_enemy_tmp
-        clr_country_flag = PAU_will_guyonged_touxiang_flag
-    }
     }
 }
 
+PAU_mercenary_retreat_peace = {
+    for_each_scope_loop = {
+        array = PAU_mercenary_access_partners
+        if = {
+            limit = { has_country_flag = PAU_contract_fighting }
+            for_each_scope_loop = {
+                array = PAU_service_enemies
+                PAU_protect_war_side = { FLAG = PAU_contract_keep_tmp }
+            }
+        }
+    }
+    for_each_scope_loop = {
+        array = PAU_contract_enemies
+        if = {
+            limit = { NOT = { has_country_flag = PAU_contract_keep_tmp } }
+            add_to_array = { PAU.PAU_retreat_enemies = THIS }
+        }
+    }
+    for_each_scope_loop = {
+        array = PAU_retreat_enemies
+        clr_country_flag = PAU_contract_bonus_paid
+        remove_from_array = { array = PAU.PAU_contract_enemies value = THIS }
+    }
+    PAU_leave_contract_wars = yes
+    every_allied_country = { PAU_leave_contract_wars = yes }
+    every_subject_country = { PAU_leave_contract_wars = yes }
+    clear_array = PAU_retreat_enemies
+    every_possible_country = {
+        limit = { has_country_flag = PAU_contract_keep_tmp }
+        clr_country_flag = PAU_contract_keep_tmp
+    }
+}
 
-#雇佣系统：取消双方军事通行权
-PAU_revoke_mercenary_military_access = {
-    hidden_effect = {
+#结清合同
+PAU_close_contract = {
+    if = {
+        limit = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
+        if = {
+            limit = { event_target:PAU_client = { has_country_flag = PAU_guyong_deployed } }
+            meta_effect = {
+                text = { PAU_recall_contract_units = { CLIENT = [EMPLOYER] } }
+                EMPLOYER = "[PAU_client.GetTag]"
+            }
+        }
+        event_target:PAU_client = {
+            remove_from_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
+        }
+        if = {
+            limit = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
+            PAU_mercenary_retreat_peace = yes
+        }
+        event_target:PAU_client = {
+            if = {
+                limit = { exists = yes NOT = { is_in_faction_with = PAU } NOT = { is_subject_of = PAU } }
+                if = {
+                    limit = { has_country_flag = PAU_client_granted_access }
+                    diplomatic_relation = { country = PAU relation = military_access active = no }
+                }
+                if = {
+                    limit = { has_country_flag = PAU_client_received_access }
+                    PAU = {
+                        diplomatic_relation = { country = PREV relation = military_access active = no }
+                        diplomatic_relation = { country = PREV relation = air_base_access active = no }
+                    }
+                }
+            }
+            clr_country_flag = PAU_client_granted_access
+            clr_country_flag = PAU_client_received_access
+            clr_country_flag = PAU_bop_loan_active
+            clr_country_flag = PAU_contract_fighting
+            clr_country_flag = PAU_guyonged_touxiang_flag
+            clr_country_flag = PAU_guyong_deployed
+            clr_country_flag = PAU_guyong_service_warmup
+            clr_country_flag = PAU_guzhu_cap
+            clr_country_flag = PAU_contract_won
+            clr_country_flag = PAU_contract_decisive
+            clear_variable = PAU_contract_grade
+            clear_variable = PAU_employer_min_states
+            clear_variable = PAU_contract_extra_days
+            clear_array = PAU_service_enemies
+            clear_array = PAU_service_states
+            set_country_flag = { flag = pau_guyong_xiuxi days = 30 value = 1 }
+        }
+        if = {
+            limit = {
+                has_idea = PAU_annex_debuff
+                NOT = { any_of_scopes = { array = PAU_mercenary_access_partners has_country_flag = PAU_contract_fighting } }
+            }
+            remove_ideas = PAU_annex_debuff
+        }
+        if = {
+            limit = { check_variable = { PAU_mercenary_access_partners^num = 0 } }
+            clr_country_flag = PAU_guyong_tracking_active
+            clear_variable = PAU_next_contract_days
+            clear_array = PAU_contract_enemies
+            every_possible_country = {
+                limit = { check_variable = { PAU_pre_contract_enemies^num > 0 } }
+                clear_array = PAU_pre_contract_enemies
+            }
+        }
+    }
+}
+
+#战时贡献
+PAU_sample_contracts = {
+    for_each_scope_loop = {
+        array = PAU.PAU_mercenary_access_partners
+        if = {
+            limit = { has_country_flag = PAU_contract_fighting }
+            PAU_sample_contract = yes
+        }
+    }
+}
+
+PAU_sample_contract = {
+    if = {
+        limit = { NOT = { has_variable = PAU_contract_grade } }
+        set_variable = { PAU_contract_grade = 0 }
+    }
+    save_event_target_as = PAU_scored_client
     if = {
         limit = {
-            PAU = { has_variable = PAU_loan_provider }
-            var:PAU.PAU_loan_provider = { exists = yes }
-        }
-        var:PAU.PAU_loan_provider = {
-            set_country_flag = PAU_revoke_access_target_tmp
-        }
-    }
-    every_country = {
-        limit = {
-            OR = {
-                is_in_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
-                has_country_flag = PAU_bop_loan_active
-                has_country_flag = yaobuyaoguyong
-            }
-        }
-        set_country_flag = PAU_revoke_access_target_tmp
-    }
-    every_country = {
-        limit = {
-            has_country_flag = PAU_revoke_access_target_tmp
-            NOT = { tag = PAU }
-            NOT = { is_in_faction_with = PAU }
-            NOT = { is_subject_of = PAU }
-        }
-        if = {
-            limit = { has_military_access_to = PAU }
-            PAU = {
-                diplomatic_relation = {
-                    country = PREV
-                    relation = military_access
-                    active = no
-                }
-                diplomatic_relation = {
-                    country = PREV
-                    relation = air_base_access
-                    active = no
-                }
+            any_of_scopes = {
+                array = PAU_service_enemies
+                has_war_with = PAU
+                has_war_with = event_target:PAU_scored_client
             }
         }
         if = {
-            limit = { PAU = { has_military_access_to = PREV } }
-            diplomatic_relation = {
-                country = PAU
-                relation = military_access
-                active = no
+            limit = {
+                PAU = {
+                    has_war = yes
+                    OR = { any_war_participation > 0 any_war_participation = 0 }
+                    all_enemy_country = {
+                        has_war_with = event_target:PAU_scored_client
+                        event_target:PAU_scored_client = {
+                            is_in_array = { array = PAU_service_enemies value = PREV }
+                        }
+                        NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
+                    }
+                }
+            }
+            clr_country_flag = PAU_contract_decisive
+            if = {
+                limit = { PAU = { NOT = { any_war_participation < 0.30 } } }
+                set_variable = { PAU_contract_grade = 5 }
+                if = {
+                    limit = { PAU = { NOT = { any_war_participation < 0.50 } } }
+                    set_country_flag = PAU_contract_decisive
+                }
+            }
+            else_if = {
+                limit = { PAU = { NOT = { any_war_participation < 0.20 } } }
+                set_variable = { PAU_contract_grade = 4 }
+            }
+            else_if = {
+                limit = { PAU = { NOT = { any_war_participation < 0.10 } } }
+                set_variable = { PAU_contract_grade = 3 }
+            }
+            else_if = {
+                limit = { PAU = { NOT = { any_war_participation < 0.05 } } }
+                set_variable = { PAU_contract_grade = 2 }
+            }
+            else_if = {
+                limit = { PAU = { NOT = { any_war_participation < 0.01 } } }
+                set_variable = { PAU_contract_grade = 1 }
+            }
+            else = { set_variable = { PAU_contract_grade = 0 } }
+        }
+        else = {
+            #分线战果
+            set_temp_variable = { PAU_losses_k = 0 }
+            for_each_scope_loop = {
+                array = PAU_service_enemies
+                if = {
+                    limit = {
+                        has_war_with = PAU
+                        has_war_with = event_target:PAU_scored_client
+                        NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
+                    }
+                    if = {
+                        limit = { NOT = { casualties_inflicted_by = { opponent = PAU thousands < 50 } } }
+                        add_to_temp_variable = { PAU_losses_k = 50 }
+                    }
+                    else_if = {
+                        limit = { NOT = { casualties_inflicted_by = { opponent = PAU thousands < 30 } } }
+                        add_to_temp_variable = { PAU_losses_k = 30 }
+                    }
+                    else_if = {
+                        limit = { NOT = { casualties_inflicted_by = { opponent = PAU thousands < 20 } } }
+                        add_to_temp_variable = { PAU_losses_k = 20 }
+                    }
+                    else_if = {
+                        limit = { NOT = { casualties_inflicted_by = { opponent = PAU thousands < 10 } } }
+                        add_to_temp_variable = { PAU_losses_k = 10 }
+                    }
+                    else_if = {
+                        limit = { NOT = { casualties_inflicted_by = { opponent = PAU thousands < 5 } } }
+                        add_to_temp_variable = { PAU_losses_k = 5 }
+                    }
+                    else_if = {
+                        limit = { NOT = { casualties_inflicted_by = { opponent = PAU thousands < 1 } } }
+                        add_to_temp_variable = { PAU_losses_k = 1 }
+                    }
+                }
+            }
+            if = { limit = { check_variable = { PAU_losses_k > 49 } } set_country_flag = PAU_contract_decisive }
+            if = { limit = { check_variable = { PAU_losses_k > 29 } } set_variable = { PAU_contract_grade = 5 } }
+            else_if = {
+                limit = { check_variable = { PAU_losses_k > 19 } check_variable = { PAU_contract_grade < 4 } }
+                set_variable = { PAU_contract_grade = 4 }
+            }
+            else_if = {
+                limit = { check_variable = { PAU_losses_k > 9 } check_variable = { PAU_contract_grade < 3 } }
+                set_variable = { PAU_contract_grade = 3 }
+            }
+            else_if = {
+                limit = { check_variable = { PAU_losses_k > 4 } check_variable = { PAU_contract_grade < 2 } }
+                set_variable = { PAU_contract_grade = 2 }
+            }
+            else_if = {
+                limit = { check_variable = { PAU_losses_k > 0 } check_variable = { PAU_contract_grade < 1 } }
+                set_variable = { PAU_contract_grade = 1 }
             }
         }
-        clr_country_flag = PAU_revoke_access_target_tmp
-    }
-    every_possible_country = {
-        limit = { has_country_flag = PAU_revoke_access_target_tmp }
-        clr_country_flag = PAU_revoke_access_target_tmp
-    }
     }
 }
 
-#雇佣系统：清理合同追踪数据
-PAU_clear_mercenary_tracking = {
-    hidden_effect = {
-    PAU = {
-        clr_country_flag = PAU_guyong_tracking_active
-        clear_array = PAU_contract_enemies
-        clear_array = PAU_mercenary_access_partners
+PAU_settle_contract = {
+    if = {
+        limit = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
+        event_target:PAU_client = {
+            PAU_sample_contract = yes
+            set_variable = { PAU_contract_receipt = PAU_contract_grade }
+            clr_country_flag = PAU_receipt_trade
+            clr_country_flag = PAU_receipt_military
+            clr_country_flag = PAU_receipt_reform
+            clr_country_flag = PAU_receipt_decisive
+        }
+        if = {
+            limit = { event_target:PAU_client = { has_war_with = PAU } }
+            add_timed_idea = { idea = PAU_guyong_debuff days = 180 }
+            add_to_variable = { PAU_mercenary_reputation = -20 tooltip = PAU_guyong_dianshu_tt }
+            country_event = { id = PAU.179 hours = 6 }
+        }
+        else_if = {
+            limit = { event_target:PAU_client = { has_country_flag = PAU_guyonged_touxiang_flag } }
+            add_timed_idea = { idea = PAU_guyong_debuff days = 90 }
+            add_to_variable = { PAU_mercenary_reputation = -10 tooltip = PAU_guyong_dianshu_tt }
+        }
+        else_if = {
+            limit = {
+                event_target:PAU_client = {
+                    OR = {
+                        exists = no
+                        has_country_flag = PAU_guzhu_cap
+                        has_capitulated = yes
+                        is_subject = yes
+                    }
+                }
+            }
+            event_target:PAU_client = {
+                if = {
+                    limit = { check_variable = { PAU_contract_grade > 3 } }
+                    set_variable = { PAU_contract_receipt = 3 }
+                }
+                else_if = {
+                    limit = { check_variable = { PAU_contract_grade = 3 } }
+                    set_variable = { PAU_contract_receipt = 2 }
+                }
+                else_if = {
+                    limit = { check_variable = { PAU_contract_grade = 2 } }
+                    set_variable = { PAU_contract_receipt = 0 }
+                }
+                else = { set_variable = { PAU_contract_receipt = -1 } }
+                PAU_claim_contract_bonus = yes
+            }
+            PAU_pay_contract = yes
+            country_event = { id = PAU.175 hours = 6 }
+        }
+        else = {
+            event_target:PAU_client = {
+                if = {
+                    limit = { PAU_contract_over = no }
+                    clr_country_flag = PAU_contract_won
+                    clamp_variable = { var = PAU_contract_receipt min = 0 max = 3 }
+                }
+                if = {
+                    limit = {
+                        has_country_flag = PAU_guyong_service_warmup
+                        NOT = { has_country_flag = PAU_guyong_deployed }
+                        check_variable = { PAU_contract_grade = 0 }
+                    }
+                    set_variable = { PAU_contract_receipt = -2 }
+                }
+                else = {
+                    set_country_flag = PAU_hired_client_flag
+                    PAU_claim_contract_bonus = yes
+                    if = {
+                        limit = { PAU = { any_controlled_state = { has_state_flag = PAU_harbor_type_trade } } }
+                        set_country_flag = { flag = PAU_receipt_trade days = 45 value = 1 }
+                    }
+                }
+                if = {
+                    limit = { PAU_contract_over = yes }
+                    PAU_return_contract_states = yes
+                }
+            }
+            PAU_pay_contract = yes
+            if = {
+                limit = {
+                    event_target:PAU_client = {
+                        has_country_flag = PAU_contract_won
+                        check_variable = { PAU_contract_receipt > -1 }
+                    }
+                }
+                PAU_contract_victory_reward = yes
+                country_event = { id = PAU.176 hours = 6 }
+            }
+            else = { country_event = { id = PAU.177 hours = 6 } }
+        }
+        PAU_close_contract = yes
     }
-    every_possible_country = {
-        limit = {
-            OR = {
-                has_country_flag = PAU_will_guyonged_touxiang_flag
-                has_country_flag = PAU_guzhu_cap
-                check_variable = { PAU_pre_contract_enemies^num > 0 }
+}
+
+#共同敌国
+PAU_claim_contract_bonus = {
+    if = {
+        limit = { check_variable = { PAU_contract_receipt > 0 } }
+        if = {
+            limit = { any_of_scopes = { array = PAU_service_enemies has_country_flag = PAU_contract_bonus_paid } }
+            set_variable = { PAU_contract_receipt = 0 }
+        }
+        else = {
+            for_each_scope_loop = {
+                array = PAU_service_enemies
+                set_country_flag = PAU_contract_bonus_paid
             }
         }
-        clr_country_flag = PAU_will_guyonged_touxiang_flag
-        clr_country_flag = PAU_guzhu_cap
-        clear_array = PAU_pre_contract_enemies
     }
+}
+
+PAU_return_contract_states = {
+    for_each_scope_loop = {
+        array = PAU_service_states
+        if = {
+            limit = {
+                NOT = { is_owned_by = event_target:PAU_client }
+                owner = {
+                    OR = { tag = PAU is_in_faction_with = PAU is_subject_of = PAU }
+                    PREV = {
+                        NOT = { is_core_of = PREV }
+                        NOT = { is_claimed_by = PREV }
+                    }
+                }
+            }
+            transfer_state_to = event_target:PAU_client
+        }
+    }
+}
+
+#舰艇交付
+PAU_contract_escorts = {
+    PAU_ensure_mercenary_ship_variants = yes
+    if = {
+        limit = { has_dlc = "Man the Guns" }
+        for_loop_effect = {
+            end = $DD$
+            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+        }
+        for_loop_effect = {
+            end = $CL$
+            create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+        }
+    }
+    else = {
+        for_loop_effect = { end = $DD$ create_ship = { type = destroyer_1 creator = PAU } }
+        for_loop_effect = { end = $CL$ create_ship = { type = light_cruiser_1 creator = PAU } }
+    }
+}
+
+PAU_contract_heavy_cruiser = {
+    if = {
+        limit = { has_dlc = "Man the Guns" }
+        if = {
+            limit = { NOT = { has_country_flag = PAU_mercenary_ca_variant_created } }
+            create_equipment_variant = {
+                name = "远洋护航级"
+                type = ship_hull_cruiser_1
+                parent_version = 0
+                modules = {
+                    fixed_ship_battery_slot = ship_medium_battery_1
+                    fixed_ship_anti_air_slot = ship_anti_air_1
+                    fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+                    fixed_ship_engine_slot = cruiser_ship_engine_1
+                    fixed_ship_armor_slot = ship_armor_cruiser_1
+                    fixed_ship_secondaries_slot = ship_secondaries_1
+                }
+            }
+            set_country_flag = PAU_mercenary_ca_variant_created
+        }
+        create_ship = { type = ship_hull_cruiser_1 equipment_variant = "远洋护航级" creator = PAU }
+    }
+    else = { create_ship = { type = heavy_cruiser_1 creator = PAU } }
+}
+
+#履约奖励
+PAU_contract_package = {
+    add_to_variable = { var = ubs_save value = $CASH$ tooltip = ubs_save_tt }
+    add_to_variable = { PAU_mercenary_reputation = $REP$ tooltip = PAU_guyong_dianshu_tt }
+    add_manpower = $MEN$
+    army_experience = $ARMY$
+    navy_experience = $NAVY$
+    add_command_power = $CP$
+    add_equipment_to_stockpile = { type = convoy amount = $CONVOYS$ producer = PAU }
+    add_fuel = $FUEL$
+}
+
+PAU_pay_contract = {
+    if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 5 } } }
+        PAU_contract_package = { CASH = 600 REP = 30 MEN = 10000 ARMY = 75 NAVY = 50 CP = 50 CONVOYS = 100 FUEL = 10000 }
+        custom_effect_tooltip = PAU_contract_fleet_5_tt
+        hidden_effect = {
+            PAU_contract_escorts = { DD = 6 CL = 3 }
+            PAU_contract_heavy_cruiser = yes
+        }
+    }
+    else_if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 4 } } }
+        PAU_contract_package = { CASH = 400 REP = 25 MEN = 7500 ARMY = 50 NAVY = 35 CP = 35 CONVOYS = 60 FUEL = 7500 }
+        custom_effect_tooltip = PAU_contract_fleet_4_tt
+        hidden_effect = { PAU_contract_escorts = { DD = 4 CL = 2 } }
+    }
+    else_if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 3 } } }
+        PAU_contract_package = { CASH = 250 REP = 20 MEN = 5000 ARMY = 35 NAVY = 25 CP = 25 CONVOYS = 40 FUEL = 5000 }
+        custom_effect_tooltip = PAU_guyong_victory_ships_tt
+        hidden_effect = { PAU_contract_escorts = { DD = 3 CL = 1 } }
+    }
+    else_if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 2 } } }
+        PAU_contract_package = { CASH = 150 REP = 15 MEN = 3000 ARMY = 25 NAVY = 15 CP = 15 CONVOYS = 25 FUEL = 3000 }
+        custom_effect_tooltip = PAU_contract_fleet_2_tt
+        hidden_effect = { PAU_contract_escorts = { DD = 1 CL = 0 } }
+    }
+    else_if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 1 } } }
+        PAU_contract_package = { CASH = 100 REP = 10 MEN = 2000 ARMY = 15 NAVY = 10 CP = 10 CONVOYS = 15 FUEL = 2000 }
+    }
+    else_if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 0 } } }
+        PAU_contract_package = { CASH = 50 REP = 5 MEN = 1000 ARMY = 10 NAVY = 5 CP = 5 CONVOYS = 10 FUEL = 1000 }
+    }
+    else_if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = -1 } } }
+        add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = -5 tooltip = PAU_guyong_dianshu_tt }
+    }
+    else = { custom_effect_tooltip = PAU_contract_no_service_tt }
+    if = {
+        limit = { event_target:PAU_client = { has_country_flag = PAU_receipt_trade } }
+        add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
+    }
+}
+
+#胜利嘉奖
+PAU_contract_spirit = {
+    if = {
+        limit = { has_idea = PAU_contract_victory_low }
+        remove_ideas = PAU_contract_victory_low
+    }
+    if = {
+        limit = { has_idea = PAU_contract_victory }
+        remove_ideas = PAU_contract_victory
+    }
+    if = {
+        limit = { has_idea = PAU_contract_victory_high }
+        remove_ideas = PAU_contract_victory_high
+    }
+    add_timed_idea = { idea = $IDEA$ days = $DAYS$ }
+}
+
+PAU_contract_victory_reward = {
+    if = {
+        limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 5 } } }
+        PAU_contract_spirit = { IDEA = PAU_contract_victory_high DAYS = 270 }
+        set_country_flag = { flag = PAU_contract_high_protected days = 90 value = 1 }
+    }
+    else_if = {
+        limit = {
+            event_target:PAU_client = { check_variable = { PAU_contract_receipt = 4 } }
+            NOT = { has_country_flag = PAU_contract_high_protected }
+        }
+        PAU_contract_spirit = { IDEA = PAU_contract_victory_high DAYS = 180 }
+    }
+    else_if = {
+        limit = {
+            event_target:PAU_client = { check_variable = { PAU_contract_receipt = 3 } }
+            NOT = { has_idea = PAU_contract_victory_high }
+        }
+        PAU_contract_spirit = { IDEA = PAU_contract_victory DAYS = 180 }
+        set_country_flag = { flag = PAU_contract_medium_protected days = 60 value = 1 }
+    }
+    else_if = {
+        limit = {
+            event_target:PAU_client = { check_variable = { PAU_contract_receipt = 2 } }
+            NOT = { has_idea = PAU_contract_victory_high }
+            NOT = { has_country_flag = PAU_contract_medium_protected }
+        }
+        PAU_contract_spirit = { IDEA = PAU_contract_victory DAYS = 120 }
+    }
+    else_if = {
+        limit = {
+            event_target:PAU_client = { check_variable = { PAU_contract_receipt = 1 } }
+            NOT = { has_idea = PAU_contract_victory_high }
+            NOT = { has_idea = PAU_contract_victory }
+        }
+        PAU_contract_spirit = { IDEA = PAU_contract_victory_low DAYS = 90 }
+    }
+    PAU_contract_special_rewards = yes
+}
+
+PAU_contract_special_rewards = {
+    if = {
+        limit = { NOT = { has_variable = PAU_176_reform_count } }
+        set_variable = { PAU_176_reform_count = 0 }
+    }
+    event_target:PAU_client = {
+        if = {
+            limit = { check_variable = { PAU_contract_receipt > 1 } PAU = { check_variable = { PAU_176_reform_count < 2 } } }
+            set_country_flag = { flag = PAU_receipt_reform days = 45 value = 1 }
+            PAU = { add_to_variable = { PAU_176_reform_count = 1 } }
+        }
+        if = {
+            limit = {
+                check_variable = { PAU_contract_receipt > 2 }
+                PAU = { any_controlled_state = { has_state_flag = PAU_harbor_type_military } }
+            }
+            random_list = {
+                50 = { set_country_flag = { flag = PAU_receipt_military days = 45 value = 1 } }
+                50 = { set_country_flag = { flag = PAU_receipt_military days = 45 value = 2 } }
+            }
+        }
+        if = {
+            limit = { check_variable = { PAU_contract_receipt = 5 } has_country_flag = PAU_contract_decisive }
+            set_country_flag = { flag = PAU_receipt_decisive days = 45 value = 1 }
+        }
+    }
+    PAU_pay_contract_extras = yes
+}
+
+PAU_pay_contract_extras = {
+    if = {
+        limit = { event_target:PAU_client = { has_country_flag = PAU_receipt_reform } }
+        add_to_variable = { var = PAU_xfxy_eco value = 10 tooltip = PAU_xfxy_eco_tt }
+        hidden_effect = { PAU_refresh_eco_reform_tiers = yes }
+    }
+    if = {
+        limit = { event_target:PAU_client = { has_country_flag = PAU_receipt_military } }
+        navy_experience = 50
+        if = {
+            limit = { event_target:PAU_client = { has_country_flag = { flag = PAU_receipt_military value = 1 } } }
+            custom_effect_tooltip = PAU_contract_extra_cl_tt
+            hidden_effect = { PAU_contract_escorts = { DD = 0 CL = 1 } }
+        }
+        else = {
+            custom_effect_tooltip = PAU_contract_extra_dd_tt
+            hidden_effect = { PAU_contract_escorts = { DD = 2 CL = 0 } }
+        }
+    }
+    if = {
+        limit = { event_target:PAU_client = { has_country_flag = PAU_receipt_decisive } }
+        add_to_variable = { var = ubs_save value = 200 tooltip = ubs_save_tt }
+        add_political_power = 50
+        add_to_variable = { PAU_mercenary_reputation = 10 tooltip = PAU_guyong_dianshu_tt }
     }
 }
 PAU_reduce_mil_focus_cost_step = {
@@ -3178,148 +3608,6 @@ PAU_reduce_eco_focus_cost_step = {
     }
     PAU_sync_reform_durations = yes
 }
-#雇佣系统：同步新增非合同敌国
-PAU_sync_active_ally_pre_contract_wars = {
-    if = {
-        limit = { PAU = { has_country_flag = PAU_guyong_tracking_active } }
-        PAU_sync_contract_enemies = yes
-        PAU = {
-            every_enemy_country = {
-                limit = {
-                    NOT = { has_country_flag = PAU_bop_loan_active }
-                    NOT = { has_country_flag = PAU_will_guyonged_touxiang_flag }
-                    NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } }
-                    NOT = { is_in_array = { array = PAU.PAU_pre_contract_enemies value = THIS } }
-                    NOT = {
-                        any_allied_country = {
-                            OR = {
-                                has_country_flag = PAU_will_guyonged_touxiang_flag
-                                is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                            }
-                        }
-                    }
-                    NOT = {
-                        any_subject_country = {
-                            OR = {
-                                has_country_flag = PAU_will_guyonged_touxiang_flag
-                                is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                            }
-                        }
-                    }
-                    NOT = {
-                        AND = {
-                            is_subject = yes
-                            overlord = {
-                                OR = {
-                                    has_country_flag = PAU_will_guyonged_touxiang_flag
-                                    is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                }
-                            }
-                        }
-                    }
-                    NOT = {
-                        AND = {
-                            PAU = { has_variable = PAU_loan_provider }
-                            has_war_with = var:PAU.PAU_loan_provider
-                        }
-                    }
-                }
-                add_to_array = { PAU.PAU_pre_contract_enemies = THIS }
-            }
-            every_allied_country = {
-                limit = { exists = yes }
-                every_enemy_country = {
-                    limit = {
-                        NOT = { has_country_flag = PAU_bop_loan_active }
-                        NOT = { has_country_flag = PAU_will_guyonged_touxiang_flag }
-                        NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } }
-                        NOT = { is_in_array = { array = PREV.PAU_pre_contract_enemies value = THIS } }
-                        NOT = {
-                            any_allied_country = {
-                                OR = {
-                                    has_country_flag = PAU_will_guyonged_touxiang_flag
-                                    is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                }
-                            }
-                        }
-                        NOT = {
-                            any_subject_country = {
-                                OR = {
-                                    has_country_flag = PAU_will_guyonged_touxiang_flag
-                                    is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                }
-                            }
-                        }
-                        NOT = {
-                            AND = {
-                                is_subject = yes
-                                overlord = {
-                                    OR = {
-                                        has_country_flag = PAU_will_guyonged_touxiang_flag
-                                        is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                    }
-                                }
-                            }
-                        }
-                        NOT = {
-                            AND = {
-                                PAU = { has_variable = PAU_loan_provider }
-                                has_war_with = var:PAU.PAU_loan_provider
-                            }
-                        }
-                    }
-                    add_to_array = { PREV.PAU_pre_contract_enemies = THIS }
-                }
-            }
-            every_subject_country = {
-                limit = { exists = yes }
-                every_enemy_country = {
-                    limit = {
-                        NOT = { has_country_flag = PAU_bop_loan_active }
-                        NOT = { has_country_flag = PAU_will_guyonged_touxiang_flag }
-                        NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } }
-                        NOT = { is_in_array = { array = PREV.PAU_pre_contract_enemies value = THIS } }
-                        NOT = {
-                            any_allied_country = {
-                                OR = {
-                                    has_country_flag = PAU_will_guyonged_touxiang_flag
-                                    is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                }
-                            }
-                        }
-                        NOT = {
-                            any_subject_country = {
-                                OR = {
-                                    has_country_flag = PAU_will_guyonged_touxiang_flag
-                                    is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                }
-                            }
-                        }
-                        NOT = {
-                            AND = {
-                                is_subject = yes
-                                overlord = {
-                                    OR = {
-                                        has_country_flag = PAU_will_guyonged_touxiang_flag
-                                        is_in_array = { array = PAU.PAU_contract_enemies value = THIS }
-                                    }
-                                }
-                            }
-                        }
-                        NOT = {
-                            AND = {
-                                PAU = { has_variable = PAU_loan_provider }
-                                has_war_with = var:PAU.PAU_loan_provider
-                            }
-                        }
-                    }
-                    add_to_array = { PREV.PAU_pre_contract_enemies = THIS }
-                }
-            }
-        }
-    }
-}
-
 #隐藏已击败国家的特攻修正
 PAU_refresh_targeted_spirit_visibility = {
     hidden_effect = {
@@ -9695,28 +9983,6 @@ PAU_batch_request_factories_effect = {
             }
         }
         PAU_refresh_council_members = yes
-    }
-}
-
-#快照雇佣合同雇主
-PAU_snapshot_mercenary_employer = {
-    if = {
-        limit = { has_variable = PAU_loan_provider }
-        set_variable = { PAU_last_employer = PAU_loan_provider }
-    }
-    else_if = {
-        limit = { any_country = { has_country_flag = PAU_bop_loan_active } }
-        random_country = {
-            limit = { has_country_flag = PAU_bop_loan_active }
-            ROOT = { set_variable = { PAU_last_employer = PREV } }
-        }
-    }
-    else_if = {
-        limit = { any_country = { has_country_flag = PAU_guzhu_cap } }
-        random_country = {
-            limit = { has_country_flag = PAU_guzhu_cap }
-            ROOT = { set_variable = { PAU_last_employer = PREV } }
-        }
     }
 }
 

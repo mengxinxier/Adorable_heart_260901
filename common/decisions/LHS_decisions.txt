@@ -1924,16 +1924,39 @@ LHS_guoji = {
                 }
             }
             SOV = {
-                or = {
-                    any_core_state = {
+                any_core_state = {
+                    NOT = { is_core_of = ROOT }
+                    OR = {
                         is_fully_controlled_by = ROOT
+                        AND = {
+                            controller = {
+                                is_subject_of = ROOT
+                                has_full_control_of_state = PREV
+                            }
+                            OR = {
+                                is_controlled_by = SOV
+                                NOT = { is_core_of = controller }
+                            }
+                        }
                     }
-                    any_core_state = {
-                        state_is_fully_controlled_by_ROOT_or_subject_faction = yes
+                    NOT = {
+                        owner = {
+                            NOT = { tag = ROOT }
+                            NOT = { tag = SOV }
+                            is_in_faction_with = ROOT
+                            NOT = { is_subject_of = ROOT }
+                        }
+                    }
+                    NOT = {
+                        AND = {
+                            owner = {
+                                is_subject_of = ROOT
+                                NOT = { tag = SOV }
+                            }
+                            is_core_of = owner
+                        }
                     }
                 }
-
-
             }
         }
         icon = GFX_jiefangsov
@@ -1944,6 +1967,39 @@ LHS_guoji = {
                     is_subject_of = LHS
                 }
             }
+            219 = {
+                NOT = { is_core_of = ROOT }
+                OR = {
+                    is_fully_controlled_by = ROOT
+                    AND = {
+                        controller = {
+                            is_subject_of = ROOT
+                            has_full_control_of_state = PREV
+                        }
+                        OR = {
+                            is_controlled_by = SOV
+                            NOT = { is_core_of = controller }
+                        }
+                    }
+                }
+                NOT = {
+                    owner = {
+                        NOT = { tag = ROOT }
+                        NOT = { tag = SOV }
+                        is_in_faction_with = ROOT
+                        NOT = { is_subject_of = ROOT }
+                    }
+                }
+                NOT = {
+                    AND = {
+                        owner = {
+                            is_subject_of = ROOT
+                            NOT = { tag = SOV }
+                        }
+                        is_core_of = owner
+                    }
+                }
+            }
             SOV = {
                 or = {
                     all_core_state = {
@@ -1953,23 +2009,56 @@ LHS_guoji = {
                         state_is_fully_controlled_by_ROOT_or_subject_faction = yes
                     }
                 }
-
-
             }
         }
         cancel_trigger = {
-            not = {
-                SOV = {
-                    or = {
-                        all_core_state = {
+            OR = {
+                NOT = {
+                    219 = {
+                        NOT = { is_core_of = ROOT }
+                        OR = {
                             is_fully_controlled_by = ROOT
+                            AND = {
+                                controller = {
+                                    is_subject_of = ROOT
+                                    has_full_control_of_state = PREV
+                                }
+                                OR = {
+                                    is_controlled_by = SOV
+                                    NOT = { is_core_of = controller }
+                                }
+                            }
                         }
-                        all_core_state = {
-                            state_is_fully_controlled_by_ROOT_or_subject_faction = yes
+                        NOT = {
+                            owner = {
+                                NOT = { tag = ROOT }
+                                NOT = { tag = SOV }
+                                is_in_faction_with = ROOT
+                                NOT = { is_subject_of = ROOT }
+                            }
+                        }
+                        NOT = {
+                            AND = {
+                                owner = {
+                                    is_subject_of = ROOT
+                                    NOT = { tag = SOV }
+                                }
+                                is_core_of = owner
+                            }
                         }
                     }
-
-
+                }
+                NOT = {
+                    SOV = {
+                        or = {
+                            all_core_state = {
+                                is_fully_controlled_by = ROOT
+                            }
+                            all_core_state = {
+                                state_is_fully_controlled_by_ROOT_or_subject_faction = yes
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -2017,33 +2106,56 @@ LHS_guoji = {
         }
 
         remove_effect = {
-            set_autonomy = {
-                target = SOV
-                autonomy_state = autonomy_free
+            if = {
+                limit = { SOV = { is_subject_of = ROOT } }
+                set_autonomy = {
+                    target = SOV
+                    autonomy_state = autonomy_free
+                }
             }
             set_country_flag = LHS_jiefangSOV
             add_political_power = 200
             every_state = {
                 limit = {
-                    not = {
-                        not = {
+                    is_core_of = SOV
+                    NOT = { is_core_of = ROOT }
+                    OR = {
+                        is_controlled_by = ROOT
+                        AND = {
                             controller = {
-                                OR = {
-                                    tag = ROOT
-                                    is_subject_of = ROOT
-                                }
+                                is_subject_of = ROOT
+                            }
+                            OR = {
+                                is_controlled_by = SOV
+                                NOT = { is_core_of = controller }
                             }
                         }
                     }
-                    is_core_of = SOV
+                    NOT = {
+                        owner = {
+                            NOT = { tag = ROOT }
+                            NOT = { tag = SOV }
+                            is_in_faction_with = ROOT
+                            NOT = { is_subject_of = ROOT }
+                        }
+                    }
+                    NOT = {
+                        AND = {
+                            owner = {
+                                is_subject_of = ROOT
+                                NOT = { tag = SOV }
+                            }
+                            is_core_of = owner
+                        }
+                    }
                 }
                 SOV = {
                     transfer_state = PREV
                 }
-
             }
             every_country = {
                 limit = {
+                    country_exists = SOV
                     is_in_faction_with = LHS
                     is_faction_leader = yes
                 }
@@ -2067,88 +2179,96 @@ LHS_guoji = {
                     }
             }
             SOV = {
-                set_politics = {
-                    #相加必须等于100，否则会出错
-                    ruling_party = communism			#填母意识形态
-                    elections_allowed = no
-                }
-                add_popularity = {
-                    ideology = communism
-                    popularity = 0.8
-                }
-                add_equipment_to_stockpile = {
-                    type = infantry_equipment_1
-                    amount = 2000
-                    producer = LHS
-                }
-                add_equipment_to_stockpile = {
-                    type = support_equipment
-                    amount = 500
-                    producer = LHS
-                }
-                add_stability = 0.2
-                add_war_support = 0.2
-                division_template = {
-                    name = "共产联盟国际红军"
-                    is_locked = no
-                    regiments = {
-                        infantry = {
-                            x = 0
-                            y = 0
-                        }
-                        infantry = {
-                            x = 0
-                            y = 1
-                        }
-                        infantry = {
-                            x = 0
-                            y = 2
-                        }
-                        infantry = {
-                            x = 0
-                            y = 3
-                        }
-                        infantry = {
-                            x = 1
-                            y = 0
-                        }
-                        infantry = {
-                            x = 1
-                            y = 1
-                        }
-                        infantry = {
-                            x = 1
-                            y = 2
-                        }
-                        infantry = {
-                            x = 1
-                            y = 3
-                        }
-                        infantry = {
-                            x = 2
-                            y = 0
-                        }
-                        artillery_brigade = {
-                            x = 2
-                            y = 1
+                if = {
+                    limit = { exists = yes }
+                    set_politics = {
+                        #相加必须等于100，否则会出错
+                        ruling_party = communism			#填母意识形态
+                        elections_allowed = no
+                    }
+                    add_popularity = {
+                        ideology = communism
+                        popularity = 0.8
+                    }
+                    add_equipment_to_stockpile = {
+                        type = infantry_equipment_1
+                        amount = 2000
+                        producer = LHS
+                    }
+                    add_equipment_to_stockpile = {
+                        type = support_equipment
+                        amount = 500
+                        producer = LHS
+                    }
+                    add_stability = 0.2
+                    add_war_support = 0.2
+                    if = {
+                        limit = { NOT = { has_template = "共产联盟国际红军" } }
+                        division_template = {
+                            name = "共产联盟国际红军"
+                            is_locked = no
+                            regiments = {
+                                infantry = {
+                                    x = 0
+                                    y = 0
+                                }
+                                infantry = {
+                                    x = 0
+                                    y = 1
+                                }
+                                infantry = {
+                                    x = 0
+                                    y = 2
+                                }
+                                infantry = {
+                                    x = 0
+                                    y = 3
+                                }
+                                infantry = {
+                                    x = 1
+                                    y = 0
+                                }
+                                infantry = {
+                                    x = 1
+                                    y = 1
+                                }
+                                infantry = {
+                                    x = 1
+                                    y = 2
+                                }
+                                infantry = {
+                                    x = 1
+                                    y = 3
+                                }
+                                infantry = {
+                                    x = 2
+                                    y = 0
+                                }
+                                artillery_brigade = {
+                                    x = 2
+                                    y = 1
+                                }
+                            }
+                            support = {
+                                #支援连
+                                engineer = {
+                                    x = 0
+                                    y = 0
+                                }
+                            }
                         }
                     }
-                    support = {
-                        #支援连
-                        engineer = {
-                            x = 0
-                            y = 0
+                    if = {
+                        limit = { any_owned_state = { is_controlled_by = SOV } }
+                        random_owned_controlled_state = {
+                            create_unit = {
+                                division = "name = \"共产联盟国际红军\" division_template = \"共产联盟国际红军\" start_experience_factor = 0.7"
+                                count = 50
+                                owner = SOV
+                            }
                         }
                     }
                 }
-                random_owned_controlled_state = {
-                    create_unit = {
-                        division = "name = \"共产联盟国际红军\" division_template = \"共产联盟国际红军\" start_experience_factor = 0.7"
-                        count = 50
-                        owner = SOV
-                    }
-                }
-
             }
 
 
