@@ -4127,6 +4127,11 @@ country_event = {
     desc = PAU.172.d
     picture = GFX_event_yeying11
     is_triggered_only = yes
+    trigger = {
+        has_country_flag = PAU_guyong_offer_pending
+        PAU_eligible_employer = yes
+        PAU = { PAU_can_send_mercenaries = yes }
+    }
     option = {
         name = PAU.172.a
         ai_chance = {
@@ -4136,10 +4141,15 @@ country_event = {
                 factor = 0
             }
         }
-        set_country_flag = PAU_bop_loan_active  #BOP雇佣贷款协议生效标记
-        FROM = {
-            country_event = { id = PAU.173 hours = 6 }
+        if = {
+            limit = {
+                has_country_flag = PAU_guyong_offer_pending
+                PAU_eligible_employer = yes
+                PAU = { PAU_can_send_mercenaries = yes }
+            }
+            FROM = { country_event = { id = PAU.173 hours = 6 } }
         }
+        else = { clr_country_flag = PAU_guyong_offer_pending }
     }
     option = {
         name = PAU.172.b
@@ -4153,7 +4163,7 @@ country_event = {
         FROM = {
             country_event = { id = PAU.174 hours = 6 }
         }
-        clr_country_flag = yaobuyaoguyong
+        clr_country_flag = PAU_guyong_offer_pending
     }
 }
 
@@ -4163,38 +4173,43 @@ country_event = {
     desc = PAU.173.d
     picture = GFX_event_dh
     is_triggered_only = yes
+    trigger = {
+        PAU_can_send_mercenaries = yes
+        FROM = { has_country_flag = PAU_guyong_offer_pending PAU_eligible_employer = yes }
+    }
     option = {
         name = PAU.173.a
-        add_political_power = 25
-        add_to_variable = { var = ubs_save value = 20 tooltip = ubs_save_tt }
         if = {
-            limit = { any_controlled_state = { has_state_flag = PAU_harbor_type_trade } }
-            add_political_power = 15
-            add_to_variable = { var = ubs_save value = 10 tooltip = ubs_save_tt }
-        }
-        clr_country_flag = PAU_guyong_offer_pending
-        set_country_flag = PAU_guyonged_flag  #已向雇主派出雇佣军标记
-        set_variable = { var = PAU_loan_provider value = FROM }
-        set_variable = { var = PAU_last_employer value = FROM }
-        PAU_record_pre_mercenary_wars = yes
-        if = {
-            limit = { NOT = { is_in_array = { array = PAU.PAU_mercenary_access_partners value = FROM } } }
-            add_to_array = { PAU.PAU_mercenary_access_partners = FROM }
-        }
-        if = {
-            limit = { FROM = { NOT = { has_military_access_to = PAU } } }
-            PAU = {
+            limit = {
+                PAU_can_send_mercenaries = yes
+                FROM = { has_country_flag = PAU_guyong_offer_pending PAU_eligible_employer = yes }
+            }
+            add_political_power = 25
+            add_to_variable = { var = ubs_save value = 20 tooltip = ubs_save_tt }
+            if = {
+                limit = { any_controlled_state = { has_state_flag = PAU_harbor_type_trade } }
+                add_political_power = 15
+                add_to_variable = { var = ubs_save value = 10 tooltip = ubs_save_tt }
+            }
+            PAU_record_pre_mercenary_wars = yes
+            FROM = { set_country_flag = PAU_bop_loan_active }
+            add_to_array = { PAU_mercenary_access_partners = FROM }
+            if = {
+                limit = { FROM = { NOT = { has_military_access_to = PAU } } }
+                FROM = { set_country_flag = PAU_client_received_access }
                 diplomatic_relation = { country = FROM relation = military_access active = yes }
                 diplomatic_relation = { country = FROM relation = air_base_access active = yes }
             }
-        }
-        if = {
-            limit = { NOT = { has_military_access_to = FROM } }
-            FROM = {
-                diplomatic_relation = { country = PAU relation = military_access active = yes }
+            if = {
+                limit = { NOT = { has_military_access_to = FROM } }
+                FROM = {
+                    set_country_flag = PAU_client_granted_access
+                    diplomatic_relation = { country = PAU relation = military_access active = yes }
+                }
             }
+            activate_targeted_decision = { target = FROM decision = PAU_guyong_zhunbei }
         }
-        activate_mission = PAU_guyong_zhunbei
+        FROM = { clr_country_flag = PAU_guyong_offer_pending }
     }
 }
 
@@ -4206,8 +4221,48 @@ country_event = {
     is_triggered_only = yes
     option = {
         name = PAU.174.a
-        clr_country_flag = PAU_guyong_offer_pending
-        clr_country_flag = PAU_guyonged_flag  #已向雇主派出雇佣军标记
+    }
+}
+
+country_event = {
+    id = PAU.1701
+    title = PAU_hetong
+    desc = PAU_guyong_yanqi_desc
+    hidden = yes
+    is_triggered_only = yes
+    trigger = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
+    option = {
+        if = {
+            limit = { event_target:PAU_client = { PAU_contract_over = yes } }
+            PAU_settle_contract = yes
+        }
+        else = {
+            event_target:PAU_client = {
+                PAU = { set_variable = { PAU_next_contract_days = PREV.PAU_contract_extra_days } }
+                clear_variable = PAU_contract_extra_days
+            }
+            activate_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
+        }
+    }
+}
+
+country_event = {
+    id = PAU.1702
+    title = PAU.175.t
+    desc = PAU.175.d
+    hidden = yes
+    is_triggered_only = yes
+    trigger = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
+    option = {
+        if = {
+            limit = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
+            remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
+            PAU_settle_contract = yes
+        }
+        else = {
+            remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_zhunbei }
+            PAU_close_contract = yes
+        }
     }
 }
 
@@ -4219,6 +4274,7 @@ country_event = {
     is_triggered_only = yes
     option = {
         name = PAU.175.a
+        effect_tooltip = { PAU_pay_contract = yes }
     }
 }
 
@@ -4514,43 +4570,12 @@ country_event = {
     desc = PAU.176.d
     picture = GFX_event_yeying8
     is_triggered_only = yes
-    immediate = {
-        if = {
-            limit = { NOT = { has_variable = PAU_176_reform_count } }
-            set_variable = { PAU_176_reform_count = 0 }
-        }
-    }
     option = {
         name = PAU.176.a
-        if = {
-            limit = { check_variable = { PAU_176_reform_count < 2 } }
-            add_to_variable = {
-                var = PAU_xfxy_eco  #前2次雇佣胜利各+10晓枫雪伊经济改革点
-                value = 10
-                tooltip = PAU_xfxy_eco_tt
-            }
-            hidden_effect = {
-                add_to_variable = { PAU_176_reform_count = 1 }
-                PAU_refresh_eco_reform_tiers = yes
-            }
+        effect_tooltip = {
+            PAU_pay_contract = yes
+            PAU_pay_contract_extras = yes
         }
-        else = {
-            add_political_power = 25
-            add_to_variable = {
-                var = ubs_save
-                value = 50
-                tooltip = ubs_save_tt
-            }
-        }
-        add_equipment_to_stockpile = {
-            type = convoy
-            amount = 25
-            producer = PAU
-        }
-        add_fuel = 5000
-        navy_experience = 25
-        PAU_revoke_mercenary_military_access = yes
-        PAU_clear_mercenary_tracking = yes
     }
 }
 
@@ -4562,13 +4587,7 @@ country_event = {
     is_triggered_only = yes
     option = {
         name = PAU.177.a
-        add_to_variable = {
-            var = ubs_save  #王室欠饷债务余额=每月把负值折算进ubs_load
-            value = 15
-            tooltip = ubs_save_tt
-        }
-        PAU_revoke_mercenary_military_access = yes
-        PAU_clear_mercenary_tracking = yes
+        effect_tooltip = { PAU_pay_contract = yes }
     }
 }
 
@@ -4597,8 +4616,6 @@ country_event = {
         name = PAU.179.a
         ai_chance = { base = 100 }
         custom_effect_tooltip = PAU.179_tt
-        PAU_revoke_mercenary_military_access = yes
-        PAU_clear_mercenary_tracking = yes
     }
 }
 
@@ -5837,7 +5854,7 @@ country_event = {
     fire_only_once = yes
     option = {
         name = PAU.9054.a
-        country_event = { id = PAU.55 days = 6}
+        country_event = { id = PAU.55 days = 5}
         hidden_effect = {
             set_variable = {
                 end_ui_var = 1

@@ -1,3 +1,220 @@
+#雇佣航线
+PAU_strait_open = {
+    is_fully_controlled_by = controller
+    controller = {
+        NOT = { has_war_with = PAU }
+        NOT = { has_war_with = PREV.PREV.PREV }
+    }
+}
+
+PAU_mediterranean_open = {
+    OR = {
+        AND = {
+            118 = { PAU_strait_open = yes }
+            169 = { PAU_strait_open = yes }
+            290 = { PAU_strait_open = yes }
+        }
+        AND = {
+            NOT = { has_global_flag = SUEZ_CANAL_BLOCKED }
+            PAU = {
+                NOT = { has_country_flag = SUEZ_CANAL_BLOCKED_FOR_COUNTRY }
+                NOT = { has_country_flag = SUEZ_SANCTIONS_FLAG }
+            }
+            753 = { PAU_strait_open = yes }
+        }
+    }
+}
+
+PAU_turkish_strait_access = {
+    is_fully_controlled_by = controller
+    controller = {
+        NOT = { has_war_with = PAU }
+        NOT = { has_war_with = PREV.PREV.PREV }
+        OR = {
+            tag = PAU
+            tag = PREV.PREV.PREV
+            is_in_faction_with = PAU
+            gives_military_access_to = PAU
+        }
+    }
+}
+
+PAU_black_sea_port = {
+    OR = {
+        state = 77 state = 78 state = 137 state = 192 state = 196 state = 197
+        state = 200 state = 211 state = 218 state = 227 state = 231 state = 234
+        state = 340 state = 355 state = 356 state = 585 state = 771 state = 772
+        state = 773 state = 1001 state = 1006 state = 1080 state = 1113 state = 1117 state = 1121
+    }
+}
+
+PAU_mercenary_port = {
+    is_coastal = yes
+    naval_base > 0
+    is_owned_by = PREV
+    is_fully_controlled_by = PREV
+    impassable = no
+    is_demilitarized_zone = no
+    is_in_home_area = yes
+    #里海
+    NOT = { OR = {
+        state = 229 state = 232 state = 236 state = 237 state = 406 state = 418
+        state = 419 state = 420 state = 584 state = 587 state = 787 state = 1245
+    } }
+    #黑海与马尔马拉海
+    if = {
+        limit = { PAU_black_sea_port = yes }
+        773 = { PAU_turkish_strait_access = yes }
+        1121 = { PAU_turkish_strait_access = yes }
+    }
+    if = {
+        limit = { OR = {
+            PAU_black_sea_port = yes
+            state = 184 state = 187 state = 339 state = 731 state = 768 state = 769
+            state = 989 state = 1076 state = 1119 state = 1120 state = 1122 state = 341
+        } }
+        PAU = { NOT = { has_country_flag = DARDANELLES_STRAIT_BLOCKED_FOR_COUNTRY } }
+        341 = { PAU_turkish_strait_access = yes }
+        1120 = { PAU_turkish_strait_access = yes }
+        PAU_mediterranean_open = yes
+    }
+    else_if = {
+        limit = { OR = {
+            state = 1 state = 2 state = 21 state = 22 state = 44 state = 47 state = 103
+            state = 114 state = 115 state = 116 state = 117 state = 118 state = 156 state = 157
+            state = 160 state = 161 state = 162 state = 163 state = 164 state = 165 state = 167
+            state = 168 state = 173 state = 177 state = 182 state = 183 state = 185 state = 186
+            state = 342 state = 344 state = 447 state = 448 state = 450 state = 451 state = 452
+            state = 458 state = 459 state = 460 state = 488 state = 553 state = 663 state = 665
+            state = 680 state = 736 state = 742 state = 758 state = 759 state = 762 state = 764
+            state = 805 state = 817 state = 837 state = 838 state = 841 state = 992 state = 1093
+            state = 1107 state = 1108 state = 1137 state = 1138
+        } }
+        PAU_mediterranean_open = yes
+        if = {
+            limit = { OR = {
+                state = 103 state = 157 state = 160 state = 161 state = 163 state = 488
+                state = 736 state = 742 state = 759 state = 841 state = 1093 state = 1137 state = 1138
+            } }
+            44 = { PAU_strait_open = yes }
+            837 = { PAU_strait_open = yes }
+        }
+    }
+    else_if = {
+        limit = { OR = {
+            state = 5 state = 12 state = 13 state = 62 state = 63 state = 124 state = 139
+            state = 145 state = 146 state = 148 state = 149 state = 188 state = 189 state = 190
+            state = 191 state = 195 state = 208 state = 666 state = 776 state = 777 state = 778
+            state = 840 state = 842 state = 863 state = 909 state = 1097 state = 1098 state = 1099
+            state = 1102 state = 1103 state = 1104 state = 1160
+        } }
+        37 = { PAU_strait_open = yes }
+        1161 = { PAU_strait_open = yes }
+        1162 = { PAU_strait_open = yes }
+    }
+    else_if = {
+        limit = { OR = {
+            state = 347 state = 410 state = 412 state = 413 state = 656
+            state = 658 state = 812 state = 907 state = 993 state = 1254
+        } }
+        347 = { PAU_strait_open = yes }
+        412 = { PAU_strait_open = yes }
+    }
+}
+
+#雇佣资格
+PAU_can_send_mercenaries = {
+    is_ai = no
+    is_subject = no
+    has_capitulated = no
+    OR = {
+        has_country_flag = PAU_undead_defeated
+        has_completed_focus = PAU_gxzp
+    }
+    NOT = {
+        any_enemy_country = {
+            NOT = { is_in_array = { array = PAU.PAU_contract_enemies value = THIS } }
+        }
+    }
+    PAU_has_transport = yes
+}
+
+PAU_has_transport = {
+    has_navy_size = { type = convoy size > 0 }
+    any_controlled_state = { PAU_mercenary_port = yes }
+}
+
+PAU_contract_opponent = {
+    NOT = { tag = PAU }
+    NOT = { has_country_flag = PAU_bop_loan_active }
+    NOT = { is_in_faction_with = PAU }
+    NOT = { is_subject_of = PAU }
+}
+
+PAU_valid_employer = {
+    exists = yes
+    has_war = yes
+    has_capitulated = no
+    is_subject = no
+    NOT = { tag = PAU }
+    NOT = { has_war_with = PAU }
+    NOT = { has_country_flag = PAU_guzhu_cap }
+    NOT = { any_enemy_country = { PAU_contract_opponent = no } }
+    any_controlled_state = { PAU_mercenary_port = yes }
+}
+
+PAU_eligible_employer = {
+    NOT = { has_country_flag = PAU_bop_loan_active }
+    NOT = { has_country_flag = pau_guyong_xiuxi }
+    has_war = yes
+    NOT = { is_in_faction_with = PAU }
+    NOT = { has_government = fascism }
+    NOT = { OR = { tag = DVL tag = JAP tag = RJE tag = ZDW tag = PAO tag = PAQ } }
+    PAU_valid_employer = yes
+}
+
+PAU_contract_route_open = {
+    has_country_flag = PAU_bop_loan_active
+    NOT = { has_country_flag = PAU_guyonged_touxiang_flag }
+    PAU_valid_employer = yes
+    PAU = {
+        has_capitulated = no
+        is_subject = no
+        has_military_access_to = PREV
+        PAU_has_transport = yes
+    }
+}
+
+PAU_contract_reserves = {
+    has_manpower > 9499
+    has_equipment = { infantry_equipment > 899 }
+    has_equipment = { support_equipment > 29 }
+    has_equipment = { artillery_equipment > 11 }
+}
+
+PAU_can_reinforce_contract = {
+    has_country_flag = PAU_contract_fighting
+    any_enemy_country = {
+        NOT = { has_war_with = PAU }
+        PAU_contract_opponent = yes
+    }
+    PAU_contract_route_open = yes
+}
+
+PAU_contract_over = {
+    OR = {
+        NOT = { has_country_flag = PAU_bop_loan_active }
+        has_country_flag = PAU_guyonged_touxiang_flag
+        has_country_flag = PAU_guzhu_cap
+        exists = no
+        has_capitulated = yes
+        is_subject = yes
+        has_war_with = PAU
+        has_war = no
+        NOT = { any_enemy_country = { has_war_with = PAU } }
+    }
+}
+
 #改革事务解锁
 PAU_reform_desk_unlocked = {
     OR = {
