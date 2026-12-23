@@ -22,6 +22,8 @@ VertexStruct VS_OUTPUT
 {
 	float4 vPosition : PDX_POSITION;
 	float2 vTexCoord : TEXCOORD0;
+	float2 vLightDir : TEXCOORD1;
+	float2 vRotatedUV : TEXCOORD2;
 };
 
 VertexShader =
@@ -33,6 +35,12 @@ VertexShader =
 			VS_OUTPUT Out;
 			Out.vPosition = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1.0f ) );
 			Out.vTexCoord = v.vTexCoord + Offset;
+			Out.vLightDir = float2( cos( Time * 0.55f ), sin( Time * 0.55f ) );
+			float2 centered = Out.vTexCoord - 0.5f;
+			float angle = Time * 0.075f;
+			float c = cos( angle );
+			float s = sin( angle );
+			Out.vRotatedUV = float2( centered.x * c - centered.y * s, centered.x * s + centered.y * c ) + 0.5f;
 			return Out;
 		}
 	]]
@@ -49,16 +57,11 @@ PixelShader =
 			if ( r > 0.492f )
 				return float4( 0.0f, 0.0f, 0.0f, 0.0f );
 
-			float angle = Time * 0.075f;
-			float c = cos( angle );
-			float s = sin( angle );
-			float2 ruv = float2( centered.x * c - centered.y * s, centered.x * s + centered.y * c ) + 0.5f;
-			float4 tex = tex2D( MapTexture, ruv );
+			float4 tex = tex2D( MapTexture, v.vRotatedUV );
 
 			// Studio metallic gold specular sheen in unrotated screen space
 			float2 dir = centered / max( r, 0.001f );
-			float2 lightDir = float2( cos( Time * 0.55f ), sin( Time * 0.55f ) );
-			float sweep = pow( saturate( dot( dir, lightDir ) ), 10.0f );
+			float sweep = pow( saturate( dot( dir, v.vLightDir ) ), 10.0f );
 			tex.rgb += float3( 0.24f, 0.19f, 0.09f ) * sweep * tex.a;
 
 			tex *= Color;
