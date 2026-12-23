@@ -510,12 +510,32 @@ PAU_mail_set_rem_by_id = {
         set_variable = { PAU_mail_rem_4 = 45 }
     }
     else_if = {
+        limit = { check_variable = { pau_mail_id = 5 } }
+        set_variable = { PAU_mail_rem_5 = 45 }
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 6 } }
+        set_variable = { PAU_mail_rem_6 = 45 }
+    }
+    else_if = {
         limit = { check_variable = { pau_mail_id = 7 } }
         set_variable = { PAU_mail_rem_7 = 45 }
     }
     else_if = {
         limit = { check_variable = { pau_mail_id = 9 } }
         set_variable = { PAU_mail_rem_9 = 45 }
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 12 } }
+        set_variable = { PAU_mail_rem_12 = 30 }
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 13 } }
+        set_variable = { PAU_mail_rem_13 = 25 }
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 35 } }
+        set_variable = { PAU_mail_rem_35 = 30 }
     }
 }
 
@@ -530,6 +550,14 @@ PAU_mail_clear_rem_by_id = {
         clear_variable = PAU_mail_rem_4
     }
     else_if = {
+        limit = { check_variable = { pau_mail_id = 5 } }
+        clear_variable = PAU_mail_rem_5
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 6 } }
+        clear_variable = PAU_mail_rem_6
+    }
+    else_if = {
         limit = { check_variable = { pau_mail_id = 7 } }
         clear_variable = PAU_mail_rem_7
     }
@@ -537,11 +565,39 @@ PAU_mail_clear_rem_by_id = {
         limit = { check_variable = { pau_mail_id = 9 } }
         clear_variable = PAU_mail_rem_9
     }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 12 } }
+        clear_variable = PAU_mail_rem_12
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 13 } }
+        clear_variable = PAU_mail_rem_13
+    }
+    else_if = {
+        limit = { check_variable = { pau_mail_id = 35 } }
+        clear_variable = PAU_mail_rem_35
+    }
 }
 
 #入箱
 PAU_enqueue_mail = {
     if = {
+        limit = {
+            OR = {
+                check_variable = { pau_mail_id = 5 }
+                check_variable = { pau_mail_id = 12 }
+                check_variable = { pau_mail_id = 13 }
+                check_variable = { pau_mail_id = 35 }
+            }
+            OR = {
+                NOT = { has_character = PAU_bl }
+                has_country_flag = PAU_yhzb
+                has_country_flag = has_PAU_xiaoyao8
+            }
+        }
+        PAU_mailbox_on_barrow_death = yes
+    }
+    else_if = {
         limit = {
             OR = {
                 is_ai = yes
@@ -879,6 +935,129 @@ PAU_open_mail_by_id = {
     PAU_fire_mail_event_by_id = yes
 }
 
+#埃文斯舰队兜底
+PAU_grant_evans_fleet_fallback = {
+    if = {
+        limit = {
+            NOT = { has_character = PAU_aws }
+            NOT = { has_country_flag = PAU_evans_fleet_granted }
+        }
+        set_country_flag = PAU_evans_fleet_granted
+        navy_experience = 50
+        every_possible_country = {
+            every_character = {
+                limit = {
+                    is_general_advisor = no
+                    is_character = PAU_aws
+                }
+                set_nationality = PAU
+            }
+        }
+        hidden_effect = {
+            PAU_ensure_mercenary_ship_variants = yes
+        }
+        if = {
+            limit = { has_dlc = "Man the Guns" }
+            create_ship = { type = ship_hull_heavy_1 equipment_variant = "雇主抵款级" creator = PAU name = "圣杯远征号" }
+            create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+            create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+        }
+        else = {
+            create_ship = { type = battleship_1 creator = PAU name = "圣杯远征号" }
+            create_ship = { type = light_cruiser_1 creator = PAU }
+            create_ship = { type = light_cruiser_1 creator = PAU }
+            create_ship = { type = destroyer_1 creator = PAU }
+            create_ship = { type = destroyer_1 creator = PAU }
+            create_ship = { type = destroyer_1 creator = PAU }
+            create_ship = { type = destroyer_1 creator = PAU }
+        }
+    }
+}
+
+#出征前催拆12号信
+PAU_flush_mail_12_if_queued = {
+    if = {
+        limit = {
+            NOT = { has_country_flag = PAU_mail_fired_12 }
+            OR = {
+                is_in_array = { array = PAU_mail_queue value = 12 }
+                has_variable = PAU_mail_wait_12
+            }
+        }
+        clear_variable = PAU_mail_wait_12
+        set_temp_variable = { pau_mail_id = 12 }
+        PAU_deliver_mail_by_id = yes
+    }
+}
+
+#巴罗阵亡清理
+PAU_mailbox_on_barrow_death = {
+    if = {
+        limit = {
+            NOT = { has_country_flag = PAU_mail_fired_5 }
+            OR = {
+                is_in_array = { array = PAU_mail_queue value = 5 }
+                has_variable = PAU_mail_wait_5
+            }
+        }
+        clear_variable = PAU_mail_wait_5
+        clear_variable = PAU_mail_rem_5
+        remove_from_array = { array = PAU_mail_queue value = 5 }
+        set_country_flag = PAU_mail_fired_5
+        add_to_variable = {
+            var = PAU_axia_mil
+            value = 10
+        }
+        PAU_refresh_mil_reform_tiers = yes
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = PAU_mail_fired_12 }
+            OR = {
+                is_in_array = { array = PAU_mail_queue value = 12 }
+                has_variable = PAU_mail_wait_12
+            }
+        }
+        clear_variable = PAU_mail_wait_12
+        clear_variable = PAU_mail_rem_12
+        remove_from_array = { array = PAU_mail_queue value = 12 }
+        set_country_flag = PAU_mail_fired_12
+        PAU_grant_evans_fleet_fallback = yes
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = PAU_mail_fired_13 }
+            OR = {
+                is_in_array = { array = PAU_mail_queue value = 13 }
+                has_variable = PAU_mail_wait_13
+            }
+        }
+        clear_variable = PAU_mail_wait_13
+        clear_variable = PAU_mail_rem_13
+        remove_from_array = { array = PAU_mail_queue value = 13 }
+        set_country_flag = PAU_mail_fired_13
+        add_political_power = 50
+    }
+    if = {
+        limit = {
+            NOT = { has_country_flag = PAU_mail_fired_35 }
+            OR = {
+                is_in_array = { array = PAU_mail_queue value = 35 }
+                has_variable = PAU_mail_wait_35
+            }
+        }
+        clear_variable = PAU_mail_wait_35
+        clear_variable = PAU_mail_rem_35
+        remove_from_array = { array = PAU_mail_queue value = 35 }
+        set_country_flag = PAU_mail_fired_35
+    }
+    PAU_sync_mail_count = yes
+}
+
 #日常小剧场排程（按已送达的前置信件锚定剧情时间线，各只排一次）
 PAU_schedule_story_mails = {
     if = {
@@ -910,8 +1089,11 @@ PAU_schedule_story_mails = {
         if = {
             limit = {
                 NOT = { has_country_flag = PAU_story_mail_sched_35 }
-                has_country_flag = PAU_mail_fired_9
-            NOT = { has_country_flag = PAU_mail_fired_12 }
+                has_country_flag = PAU_trial_verdict_done
+                has_character = PAU_bl
+                NOT = { has_country_flag = PAU_yhzb }
+                NOT = { has_country_flag = has_PAU_xiaoyao8 }
+                NOT = { has_country_flag = PAU_mail_fired_12 }
             }
             set_country_flag = PAU_story_mail_sched_35
             set_temp_variable = { pau_mail_id = 35 }
@@ -922,6 +1104,7 @@ PAU_schedule_story_mails = {
             limit = {
                 NOT = { has_country_flag = PAU_story_mail_sched_36 }
                 has_country_flag = PAU_mail_fired_12
+                has_character = PAU_aws
                 NOT = { has_country_flag = PAU_mail_fired_16 }
                 NOT = { has_completed_focus = PAU_ldwm }
             }
@@ -956,6 +1139,26 @@ PAU_schedule_story_mails = {
 
 #每日巡检
 PAU_baiye_mailbox_daily_tick = {
+    if = {
+        limit = {
+            OR = {
+                NOT = { has_character = PAU_bl }
+                has_country_flag = PAU_yhzb
+                has_country_flag = has_PAU_xiaoyao8
+            }
+            OR = {
+                is_in_array = { array = PAU_mail_queue value = 5 }
+                is_in_array = { array = PAU_mail_queue value = 12 }
+                is_in_array = { array = PAU_mail_queue value = 13 }
+                is_in_array = { array = PAU_mail_queue value = 35 }
+                has_variable = PAU_mail_wait_5
+                has_variable = PAU_mail_wait_12
+                has_variable = PAU_mail_wait_13
+                has_variable = PAU_mail_wait_35
+            }
+        }
+        PAU_mailbox_on_barrow_death = yes
+    }
     if = {
         limit = { is_ai = no }
         PAU_schedule_story_mails = yes
@@ -1417,8 +1620,18 @@ PAU_baiye_mailbox_daily_tick = {
             if = {
                 limit = { check_variable = { PAU_mail_wait_35 < 1 } }
                 clear_variable = PAU_mail_wait_35
-                set_temp_variable = { pau_mail_id = 35 }
-                PAU_enqueue_mail = yes
+                if = {
+                    limit = {
+                        has_character = PAU_bl
+                        NOT = { has_country_flag = PAU_yhzb }
+                        NOT = { has_country_flag = has_PAU_xiaoyao8 }
+                    }
+                    set_temp_variable = { pau_mail_id = 35 }
+                    PAU_enqueue_mail = yes
+                }
+                else = {
+                    set_country_flag = PAU_mail_fired_35
+                }
             }
             else = {
                 set_temp_variable = { temp_pau_any_wait_left = 1 }
@@ -1430,8 +1643,11 @@ PAU_baiye_mailbox_daily_tick = {
             if = {
                 limit = { check_variable = { PAU_mail_wait_36 < 1 } }
                 clear_variable = PAU_mail_wait_36
-                set_temp_variable = { pau_mail_id = 36 }
-                PAU_enqueue_mail = yes
+                if = {
+                    limit = { has_character = PAU_aws }
+                    set_temp_variable = { pau_mail_id = 36 }
+                    PAU_enqueue_mail = yes
+                }
             }
             else = {
                 set_temp_variable = { temp_pau_any_wait_left = 1 }
@@ -1528,6 +1744,44 @@ PAU_baiye_mailbox_daily_tick = {
             }
         }
         if = {
+            limit = { is_in_array = { array = PAU_mail_queue value = 5 } }
+            if = {
+                limit = { check_variable = { PAU_mail_rem_5 > 0 } }
+                subtract_from_variable = { PAU_mail_rem_5 = 1 }
+            }
+            if = {
+                limit = {
+                    check_variable = { temp_pau_auto_delivered = 0 }
+                    OR = {
+                        check_variable = { PAU_mail_rem_5 < 1 }
+                        check_variable = { temp_pau_mail_force = 1 }
+                    }
+                }
+                set_temp_variable = { temp_pau_auto_delivered = 1 }
+                set_temp_variable = { pau_mail_id = 5 }
+                PAU_deliver_mail_by_id = yes
+            }
+        }
+        if = {
+            limit = { is_in_array = { array = PAU_mail_queue value = 6 } }
+            if = {
+                limit = { check_variable = { PAU_mail_rem_6 > 0 } }
+                subtract_from_variable = { PAU_mail_rem_6 = 1 }
+            }
+            if = {
+                limit = {
+                    check_variable = { temp_pau_auto_delivered = 0 }
+                    OR = {
+                        check_variable = { PAU_mail_rem_6 < 1 }
+                        check_variable = { temp_pau_mail_force = 1 }
+                    }
+                }
+                set_temp_variable = { temp_pau_auto_delivered = 1 }
+                set_temp_variable = { pau_mail_id = 6 }
+                PAU_deliver_mail_by_id = yes
+            }
+        }
+        if = {
             limit = { is_in_array = { array = PAU_mail_queue value = 7 } }
             if = {
                 limit = { check_variable = { PAU_mail_rem_7 > 0 } }
@@ -1562,6 +1816,63 @@ PAU_baiye_mailbox_daily_tick = {
                 }
                 set_temp_variable = { temp_pau_auto_delivered = 1 }
                 set_temp_variable = { pau_mail_id = 9 }
+                PAU_deliver_mail_by_id = yes
+            }
+        }
+        if = {
+            limit = { is_in_array = { array = PAU_mail_queue value = 12 } }
+            if = {
+                limit = { check_variable = { PAU_mail_rem_12 > 0 } }
+                subtract_from_variable = { PAU_mail_rem_12 = 1 }
+            }
+            if = {
+                limit = {
+                    check_variable = { temp_pau_auto_delivered = 0 }
+                    OR = {
+                        check_variable = { PAU_mail_rem_12 < 1 }
+                        check_variable = { temp_pau_mail_force = 1 }
+                    }
+                }
+                set_temp_variable = { temp_pau_auto_delivered = 1 }
+                set_temp_variable = { pau_mail_id = 12 }
+                PAU_deliver_mail_by_id = yes
+            }
+        }
+        if = {
+            limit = { is_in_array = { array = PAU_mail_queue value = 13 } }
+            if = {
+                limit = { check_variable = { PAU_mail_rem_13 > 0 } }
+                subtract_from_variable = { PAU_mail_rem_13 = 1 }
+            }
+            if = {
+                limit = {
+                    check_variable = { temp_pau_auto_delivered = 0 }
+                    OR = {
+                        check_variable = { PAU_mail_rem_13 < 1 }
+                        check_variable = { temp_pau_mail_force = 1 }
+                    }
+                }
+                set_temp_variable = { temp_pau_auto_delivered = 1 }
+                set_temp_variable = { pau_mail_id = 13 }
+                PAU_deliver_mail_by_id = yes
+            }
+        }
+        if = {
+            limit = { is_in_array = { array = PAU_mail_queue value = 35 } }
+            if = {
+                limit = { check_variable = { PAU_mail_rem_35 > 0 } }
+                subtract_from_variable = { PAU_mail_rem_35 = 1 }
+            }
+            if = {
+                limit = {
+                    check_variable = { temp_pau_auto_delivered = 0 }
+                    OR = {
+                        check_variable = { PAU_mail_rem_35 < 1 }
+                        check_variable = { temp_pau_mail_force = 1 }
+                    }
+                }
+                set_temp_variable = { temp_pau_auto_delivered = 1 }
+                set_temp_variable = { pau_mail_id = 35 }
                 PAU_deliver_mail_by_id = yes
             }
         }
