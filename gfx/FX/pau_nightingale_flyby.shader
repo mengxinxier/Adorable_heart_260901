@@ -23,6 +23,9 @@ VertexStruct VS_OUTPUT
 	float4 vPosition : PDX_POSITION;
 	float2 vTexCoord : TEXCOORD0;
 	float4 vAnimData : TEXCOORD1;
+	float4 vPetal0 : TEXCOORD2;
+	float4 vPetal1 : TEXCOORD3;
+	float4 vPetal2 : TEXCOORD4;
 };
 
 VertexShader =
@@ -31,6 +34,17 @@ VertexShader =
 	[[
 		static const float NO_OF_FRAMES = 2.0f;
 
+		#ifdef PDX_DIRECTX_9
+		float4 petalPose( float t, float t0, float duration, float2 origin, float2 velocity, float seed )
+		{
+			float u = saturate( ( t - t0 ) / duration );
+			float2 pos = origin + velocity * ( u * u * ( 1.45f - 0.45f * u ) );
+			pos.x += 0.028f * sin( u * 7.4f + seed );
+			float a = smoothstep( 0.0f, 0.18f, u ) * ( 1.0f - smoothstep( 0.58f, 1.0f, u ) );
+			return float4( pos, seed + u * 2.5f, a * 0.90f );
+		}
+		#endif
+
 		VS_OUTPUT main( const VS_INPUT v )
 		{
 			VS_OUTPUT Out;
@@ -38,6 +52,15 @@ VertexShader =
 			Out.vPosition = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1.0f ) );
 			Out.vTexCoord = v.vTexCoord + Offset;
 			Out.vAnimData = float4( v.vTexCoord.x * NO_OF_FRAMES, v.vTexCoord.y, t, Offset.x );
+		#ifdef PDX_DIRECTX_9
+			Out.vPetal0 = petalPose( t, 0.685f, 0.270f, float2( 0.30f, 0.79f ), float2( 0.42f, -0.44f ), 0.7f );
+			Out.vPetal1 = petalPose( t, 0.700f, 0.258f, float2( 0.43f, 0.79f ), float2( 0.44f, -0.36f ), 3.4f );
+			Out.vPetal2 = petalPose( t, 0.718f, 0.246f, float2( 0.53f, 0.71f ), float2( 0.16f, -0.50f ), 5.5f );
+		#else
+			Out.vPetal0 = float4( 0.0f, 0.0f, 0.0f, 0.0f );
+			Out.vPetal1 = Out.vPetal0;
+			Out.vPetal2 = Out.vPetal0;
+		#endif
 			return Out;
 		}
 	]]
@@ -114,7 +137,7 @@ PixelShader =
 			float lx = ( flipX > 0.5f ) ? ( 1.0f - luv.x ) : luv.x;
 			float2 suv = float2( ( ( col + clamp( lx, 0.018f, 0.982f ) ) * 0.25f ) * 0.5f,
 			                     ( row + clamp( luv.y, 0.018f, 0.982f ) ) * 0.5f );
-			float4 c = tex2D( MapTexture, suv );
+			float4 c = tex2Dlod0( MapTexture, suv );
 			return float4( c.rgb, c.a * inBox );
 		}
 
@@ -160,33 +183,40 @@ PixelShader =
 			return float4( pm / outA, outA );
 		}
 
+		float4 sampleLuciliaTap( float2 puv )
+		{
+			float inBox = step( 0.002f, puv.x ) * step( puv.x, 0.998f ) * step( 0.002f, puv.y ) * step( puv.y, 0.998f );
+			float2 cUV = float2( 0.5015f + clamp( puv.x, 0.002f, 0.998f ) * 0.497f, clamp( puv.y, 0.002f, 0.998f ) );
+			float4 c = tex2Dlod0( MapTexture, cUV );
+			return float4( c.rgb, c.a * inBox );
+		}
+
 		//13-tap双环同心高斯预乘Alpha电影抽焦（丝般柔润失焦/合焦，零重影零晃动）
 		float4 sampleLuciliaSilky( float2 puv, float blurR )
 		{
-			float2 cUV = float2( 0.5015f + clamp( puv.x, 0.002f, 0.998f ) * 0.497f, clamp( puv.y, 0.002f, 0.998f ) );
-			float4 c0 = tex2D( MapTexture, cUV );
+			float4 c0 = sampleLuciliaTap( puv );
 			if ( blurR <= 0.00025f )
 			{
 				return c0;
 			}
-			float r1x = blurR * 0.225f;
+			float r1x = blurR * 0.450f;
 			float r1y = blurR * 0.450f * ASPECT;
-			float r2x = blurR * 0.500f;
+			float r2x = blurR * 1.000f;
 			float r2y = blurR * 1.000f * ASPECT;
 
-			float4 i1 = tex2D( MapTexture, float2( clamp( cUV.x + r1x,          0.502f, 0.998f ), clamp( cUV.y,                 0.002f, 0.998f ) ) );
-			float4 i2 = tex2D( MapTexture, float2( clamp( cUV.x - r1x,          0.502f, 0.998f ), clamp( cUV.y,                 0.002f, 0.998f ) ) );
-			float4 i3 = tex2D( MapTexture, float2( clamp( cUV.x + r1x * 0.50f,  0.502f, 0.998f ), clamp( cUV.y + r1y * 0.866f,  0.002f, 0.998f ) ) );
-			float4 i4 = tex2D( MapTexture, float2( clamp( cUV.x - r1x * 0.50f,  0.502f, 0.998f ), clamp( cUV.y + r1y * 0.866f,  0.002f, 0.998f ) ) );
-			float4 i5 = tex2D( MapTexture, float2( clamp( cUV.x + r1x * 0.50f,  0.502f, 0.998f ), clamp( cUV.y - r1y * 0.866f,  0.002f, 0.998f ) ) );
-			float4 i6 = tex2D( MapTexture, float2( clamp( cUV.x - r1x * 0.50f,  0.502f, 0.998f ), clamp( cUV.y - r1y * 0.866f,  0.002f, 0.998f ) ) );
+			float4 i1 = sampleLuciliaTap( puv + float2(  r1x,          0.0f ) );
+			float4 i2 = sampleLuciliaTap( puv + float2( -r1x,          0.0f ) );
+			float4 i3 = sampleLuciliaTap( puv + float2(  r1x * 0.50f,  r1y * 0.866f ) );
+			float4 i4 = sampleLuciliaTap( puv + float2( -r1x * 0.50f,  r1y * 0.866f ) );
+			float4 i5 = sampleLuciliaTap( puv + float2(  r1x * 0.50f, -r1y * 0.866f ) );
+			float4 i6 = sampleLuciliaTap( puv + float2( -r1x * 0.50f, -r1y * 0.866f ) );
 
-			float4 o1 = tex2D( MapTexture, float2( clamp( cUV.x,                0.502f, 0.998f ), clamp( cUV.y + r2y,           0.002f, 0.998f ) ) );
-			float4 o2 = tex2D( MapTexture, float2( clamp( cUV.x,                0.502f, 0.998f ), clamp( cUV.y - r2y,           0.002f, 0.998f ) ) );
-			float4 o3 = tex2D( MapTexture, float2( clamp( cUV.x + r2x * 0.866f, 0.502f, 0.998f ), clamp( cUV.y + r2y * 0.50f,   0.002f, 0.998f ) ) );
-			float4 o4 = tex2D( MapTexture, float2( clamp( cUV.x - r2x * 0.866f, 0.502f, 0.998f ), clamp( cUV.y + r2y * 0.50f,   0.002f, 0.998f ) ) );
-			float4 o5 = tex2D( MapTexture, float2( clamp( cUV.x + r2x * 0.866f, 0.502f, 0.998f ), clamp( cUV.y - r2y * 0.50f,   0.002f, 0.998f ) ) );
-			float4 o6 = tex2D( MapTexture, float2( clamp( cUV.x - r2x * 0.866f, 0.502f, 0.998f ), clamp( cUV.y - r2y * 0.50f,   0.002f, 0.998f ) ) );
+			float4 o1 = sampleLuciliaTap( puv + float2(  0.0f,         r2y ) );
+			float4 o2 = sampleLuciliaTap( puv + float2(  0.0f,        -r2y ) );
+			float4 o3 = sampleLuciliaTap( puv + float2(  r2x * 0.866f, r2y * 0.50f ) );
+			float4 o4 = sampleLuciliaTap( puv + float2( -r2x * 0.866f, r2y * 0.50f ) );
+			float4 o5 = sampleLuciliaTap( puv + float2(  r2x * 0.866f,-r2y * 0.50f ) );
+			float4 o6 = sampleLuciliaTap( puv + float2( -r2x * 0.866f,-r2y * 0.50f ) );
 
 			float w0 = 0.24f;
 			float w1 = 0.075f;
@@ -218,6 +248,11 @@ PixelShader =
 			float swayX = 0.028f * sin( dt * 7.4f + seed );
 			float swayY = 0.022f * cos( dt * 6.2f + seed * 1.35f );
 			float2 pos = origin + vel * ease + perp * arc + float2( swayX, swayY );
+
+			// Bound the rotated cell and every bokeh tap before evaluating its UVs.
+			float2 delta = abs( uv - pos ) * float2( ASPECT, 1.0f );
+			if ( max( delta.x, delta.y ) > sizeH * 0.71f + 1.80f * softR )
+				return float4( 0.0f, 0.0f, 0.0f, 0.0f );
 
 			float rot = seed + dt * ( 2.2f + 1.3f * sin( seed * 1.9f ) );
 			float flipX = step( 3.1f, seed );
@@ -334,10 +369,82 @@ PixelShader =
 			float d = length( f - off );
 			float glow = exp( -( d * d ) / 0.011f );
 			float twk = 0.52f + 0.48f * sin( t * 16.0f + h1 * 45.0f );
-			float2 dOrg = float2( ( uv.x - ( 0.52f + dt * 0.24f ) ) * ASPECT, uv.y - ( 0.54f - dt * 0.16f ) );
-			float spread = exp( -( dOrg.x * dOrg.x / 0.65f + dOrg.y * dOrg.y / 0.48f ) );
+			float2 dOrg = float2( ( uv.x - ( 0.50f + dt * 0.22f ) ) * ASPECT, uv.y - ( 0.62f - dt * 0.16f ) );
+			float spread = exp( -( dOrg.x * dOrg.x / 0.38f + dOrg.y * dOrg.y / 0.30f ) );
 			return show * env * spread * glow * twk;
 		}
+
+	#ifdef PDX_DIRECTX_11
+		// origin.xy, velocity.xy
+		static const float4 PetalPaths[20] = {
+			float4( 0.30f, 0.79f, 0.42f, -0.44f ),
+			float4( 0.36f, 0.76f, 0.32f, -0.46f ),
+			float4( 0.43f, 0.79f, 0.44f, -0.36f ),
+			float4( 0.28f, 0.82f, 0.30f, -0.50f ),
+			float4( 0.54f, 0.74f, 0.38f, -0.42f ),
+			float4( 0.53f, 0.71f, 0.16f, -0.50f ),
+			float4( 0.42f, 0.42f, -0.12f, -0.25f ),
+			float4( 0.56f, 0.75f, 0.38f, -0.30f ),
+			float4( 0.44f, 0.75f, 0.24f, -0.44f ),
+			float4( 0.59f, 0.67f, 0.34f, -0.36f ),
+			float4( 0.60f, 0.47f, 0.30f, -0.26f ),
+			float4( 0.65f, 0.75f, 0.26f, -0.44f ),
+			float4( 0.39f, 0.57f, 0.22f, -0.36f ),
+			float4( 0.58f, 0.45f, 0.28f, -0.25f ),
+			float4( 0.69f, 0.78f, 0.22f, -0.48f ),
+			float4( 0.50f, 0.66f, 0.14f, -0.46f ),
+			float4( 0.35f, 0.66f, 0.34f, -0.40f ),
+			float4( 0.29f, 0.83f, 0.40f, -0.64f ),
+			float4( 0.49f, 0.82f, 0.42f, -0.60f ),
+			float4( 0.61f, 0.84f, 0.32f, -0.54f )
+		};
+		// bend, height, start, duration
+		static const float4 PetalTiming[20] = {
+			float4( 0.08f, 0.068f, 0.685f, 0.270f ),
+			float4( -0.07f, 0.060f, 0.695f, 0.262f ),
+			float4( 0.09f, 0.072f, 0.700f, 0.258f ),
+			float4( -0.09f, 0.064f, 0.705f, 0.255f ),
+			float4( 0.09f, 0.076f, 0.712f, 0.250f ),
+			float4( -0.10f, 0.066f, 0.718f, 0.246f ),
+			float4( 0.08f, 0.060f, 0.722f, 0.240f ),
+			float4( -0.08f, 0.072f, 0.728f, 0.236f ),
+			float4( 0.07f, 0.062f, 0.734f, 0.230f ),
+			float4( -0.09f, 0.068f, 0.740f, 0.224f ),
+			float4( 0.07f, 0.064f, 0.746f, 0.218f ),
+			float4( -0.08f, 0.068f, 0.752f, 0.212f ),
+			float4( 0.06f, 0.058f, 0.758f, 0.206f ),
+			float4( -0.07f, 0.060f, 0.764f, 0.200f ),
+			float4( 0.09f, 0.066f, 0.770f, 0.194f ),
+			float4( -0.09f, 0.062f, 0.782f, 0.184f ),
+			float4( 0.08f, 0.060f, 0.786f, 0.180f ),
+			float4( -0.09f, 0.155f, 0.708f, 0.254f ),
+			float4( 0.10f, 0.172f, 0.736f, 0.228f ),
+			float4( -0.08f, 0.148f, 0.760f, 0.204f )
+		};
+		// seed, blur radius, atlas column, unused
+		static const float4 PetalStyle[20] = {
+			float4( 0.7f, 0.0f, 0.0f, 0.0f ),
+			float4( 1.8f, 0.0f, 2.0f, 0.0f ),
+			float4( 3.4f, 0.0f, 1.0f, 0.0f ),
+			float4( 4.9f, 0.0f, 0.0f, 0.0f ),
+			float4( 2.2f, 0.0f, 1.0f, 0.0f ),
+			float4( 5.5f, 0.0f, 0.0f, 0.0f ),
+			float4( 1.1f, 0.0f, 2.0f, 0.0f ),
+			float4( 3.9f, 0.0f, 1.0f, 0.0f ),
+			float4( 6.1f, 0.0f, 0.0f, 0.0f ),
+			float4( 2.7f, 0.0f, 2.0f, 0.0f ),
+			float4( 0.4f, 0.0f, 1.0f, 0.0f ),
+			float4( 4.2f, 0.0f, 0.0f, 0.0f ),
+			float4( 5.1f, 0.0f, 2.0f, 0.0f ),
+			float4( 1.6f, 0.0f, 0.0f, 0.0f ),
+			float4( 3.3f, 0.0f, 1.0f, 0.0f ),
+			float4( 2.9f, 0.0f, 2.0f, 0.0f ),
+			float4( 4.6f, 0.0f, 0.0f, 0.0f ),
+			float4( 1.4f, 0.0066f, 0.0f, 0.0f ),
+			float4( 3.8f, 0.0072f, 1.0f, 0.0f ),
+			float4( 5.7f, 0.0062f, 2.0f, 0.0f )
+		};
+	#endif
 
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
@@ -350,6 +457,42 @@ PixelShader =
 			float2 uv = v.vAnimData.xy;
 			float masterEnv = qstep( 0.00f, 0.14f, t ) * ( 1.0f - qstep( 0.83f, 0.968f, t ) );
 
+		#ifdef PDX_DIRECTX_9
+			// SM3 keeps the same atlas, timing and silhouettes without the cinematic blur passes.
+			float4 acc = float4( 0.04f, 0.08f, 0.15f, 0.38f * masterEnv );
+			float sLin = ( t - 0.03f ) / 0.51f;
+			float sBird = sLin + 0.028f * sin( saturate( sLin ) * 3.1415926f ) * ( 1.0f - saturate( sLin ) );
+			if ( sBird > -0.06f && sBird < 1.08f )
+			{
+				float4 bird = sampleNightingale4F( birdWingPhase( sBird ), uv, birdPath( sBird ), 0.328f, -0.34f );
+				bird.a *= qstep( -0.06f, 0.05f, sBird ) * ( 1.0f - qstep( 0.95f, 1.08f, sBird ) );
+				acc = blendOver( acc, bird );
+			}
+			if ( t > 0.36f && t < 0.875f )
+			{
+				float2 puv = ( uv - float2( 0.50f, 0.59f ) ) / 0.64f + 0.5f;
+				float4 luc = sampleLuciliaTap( puv );
+				float fade = qstep( 0.36f, 0.66f, t ) * ( 1.0f - qstep( 0.67f, 0.875f, t ) );
+				luc.a *= 0.52f * fade * ( 1.0f - qstep( 0.70f, 0.91f, puv.y ) );
+				luc.rgb *= float3( 0.86f, 0.85f, 0.96f );
+				acc = blendOver( acc, luc );
+			}
+			if ( t > 0.68f )
+			{
+				float4 petal0 = sampleAtlasCell( 0.0f, 1.0f, uv, v.vPetal0.xy, 0.068f, v.vPetal0.z, 0.0f, 1.0f );
+				petal0.a *= v.vPetal0.w;
+				acc = blendOver( acc, petal0 );
+				float4 petal1 = sampleAtlasCell( 1.0f, 1.0f, uv, v.vPetal1.xy, 0.072f, v.vPetal1.z, 0.0f, 1.0f );
+				petal1.a *= v.vPetal1.w;
+				acc = blendOver( acc, petal1 );
+				float4 petal2 = sampleAtlasCell( 0.0f, 1.0f, uv, v.vPetal2.xy, 0.066f, v.vPetal2.z, 0.0f, 1.0f );
+				petal2.a *= v.vPetal2.w;
+				acc = blendOver( acc, petal2 );
+			}
+			float rain = rainLayer( uv, t, 32.0f, 3.0f, 34.0f, 0.24f, 0.56f, 14.0f, 4.0f );
+			acc = blendOver( acc, float4( 0.82f, 0.92f, 1.0f, rain * 0.42f * masterEnv ) );
+			return acc * Color;
+		#else
 			//=================================================================
 			// 1. 纯透明冷蓝雨夜电影滤镜 + 底部远景暖灯散景（零实心背景图）
 			//=================================================================
@@ -440,81 +583,119 @@ PixelShader =
 			}
 
 			//=================================================================
-			// 4. 结尾静谧安稳露西莉亚（t = 0.42 .. 0.875）：
-			//    100% 绝对零晃动/零偏移/零缩放（彻底消除贴纸漂浮感！）
-			//    仅以 13-tap 柔焦合焦 + 水墨雨雾由心渐现 + 左下向右上随风化瓣消散呈现流动诗意
+			// 4. 结尾雨雾中景露西莉亚（t = 0.36 .. 0.875）：
+			//    0.64倍居中中景留白构图（水平严格居中、下方柔雾自然淡入）+ 雨雾斜拂渐显 + 雨夜调色融入
 			//=================================================================
-			float inProg  = qstep( 0.42f, 0.68f, t );
+			float inProg  = qstep( 0.36f, 0.66f, t );
 			float outProg = qstep( 0.67f, 0.85f, t );
 			float phLife  = inProg * ( 1.0f - qstep( 0.84f, 0.875f, t ) );
+
+			float  lucScale = 0.64f;
+			float2 lucPos   = float2( 0.50f, 0.59f );
+			float2 lucPivot = float2( 0.50f, 0.50f );
 
 			float faceGuard = 1.0f;
 			if ( phLife > 0.001f )
 			{
-				//严格锁定原坐标 uv，零任何平移、缩放或正弦摇晃
-				float2 puv = uv;
+				float2 puv = ( uv - lucPos ) / lucScale + lucPivot;
 
-				//由中心笑颜与红玫瑰向外柔和晕开的水墨渐现遮罩
-				float dHeart = length( float2( ( uv.x - 0.51f ) * ASPECT * 0.72f, uv.y - 0.50f ) );
-				float revealMask = qstep( dHeart - 0.24f, dHeart + 0.34f, inProg * 1.46f - 0.14f + 0.12f * mist );
+				//沿夜莺余光与雨雾斜拂整体渐显，避免脸部突兀先弹出
+				float sweepCoord = puv.x * 0.45f + ( 1.0f - puv.y ) * 0.32f - 0.18f * mist;
+				float revealSweep = qstep( sweepCoord - 0.40f, sweepCoord + 0.28f, inProg * 1.38f - 0.18f );
+				float revealMask = lerp( inProg, revealSweep, 0.52f ) * smoothstep( 0.00f, 0.85f, inProg );
+
+				//下摆与四周柔雾收边，自然融入雨夜空气
+				float bottomFeather = 1.0f - qstep( 0.70f, 0.91f, puv.y );
+				float2 pRad = ( puv - float2( 0.50f, 0.50f ) ) * float2( 0.92f, 0.88f );
+				float outerFeather = 1.0f - qstep( 0.52f, 0.76f, length( pRad ) );
+				float mistVeil = ( 0.88f + 0.12f * mist ) * bottomFeather * outerFeather;
 
 				//随雨夜微风由左下向右上推进的有机化瓣消散锋面
-				float windCoord = uv.x * 0.68f + ( 1.0f - uv.y ) * 0.42f + 0.18f * mist;
-				float dissolveFront = lerp( -0.22f, 1.46f, outProg );
-				float remainMask = qstep( dissolveFront - 0.34f, dissolveFront + 0.22f, windCoord );
-				float finalShapeMask = revealMask * remainMask * phLife;
+				float windCoord = puv.x * 0.68f + ( 1.0f - puv.y ) * 0.42f + 0.18f * mist;
+				float dissolveFront = lerp( -0.18f, 1.44f, outProg );
+				float remainMask = qstep( dissolveFront - 0.36f, dissolveFront + 0.24f, windCoord );
+				float finalShapeMask = revealMask * remainMask * mistVeil * phLife;
 
-				//13-tap双环无重影柔润抽焦
-				float blurIn  = ( 1.0f - qstep( 0.42f, 0.67f, t ) );
+				//13-tap双环柔润抽焦
+				float blurIn  = ( 1.0f - qstep( 0.36f, 0.66f, t ) );
 				float blurOut = qstep( 0.67f, 0.85f, t );
-				float blurR   = 0.0002f + max( blurIn * blurIn, blurOut * blurOut ) * 0.0042f;
+				float blurR   = 0.00055f + max( blurIn * blurIn * 1.15f, blurOut * blurOut * 1.35f ) * 0.0065f;
 
-				float2 dRose = float2( ( uv.x - 0.55f ) * ASPECT, uv.y - 0.70f );
-				float roseAura = exp( -( dRose.x * dRose.x + dRose.y * dRose.y ) / 0.095f ) * finalShapeMask;
-				acc = blendOver( acc, float4( 1.00f, 0.34f, 0.32f, saturate( roseAura * 0.15f ) ) );
+				//背后雨雾柔光托底
+				float2 dBack = float2( ( uv.x - 0.50f ) * ASPECT, uv.y - 0.58f );
+				float backMist = exp( -( dBack.x * dBack.x / 0.20f + dBack.y * dBack.y / 0.14f ) ) * revealMask * remainMask * phLife;
+				acc = blendOver( acc, float4( 0.14f, 0.20f, 0.33f, saturate( backMist * 0.20f ) ) );
 
-				if ( finalShapeMask > 0.001f )
+				float2 dRose = float2( ( uv.x - 0.547f ) * ASPECT, uv.y - 0.747f );
+				float roseAura = exp( -( dRose.x * dRose.x + dRose.y * dRose.y ) / 0.042f ) * finalShapeMask;
+				acc = blendOver( acc, float4( 0.96f, 0.34f, 0.32f, saturate( roseAura * 0.15f ) ) );
+
+				// Outside the full blur footprint all taps have zero alpha.
+				float2 extent = abs( puv - 0.5f ) - float2( blurR, blurR * ASPECT );
+				if ( finalShapeMask > 0.001f && max( extent.x, extent.y ) <= 0.4981f )
 				{
 					float4 luc = sampleLuciliaSilky( puv, blurR );
+					//雨夜冷暖融合调色
+					float luma = dot( luc.rgb, float3( 0.299f, 0.587f, 0.114f ) );
+					float3 nightGraded = lerp( luc.rgb * float3( 0.72f, 0.81f, 0.97f ), luc.rgb * float3( 0.90f, 0.85f, 0.88f ), smoothstep( 0.28f, 0.78f, luma ) );
+					float redKeep = saturate( ( luc.r - max( luc.g, luc.b ) ) * 2.2f );
+					luc.rgb = lerp( nightGraded, luc.rgb * float3( 0.98f, 0.84f, 0.86f ), redKeep * 0.58f );
+					luc.rgb = lerp( luc.rgb, float3( 0.14f, 0.20f, 0.32f ), 0.12f * ( 1.0f - inProg * remainMask ) );
+
 					float dissolveEdge = remainMask * ( 1.0f - remainMask ) * 4.0f * qstep( 0.67f, 0.72f, t );
-					luc.rgb = lerp( luc.rgb, float3( 1.00f, 0.46f, 0.42f ), saturate( dissolveEdge * 0.48f ) );
-					luc.a *= finalShapeMask * 0.64f;
+					luc.rgb = lerp( luc.rgb, float3( 0.98f, 0.44f, 0.40f ), saturate( dissolveEdge * 0.52f ) );
+					luc.a *= finalShapeMask * 0.52f;
 					acc = blendOver( acc, luc );
 				}
 
-				float dFace = length( float2( ( uv.x - 0.49f ) * ASPECT, uv.y - 0.48f ) );
-				faceGuard = lerp( 1.0f, 0.34f + 0.66f * smoothstep( 0.16f, 0.34f, dFace ), finalShapeMask );
+				float dFace = length( float2( ( uv.x - 0.494f ) * ASPECT, uv.y - 0.589f ) );
+				faceGuard = lerp( 1.0f, 0.48f + 0.52f * smoothstep( 0.10f, 0.24f, dFace ), finalShapeMask );
 			}
 
 			//=================================================================
 			// 5. 随风化瓣消散（t = 0.68 .. 0.966）：
-			//    20片三形态舒展丝绒红玫瑰花瓣从双辫/发花/红斗篷/掌心玫瑰处依次剥落，绝不糊在眉眼鼻上
+			//    20片三形态舒展丝绒红玫瑰花瓣从居中双辫/发花/红斗篷/掌心玫瑰处依次剥落
 			//=================================================================
 			if ( t > 0.675f )
 			{
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.18f, 0.84f ), float2(  0.46f, -0.44f ),  0.09f, 0.082f, 0.685f, 0.270f, 0.7f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.28f, 0.78f ), float2(  0.34f, -0.48f ), -0.08f, 0.072f, 0.695f, 0.262f, 1.8f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.38f, 0.84f ), float2(  0.52f, -0.34f ),  0.11f, 0.088f, 0.700f, 0.258f, 3.4f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.14f, 0.88f ), float2(  0.32f, -0.56f ), -0.10f, 0.076f, 0.705f, 0.255f, 4.9f, 0.0f ) );
+			#ifdef PDX_DIRECTX_11
+				// Keep one sampling body instead of inlining it twenty times.
+				[loop]
+				for ( int k = 0; k < 20; ++k )
+				{
+					float4 timing = PetalTiming[k];
+					if ( t > timing.z && t < timing.z + timing.w )
+					{
+						float4 path = PetalPaths[k];
+						float4 style = PetalStyle[k];
+						float4 petal = sampleSwirlPetal( uv, t, style.z, path.xy, path.zw,
+							timing.x, timing.y, timing.z, timing.w, style.x, style.y );
+						if ( petal.a > 0.0f ) acc = blendOver( acc, petal );
+					}
+				}
 
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.56f, 0.71f ), float2(  0.42f, -0.42f ),  0.10f, 0.092f, 0.712f, 0.250f, 2.2f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.55f, 0.68f ), float2(  0.14f, -0.54f ), -0.12f, 0.078f, 0.718f, 0.246f, 5.5f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.36f, 0.28f ), float2( -0.14f, -0.26f ),  0.09f, 0.072f, 0.722f, 0.240f, 1.1f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.59f, 0.75f ), float2(  0.46f, -0.26f ), -0.09f, 0.088f, 0.728f, 0.236f, 3.9f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.41f, 0.76f ), float2(  0.26f, -0.46f ),  0.08f, 0.074f, 0.734f, 0.230f, 6.1f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.64f, 0.64f ), float2(  0.38f, -0.36f ), -0.10f, 0.080f, 0.740f, 0.224f, 2.7f, 0.0f ) );
-
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.66f, 0.32f ), float2(  0.34f, -0.26f ),  0.08f, 0.076f, 0.746f, 0.218f, 0.4f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.74f, 0.76f ), float2(  0.28f, -0.46f ), -0.09f, 0.082f, 0.752f, 0.212f, 4.2f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.32f, 0.48f ), float2(  0.24f, -0.38f ),  0.07f, 0.068f, 0.758f, 0.206f, 5.1f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.62f, 0.28f ), float2(  0.30f, -0.24f ), -0.08f, 0.070f, 0.764f, 0.200f, 1.6f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.80f, 0.82f ), float2(  0.24f, -0.50f ),  0.10f, 0.078f, 0.770f, 0.194f, 3.3f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.50f, 0.62f ), float2(  0.12f, -0.50f ), -0.11f, 0.072f, 0.782f, 0.184f, 2.9f, 0.0f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.26f, 0.62f ), float2(  0.38f, -0.42f ),  0.09f, 0.070f, 0.786f, 0.180f, 4.6f, 0.0f ) );
-
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.16f, 0.90f ), float2(  0.44f, -0.68f ), -0.10f, 0.185f, 0.708f, 0.254f, 1.4f, 0.0072f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.48f, 0.88f ), float2(  0.50f, -0.64f ),  0.11f, 0.210f, 0.736f, 0.228f, 3.8f, 0.0080f ) );
-				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.68f, 0.92f ), float2(  0.36f, -0.58f ), -0.08f, 0.178f, 0.760f, 0.204f, 5.7f, 0.0068f ) );
+			#else
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.30f, 0.79f ), float2(  0.42f, -0.44f ),  0.08f, 0.068f, 0.685f, 0.270f, 0.7f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.36f, 0.76f ), float2(  0.32f, -0.46f ), -0.07f, 0.060f, 0.695f, 0.262f, 1.8f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.43f, 0.79f ), float2(  0.44f, -0.36f ),  0.09f, 0.072f, 0.700f, 0.258f, 3.4f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.28f, 0.82f ), float2(  0.30f, -0.50f ), -0.09f, 0.064f, 0.705f, 0.255f, 4.9f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.54f, 0.74f ), float2(  0.38f, -0.42f ),  0.09f, 0.076f, 0.712f, 0.250f, 2.2f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.53f, 0.71f ), float2(  0.16f, -0.50f ), -0.10f, 0.066f, 0.718f, 0.246f, 5.5f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.42f, 0.42f ), float2( -0.12f, -0.25f ),  0.08f, 0.060f, 0.722f, 0.240f, 1.1f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.56f, 0.75f ), float2(  0.38f, -0.30f ), -0.08f, 0.072f, 0.728f, 0.236f, 3.9f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.44f, 0.75f ), float2(  0.24f, -0.44f ),  0.07f, 0.062f, 0.734f, 0.230f, 6.1f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.59f, 0.67f ), float2(  0.34f, -0.36f ), -0.09f, 0.068f, 0.740f, 0.224f, 2.7f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.60f, 0.47f ), float2(  0.30f, -0.26f ),  0.07f, 0.064f, 0.746f, 0.218f, 0.4f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.65f, 0.75f ), float2(  0.26f, -0.44f ), -0.08f, 0.068f, 0.752f, 0.212f, 4.2f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.39f, 0.57f ), float2(  0.22f, -0.36f ),  0.06f, 0.058f, 0.758f, 0.206f, 5.1f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.58f, 0.45f ), float2(  0.28f, -0.25f ), -0.07f, 0.060f, 0.764f, 0.200f, 1.6f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.69f, 0.78f ), float2(  0.22f, -0.48f ),  0.09f, 0.066f, 0.770f, 0.194f, 3.3f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.50f, 0.66f ), float2(  0.14f, -0.46f ), -0.09f, 0.062f, 0.782f, 0.184f, 2.9f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.35f, 0.66f ), float2(  0.34f, -0.40f ),  0.08f, 0.060f, 0.786f, 0.180f, 4.6f, 0.0f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 0.0f, float2( 0.29f, 0.83f ), float2(  0.40f, -0.64f ), -0.09f, 0.155f, 0.708f, 0.254f, 1.4f, 0.0066f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 1.0f, float2( 0.49f, 0.82f ), float2(  0.42f, -0.60f ),  0.10f, 0.172f, 0.736f, 0.228f, 3.8f, 0.0072f ) );
+				acc = blendOver( acc, sampleSwirlPetal( uv, t, 2.0f, float2( 0.61f, 0.84f ), float2(  0.32f, -0.54f ), -0.08f, 0.148f, 0.760f, 0.204f, 5.7f, 0.0062f ) );
+			#endif
 
 				float dEmb = dissolveEmbers( uv, t );
 				float3 dEmbCol = lerp( float3( 1.00f, 0.36f, 0.36f ), float3( 1.00f, 0.82f, 0.60f ), frac( uv.x * 13.3f + uv.y * 17.7f ) );
@@ -536,13 +717,14 @@ PixelShader =
 			float grain = ( hash21( uv * float2( 960.0f, 540.0f ) + floor( t * 48.0f ) * 17.3f ) - 0.5f ) * 0.018f;
 			acc.rgb = saturate( acc.rgb + grain * masterEnv );
 
-			float texAnchor = tex2D( MapTexture, float2( 0.005f, 0.005f ) ).a * 0.0001f;
+			float texAnchor = tex2Dlod0( MapTexture, float2( 0.005f, 0.005f ) ).a * 0.0001f;
 			float finalA = saturate( acc.a + texAnchor );
 			if ( finalA <= 0.001f )
 			{
 				return float4( 0.0f, 0.0f, 0.0f, 0.0f );
 			}
 			return float4( saturate( acc.rgb ), finalA ) * Color;
+		#endif
 		}
 	]]
 }
