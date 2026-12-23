@@ -2699,35 +2699,40 @@ PAU_begin_contract = {
 
 #远征编制
 PAU_deploy_contract_unit = {
-    if = {
-        limit = { NOT = { has_template = "远征雇佣兵团 ($CLIENT$)" } }
-        division_template = {
-            name = "远征雇佣兵团 ($CLIENT$)"
-            is_locked = yes
-            regiments = {
-                infantry = { x = 0 y = 0 }
-                infantry = { x = 0 y = 1 }
-                infantry = { x = 0 y = 2 }
-                infantry = { x = 1 y = 0 }
-                infantry = { x = 1 y = 1 }
-                infantry = { x = 1 y = 2 }
-                infantry = { x = 2 y = 0 }
-                infantry = { x = 2 y = 1 }
-                infantry = { x = 3 y = 0 }
+    meta_effect = {
+        text = {
+            if = {
+                limit = { NOT = { has_template = "远征雇佣兵团 ([EMPLOYER])" } }
+                division_template = {
+                    name = "远征雇佣兵团 ([EMPLOYER])"
+                    is_locked = yes
+                    regiments = {
+                        infantry = { x = 0 y = 0 }
+                        infantry = { x = 0 y = 1 }
+                        infantry = { x = 0 y = 2 }
+                        infantry = { x = 1 y = 0 }
+                        infantry = { x = 1 y = 1 }
+                        infantry = { x = 1 y = 2 }
+                        infantry = { x = 2 y = 0 }
+                        infantry = { x = 2 y = 1 }
+                        infantry = { x = 3 y = 0 }
+                    }
+                    support = {
+                        engineer = { x = 0 y = 0 }
+                        artillery = { x = 0 y = 1 }
+                    }
+                }
             }
-            support = {
-                engineer = { x = 0 y = 0 }
-                artillery = { x = 0 y = 1 }
+            event_target:PAU_landing = {
+                create_unit = {
+                    division = "name = \"远征雇佣兵团 ([EMPLOYER])\" division_template = \"远征雇佣兵团 ([EMPLOYER])\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+                    count = 1
+                    allow_spawning_on_enemy_provs = no
+                    owner = PAU
+                }
             }
         }
-    }
-    event_target:PAU_landing = {
-        create_unit = {
-            division = "name = \"远征雇佣兵团 ($CLIENT$)\" division_template = \"远征雇佣兵团 ($CLIENT$)\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
-            count = 1
-            allow_spawning_on_enemy_provs = no
-            owner = PAU
-        }
+        EMPLOYER = "[FROM.GetTag]"
     }
     FROM = { set_country_flag = PAU_guyong_deployed }
     add_manpower = -9500
@@ -2737,19 +2742,24 @@ PAU_deploy_contract_unit = {
 }
 
 PAU_recall_contract_units = {
-    if = {
-        limit = { has_template = "远征雇佣兵团 ($CLIENT$)" }
-        if = {
-            limit = { event_target:PAU_client = { has_country_flag = PAU_guyonged_touxiang_flag } }
-            delete_unit_template_and_units = { division_template = "远征雇佣兵团 ($CLIENT$)" disband = no }
-            add_manpower = 5000
-            add_equipment_to_stockpile = { type = infantry_equipment amount = 600 producer = PAU }
-            add_equipment_to_stockpile = { type = support_equipment amount = 20 producer = PAU }
-            add_equipment_to_stockpile = { type = artillery_equipment amount = 8 producer = PAU }
+    meta_effect = {
+        text = {
+            if = {
+                limit = { has_template = "远征雇佣兵团 ([EMPLOYER])" }
+                if = {
+                    limit = { event_target:PAU_client = { has_country_flag = PAU_guyonged_touxiang_flag } }
+                    delete_unit_template_and_units = { division_template = "远征雇佣兵团 ([EMPLOYER])" disband = no }
+                    add_manpower = 5000
+                    add_equipment_to_stockpile = { type = infantry_equipment amount = 600 producer = PAU }
+                    add_equipment_to_stockpile = { type = support_equipment amount = 20 producer = PAU }
+                    add_equipment_to_stockpile = { type = artillery_equipment amount = 8 producer = PAU }
+                }
+                else = {
+                    delete_unit_template_and_units = { division_template = "远征雇佣兵团 ([EMPLOYER])" disband = yes }
+                }
+            }
         }
-        else = {
-            delete_unit_template_and_units = { division_template = "远征雇佣兵团 ($CLIENT$)" disband = yes }
-        }
+        EMPLOYER = "[PAU_client.GetTag]"
     }
 }
 
@@ -2824,16 +2834,30 @@ PAU_sync_active_ally_pre_contract_wars = {
 }
 
 #撤出战场
-PAU_protect_war_side = {
-    set_country_flag = $FLAG$
-    every_allied_country = { set_country_flag = $FLAG$ }
-    every_subject_country = { set_country_flag = $FLAG$ }
+PAU_protect_keep_war_side = {
+    set_country_flag = PAU_keep_war_tmp
+    every_allied_country = { set_country_flag = PAU_keep_war_tmp }
+    every_subject_country = { set_country_flag = PAU_keep_war_tmp }
     if = {
         limit = { is_subject = yes }
         overlord = {
-            set_country_flag = $FLAG$
-            every_allied_country = { set_country_flag = $FLAG$ }
-            every_subject_country = { set_country_flag = $FLAG$ }
+            set_country_flag = PAU_keep_war_tmp
+            every_allied_country = { set_country_flag = PAU_keep_war_tmp }
+            every_subject_country = { set_country_flag = PAU_keep_war_tmp }
+        }
+    }
+}
+
+PAU_protect_contract_keep_side = {
+    set_country_flag = PAU_contract_keep_tmp
+    every_allied_country = { set_country_flag = PAU_contract_keep_tmp }
+    every_subject_country = { set_country_flag = PAU_contract_keep_tmp }
+    if = {
+        limit = { is_subject = yes }
+        overlord = {
+            set_country_flag = PAU_contract_keep_tmp
+            every_allied_country = { set_country_flag = PAU_contract_keep_tmp }
+            every_subject_country = { set_country_flag = PAU_contract_keep_tmp }
         }
     }
 }
@@ -2842,7 +2866,7 @@ PAU_leave_contract_wars = {
     save_event_target_as = PAU_retreating_country
     for_each_scope_loop = {
         array = PAU_pre_contract_enemies
-        PAU_protect_war_side = { FLAG = PAU_keep_war_tmp }
+        PAU_protect_keep_war_side = yes
     }
     for_each_scope_loop = {
         array = PAU.PAU_retreat_enemies
@@ -2885,7 +2909,7 @@ PAU_mercenary_retreat_peace = {
             limit = { has_country_flag = PAU_contract_fighting }
             for_each_scope_loop = {
                 array = PAU_service_enemies
-                PAU_protect_war_side = { FLAG = PAU_contract_keep_tmp }
+                PAU_protect_contract_keep_side = yes
             }
         }
     }
@@ -2917,10 +2941,7 @@ PAU_close_contract = {
         limit = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
         if = {
             limit = { event_target:PAU_client = { has_country_flag = PAU_guyong_deployed } }
-            meta_effect = {
-                text = { PAU_recall_contract_units = { CLIENT = [EMPLOYER] } }
-                EMPLOYER = "[PAU_client.GetTag]"
-            }
+            PAU_recall_contract_units = yes
         }
         event_target:PAU_client = {
             remove_from_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
@@ -3244,18 +3265,44 @@ PAU_contract_escorts = {
     PAU_ensure_mercenary_ship_variants = yes
     if = {
         limit = { has_dlc = "Man the Guns" }
-        for_loop_effect = {
-            end = $DD$
-            create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+        if = {
+            limit = { check_variable = { pau_escort_dd > 0 } }
+            for_loop_effect = {
+                start = 0
+                end = pau_escort_dd
+                add = 1
+                create_ship = { type = ship_hull_light_1 equipment_variant = "护航驱逐级" creator = PAU }
+            }
         }
-        for_loop_effect = {
-            end = $CL$
-            create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+        if = {
+            limit = { check_variable = { pau_escort_cl > 0 } }
+            for_loop_effect = {
+                start = 0
+                end = pau_escort_cl
+                add = 1
+                create_ship = { type = ship_hull_cruiser_1 equipment_variant = "改装护航级" creator = PAU }
+            }
         }
     }
     else = {
-        for_loop_effect = { end = $DD$ create_ship = { type = destroyer_1 creator = PAU } }
-        for_loop_effect = { end = $CL$ create_ship = { type = light_cruiser_1 creator = PAU } }
+        if = {
+            limit = { check_variable = { pau_escort_dd > 0 } }
+            for_loop_effect = {
+                start = 0
+                end = pau_escort_dd
+                add = 1
+                create_ship = { type = destroyer_1 creator = PAU }
+            }
+        }
+        if = {
+            limit = { check_variable = { pau_escort_cl > 0 } }
+            for_loop_effect = {
+                start = 0
+                end = pau_escort_cl
+                add = 1
+                create_ship = { type = light_cruiser_1 creator = PAU }
+            }
+        }
     }
 }
 
@@ -3285,52 +3332,97 @@ PAU_contract_heavy_cruiser = {
 }
 
 #履约奖励
-PAU_contract_package = {
-    add_to_variable = { var = ubs_save value = $CASH$ tooltip = ubs_save_tt }
-    add_to_variable = { PAU_mercenary_reputation = $REP$ tooltip = PAU_guyong_dianshu_tt }
-    add_manpower = $MEN$
-    army_experience = $ARMY$
-    navy_experience = $NAVY$
-    add_command_power = $CP$
-    add_equipment_to_stockpile = { type = convoy amount = $CONVOYS$ producer = PAU }
-    add_fuel = $FUEL$
-}
-
 PAU_pay_contract = {
     if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 5 } } }
-        PAU_contract_package = { CASH = 600 REP = 30 MEN = 10000 ARMY = 75 NAVY = 50 CP = 50 CONVOYS = 100 FUEL = 10000 }
+        add_to_variable = { var = ubs_save value = 600 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = 30 tooltip = PAU_guyong_dianshu_tt }
+        add_manpower = 10000
+        army_experience = 75
+        navy_experience = 50
+        add_command_power = 50
+        add_equipment_to_stockpile = { type = convoy amount = 100 producer = PAU }
+        add_fuel = 10000
         custom_effect_tooltip = PAU_contract_fleet_5_tt
         hidden_effect = {
-            PAU_contract_escorts = { DD = 6 CL = 3 }
+            set_temp_variable = { pau_escort_dd = 6 }
+            set_temp_variable = { pau_escort_cl = 3 }
+            PAU_contract_escorts = yes
             PAU_contract_heavy_cruiser = yes
         }
     }
     else_if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 4 } } }
-        PAU_contract_package = { CASH = 400 REP = 25 MEN = 7500 ARMY = 50 NAVY = 35 CP = 35 CONVOYS = 60 FUEL = 7500 }
+        add_to_variable = { var = ubs_save value = 400 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = 25 tooltip = PAU_guyong_dianshu_tt }
+        add_manpower = 7500
+        army_experience = 50
+        navy_experience = 35
+        add_command_power = 35
+        add_equipment_to_stockpile = { type = convoy amount = 60 producer = PAU }
+        add_fuel = 7500
         custom_effect_tooltip = PAU_contract_fleet_4_tt
-        hidden_effect = { PAU_contract_escorts = { DD = 4 CL = 2 } }
+        hidden_effect = {
+            set_temp_variable = { pau_escort_dd = 4 }
+            set_temp_variable = { pau_escort_cl = 2 }
+            PAU_contract_escorts = yes
+        }
     }
     else_if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 3 } } }
-        PAU_contract_package = { CASH = 250 REP = 20 MEN = 5000 ARMY = 35 NAVY = 25 CP = 25 CONVOYS = 40 FUEL = 5000 }
+        add_to_variable = { var = ubs_save value = 250 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = 20 tooltip = PAU_guyong_dianshu_tt }
+        add_manpower = 5000
+        army_experience = 35
+        navy_experience = 25
+        add_command_power = 25
+        add_equipment_to_stockpile = { type = convoy amount = 40 producer = PAU }
+        add_fuel = 5000
         custom_effect_tooltip = PAU_guyong_victory_ships_tt
-        hidden_effect = { PAU_contract_escorts = { DD = 3 CL = 1 } }
+        hidden_effect = {
+            set_temp_variable = { pau_escort_dd = 3 }
+            set_temp_variable = { pau_escort_cl = 1 }
+            PAU_contract_escorts = yes
+        }
     }
     else_if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 2 } } }
-        PAU_contract_package = { CASH = 150 REP = 15 MEN = 3000 ARMY = 25 NAVY = 15 CP = 15 CONVOYS = 25 FUEL = 3000 }
+        add_to_variable = { var = ubs_save value = 150 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = 15 tooltip = PAU_guyong_dianshu_tt }
+        add_manpower = 3000
+        army_experience = 25
+        navy_experience = 15
+        add_command_power = 15
+        add_equipment_to_stockpile = { type = convoy amount = 25 producer = PAU }
+        add_fuel = 3000
         custom_effect_tooltip = PAU_contract_fleet_2_tt
-        hidden_effect = { PAU_contract_escorts = { DD = 1 CL = 0 } }
+        hidden_effect = {
+            set_temp_variable = { pau_escort_dd = 1 }
+            set_temp_variable = { pau_escort_cl = 0 }
+            PAU_contract_escorts = yes
+        }
     }
     else_if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 1 } } }
-        PAU_contract_package = { CASH = 100 REP = 10 MEN = 2000 ARMY = 15 NAVY = 10 CP = 10 CONVOYS = 15 FUEL = 2000 }
+        add_to_variable = { var = ubs_save value = 100 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = 10 tooltip = PAU_guyong_dianshu_tt }
+        add_manpower = 2000
+        army_experience = 15
+        navy_experience = 10
+        add_command_power = 10
+        add_equipment_to_stockpile = { type = convoy amount = 15 producer = PAU }
+        add_fuel = 2000
     }
     else_if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 0 } } }
-        PAU_contract_package = { CASH = 50 REP = 5 MEN = 1000 ARMY = 10 NAVY = 5 CP = 5 CONVOYS = 10 FUEL = 1000 }
+        add_to_variable = { var = ubs_save value = 50 tooltip = ubs_save_tt }
+        add_to_variable = { PAU_mercenary_reputation = 5 tooltip = PAU_guyong_dianshu_tt }
+        add_manpower = 1000
+        army_experience = 10
+        navy_experience = 5
+        add_command_power = 5
+        add_equipment_to_stockpile = { type = convoy amount = 10 producer = PAU }
+        add_fuel = 1000
     }
     else_if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = -1 } } }
@@ -3345,7 +3437,7 @@ PAU_pay_contract = {
 }
 
 #胜利嘉奖
-PAU_contract_spirit = {
+PAU_clear_contract_victory_spirits = {
     if = {
         limit = { has_idea = PAU_contract_victory_low }
         remove_ideas = PAU_contract_victory_low
@@ -3358,13 +3450,13 @@ PAU_contract_spirit = {
         limit = { has_idea = PAU_contract_victory_high }
         remove_ideas = PAU_contract_victory_high
     }
-    add_timed_idea = { idea = $IDEA$ days = $DAYS$ }
 }
 
 PAU_contract_victory_reward = {
     if = {
         limit = { event_target:PAU_client = { check_variable = { PAU_contract_receipt = 5 } } }
-        PAU_contract_spirit = { IDEA = PAU_contract_victory_high DAYS = 270 }
+        PAU_clear_contract_victory_spirits = yes
+        add_timed_idea = { idea = PAU_contract_victory_high days = 270 }
         set_country_flag = { flag = PAU_contract_high_protected days = 90 value = 1 }
     }
     else_if = {
@@ -3372,14 +3464,16 @@ PAU_contract_victory_reward = {
             event_target:PAU_client = { check_variable = { PAU_contract_receipt = 4 } }
             NOT = { has_country_flag = PAU_contract_high_protected }
         }
-        PAU_contract_spirit = { IDEA = PAU_contract_victory_high DAYS = 180 }
+        PAU_clear_contract_victory_spirits = yes
+        add_timed_idea = { idea = PAU_contract_victory_high days = 180 }
     }
     else_if = {
         limit = {
             event_target:PAU_client = { check_variable = { PAU_contract_receipt = 3 } }
             NOT = { has_idea = PAU_contract_victory_high }
         }
-        PAU_contract_spirit = { IDEA = PAU_contract_victory DAYS = 180 }
+        PAU_clear_contract_victory_spirits = yes
+        add_timed_idea = { idea = PAU_contract_victory days = 180 }
         set_country_flag = { flag = PAU_contract_medium_protected days = 60 value = 1 }
     }
     else_if = {
@@ -3388,7 +3482,8 @@ PAU_contract_victory_reward = {
             NOT = { has_idea = PAU_contract_victory_high }
             NOT = { has_country_flag = PAU_contract_medium_protected }
         }
-        PAU_contract_spirit = { IDEA = PAU_contract_victory DAYS = 120 }
+        PAU_clear_contract_victory_spirits = yes
+        add_timed_idea = { idea = PAU_contract_victory days = 120 }
     }
     else_if = {
         limit = {
@@ -3396,7 +3491,8 @@ PAU_contract_victory_reward = {
             NOT = { has_idea = PAU_contract_victory_high }
             NOT = { has_idea = PAU_contract_victory }
         }
-        PAU_contract_spirit = { IDEA = PAU_contract_victory_low DAYS = 90 }
+        PAU_clear_contract_victory_spirits = yes
+        add_timed_idea = { idea = PAU_contract_victory_low days = 90 }
     }
     PAU_contract_special_rewards = yes
 }
@@ -3442,11 +3538,19 @@ PAU_pay_contract_extras = {
         if = {
             limit = { event_target:PAU_client = { has_country_flag = { flag = PAU_receipt_military value = 1 } } }
             custom_effect_tooltip = PAU_contract_extra_cl_tt
-            hidden_effect = { PAU_contract_escorts = { DD = 0 CL = 1 } }
+            hidden_effect = {
+                set_temp_variable = { pau_escort_dd = 0 }
+                set_temp_variable = { pau_escort_cl = 1 }
+                PAU_contract_escorts = yes
+            }
         }
         else = {
             custom_effect_tooltip = PAU_contract_extra_dd_tt
-            hidden_effect = { PAU_contract_escorts = { DD = 2 CL = 0 } }
+            hidden_effect = {
+                set_temp_variable = { pau_escort_dd = 2 }
+                set_temp_variable = { pau_escort_cl = 0 }
+                PAU_contract_escorts = yes
+            }
         }
     }
     if = {
