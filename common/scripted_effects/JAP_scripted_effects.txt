@@ -525,3 +525,174 @@ JAP_big_zaibatsu_faction_loss = {
 		subtract_from_variable = { JAP_zaibatsu_faction_influence_level = JAP_small_influence_point }
 	}
 }
+
+##################################################################
+# 樱花国重做第三阶段：序章四势力与国体动态修正通用脚本效果
+##################################################################
+
+# 同步序章四势力变量到内嵌 GUI 统一槽位（未锁定路线前）
+JAP_sync_inlay_slots_from_prologue = {
+	clamp_variable = { var = jap_inf_dem min = 0 max = 100 }
+	clamp_variable = { var = jap_inf_neu min = 0 max = 100 }
+	clamp_variable = { var = jap_inf_fas min = 0 max = 100 }
+	clamp_variable = { var = jap_inf_com min = 0 max = 100 }
+	if = {
+		limit = { NOT = { has_country_flag = JAP_prologue_locked } }
+		set_variable = { jap_circle_val_1 = jap_inf_dem }
+		set_variable = { jap_circle_val_2 = jap_inf_neu }
+		set_variable = { jap_circle_val_3 = jap_inf_fas }
+		set_variable = { jap_circle_val_4 = jap_inf_com }
+	}
+}
+
+# 初始化序章系统（开启内嵌GUI、初始化四势力/槽位/国体动态修正/BOP）
+JAP_init_prologue_system = {
+	if = {
+		limit = { NOT = { has_country_flag = JAP_prologue_initialized } }
+		set_country_flag = JAP_prologue_initialized
+		set_country_flag = JAP_inlay_window_unlocked
+
+		# 四大势力初始影响力（0-100，总计约120以便玩家直观对比并推高主导线）
+		set_variable = { jap_inf_dem = 40 }
+		set_variable = { jap_inf_neu = 22 }
+		set_variable = { jap_inf_fas = 30 }
+		set_variable = { jap_inf_com = 18 }
+
+		# 核心圈槽位人物ID与初始数值（序章期默认1）
+		set_variable = { jap_circle_slot_1 = 1 }
+		set_variable = { jap_circle_slot_2 = 1 }
+		set_variable = { jap_circle_slot_3 = 1 }
+		set_variable = { jap_circle_slot_4 = 1 }
+		JAP_sync_inlay_slots_from_prologue = yes
+
+		# 同步初始化军事线影响力（确保共享军种面板有明确初始读数）
+		if = {
+			limit = { NOT = { has_variable = jap_army_yxl } }
+			set_variable = { jap_army_yxl = 50 }
+		}
+		if = {
+			limit = { NOT = { has_variable = jap_navy_yxl } }
+			set_variable = { jap_navy_yxl = 50 }
+		}
+
+		# 国体秩序动态修正默认清零初始化
+		set_variable = { JAP_kokutai_stability_factor = 0 }
+		set_variable = { JAP_kokutai_war_support_factor = 0 }
+		set_variable = { JAP_kokutai_political_power_factor = 0 }
+		set_variable = { JAP_kokutai_political_power_gain = 0 }
+		set_variable = { JAP_kokutai_research_speed_factor = 0 }
+		set_variable = { JAP_kokutai_consumer_goods_factor = 0 }
+		set_variable = { JAP_kokutai_industrial_capacity_factory = 0 }
+		set_variable = { JAP_kokutai_industrial_capacity_dockyard = 0 }
+		set_variable = { JAP_kokutai_production_speed_buildings_factor = 0 }
+		set_variable = { JAP_kokutai_production_speed_industrial_complex_factor = 0 }
+		set_variable = { JAP_kokutai_production_speed_arms_factory_factor = 0 }
+		set_variable = { JAP_kokutai_production_speed_dockyard_factor = 0 }
+		set_variable = { JAP_kokutai_operative_slot = 0 }
+		set_variable = { JAP_kokutai_intel_network_gain_factor = 0 }
+		set_variable = { JAP_kokutai_conscription_factor = 0 }
+		set_variable = { JAP_kokutai_conscription = 0 }
+		set_variable = { JAP_kokutai_justify_war_goal_time = 0 }
+		set_variable = { JAP_kokutai_army_org_factor = 0 }
+		set_variable = { JAP_kokutai_army_morale_factor = 0 }
+		set_variable = { JAP_kokutai_command_power_gain_mult = 0 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = JAP_kokutai_order_dm } } }
+			add_dynamic_modifier = { modifier = JAP_kokutai_order_dm }
+		}
+
+		# 激活统一权力平衡（沿用 JAP_balance ID，100% 兼容旧决议/临时任务/SKW）
+		set_power_balance = {
+			id = JAP_balance
+			left_side = JAP_nilu_side
+			right_side = JAP_mussolini_side
+			set_default = yes
+		}
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+# 挂载或更新国体动态修正提示
+JAP_add_or_modify_kokutai_order_dm = {
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = JAP_kokutai_order_dm } } }
+		custom_effect_tooltip = JAP_add_kokutai_order_dm_tt
+		add_dynamic_modifier = { modifier = JAP_kokutai_order_dm }
+	}
+	else = {
+		custom_effect_tooltip = JAP_modify_kokutai_order_dm_tt
+	}
+}
+
+# 统一路线锁定工具函数
+JAP_lock_route_democratic = {
+	set_country_flag = JAP_prologue_locked
+	set_country_flag = JAP_route_democratic
+	set_variable = { jap_circle_slot_1 = 1 }
+	set_variable = { jap_circle_slot_2 = 1 }
+	set_variable = { jap_circle_slot_3 = 1 }
+	set_variable = { jap_circle_slot_4 = 1 }
+	set_variable = { jap_circle_val_1 = 55 }
+	set_variable = { jap_circle_val_2 = 45 }
+	set_variable = { jap_circle_val_3 = 40 }
+	set_variable = { jap_circle_val_4 = 35 }
+	if = {
+		limit = { NOT = { has_completed_focus = JAP_branch_democratic } }
+		complete_national_focus = JAP_branch_democratic
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+JAP_lock_route_neutrality = {
+	set_country_flag = JAP_prologue_locked
+	set_country_flag = JAP_route_neutrality
+	set_variable = { jap_circle_slot_1 = 1 }
+	set_variable = { jap_circle_slot_2 = 1 }
+	set_variable = { jap_circle_slot_3 = 1 }
+	set_variable = { jap_circle_slot_4 = 1 }
+	set_variable = { jap_circle_val_1 = 55 }
+	set_variable = { jap_circle_val_2 = 50 }
+	set_variable = { jap_circle_val_3 = 45 }
+	set_variable = { jap_circle_val_4 = 35 }
+	if = {
+		limit = { NOT = { has_completed_focus = JAP_branch_neutrality } }
+		complete_national_focus = JAP_branch_neutrality
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+JAP_lock_route_fascism = {
+	set_country_flag = JAP_prologue_locked
+	set_country_flag = JAP_route_fascism
+	set_variable = { jap_circle_slot_1 = 1 }
+	set_variable = { jap_circle_slot_2 = 1 }
+	set_variable = { jap_circle_slot_3 = 1 }
+	set_variable = { jap_circle_slot_4 = 1 }
+	set_variable = { jap_circle_val_1 = 55 }
+	set_variable = { jap_circle_val_2 = 50 }
+	set_variable = { jap_circle_val_3 = 45 }
+	set_variable = { jap_circle_val_4 = 40 }
+	if = {
+		limit = { NOT = { has_completed_focus = JAP_branch_fascism } }
+		complete_national_focus = JAP_branch_fascism
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+JAP_lock_route_communism = {
+	set_country_flag = JAP_prologue_locked
+	set_country_flag = JAP_route_communism
+	set_variable = { jap_circle_slot_1 = 1 }
+	set_variable = { jap_circle_slot_2 = 1 }
+	set_variable = { jap_circle_slot_3 = 1 }
+	set_variable = { jap_circle_slot_4 = 1 }
+	set_variable = { jap_circle_val_1 = 55 }
+	set_variable = { jap_circle_val_2 = 50 }
+	set_variable = { jap_circle_val_3 = 45 }
+	set_variable = { jap_circle_val_4 = 40 }
+	if = {
+		limit = { NOT = { has_completed_focus = JAP_branch_communism } }
+		complete_national_focus = JAP_branch_communism
+	}
+	mark_focus_tree_layout_dirty = yes
+}
