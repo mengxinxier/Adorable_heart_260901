@@ -5219,6 +5219,10 @@ JAP_quanlipingheng = {
 			has_completed_focus = JAP_new36
 			has_completed_focus = JAP_new37
 			has_completed_focus = JAP_new59
+			has_completed_focus = JAP_dem_d1_root
+			has_completed_focus = JAP_dem_d2_root
+			has_completed_focus = JAP_dem_d3_root
+			has_country_flag = JAP_politics_stabilized_flag
 			}
 		}
 		
@@ -5484,7 +5488,12 @@ JAP_quanlipingheng = {
 			or = {
 			has_completed_focus = JAP_new79
 			has_completed_focus = JAP_new107
+			has_completed_focus = JAP_dem_d1_china_mediation
+			has_completed_focus = JAP_dem_d2_east_asia_people_diplomacy
+			has_completed_focus = JAP_dem_d3_continental_capital
 			has_war_with = CHI
+			is_in_faction_with = CHI
+			is_in_faction_with = MAN
 			}
 		}
 		days_mission_timeout = 450
@@ -5512,6 +5521,9 @@ JAP_quanlipingheng = {
 			or = {
 			has_completed_focus = JAP_new109
 			has_completed_focus = JAP_new81
+			has_completed_focus = JAP_dem_d1_invite_island_dem
+			has_completed_focus = JAP_dem_d2_nanyang_ultimatum
+			has_completed_focus = JAP_dem_d3_malacca_lifeline
 			has_war_with = MAL
 			is_in_faction_with = MAL
 			if = {
@@ -5581,7 +5593,8 @@ JAP_quanlipingheng = {
 			always = no
 		}
 		available = {
-			not = { has_idea = JAO_caifahezuo }
+			NOT = { has_idea = JAO_caifahezuo }
+			NOT = { has_idea = caifa }
 		}
 		days_mission_timeout = 100
 		is_good = no
@@ -8724,7 +8737,106 @@ JAP_dem_pacific_diplomacy_category = {
 		}
 	}
 
-	# 复活经典：东北在华权益21点博弈入口（无需旧树 JAP_new49，与 MAN 同盟或完成大陆外交后即可开启）
+	# 大陆级联外交②：拉拢南方国民政府（ROC）（MAN 未与 JAP 结盟时，ROC 的 AI 必定同意）
+	JAP_dem_invite_roc_treaty = {
+		icon = generic_form_nation
+		cost = 30
+		days_re_enable = 120
+		visible = {
+			country_exists = ROC
+			NOT = { has_war_with = ROC }
+			NOT = { is_in_faction_with = ROC }
+			ROC = { is_subject = no }
+		}
+		available = {
+			is_subject = no
+			is_in_faction = yes
+			NOT = { is_in_faction_with = MAN }
+			ROC = {
+				is_subject = no
+				has_civil_war = no
+				NOT = { has_government = fascism }
+				NOT = { has_war_with = ROOT }
+				OR = {
+					is_in_faction = no
+					is_faction_leader = no
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_60_tt
+				check_variable = { var = ubs_save value = 60 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -60 tooltip = JAP_dem_ubs_save_add_tt }
+			ROC = {
+				country_event = { id = jap_dem.121 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 120 compare = less_than }
+			}
+		}
+	}
+
+	# 大陆级联外交③：拉拢神州政府（CHI）（仅当 MAN 与 ROC 均已拒绝结盟或不存在后解锁）
+	JAP_dem_invite_chi_treaty = {
+		icon = generic_form_nation
+		cost = 30
+		days_re_enable = 120
+		visible = {
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+			NOT = { is_in_faction_with = CHI }
+			CHI = { is_subject = no }
+			NOT = { is_in_faction_with = MAN }
+			NOT = { is_in_faction_with = ROC }
+			OR = {
+				has_country_flag = JAP_dem_man_refused_alliance
+				NOT = { country_exists = MAN }
+			}
+			OR = {
+				has_country_flag = JAP_dem_roc_refused_alliance
+				NOT = { country_exists = ROC }
+			}
+		}
+		available = {
+			is_subject = no
+			is_in_faction = yes
+			CHI = {
+				is_subject = no
+				has_civil_war = no
+				NOT = { has_government = fascism }
+				NOT = { has_war_with = ROOT }
+				OR = {
+					is_in_faction = no
+					is_faction_leader = no
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_60_tt
+				check_variable = { var = ubs_save value = 60 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -60 tooltip = JAP_dem_ubs_save_add_tt }
+			CHI = {
+				country_event = { id = jap_dem.124 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 120 compare = less_than }
+			}
+		}
+	}
+
+	# 复活经典：东北在华权益博弈入口（须在 MAN 入主中原并击败 CHI 后开启）
 	JAP_dem_start_man_blackjack = {
 		icon = eng_puppet_usa
 		cost = 25
@@ -8745,6 +8857,14 @@ JAP_dem_pacific_diplomacy_category = {
 			surrender_progress < 0.2
 			is_in_faction_with = MAN
 			MAN = { is_subject = no }
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_man_defeated_chi_tt
+				OR = {
+					NOT = { country_exists = CHI }
+					CHI = { is_subject_of = MAN }
+				}
+				MAN = { controls_state = 608 }
+			}
 		}
 		complete_effect = {
 			set_country_flag = JAP_MAN_dapai
@@ -9435,7 +9555,7 @@ JAP_debug_testing_category = {
 		}
 	}
 
-	JAP_debug_d1_trigger_1940_election = {
+	JAP_debug_d1_trigger_deputy_selection = {
 		icon = generic_democracy
 		cost = 0
 		fire_only_once = no

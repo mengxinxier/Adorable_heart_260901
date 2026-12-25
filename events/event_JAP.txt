@@ -7903,7 +7903,6 @@ country_event = {
 		trigger = { NOT = { has_country_flag = JAP_okita_out_of_office } }
 		ai_chance = { base = 30 }
 		JAP_dem_clear_legacy_deputy = yes
-		JAP_d1_clear_agenda_traits = yes
 		JAP_Soji_Okita = {
 			promote_character = liberalism
 		}
@@ -7926,11 +7925,9 @@ country_event = {
 		name = jap_dem.10.b
 		ai_chance = { base = 30 }
 		JAP_dem_clear_legacy_deputy = yes
-		JAP_d1_clear_agenda_traits = yes
 		JAP_Sakamoto_Ryoma = {
 			promote_character = liberalism
 		}
-		add_country_leader_trait = JAP_ryoma_zztz_ports_off
 		set_variable = { jap_circle_slot_1 = 2 }
 		navy_experience = 25
 		JAP_dem_clamp_and_check_diet = yes
@@ -7942,7 +7939,6 @@ country_event = {
 		name = jap_dem.10.c
 		ai_chance = { base = 25 }
 		JAP_dem_clear_legacy_deputy = yes
-		JAP_d1_clear_agenda_traits = yes
 		JAP_dmhs = {
 			promote_character = liberalism
 		}
@@ -7953,7 +7949,6 @@ country_event = {
 			limit = { NOT = { has_country_leader_with_trait = JAP_trait_touma_pragmatist } }
 			add_country_leader_trait = JAP_trait_touma_pragmatist
 		}
-		add_country_leader_trait = JAP_touma_zztz_budget_off
 		set_variable = { jap_circle_slot_1 = 3 }
 		add_political_power = 40
 		JAP_dem_clamp_and_check_diet = yes
@@ -7965,11 +7960,9 @@ country_event = {
 		name = jap_dem.10.e
 		ai_chance = { base = 15 }
 		JAP_dem_clear_legacy_deputy = yes
-		JAP_d1_clear_agenda_traits = yes
 		JAP_Kururugi_Suzaku = {
 			promote_character = liberalism
 		}
-		add_country_leader_trait = JAP_suzaku_zztz_order_off
 		set_variable = { jap_circle_slot_1 = 3 }
 		set_variable = { jap_circle_slot_4 = 2 }
 		army_experience = 25
@@ -8784,29 +8777,13 @@ country_event = {
 	}
 }
 
-# 54. D1 神州宪政调停抉择
+# 54. D1 神州宪政调停抉择（优先奉天/南方国民政府；二者均拒绝后于决议栏解锁拉拢神州政府）
 country_event = {
 	id = jap_dem.54
 	title = jap_dem.54.t
 	desc = jap_dem.54.d
 	is_triggered_only = yes
 
-	option = {
-		name = jap_dem.54.a
-		trigger = {
-			country_exists = CHI
-			CHI = { is_subject = no is_in_faction = no NOT = { has_war_with = JAP } }
-		}
-		CHI = { country_event = { id = jap_dem.52 days = 1 } }
-	}
-	option = {
-		name = jap_dem.54.b
-		trigger = {
-			country_exists = ROC
-			ROC = { is_subject = no is_in_faction = no NOT = { has_war_with = JAP } }
-		}
-		ROC = { country_event = { id = jap_dem.52 days = 1 } }
-	}
 	option = {
 		name = jap_dem.54.e
 		trigger = {
@@ -8818,10 +8795,40 @@ country_event = {
 				NOT = { has_government = fascism }
 			}
 		}
+		ai_chance = { base = 55 }
 		MAN = { country_event = { id = jap_dem.115 days = 1 } }
 	}
 	option = {
+		name = jap_dem.54.b
+		trigger = {
+			country_exists = ROC
+			NOT = { is_in_faction_with = MAN }
+			ROC = {
+				is_subject = no
+				NOT = { has_war_with = JAP }
+				NOT = { is_in_faction_with = JAP }
+				NOT = { has_government = fascism }
+			}
+		}
+		ai_chance = { base = 35 }
+		ROC = { country_event = { id = jap_dem.121 days = 1 } }
+	}
+	option = {
+		name = jap_dem.54.a
+		trigger = {
+			country_exists = CHI
+			NOT = { is_in_faction_with = MAN }
+			NOT = { is_in_faction_with = ROC }
+			OR = { has_country_flag = JAP_dem_man_refused_alliance NOT = { country_exists = MAN } }
+			OR = { has_country_flag = JAP_dem_roc_refused_alliance NOT = { country_exists = ROC } }
+			CHI = { is_subject = no NOT = { has_war_with = JAP } NOT = { has_government = fascism } }
+		}
+		ai_chance = { base = 30 }
+		CHI = { country_event = { id = jap_dem.124 days = 1 } }
+	}
+	option = {
 		name = jap_dem.54.c
+		ai_chance = { base = 10 }
 		add_political_power = 50
 		add_stability = 0.03
 	}
@@ -9270,18 +9277,55 @@ country_event = {
 	}
 }
 
-# 108. 1940年第二届宪政大选：连任进阶 OR 和平换届（保留前任施政遗产）
+# 108. 共和内阁副领袖任命与执政进阶（不更换首相，为现任总理遴选一位联合内阁副领袖并进阶领袖特质）
 country_event = {
 	id = jap_dem.108
 	title = jap_dem.108.t
 	desc = jap_dem.108.d
 	is_triggered_only = yes
 
-	# 选项 A：现任总理竞选连任（进阶二阶领袖特质 + 触发专属终章演说）
+	# 选项 A：任命常守朱为内阁副总理（法政法治与稳定路线）
 	option = {
 		name = jap_dem.108.a
-		ai_chance = { base = 60 }
+		ai_chance = { base = 35 }
+		JAP_dem_clear_legacy_deputy = yes
+		custom_effect_tooltip = JAP_dem_appoint_akane_deputy_tt
+		hidden_effect = {
+			if = { limit = { has_idea = JAP_Tsunemori_Akane } remove_ideas = JAP_Tsunemori_Akane }
+			add_ideas = JAP_deputy_akane_idea
+		}
 		add_stability = 0.04
+		add_to_variable = { jap_circle_val_4 = 8 tooltip = JAP_dem_slot_4_add_tt }
+		JAP_dem_clamp_and_check_diet = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		if = {
+			limit = { has_country_leader = { ruling_only = yes character = JAP_Soji_Okita } }
+			country_event = { id = jap_dem.14 days = 1 }
+		}
+		else_if = {
+			limit = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
+			country_event = { id = jap_dem.15 days = 1 }
+		}
+		else_if = {
+			limit = { has_country_leader = { ruling_only = yes character = JAP_dmhs } }
+			country_event = { id = jap_dem.16 days = 1 }
+		}
+		else = {
+			country_event = { id = jap_dem.17 days = 1 }
+		}
+	}
+
+	# 选项 B：任命羽川翼为内阁副总理（科研政务与效率路线）
+	option = {
+		name = jap_dem.108.b
+		ai_chance = { base = 35 }
+		JAP_dem_clear_legacy_deputy = yes
+		custom_effect_tooltip = JAP_dem_appoint_tsubasa_deputy_tt
+		hidden_effect = {
+			if = { limit = { has_idea = JAP_Hanekawa_Tsubasa } remove_ideas = JAP_Hanekawa_Tsubasa }
+			add_ideas = JAP_deputy_tsubasa_idea
+		}
+		add_political_power = 40
 		add_to_variable = { jap_circle_val_1 = 8 tooltip = JAP_dem_slot_1_add_tt }
 		JAP_dem_clamp_and_check_diet = yes
 		custom_effect_tooltip = generic_skip_one_line_tt
@@ -9302,119 +9346,35 @@ country_event = {
 		}
 	}
 
-	# 选项 B：和平换届——由冲田总司接棒（仅现任非冲田且未退隐时可选）
-	option = {
-		name = jap_dem.108.b
-		trigger = {
-			NOT = { has_country_flag = JAP_okita_out_of_office }
-			NOT = { has_country_leader = { ruling_only = yes character = JAP_Soji_Okita } }
-		}
-		ai_chance = { base = 15 }
-		JAP_d1_grant_outgoing_pm_legacy = yes
-		JAP_d1_clear_agenda_traits = yes
-		custom_effect_tooltip = generic_skip_one_line_tt
-		JAP_Soji_Okita = { promote_character = liberalism }
-		hidden_effect = {
-			remove_country_leader_trait = JAP_ctzs_zztz_1_off
-			remove_country_leader_trait = JAP_ctzs_zztz_1_on
-			remove_country_leader_trait = JAP_ctzs_zztz_2_on
-			remove_country_leader_trait = zuizhong_wushi
-		}
-		if = {
-			limit = {
-				NOT = { has_country_leader_with_trait = JAP_trait_okita_republic_blade }
-				NOT = { has_country_leader_with_trait = JAP_trait_okita_republic_blade_2 }
-			}
-			add_country_leader_trait = JAP_trait_okita_republic_blade
-		}
-		add_country_leader_trait = JAP_okita_zztz_law_off
-		set_variable = { jap_circle_slot_1 = 2 }
-		add_stability = 0.05
-		JAP_dem_clamp_and_check_diet = yes
-		JAP_d1_sync_leader_agenda_traits = yes
-		country_event = { id = jap_dem.109 days = 2 }
-	}
-
-	# 选项 C：和平换届——由坂本龙马接棒（仅现任非龙马时可选）
+	# 选项 C：任命平冢静为内阁副总理兼防务协调官（文官统军与国防路线）
 	option = {
 		name = jap_dem.108.c
-		trigger = {
-			NOT = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
-		}
-		ai_chance = { base = 15 }
-		JAP_d1_grant_outgoing_pm_legacy = yes
-		JAP_d1_clear_agenda_traits = yes
-		custom_effect_tooltip = generic_skip_one_line_tt
-		JAP_Sakamoto_Ryoma = { promote_character = liberalism }
-		add_country_leader_trait = JAP_ryoma_zztz_ports_off
-		set_variable = { jap_circle_slot_1 = 2 }
-		navy_experience = 25
-		JAP_dem_clamp_and_check_diet = yes
-		JAP_d1_sync_leader_agenda_traits = yes
-		country_event = { id = jap_dem.109 days = 2 }
-	}
-
-	# 选项 D：和平换届——由冬马和纱接棒（仅现任非冬马时可选）
-	option = {
-		name = jap_dem.108.e
-		trigger = {
-			NOT = { has_country_leader = { ruling_only = yes character = JAP_dmhs } }
-		}
-		ai_chance = { base = 15 }
-		JAP_d1_grant_outgoing_pm_legacy = yes
-		JAP_d1_clear_agenda_traits = yes
-		custom_effect_tooltip = generic_skip_one_line_tt
-		JAP_dmhs = { promote_character = liberalism }
+		ai_chance = { base = 30 }
+		JAP_dem_clear_legacy_deputy = yes
+		custom_effect_tooltip = JAP_dem_appoint_hiratsuka_deputy_tt
 		hidden_effect = {
-			remove_country_leader_trait = trait_jap_cflx
+			if = { limit = { has_idea = JAP_Hiratsuka_Shizuka } remove_ideas = JAP_Hiratsuka_Shizuka }
+			add_ideas = JAP_deputy_hiratsuka_idea
 		}
-		if = {
-			limit = {
-				NOT = { has_country_leader_with_trait = JAP_trait_touma_pragmatist }
-				NOT = { has_country_leader_with_trait = JAP_trait_touma_pragmatist_2 }
-			}
-			add_country_leader_trait = JAP_trait_touma_pragmatist
-		}
-		add_country_leader_trait = JAP_touma_zztz_budget_off
-		set_variable = { jap_circle_slot_1 = 3 }
-		add_political_power = 40
-		JAP_dem_clamp_and_check_diet = yes
-		JAP_d1_sync_leader_agenda_traits = yes
-		country_event = { id = jap_dem.109 days = 2 }
-	}
-
-	# 选项 E：和平换届——由枢木朱雀接棒（仅现任非朱雀时可选）
-	option = {
-		name = jap_dem.108.f
-		trigger = {
-			NOT = { has_country_leader = { ruling_only = yes character = JAP_Kururugi_Suzaku } }
-		}
-		ai_chance = { base = 15 }
-		JAP_d1_grant_outgoing_pm_legacy = yes
-		JAP_d1_clear_agenda_traits = yes
-		custom_effect_tooltip = generic_skip_one_line_tt
-		JAP_Kururugi_Suzaku = { promote_character = liberalism }
-		add_country_leader_trait = JAP_suzaku_zztz_order_off
-		set_variable = { jap_circle_slot_1 = 3 }
-		set_variable = { jap_circle_slot_4 = 2 }
 		army_experience = 25
+		add_to_variable = { jap_circle_val_4 = 6 tooltip = JAP_dem_slot_4_add_tt }
 		JAP_dem_clamp_and_check_diet = yes
-		JAP_d1_sync_leader_agenda_traits = yes
-		country_event = { id = jap_dem.109 days = 2 }
-	}
-}
-
-# 109. 和平交接就职典礼：共和灯火代代相传
-country_event = {
-	id = jap_dem.109
-	title = jap_dem.109.t
-	desc = jap_dem.109.d
-	is_triggered_only = yes
-
-	option = {
-		name = jap_dem.109.a
-		add_political_power = 40
-		add_stability = 0.03
+		custom_effect_tooltip = generic_skip_one_line_tt
+		if = {
+			limit = { has_country_leader = { ruling_only = yes character = JAP_Soji_Okita } }
+			country_event = { id = jap_dem.14 days = 1 }
+		}
+		else_if = {
+			limit = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
+			country_event = { id = jap_dem.15 days = 1 }
+		}
+		else_if = {
+			limit = { has_country_leader = { ruling_only = yes character = JAP_dmhs } }
+			country_event = { id = jap_dem.16 days = 1 }
+		}
+		else = {
+			country_event = { id = jap_dem.17 days = 1 }
+		}
 	}
 }
 
@@ -9525,17 +9485,7 @@ country_event = {
 
 	option = {
 		name = jap_dem.115.a
-		ai_chance = {
-			base = 85
-			modifier = {
-				factor = 1.5
-				has_opinion = { target = JAP value > 0 }
-			}
-			modifier = {
-				factor = 2.0
-				OR = { has_government = democratic has_government = neutrality }
-			}
-		}
+		ai_chance = { base = 100 }
 		add_to_variable = { ubs_save = 60 }
 		add_ideas = JAP_dem_ally_aid_idea
 		if = {
@@ -9569,13 +9519,7 @@ country_event = {
 
 	option = {
 		name = jap_dem.115.b
-		ai_chance = {
-			base = 15
-			modifier = {
-				factor = 0
-				has_opinion = { target = JAP value > 40 }
-			}
-		}
+		ai_chance = { base = 0 }
 		JAP = { country_event = { id = jap_dem.117 days = 1 } }
 	}
 }
@@ -9603,6 +9547,7 @@ country_event = {
 
 	option = {
 		name = jap_dem.117.a
+		set_country_flag = JAP_dem_man_refused_alliance
 		add_to_variable = { ubs_save = 60 tooltip = JAP_dem_ubs_save_add_tt }
 	}
 }
@@ -9700,5 +9645,168 @@ country_event = {
 		add_stability = 0.10
 		add_war_support = 0.10
 		add_political_power = 150
+	}
+}
+
+# 121. [ROC收到] 东京递交《东海实业合作与共同防务盟约》（MAN未与JAP结盟时ROC的AI必定同意）
+country_event = {
+	id = jap_dem.121
+	title = jap_dem.121.t
+	desc = jap_dem.121.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.121.a
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				JAP = { is_in_faction_with = MAN }
+			}
+		}
+		add_to_variable = { ubs_save = 60 }
+		add_ideas = JAP_dem_ally_aid_idea
+		if = {
+			limit = { is_in_faction = yes is_faction_leader = no }
+			leave_faction = yes
+		}
+		if = {
+			limit = { is_in_faction = no }
+			if = {
+				limit = { JAP = { is_faction_leader = yes } }
+				JAP = { add_to_faction = ROC }
+			}
+			else_if = {
+				limit = { JAP = { is_in_faction = yes } }
+				JAP = { faction_leader = { add_to_faction = ROC } }
+			}
+		}
+		if = {
+			limit = { JAP = { check_variable = { economy_faction_var = token:eco_Greater_East_Asia_Coprosperity_Sphere } } }
+			set_variable = { economy_faction_var = token:eco_Greater_East_Asia_Coprosperity_Sphere }
+			if = {
+				limit = { NOT = { has_idea = JAP_Greater_East_Asia_Coprosperity_Sphere_idea } }
+				add_ideas = JAP_Greater_East_Asia_Coprosperity_Sphere_idea
+			}
+			Greater_East_Asia_Coprosperity_Sphere_effect = yes
+		}
+		JAP = { country_event = { id = jap_dem.122 days = 1 } }
+	}
+
+	option = {
+		name = jap_dem.121.b
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 100
+				JAP = { is_in_faction_with = MAN }
+			}
+		}
+		JAP = { country_event = { id = jap_dem.123 days = 1 } }
+	}
+}
+
+# 122. 南方国民政府签署盟约
+country_event = {
+	id = jap_dem.122
+	title = jap_dem.122.t
+	desc = jap_dem.122.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.122.a
+		add_political_power = 30
+	}
+}
+
+# 123. 南方国民政府婉拒盟约（标记拒签，与MAN均拒绝后解锁拉拢CHI）
+country_event = {
+	id = jap_dem.123
+	title = jap_dem.123.t
+	desc = jap_dem.123.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.123.a
+		set_country_flag = JAP_dem_roc_refused_alliance
+		add_to_variable = { ubs_save = 60 tooltip = JAP_dem_ubs_save_add_tt }
+	}
+}
+
+# 124. [CHI收到] 东京递交《神州实业合作与共同防务盟约》（MAN与ROC均不同意后解锁）
+country_event = {
+	id = jap_dem.124
+	title = jap_dem.124.t
+	desc = jap_dem.124.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.124.a
+		ai_chance = {
+			base = 80
+			modifier = {
+				factor = 1.5
+				has_opinion = { target = JAP value > 0 }
+			}
+		}
+		add_to_variable = { ubs_save = 60 }
+		add_ideas = JAP_dem_ally_aid_idea
+		if = {
+			limit = { is_in_faction = yes is_faction_leader = no }
+			leave_faction = yes
+		}
+		if = {
+			limit = { is_in_faction = no }
+			if = {
+				limit = { JAP = { is_faction_leader = yes } }
+				JAP = { add_to_faction = CHI }
+			}
+			else_if = {
+				limit = { JAP = { is_in_faction = yes } }
+				JAP = { faction_leader = { add_to_faction = CHI } }
+			}
+		}
+		if = {
+			limit = { JAP = { check_variable = { economy_faction_var = token:eco_Greater_East_Asia_Coprosperity_Sphere } } }
+			set_variable = { economy_faction_var = token:eco_Greater_East_Asia_Coprosperity_Sphere }
+			if = {
+				limit = { NOT = { has_idea = JAP_Greater_East_Asia_Coprosperity_Sphere_idea } }
+				add_ideas = JAP_Greater_East_Asia_Coprosperity_Sphere_idea
+			}
+			Greater_East_Asia_Coprosperity_Sphere_effect = yes
+		}
+		JAP = { country_event = { id = jap_dem.125 days = 1 } }
+	}
+
+	option = {
+		name = jap_dem.124.b
+		ai_chance = { base = 20 }
+		JAP = { country_event = { id = jap_dem.126 days = 1 } }
+	}
+}
+
+# 125. 神州政府签署盟约
+country_event = {
+	id = jap_dem.125
+	title = jap_dem.125.t
+	desc = jap_dem.125.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.125.a
+		add_political_power = 30
+	}
+}
+
+# 126. 神州政府婉拒盟约（退回预付款）
+country_event = {
+	id = jap_dem.126
+	title = jap_dem.126.t
+	desc = jap_dem.126.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.126.a
+		add_to_variable = { ubs_save = 60 tooltip = JAP_dem_ubs_save_add_tt }
 	}
 }
