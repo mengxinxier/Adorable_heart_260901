@@ -8653,9 +8653,18 @@ JAP_dem_pacific_diplomacy_category = {
 		}
 		available = {
 			is_subject = no
-			custom_trigger_tooltip = {
-				tooltip = JAP_dem_req_ubs_80_tt
-				check_variable = { var = ubs_save value = 80 compare = greater_than_or_equals }
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
+				custom_trigger_tooltip = {
+					tooltip = JAP_dem_req_ubs_60_tt
+					check_variable = { var = ubs_save value = 60 compare = greater_than_or_equals }
+				}
+			}
+			else = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_dem_req_ubs_80_tt
+					check_variable = { var = ubs_save value = 80 compare = greater_than_or_equals }
+				}
 			}
 		}
 		complete_effect = {
@@ -8669,6 +8678,50 @@ JAP_dem_pacific_diplomacy_category = {
 			}
 		}
 		ai_will_do = { base = 20 }
+	}
+
+	# 稳定双向拉拢奉天（MAN）加入己方阵营（三条蓝线均可稳定开启建设满洲与东北权益博弈）
+	JAP_dem_invite_manchuria_treaty = {
+		icon = generic_form_nation
+		cost = 30
+		days_re_enable = 120
+		visible = {
+			country_exists = MAN
+			NOT = { has_war_with = MAN }
+			NOT = { is_in_faction_with = MAN }
+			MAN = { is_subject = no }
+		}
+		available = {
+			is_subject = no
+			is_in_faction = yes
+			MAN = {
+				is_subject = no
+				has_civil_war = no
+				NOT = { has_government = fascism }
+				NOT = { has_war_with = ROOT }
+				OR = {
+					is_in_faction = no
+					is_faction_leader = no
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_60_tt
+				check_variable = { var = ubs_save value = 60 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -60 tooltip = JAP_dem_ubs_save_add_tt }
+			MAN = {
+				country_event = { id = jap_dem.115 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 25
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 120 compare = less_than }
+			}
+		}
 	}
 
 	# 复活经典：东北在华权益21点博弈入口（无需旧树 JAP_new49，与 MAN 同盟或完成大陆外交后即可开启）
@@ -8698,6 +8751,309 @@ JAP_dem_pacific_diplomacy_category = {
 			unlock_decision_category_tooltip = JAP_dapai_2
 		}
 		ai_will_do = { base = 80 }
+	}
+}
+
+##################################################################
+# D1 自由共和派专属决议组：四首相施政纲领 × 太平洋自由港航运网络
+##################################################################
+JAP_d1_maritime_cabinet_category = {
+
+	# --- 冲田总司专属议程 ---
+	JAP_d1_okita_guard_reform = {
+		icon = generic_military
+		cost = 35
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Soji_Okita }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d1_rule_of_law
+		}
+		remove_effect = {
+			add_ideas = JAP_d1_okita_guard_idea
+			army_experience = 20
+			add_to_variable = { jap_circle_val_4 = 10 tooltip = JAP_dem_slot_4_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+			country_event = { id = jap_dem.101 days = 2 }
+		}
+		ai_will_do = { base = 80 }
+	}
+
+	JAP_d1_okita_diet_mediation = {
+		icon = generic_political_discourse
+		cost = 20
+		days_remove = 15
+		days_re_enable = 90
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Soji_Okita }
+		}
+		remove_effect = {
+			add_stability = 0.03
+			add_to_variable = { jap_circle_val_1 = 8 tooltip = JAP_dem_slot_1_add_tt }
+			add_to_variable = { jap_circle_val_2 = 8 tooltip = JAP_dem_slot_2_add_tt }
+			add_to_variable = { jap_circle_val_3 = 8 tooltip = JAP_dem_slot_3_add_tt }
+			add_to_variable = { jap_circle_val_4 = 8 tooltip = JAP_dem_slot_4_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = { base = 30 }
+	}
+
+	# --- 坂本龙马专属议程 ---
+	JAP_d1_ryoma_kaientai_charter = {
+		icon = generic_naval
+		cost = 35
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d1_free_ports
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_40_tt
+				check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -40 tooltip = JAP_dem_ubs_save_add_tt }
+		}
+		remove_effect = {
+			add_ideas = JAP_d1_ryoma_kaientai_pact_idea
+			add_equipment_to_stockpile = { type = convoy amount = 80 producer = JAP }
+			custom_effect_tooltip = generic_skip_one_line_tt
+			JAP_d1_upgrade_maritime_network = yes
+			country_event = { id = jap_dem.102 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d1_ryoma_shipping_dividend = {
+		icon = generic_economy
+		cost = 15
+		days_remove = 15
+		days_re_enable = 120
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma }
+			has_country_flag = JAP_d1_free_ports_active
+		}
+		available = {
+			check_variable = { var = jap_d1_free_port_tier value = 1 compare = greater_than_or_equals }
+		}
+		remove_effect = {
+			set_temp_variable = { ryoma_div = jap_d1_free_port_tier }
+			multiply_temp_variable = { ryoma_div = 25 }
+			add_to_variable = { ubs_save = ryoma_div tooltip = JAP_dem_ubs_save_add_tt }
+			navy_experience = 15
+			add_to_variable = { jap_circle_val_1 = 5 tooltip = JAP_dem_slot_1_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = { base = 45 }
+	}
+
+	# --- 冬马和纱专属议程 ---
+	JAP_d1_touma_precision_subsidy = {
+		icon = generic_industry
+		cost = 40
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_dmhs }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d1_antitrust_act
+		}
+		remove_effect = {
+			add_ideas = JAP_d1_touma_precision_subsidy_idea
+			282 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
+			country_event = { id = jap_dem.103 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d1_touma_cold_budget_audit = {
+		icon = generic_economy
+		cost = 15
+		days_remove = 15
+		days_re_enable = 180
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_dmhs }
+		}
+		available = {
+			NOT = { has_idea = JAP_d1_touma_audit_burst_idea }
+		}
+		remove_effect = {
+			add_timed_idea = { idea = JAP_d1_touma_audit_burst_idea days = 180 }
+			add_to_variable = { ubs_save = 70 tooltip = JAP_dem_ubs_save_add_tt }
+			add_to_variable = { jap_circle_val_2 = -6 tooltip = JAP_dem_slot_2_add_tt }
+			add_to_variable = { jap_circle_val_3 = -6 tooltip = JAP_dem_slot_3_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = {
+			base = 30
+			modifier = {
+				factor = 0
+				OR = {
+					check_variable = { var = jap_circle_val_2 value = 30 compare = less_than }
+					check_variable = { var = jap_circle_val_3 value = 30 compare = less_than }
+				}
+			}
+		}
+	}
+
+	# --- 枢木朱雀专属议程 ---
+	JAP_d1_suzaku_knight_corps = {
+		icon = generic_tank
+		cost = 35
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Kururugi_Suzaku }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d1_rule_of_law
+		}
+		remove_effect = {
+			add_ideas = JAP_d1_suzaku_knight_corps_idea
+			army_experience = 35
+			add_tech_bonus = { name = JAP_d1_suzaku_knight_corps bonus = 1.0 uses = 1 category = armor }
+			country_event = { id = jap_dem.104 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d1_suzaku_volunteer_guard = {
+		icon = generic_military
+		cost = 30
+		days_remove = 20
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Kururugi_Suzaku }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d1_republican_defense
+		}
+		remove_effect = {
+			add_ideas = JAP_d1_suzaku_volunteer_guard_idea
+			add_war_support = 0.05
+			add_to_variable = { jap_circle_val_4 = 6 tooltip = JAP_dem_slot_4_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = { base = 70 }
+	}
+
+	# --- D1 通用太平洋自由港网络扩建闭环 ---
+	JAP_d1_invest_domestic_free_port = {
+		icon = generic_naval
+		cost = 25
+		days_remove = 35
+		days_re_enable = 90
+		visible = {
+			has_country_flag = JAP_d1_free_ports_active
+			check_variable = { var = jap_d1_free_port_tier value = 6 compare = less_than }
+		}
+		available = {
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
+				custom_trigger_tooltip = {
+					tooltip = JAP_dem_req_ubs_50_tt
+					check_variable = { var = ubs_save value = 50 compare = greater_than_or_equals }
+				}
+			}
+			else = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_dem_req_ubs_75_tt
+					check_variable = { var = ubs_save value = 75 compare = greater_than_or_equals }
+				}
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
+				add_to_variable = { ubs_save = -50 tooltip = JAP_dem_ubs_save_add_tt }
+			}
+			else = {
+				add_to_variable = { ubs_save = -75 tooltip = JAP_dem_ubs_save_add_tt }
+			}
+		}
+		remove_effect = {
+			JAP_d1_upgrade_maritime_network = yes
+			add_equipment_to_stockpile = { type = convoy amount = 60 producer = JAP }
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = JAP
+					is_coastal = yes
+				}
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = dockyard level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 120 compare = less_than }
+			}
+		}
+	}
+
+	JAP_d1_sign_overseas_free_port = {
+		icon = hol_exchange_intelligence_data
+		cost = 20
+		fire_only_once = yes
+		target_trigger = {
+			FROM = {
+				OR = {
+					tag = ENG
+					tag = MAN
+					tag = ONM
+					tag = SIA
+					tag = AST
+					tag = NZL
+					tag = INS
+					tag = MAL
+					tag = PAW
+				}
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				NOT = { has_government = fascism }
+			}
+		}
+		visible = {
+			has_country_flag = JAP_d1_free_ports_active
+			OR = {
+				has_country_flag = JAP_d1_overseas_ports_unlocked
+				has_completed_focus = JAP_dem_d1_join_grail
+			}
+		}
+		available = {
+			is_subject = no
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_40_tt
+				check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+			}
+			FROM = {
+				NOT = { has_country_flag = JAP_d1_free_port_signed }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -40 tooltip = JAP_dem_ubs_save_add_tt }
+			FROM = {
+				set_country_flag = JAP_d1_free_port_signed
+				country_event = { id = jap_dem.110 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 100 compare = less_than }
+			}
+		}
 	}
 }
 
@@ -8882,6 +9238,33 @@ JAP_debug_testing_category = {
 			}
 			set_country_flag = JAP_MAN_dapai
 			unlock_decision_category_tooltip = JAP_dapai_2
+		}
+	}
+
+	JAP_debug_d1_trigger_1940_election = {
+		icon = generic_democracy
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_country_flag = JAP_dem_subroute_d1
+		}
+		complete_effect = {
+			country_event = { id = jap_dem.108 }
+		}
+	}
+
+	JAP_debug_d1_max_free_ports = {
+		icon = generic_naval
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_country_flag = JAP_dem_subroute_d1
+		}
+		complete_effect = {
+			set_country_flag = JAP_d1_free_ports_active
+			set_country_flag = JAP_d1_overseas_ports_unlocked
+			set_variable = { jap_d1_free_port_tier = 6 }
+			JAP_d1_refresh_maritime_network = yes
 		}
 	}
 }
