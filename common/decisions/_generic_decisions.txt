@@ -5298,6 +5298,70 @@ AHM_decision = {
 			}
 		}
 	}
+
+	# 清理0拥有地但残留控制权的幽灵国家（由 on_annex / on_peaceconference_ended / on_monthly_AHM 置标触发，无每日全图轮询）
+	AHM_cleanup_ghost_countries = {
+		allowed = { tag = AHM }
+		visible = {
+			has_global_flag = AHM_ghost_country_check_needed
+		}
+		available = {
+			always = yes
+		}
+		cost = 0
+		days_re_enable = 1
+		ai_will_do = {
+			base = 1000
+		}
+		complete_effect = {
+			clr_global_flag = AHM_ghost_country_check_needed
+			every_state = {
+				limit = {
+					owner = {
+						NOT = { controls_state = PREV }
+					}
+					controller = {
+						is_government_in_exile = no
+						NOT = { tag = AHM }
+						NOT = { any_owned_state = { always = yes } }
+						PREV = {
+							NOT = { has_contested_owner = PREV }
+							owner = {
+								NOT = { has_war_with = PREV.PREV }
+							}
+						}
+					}
+				}
+				controller = {
+					save_event_target_as = ahm_ghost_controller
+				}
+				owner = {
+					set_state_controller = PREV
+				}
+				event_target:ahm_ghost_controller = {
+					if = {
+						limit = {
+							is_government_in_exile = no
+							NOT = { any_owned_state = { always = yes } }
+							NOT = { any_controlled_state = { always = yes } }
+						}
+						if = {
+							limit = { has_war = yes }
+							every_enemy_country = {
+								white_peace = PREV
+							}
+						}
+						delete_unit = {}
+						destroy_ships = { type = ship_hull_light count = all }
+						destroy_ships = { type = ship_hull_cruiser count = all }
+						destroy_ships = { type = ship_hull_heavy count = all }
+						destroy_ships = { type = ship_hull_submarine count = all }
+						destroy_ships = { type = ship_hull_carrier count = all }
+					}
+				}
+			}
+		}
+	}
 }
 
 #白衣的测试决议组

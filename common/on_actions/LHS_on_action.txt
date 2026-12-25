@@ -23,6 +23,52 @@ on_actions = {
                 }
                 add_to_variable = { LHS_red_ledger_ui_dirty = 1 }
             }
+            if = {
+                limit = { has_country_flag = LHS_pgm_postpeace_cleanup }
+                if = {
+                    limit = {
+                        any_country = {
+                            OR = {
+                                has_war_with = LHS
+                                any_enemy_country = {
+                                    OR = {
+                                        is_in_faction_with = LHS
+                                        is_subject_of = LHS
+                                    }
+                                }
+                            }
+                            NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } }
+                            NOT = {
+                                OR = {
+                                    tag = ENG
+                                    is_in_faction_with = ENG
+                                    is_subject_of = ENG
+                                }
+                            }
+                            OR = {
+                                is_in_array = { array = LHS.LHS_pgm_guarantors value = THIS }
+                                tag = FRA
+                                tag = GOG
+                                tag = NFA
+                                any_allied_country = {
+                                    is_in_array = { array = LHS.LHS_pgm_guarantors value = THIS }
+                                }
+                            }
+                        }
+                    }
+                    LHS_pgm_white_peace_guarantors = yes
+                }
+            }
+            else_if = {
+                limit = {
+                    NOT = { has_country_flag = LHS_pgm_war_tracking_active }
+                    OR = {
+                        check_variable = { LHS_pgm_guarantors^num > 0 }
+                        check_variable = { LHS_pgm_prewar_enemies^num > 0 }
+                    }
+                }
+                LHS_pgm_clear_war_tracking = yes
+            }
         }
     }
     on_weekly_LHS = {
@@ -290,6 +336,85 @@ on_actions = {
                 MGU = {
                     country_event = { id = LHS.184 days = 1 }
                 }
+            }
+        }
+    }
+    #港口托管领开战追踪
+    on_declare_war = {
+        effect = {
+            if = {
+                limit = {
+                    LHS = {
+                        exists = yes
+                        has_country_flag = LHS_pgm_postpeace_cleanup
+                    }
+                }
+                if = {
+                    limit = {
+                        ROOT = {
+                            OR = {
+                                tag = LHS
+                                is_in_faction_with = LHS
+                                is_subject_of = LHS
+                            }
+                        }
+                        FROM = { NOT = { tag = PGM } }
+                    }
+                    FROM = { LHS_pgm_exclude_new_war = yes }
+                }
+                else_if = {
+                    limit = {
+                        FROM = {
+                            OR = {
+                                tag = LHS
+                                is_in_faction_with = LHS
+                                is_subject_of = LHS
+                            }
+                        }
+                        ROOT = { NOT = { tag = PGM } }
+                    }
+                    ROOT = { LHS_pgm_exclude_new_war = yes }
+                }
+            }
+            if = {
+                limit = {
+                    LHS = {
+                        exists = yes
+                        NOT = { has_country_flag = LHS_pgm_war_tracking_active }
+                        NOT = {
+                            AND = {
+                                PAU = { exists = yes }
+                                OR = {
+                                    is_in_faction_with = PAU
+                                    is_subject_of = PAU
+                                }
+                            }
+                        }
+                    }
+                    OR = {
+                        AND = {
+                            FROM = { tag = PGM }
+                            ROOT = {
+                                OR = {
+                                    tag = LHS
+                                    is_in_faction_with = LHS
+                                    is_subject_of = LHS
+                                }
+                            }
+                        }
+                        AND = {
+                            ROOT = { tag = PGM }
+                            FROM = {
+                                OR = {
+                                    tag = LHS
+                                    is_in_faction_with = LHS
+                                    is_subject_of = LHS
+                                }
+                            }
+                        }
+                    }
+                }
+                LHS_pgm_init_war_tracking = yes
             }
         }
     }
@@ -1019,8 +1144,11 @@ on_actions = {
                 if = {
                     limit = {
                         has_global_flag = PAO_zhengjiu
+                        has_global_flag = lwnygm
                         PAO = {
                             has_country_flag = PAO_lxlygl
+                            has_completed_focus = PAO_bhfs
+                            NOT = { has_country_flag = PAO_lxlygl3 }
                         }
                     }
                     PAO = {
@@ -1154,8 +1282,11 @@ on_actions = {
                 if = {
                     limit = {
                         has_global_flag = PAO_zhengjiu
+                        has_global_flag = lwnygm
                         PAO = {
                             has_country_flag = PAO_lxlygl
+                            has_completed_focus = PAO_bhfs
+                            NOT = { has_country_flag = PAO_lxlygl3 }
                         }
                     }
                     PAO = {
@@ -2235,206 +2366,78 @@ on_actions = {
                     }
                     ROOT = {
                         tag = PGM
-                        is_subject = no
-                        NOT = {
-                            any_enemy_country = {
-                                NOT = {
-                                    or = {
-                                        tag = LHS
-                                        is_subject_of = LHS
-                                        has_war_together_with = LHS
-                                    }
-                                }
-                            }
-                        }
+                        NOT = { is_subject_of = LHS }
+                        NOT = { is_in_faction_with = LHS }
                     }
                     FROM = {
-                        LHS = {
-                            has_country_flag = xueyi
-                        }
-                        or = {
-                            has_war_together_with = LHS
+                        OR = {
                             tag = LHS
+                            is_in_faction_with = LHS
+                            is_subject_of = LHS
+                            has_war_together_with = LHS
                         }
                     }
                 }
-                LHS = {
-                    white_peace = {
-                        tag = PGM
-                        message = LHS_win_PGM
-                    }
-                    annex_country = {
-                        target = PGM
-                        transfer_troops = no
-                    }
-                }
-                every_country = {
-                    limit = {
-                        has_war_with = LHS
-                        NOT = {
-                            OR = {
-                                tag = LFC
-                                tag = PGM
-                                tag = PAQ
-                                tag = PAO
-                                tag = MGU
-                                tag = ENG
-                                is_in_faction_with = ENG
-                                is_subject_of = ENG
-                                tag = ELF
-                                is_in_faction_with = ELF
-                                tag = MGC
-                                tag = DVL
-                                is_in_faction_with = DVL
-                                tag = ROP
-                                tag = PAY
-                                tag = WRQ
-                                tag = MS1
-                                tag = MRB
-                                tag = MGR
-                                tag = PAM
-                                tag = PAU
-                            }
-                        }
-                    }
-                    LHS = {
-                        white_peace = PREV
-                    }
-                }
+                LHS_pgm_white_peace_guarantors = yes
                 if = {
-                    limit = {
-                        LHS = {
-                            has_war_with = ENG
-                        }
-                        685 = {
-                            controller = {
-                                OR = {
-                                    tag = LHS
-                                    is_in_faction_with = LHS
-                                    is_subject_of = LHS
-                                }
-                            }
-                        }
-                    }
-                    LHS = {
-                        set_country_flag = engyihe
-                        white_peace = {
-                            tag = ENG
-                            message = LHS_win_NF
-                        }
-                    }
-                    every_country = {
-                        limit = {
-                            has_war_with = LHS
-                            OR = {
-                                is_in_faction_with = ENG
-                                is_subject_of = ENG
-                                tag = ENG
-                            }
-                        }
-                        LHS = {
-                            white_peace = PREV
-                        }
-                    }
+                    limit = { LHS = { has_country_flag = heguo } }
                     if = {
-                        limit = {
-                            685 = {
-                                owner = {
-                                    OR = {
-                                        tag = ENG
-                                        is_in_faction_with = ENG
-                                        is_subject_of = ENG
+                        limit = { LHS = { is_in_faction = yes } }
+                        LHS = {
+                            faction_leader = {
+                                if = {
+                                    limit = { has_war_with = PGM }
+                                    white_peace = {
+                                        tag = PGM
+                                        message = LHS_heguo_win_PGM
                                     }
                                 }
                             }
                         }
+                    }
+                    else = {
                         LHS = {
-                            transfer_state = 685
+                            white_peace = {
+                                tag = PGM
+                                message = LHS_heguo_win_PGM
+                            }
                         }
                     }
                 }
-            }
-            if = {
-                #禾果战胜港口托管领
-                limit = {
-                    NOT = {
-                        AND = {
-                            PAU = { exists = yes }
-                            LHS = {
-                                OR = {
-                                    is_in_faction_with = PAU
-                                    is_subject_of = PAU
-                                }
-                            }
-                        }
-                    }
-                    ROOT = {
-                        tag = PGM
-                        is_subject = no
-                        NOT = {
-                            any_enemy_country = {
-                                NOT = {
-                                    or = {
-                                        tag = LHS
-                                        is_subject_of = LHS
-                                        has_war_together_with = LHS
+                else = {
+                    if = {
+                        limit = { LHS = { is_in_faction = yes } }
+                        LHS = {
+                            faction_leader = {
+                                if = {
+                                    limit = { has_war_with = PGM }
+                                    white_peace = {
+                                        tag = PGM
+                                        message = LHS_win_PGM
                                     }
                                 }
                             }
                         }
                     }
-                    FROM = {
+                    else = {
                         LHS = {
-                            has_country_flag = heguo
-                        }
-                        or = {
-                            has_war_together_with = LHS
-                            tag = LHS
+                            white_peace = {
+                                tag = PGM
+                                message = LHS_win_PGM
+                            }
                         }
                     }
                 }
                 LHS = {
-                    white_peace = {
-                        tag = PGM
-                        message = LHS_heguo_win_PGM
-                    }
                     annex_country = {
                         target = PGM
                         transfer_troops = no
                     }
                 }
-                every_country = {
-                    limit = {
-                        has_war_with = LHS
-                        NOT = {
-                            OR = {
-                                tag = LFC
-                                tag = PGM
-                                tag = PAQ
-                                tag = PAO
-                                tag = MGU
-                                tag = ENG
-                                is_in_faction_with = ENG
-                                is_subject_of = ENG
-                                tag = ELF
-                                is_in_faction_with = ELF
-                                tag = MGC
-                                tag = DVL
-                                is_in_faction_with = DVL
-                                tag = ROP
-                                tag = PAY
-                                tag = WRQ
-                                tag = MS1
-                                tag = MRB
-                                tag = MGR
-                                tag = PAM
-                                tag = PAU
-                            }
-                        }
-                    }
-                    LHS = {
-                        white_peace = PREV
-                    }
+                LHS_pgm_white_peace_guarantors = yes
+                LHS = {
+                    clr_country_flag = LHS_pgm_war_tracking_active
+                    set_country_flag = { flag = LHS_pgm_postpeace_cleanup days = 14 value = 1 }
                 }
                 if = {
                     limit = {
@@ -2453,9 +2456,20 @@ on_actions = {
                     }
                     LHS = {
                         set_country_flag = engyihe
-                        white_peace = {
-                            tag = ENG
-                            message = LHS_win_NF
+                        if = {
+                            limit = { is_in_faction = yes }
+                            faction_leader = {
+                                white_peace = {
+                                    tag = ENG
+                                    message = LHS_win_NF
+                                }
+                            }
+                        }
+                        else = {
+                            white_peace = {
+                                tag = ENG
+                                message = LHS_win_NF
+                            }
                         }
                     }
                     every_country = {

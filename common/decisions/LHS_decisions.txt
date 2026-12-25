@@ -6687,6 +6687,28 @@ LHS_luhuoweiji = {
         days_remove = 7
         fire_only_once = no
         remove_effect = {
+            set_temp_variable = { lhs_pgm_involved = 0 }
+            if = {
+                limit = {
+                    OR = {
+                        895 = {
+                            owner = {
+                                tag = PGM
+                                has_war_with = LHS
+                            }
+                        }
+                        LHS = { has_war_with = PGM }
+                        LHS = {
+                            OR = {
+                                has_country_flag = LHS_pgm_war_tracking_active
+                                has_country_flag = LHS_pgm_postpeace_cleanup
+                                check_variable = { LHS_pgm_guarantors^num > 0 }
+                            }
+                        }
+                    }
+                }
+                set_temp_variable = { lhs_pgm_involved = 1 }
+            }
             set_country_flag = engyihe
             if = {
                 limit = {
@@ -6729,15 +6751,34 @@ LHS_luhuoweiji = {
                     has_country_flag = heguo
                 }
                 LHS = {
-                    white_peace = {
-                        tag = ENG
-                        message = LHS_win_NF
+                    if = {
+                        limit = { is_in_faction = yes }
+                        faction_leader = {
+                            white_peace = {
+                                tag = ENG
+                                message = LHS_win_NF
+                            }
+                        }
+                    }
+                    else = {
+                        white_peace = {
+                            tag = ENG
+                            message = LHS_win_NF
+                        }
                     }
                 }
             }
             else = {
                 LHS = {
-                    white_peace = ENG
+                    if = {
+                        limit = { is_in_faction = yes }
+                        faction_leader = {
+                            white_peace = ENG
+                        }
+                    }
+                    else = {
+                        white_peace = ENG
+                    }
                 }
             }
             every_country = {
@@ -6757,6 +6798,42 @@ LHS_luhuoweiji = {
                 }
                 LHS = {
                     white_peace = PREV
+                }
+            }
+            if = {
+                limit = { check_variable = { lhs_pgm_involved = 1 } }
+                if = {
+                    limit = {
+                        country_exists = PGM
+                        OR = {
+                            LHS = { has_war_with = PGM }
+                            any_allied_country = { has_war_with = PGM }
+                            any_subject_country = { has_war_with = PGM }
+                        }
+                    }
+                    LHS = {
+                        if = {
+                            limit = { is_in_faction = yes }
+                            faction_leader = {
+                                if = {
+                                    limit = { has_war_with = PGM }
+                                    white_peace = { tag = PGM }
+                                }
+                            }
+                        }
+                        else = {
+                            white_peace = { tag = PGM }
+                        }
+                        annex_country = {
+                            target = PGM
+                            transfer_troops = no
+                        }
+                    }
+                }
+                LHS_pgm_white_peace_guarantors = yes
+                LHS = {
+                    clr_country_flag = LHS_pgm_war_tracking_active
+                    set_country_flag = { flag = LHS_pgm_postpeace_cleanup days = 14 value = 1 }
                 }
             }
         }
