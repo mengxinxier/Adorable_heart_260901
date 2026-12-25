@@ -1040,3 +1040,164 @@ JAP_d1_grant_outgoing_pm_legacy = {
 		set_country_flag = JAP_d1_former_pm_suzaku
 	}
 }
+
+# 清除旧 D1 动态议案特质（换届时调用）
+JAP_d1_clear_agenda_traits = {
+	hidden_effect = {
+		remove_country_leader_trait = JAP_okita_zztz_law_off
+		remove_country_leader_trait = JAP_okita_zztz_law_on
+		remove_country_leader_trait = JAP_ryoma_zztz_ports_off
+		remove_country_leader_trait = JAP_ryoma_zztz_ports_on
+		remove_country_leader_trait = JAP_touma_zztz_budget_off
+		remove_country_leader_trait = JAP_touma_zztz_budget_on
+		remove_country_leader_trait = JAP_suzaku_zztz_order_off
+		remove_country_leader_trait = JAP_suzaku_zztz_order_on
+	}
+}
+
+# 每周实时同步 D1 四首相动态议案特质（未达成约束 / 达成转强力增益，可动态开关）
+JAP_d1_sync_leader_agenda_traits = {
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = JAP_dem_subroute_d1
+				has_government = democratic
+			}
+			# 1. 冲田总司：守望宪政法统（两院过半且四党团均 >= 35）
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Soji_Okita } }
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_okita_zztz_law_off
+						check_variable = { var = jap_diet_house_support value = 150 compare = greater_than_or_equals }
+						check_variable = { var = jap_diet_senate_support value = 50 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_1 value = 35 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_2 value = 35 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_3 value = 35 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_4 value = 35 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_okita_zztz_law_off
+					add_country_leader_trait = JAP_okita_zztz_law_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_okita_zztz_law_on
+						OR = {
+							check_variable = { var = jap_diet_house_support value = 150 compare = less_than }
+							check_variable = { var = jap_diet_senate_support value = 50 compare = less_than }
+							check_variable = { var = jap_circle_val_1 value = 35 compare = less_than }
+							check_variable = { var = jap_circle_val_2 value = 35 compare = less_than }
+							check_variable = { var = jap_circle_val_3 value = 35 compare = less_than }
+							check_variable = { var = jap_circle_val_4 value = 35 compare = less_than }
+						}
+					}
+					remove_country_leader_trait = JAP_okita_zztz_law_on
+					add_country_leader_trait = JAP_okita_zztz_law_off
+				}
+			}
+
+			# 2. 坂本龙马：开拓太平洋自由航路（太平洋自由港网络 >= 3 阶）
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Sakamoto_Ryoma } }
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_ryoma_zztz_ports_off
+						check_variable = { var = jap_d1_free_port_tier value = 3 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_ryoma_zztz_ports_off
+					add_country_leader_trait = JAP_ryoma_zztz_ports_on
+				}
+			}
+
+			# 3. 冬马和纱：精密预算与高效行政（完成现代股份财团制且财政存款 >= 100）
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_dmhs } }
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_touma_zztz_budget_off
+						has_completed_focus = JAP_dem_d1_modern_corporations
+						check_variable = { var = ubs_save value = 100 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_touma_zztz_budget_off
+					add_country_leader_trait = JAP_touma_zztz_budget_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_touma_zztz_budget_on
+						check_variable = { var = ubs_save value = 50 compare = less_than }
+					}
+					remove_country_leader_trait = JAP_touma_zztz_budget_on
+					add_country_leader_trait = JAP_touma_zztz_budget_off
+				}
+			}
+
+			# 4. 枢木朱雀：体制内强军与宪政平衡（完成共和精锐军且 JAP_balance 保持在 -0.5 ~ +0.5）
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Kururugi_Suzaku } }
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_suzaku_zztz_order_off
+						has_completed_focus = JAP_dem_d1_republican_defense
+						power_balance_value = { id = JAP_balance value < 0.5 }
+						power_balance_value = { id = JAP_balance value > -0.5 }
+					}
+					remove_country_leader_trait = JAP_suzaku_zztz_order_off
+					add_country_leader_trait = JAP_suzaku_zztz_order_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_suzaku_zztz_order_on
+						OR = {
+							power_balance_value = { id = JAP_balance value > 0.5 }
+							power_balance_value = { id = JAP_balance value < -0.5 }
+						}
+					}
+					remove_country_leader_trait = JAP_suzaku_zztz_order_on
+					add_country_leader_trait = JAP_suzaku_zztz_order_off
+				}
+			}
+		}
+	}
+}
+
+# 蓝线三条子路线通用：成立「太平洋阵线」超级联邦国家（合体吞并亚太盟国、全核心、继承军队与将领角色）
+JAP_dem_form_pacific_front_federation = {
+	set_cosmetic_tag = JAP_taipingyangzhenxian
+	custom_effect_tooltip = JAP_tunbingfuhetiaojian_tag
+	custom_effect_tooltip = JAP_dem_pacific_front_merge_list_tt
+	hidden_effect = {
+		every_other_country = {
+			limit = {
+				is_in_faction_with = JAP
+				is_ai = yes
+				OR = {
+					tag = ONM
+					tag = VIN
+					tag = ROV
+					tag = CAM
+					tag = MAL
+					tag = INS
+					tag = AST
+					tag = NZL
+					tag = KOR
+					tag = RYU
+					tag = SIA
+				}
+			}
+			every_state = {
+				limit = { is_core_of = PREV }
+				add_core_of = JAP
+			}
+			every_character = {
+				limit = { is_general_advisor = no }
+				set_nationality = JAP
+			}
+			JAP = {
+				annex_country = {
+					target = PREV
+					transfer_troops = yes
+				}
+			}
+		}
+	}
+}
