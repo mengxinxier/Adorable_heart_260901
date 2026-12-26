@@ -1351,3 +1351,247 @@ JAP_d2_sync_leader_agenda_traits = {
 		}
 	}
 }
+
+##################################################################
+# D3 立宪保守派：帝国财阀金融网、资本热度与双领袖动态议案同步脚本
+##################################################################
+
+# 刷新 D3 帝国财阀金融网动态修正（按等级 0..6、双轨路线及资本热度 0..3 实时核算）
+JAP_d3_refresh_zaibatsu_network = {
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = JAP_dem_subroute_d3
+				has_government = democratic
+			}
+			clamp_variable = { var = jap_d3_capital_tier min = 0 max = 6 }
+			clamp_variable = { var = jap_d3_capital_heat min = 0 max = 3 }
+			if = {
+				limit = {
+					check_variable = { var = jap_d3_capital_tier value = 1 compare = greater_than_or_equals }
+					NOT = { has_dynamic_modifier = { modifier = JAP_d3_zaibatsu_network_dm } }
+				}
+				add_dynamic_modifier = { modifier = JAP_d3_zaibatsu_network_dm }
+			}
+			set_variable = { JAP_d3_zn_factory_cap = jap_d3_capital_tier }
+			multiply_variable = { JAP_d3_zn_factory_cap = 0.02 }
+			set_variable = { JAP_d3_zn_build_speed = jap_d3_capital_tier }
+			multiply_variable = { JAP_d3_zn_build_speed = 0.02 }
+			set_variable = { JAP_d3_zn_consumer_goods = jap_d3_capital_tier }
+			multiply_variable = { JAP_d3_zn_consumer_goods = -0.015 }
+			set_variable = { JAP_d3_zn_hcp_income = jap_d3_capital_tier }
+			if = {
+				limit = { has_country_flag = JAP_d3_path_financial }
+				multiply_variable = { JAP_d3_zn_hcp_income = 0.055 }
+			}
+			else = {
+				multiply_variable = { JAP_d3_zn_hcp_income = 0.035 }
+			}
+			set_variable = { JAP_d3_zn_hcp_exincome = jap_d3_capital_tier }
+			multiply_variable = { JAP_d3_zn_hcp_exincome = 8 }
+			set_variable = { JAP_d3_zn_resources = jap_d3_capital_tier }
+			multiply_variable = { JAP_d3_zn_resources = 0.025 }
+			if = {
+				limit = { has_country_flag = JAP_d3_path_heavy_industry }
+				set_variable = { JAP_d3_zn_arms_speed = jap_d3_capital_tier }
+				multiply_variable = { JAP_d3_zn_arms_speed = 0.015 }
+				set_variable = { JAP_d3_zn_max_eff = jap_d3_capital_tier }
+				multiply_variable = { JAP_d3_zn_max_eff = 0.015 }
+				set_variable = { JAP_d3_zn_trade_opinion = 0 }
+			}
+			else_if = {
+				limit = { has_country_flag = JAP_d3_path_financial }
+				set_variable = { JAP_d3_zn_arms_speed = 0 }
+				set_variable = { JAP_d3_zn_max_eff = 0 }
+				set_variable = { JAP_d3_zn_trade_opinion = jap_d3_capital_tier }
+				multiply_variable = { JAP_d3_zn_trade_opinion = 0.05 }
+			}
+			else = {
+				set_variable = { JAP_d3_zn_arms_speed = 0 }
+				set_variable = { JAP_d3_zn_max_eff = 0 }
+				set_variable = { JAP_d3_zn_trade_opinion = 0 }
+			}
+			if = {
+				limit = { check_variable = { var = jap_d3_capital_heat value = 3 compare = greater_than_or_equals } }
+				set_variable = { JAP_d3_zn_stability = -0.10 }
+				set_variable = { JAP_d3_zn_pp_factor = -0.10 }
+				add_to_variable = { JAP_d3_zn_consumer_goods = 0.06 }
+			}
+			else_if = {
+				limit = { check_variable = { var = jap_d3_capital_heat value = 2 compare = equals } }
+				set_variable = { JAP_d3_zn_stability = -0.04 }
+				set_variable = { JAP_d3_zn_pp_factor = -0.05 }
+			}
+			else = {
+				set_variable = { JAP_d3_zn_stability = 0 }
+				set_variable = { JAP_d3_zn_pp_factor = 0 }
+			}
+		}
+	}
+}
+
+# 提升 1 级帝国财阀金融网（上限 6 级，带标准动态提示）
+JAP_d3_upgrade_zaibatsu_network = {
+	if = {
+		limit = {
+			check_variable = { var = jap_d3_capital_tier value = 6 compare = less_than }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = JAP_d3_zaibatsu_network_dm } } }
+			custom_effect_tooltip = JAP_d3_add_zaibatsu_network_tt
+		}
+		else = {
+			custom_effect_tooltip = JAP_d3_modify_zaibatsu_network_tt
+		}
+		add_to_variable = { jap_d3_capital_tier = 1 tooltip = JAP_d3_capital_tier_add_tt }
+		add_to_variable = { JAP_d3_zn_factory_cap = 0.02 tooltip = industrial_capacity_tt }
+		add_to_variable = { JAP_d3_zn_build_speed = 0.02 tooltip = production_speed_buildings_factor_tt }
+		add_to_variable = { JAP_d3_zn_consumer_goods = -0.015 tooltip = consumer_goods_factor_tt }
+		if = {
+			limit = { has_country_flag = JAP_d3_path_financial }
+			add_to_variable = { JAP_d3_zn_hcp_income = 0.055 tooltip = hcp_income_factor_monthly_tooltip }
+		}
+		else = {
+			add_to_variable = { JAP_d3_zn_hcp_income = 0.035 tooltip = hcp_income_factor_monthly_tooltip }
+		}
+		add_to_variable = { JAP_d3_zn_hcp_exincome = 8 tooltip = hcp_exincome_monthly_tooltip }
+		add_to_variable = { JAP_d3_zn_resources = 0.025 tooltip = local_resources_factor_tt }
+		if = {
+			limit = { has_country_flag = JAP_d3_path_heavy_industry }
+			add_to_variable = { JAP_d3_zn_arms_speed = 0.015 tooltip = production_speed_arms_factory_factor_tt }
+			add_to_variable = { JAP_d3_zn_max_eff = 0.015 tooltip = production_factory_max_efficiency_factor_tt }
+		}
+		else_if = {
+			limit = { has_country_flag = JAP_d3_path_financial }
+			add_to_variable = { JAP_d3_zn_trade_opinion = 0.05 tooltip = trade_opinion_factor_tt }
+		}
+		JAP_d3_refresh_zaibatsu_network = yes
+		JAP_d3_sync_leader_agenda_traits = yes
+	}
+	else = {
+		add_to_variable = { ubs_save = 50 tooltip = JAP_dem_ubs_save_add_tt }
+	}
+}
+
+# 提升 1 级资本热度并刷新修正（上限 3 级）
+JAP_d3_increase_capital_heat = {
+	if = {
+		limit = {
+			check_variable = { var = jap_d3_capital_heat value = 3 compare = less_than }
+		}
+		add_to_variable = { jap_d3_capital_heat = 1 tooltip = JAP_d3_capital_heat_add_tt }
+	}
+	JAP_d3_refresh_zaibatsu_network = yes
+	JAP_d3_sync_leader_agenda_traits = yes
+}
+
+# 降低 1 级资本热度并刷新修正（下限 0 级）
+JAP_d3_cool_capital_heat = {
+	if = {
+		limit = {
+			check_variable = { var = jap_d3_capital_heat value = 0 compare = greater_than }
+		}
+		add_to_variable = { jap_d3_capital_heat = -1 tooltip = JAP_d3_capital_heat_add_tt }
+	}
+	JAP_d3_refresh_zaibatsu_network = yes
+	JAP_d3_sync_leader_agenda_traits = yes
+}
+
+# 每周实时同步 D3 双领袖动态议案特质（未达成约束 / 达成转强力增益，可动态开关）
+JAP_d3_sync_leader_agenda_traits = {
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = JAP_dem_subroute_d3
+				has_government = democratic
+			}
+			# 1. 堀北铃音：继承并翻新两条旧版动态议案特质
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_kbly } }
+				# 议案①：整军备战与地区防务
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_kbly_zztz_1_off
+						OR = {
+							has_completed_focus = JAP_dem_d3_imperial_guard_order
+							has_completed_focus = JAP_dem_fp_regional_review
+							has_completed_focus = JAP_new49
+						}
+					}
+					remove_country_leader_trait = JAP_kbly_zztz_1_off
+					add_country_leader_trait = JAP_kbly_zztz_1_on
+				}
+				# 议案②：维系文武平衡（JAP_balance 在 -0.5..+0.5 且资本热度 < 3）
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_kbly_zztz_2_off
+						power_balance_value = { id = JAP_balance value < 0.5 }
+						power_balance_value = { id = JAP_balance value > -0.5 }
+						check_variable = { var = jap_d3_capital_heat value = 3 compare = less_than }
+					}
+					remove_country_leader_trait = JAP_kbly_zztz_2_off
+					add_country_leader_trait = JAP_kbly_zztz_2_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_kbly_zztz_2_on
+						OR = {
+							power_balance_value = { id = JAP_balance value > 0.5 }
+							power_balance_value = { id = JAP_balance value < -0.5 }
+							check_variable = { var = jap_d3_capital_heat value = 3 compare = greater_than_or_equals }
+						}
+					}
+					remove_country_leader_trait = JAP_kbly_zztz_2_on
+					add_country_leader_trait = JAP_kbly_zztz_2_off
+				}
+			}
+
+			# 2. 坂柳有栖：两条专属动态议案特质
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_Sakayanagi_Arisu } }
+				# 议案①：主导东京资本市场（金融网 >= 3级 且 存款 >= 150；存款 < 60 或等级不足则灭灯）
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_arisu_zztz_capital_off
+						check_variable = { var = jap_d3_capital_tier value = 3 compare = greater_than_or_equals }
+						check_variable = { var = ubs_save value = 150 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_arisu_zztz_capital_off
+					add_country_leader_trait = JAP_arisu_zztz_capital_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_arisu_zztz_capital_on
+						OR = {
+							check_variable = { var = jap_d3_capital_tier value = 3 compare = less_than }
+							check_variable = { var = ubs_save value = 60 compare = less_than }
+						}
+					}
+					remove_country_leader_trait = JAP_arisu_zztz_capital_on
+					add_country_leader_trait = JAP_arisu_zztz_capital_off
+				}
+				# 议案②：掌控远东情报棋局（完成建立远东防共情报网 且 政友党团 >= 55；党团 < 40 则灭灯）
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_arisu_zztz_intel_off
+						has_completed_focus = JAP_dem_d3_anticom_intel_net
+						check_variable = { var = jap_circle_val_3 value = 55 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_arisu_zztz_intel_off
+					add_country_leader_trait = JAP_arisu_zztz_intel_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_arisu_zztz_intel_on
+						OR = {
+							NOT = { has_completed_focus = JAP_dem_d3_anticom_intel_net }
+							check_variable = { var = jap_circle_val_3 value = 40 compare = less_than }
+						}
+					}
+					remove_country_leader_trait = JAP_arisu_zztz_intel_on
+					add_country_leader_trait = JAP_arisu_zztz_intel_off
+				}
+			}
+		}
+	}
+}

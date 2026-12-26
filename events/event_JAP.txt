@@ -8292,6 +8292,7 @@ country_event = {
 		set_variable = { jap_circle_slot_3 = 2 }
 		army_experience = 20
 		JAP_dem_clamp_and_check_diet = yes
+		JAP_d3_sync_leader_agenda_traits = yes
 	}
 
 	# 坂柳有栖
@@ -8304,6 +8305,7 @@ country_event = {
 		set_variable = { jap_circle_slot_3 = 3 }
 		add_to_variable = { ubs_save = 60 tooltip = JAP_dem_ubs_save_add_tt }
 		JAP_dem_clamp_and_check_diet = yes
+		JAP_d3_sync_leader_agenda_traits = yes
 	}
 }
 # 31. 丸之内财阀圆桌会
@@ -8313,27 +8315,36 @@ country_event = {
 	desc = jap_dem.31.d
 	is_triggered_only = yes
 
+	# 国家主导重工模式（契合堀北铃音：军工速度+产效上限）
 	option = {
 		name = jap_dem.31.a
-		trigger = {
-			OR = {
-				check_variable = { var = jap_circle_val_3 value = 50 compare = greater_than_or_equals }
-				AND = {
-					check_variable = { var = jap_diet_house_support value = 150 compare = greater_than_or_equals }
-					check_variable = { var = jap_diet_senate_support value = 50 compare = greater_than_or_equals }
-				}
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 3
+				has_country_leader = { ruling_only = yes character = JAP_kbly }
 			}
 		}
-		ai_chance = { base = 100 }
+		set_country_flag = JAP_d3_path_heavy_industry
+		custom_effect_tooltip = JAP_d3_path_heavy_industry_tt
 		add_political_power = 40
-		add_to_variable = { ubs_save = 50 tooltip = JAP_dem_ubs_save_add_tt }
+		JAP_d3_refresh_zaibatsu_network = yes
 	}
+
+	# 东京国际金融模式（契合坂柳有栖：月度收入+贸易关系+低成本海外投资）
 	option = {
 		name = jap_dem.31.b
-		ai_chance = { base = 20 }
-		add_political_power = -20
-		add_to_variable = { jap_circle_val_2 = 8 tooltip = JAP_dem_slot_2_add_tt }
-		JAP_dem_clamp_and_check_diet = yes
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 3
+				has_country_leader = { ruling_only = yes character = JAP_Sakayanagi_Arisu }
+			}
+		}
+		set_country_flag = JAP_d3_path_financial
+		custom_effect_tooltip = JAP_d3_path_financial_tt
+		add_to_variable = { ubs_save = 50 tooltip = JAP_dem_ubs_save_add_tt }
+		JAP_d3_refresh_zaibatsu_network = yes
 	}
 }
 
@@ -9000,6 +9011,23 @@ country_event = {
 				add_timed_idea = { idea = JAP_d2_nanyang_underground_idea days = 120 }
 			}
 		}
+		if = {
+			limit = {
+				has_country_flag = JAP_dem_subroute_d3
+				check_variable = { var = jap_d3_nanyang_trust_level value = 1 compare = greater_than_or_equals }
+			}
+			if = {
+				limit = { check_variable = { var = jap_d3_nanyang_trust_level value = 3 compare = greater_than_or_equals } }
+				add_timed_idea = { idea = JAP_d3_nanyang_trust_logistics_idea days = 240 }
+			}
+			else_if = {
+				limit = { check_variable = { var = jap_d3_nanyang_trust_level value = 2 compare = greater_than_or_equals } }
+				add_timed_idea = { idea = JAP_d3_nanyang_trust_logistics_idea days = 180 }
+			}
+			else = {
+				add_timed_idea = { idea = JAP_d3_nanyang_trust_logistics_idea days = 120 }
+			}
+		}
 		custom_effect_tooltip = JAP_dem_singapore_peace_hint_tt
 	}
 }
@@ -9196,6 +9224,14 @@ country_event = {
 		ai_chance = {
 			base = 35
 			modifier = { factor = 3 has_war = yes }
+			modifier = {
+				factor = 1.6
+				JAP = { check_variable = { var = jap_d3_nanyang_trust_level value = 2 compare = greater_than_or_equals } }
+			}
+			modifier = {
+				factor = 1.8
+				JAP = { check_variable = { var = jap_d3_nanyang_trust_level value = 3 compare = greater_than_or_equals } }
+			}
 		}
 		if = { limit = { owns_state = 526 } JAP = { transfer_state = 526 add_state_core = 526 } }
 		if = {
@@ -9331,6 +9367,33 @@ country_event = {
 
 	option = {
 		name = jap_dem.92.a
+		ai_chance = { base = 60 }
+		set_country_flag = JAP_dem_end_d3
+		set_country_flag = Adorable_Heart_End_window_view
+	}
+
+	option = {
+		name = jap_dem.92.b
+		trigger = {
+			is_faction_leader = yes
+			any_other_country = {
+				is_in_faction_with = ROOT
+				OR = {
+					tag = ONM
+					tag = AST
+					tag = NZL
+					tag = MAL
+					tag = INS
+					tag = KOR
+					tag = VIN
+					tag = ROV
+					tag = RYU
+					tag = SIA
+				}
+			}
+		}
+		ai_chance = { base = 40 }
+		JAP_dem_form_pacific_front_federation = yes
 		set_country_flag = JAP_dem_end_d3
 		set_country_flag = Adorable_Heart_End_window_view
 	}
@@ -10096,5 +10159,168 @@ country_event = {
 		add_to_variable = { jap_circle_val_4 = 6 tooltip = JAP_dem_slot_4_add_tt }
 		JAP_dem_clamp_and_check_diet = yes
 		JAP_d2_sync_leader_agenda_traits = yes
+	}
+}
+
+# ================================================================
+# 九、D3 立宪保守派深度精修事件链（141..148）
+#     堀北/坂柳与恒明天皇·玲及内阁配角互动、定期国会事件、财阀资本外交与南洋托拉斯
+# ================================================================
+
+# 141. 堀北铃音专属剧情①：御所茶话（堀北铃音 × 恒明天皇·玲）
+country_event = {
+	id = jap_dem.141
+	title = jap_dem.141.t
+	desc = jap_dem.141.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.141.a
+		add_political_power = 25
+		add_stability = 0.03
+	}
+}
+
+# 142. 堀北铃音专属剧情②：丸之内夜谈（堀北铃音 × 雪之下阳乃 × 雪之下雪乃）
+country_event = {
+	id = jap_dem.142
+	title = jap_dem.142.t
+	desc = jap_dem.142.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.142.a
+		army_experience = 15
+		add_war_support = 0.02
+	}
+}
+
+# 143. 坂柳有栖专属剧情①：皇居棋局（坂柳有栖 × 恒明天皇·玲）
+country_event = {
+	id = jap_dem.143
+	title = jap_dem.143.t
+	desc = jap_dem.143.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.143.a
+		add_political_power = 25
+		add_to_variable = { ubs_save = 35 tooltip = JAP_dem_ubs_save_add_tt }
+	}
+}
+
+# 144. 坂柳有栖专属剧情②：京都晚宴（坂柳有栖 × 皇神乐耶 × 福泽谕吉）
+country_event = {
+	id = jap_dem.144
+	title = jap_dem.144.t
+	desc = jap_dem.144.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.144.a
+		add_stability = 0.02
+		add_tech_bonus = { name = JAP_d3_arisu_trade_intel_bureau bonus = 0.5 uses = 1 category = decryption_tech }
+	}
+}
+
+# 145. D3 专属定期国会事件：财阀特许税与国债分配辩论
+country_event = {
+	id = jap_dem.145
+	title = jap_dem.145.t
+	desc = jap_dem.145.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.145.a
+		ai_chance = { base = 40 }
+		add_to_variable = { ubs_save = 60 tooltip = JAP_dem_ubs_save_add_tt }
+		add_to_variable = { jap_circle_val_3 = 7 tooltip = JAP_dem_slot_3_add_tt }
+		add_to_variable = { jap_circle_val_2 = -5 tooltip = JAP_dem_slot_2_add_tt }
+		JAP_d3_increase_capital_heat = yes
+		JAP_dem_clamp_and_check_diet = yes
+	}
+
+	option = {
+		name = jap_dem.145.b
+		ai_chance = { base = 35 }
+		add_stability = 0.03
+		JAP_d3_cool_capital_heat = yes
+		add_to_variable = { jap_circle_val_1 = 5 tooltip = JAP_dem_slot_1_add_tt }
+		add_to_variable = { jap_circle_val_2 = 6 tooltip = JAP_dem_slot_2_add_tt }
+		JAP_dem_clamp_and_check_diet = yes
+	}
+
+	option = {
+		name = jap_dem.145.c
+		ai_chance = { base = 25 }
+		add_political_power = 35
+		add_to_variable = { jap_circle_val_4 = 6 tooltip = JAP_dem_slot_4_add_tt }
+		JAP_dem_clamp_and_check_diet = yes
+	}
+}
+
+# 146. [东亚/南洋目标国收到] 樱花帝国提议提供财阀实业贷款
+country_event = {
+	id = jap_dem.146
+	title = jap_dem.146.t
+	desc = jap_dem.146.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.146.a
+		ai_chance = {
+			base = 80
+			modifier = { factor = 2 is_in_faction_with = JAP }
+		}
+		add_opinion_modifier = { target = JAP modifier = large_increase }
+		random_owned_controlled_state = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+		JAP = { country_event = { id = jap_dem.147 days = 1 } }
+	}
+
+	option = {
+		name = jap_dem.146.b
+		ai_chance = { base = 20 }
+		JAP = {
+			if = {
+				limit = { has_country_flag = JAP_d3_path_financial }
+				add_to_variable = { ubs_save = 40 }
+			}
+			else = {
+				add_to_variable = { ubs_save = 50 }
+			}
+		}
+	}
+}
+
+# 147. 友邦签署财阀贷款协定
+country_event = {
+	id = jap_dem.147
+	title = jap_dem.147.t
+	desc = jap_dem.147.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.147.a
+		add_timed_idea = { idea = JAP_d3_overseas_capital_return_idea days = 150 }
+		add_political_power = 20
+		add_to_variable = { ubs_save = 25 tooltip = JAP_dem_ubs_save_add_tt }
+	}
+}
+
+# 148. 南洋资源托拉斯布局完成
+country_event = {
+	id = jap_dem.148
+	title = jap_dem.148.t
+	desc = jap_dem.148.d
+	is_triggered_only = yes
+
+	option = {
+		name = jap_dem.148.a
+		add_political_power = 15
+		add_to_variable = { ubs_save = 15 tooltip = JAP_dem_ubs_save_add_tt }
 	}
 }

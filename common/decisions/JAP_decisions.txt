@@ -9247,6 +9247,168 @@ JAP_dem_pacific_diplomacy_category = {
 			}
 		}
 	}
+
+	# ==============================================================
+	# D3 立宪保守派专属外交：东亚财阀贷款、防共军事顾问与南洋资源托拉斯
+	# ==============================================================
+	JAP_d3_overseas_capital_binding = {
+		icon = generic_economy
+		cost = 20
+		fire_only_once = yes
+		target_trigger = {
+			FROM = {
+				OR = {
+					tag = MAN
+					tag = ROC
+					tag = CHI
+					tag = KOR
+					tag = RYU
+					tag = ONM
+					tag = SIA
+					tag = VIN
+					tag = ROV
+					tag = MAL
+					tag = INS
+					tag = PAW
+					tag = AST
+				}
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				NOT = { has_government = communism }
+			}
+		}
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+			has_country_flag = JAP_d3_capital_diplomacy_unlocked
+		}
+		available = {
+			is_subject = no
+			if = {
+				limit = { has_country_flag = JAP_d3_path_financial }
+				custom_trigger_tooltip = {
+					tooltip = JAP_dem_req_ubs_40_tt
+					check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+				}
+			}
+			else = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_dem_req_ubs_50_tt
+					check_variable = { var = ubs_save value = 50 compare = greater_than_or_equals }
+				}
+			}
+			FROM = {
+				NOT = { has_country_flag = JAP_d3_received_capital_loan }
+			}
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = JAP_d3_path_financial }
+				add_to_variable = { ubs_save = -40 tooltip = JAP_dem_ubs_save_add_tt }
+			}
+			else = {
+				add_to_variable = { ubs_save = -50 tooltip = JAP_dem_ubs_save_add_tt }
+			}
+			FROM = {
+				set_country_flag = JAP_d3_received_capital_loan
+				country_event = { id = jap_dem.146 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 120 compare = less_than }
+			}
+		}
+	}
+
+	JAP_d3_anticom_military_mission = {
+		icon = generic_army_support
+		cost = 25
+		days_remove = 20
+		fire_only_once = yes
+		target_trigger = {
+			FROM = {
+				OR = {
+					tag = MAN
+					tag = CHI
+					tag = ROC
+					tag = KOR
+					tag = MON
+					tag = XSM
+					tag = SHX
+				}
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				NOT = { has_government = communism }
+				OR = {
+					is_in_faction_with = ROOT
+					has_war_with = SOV
+					has_war_with = PRC
+				}
+			}
+		}
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+			has_country_flag = JAP_d3_anticom_missions_unlocked
+		}
+		available = {
+			is_subject = no
+			has_equipment = { infantry_equipment > 799 }
+			FROM = {
+				NOT = { has_country_flag = JAP_d3_received_anticom_mission }
+			}
+		}
+		complete_effect = {
+			send_equipment = { target = FROM type = infantry_equipment amount = 800 }
+			FROM = { set_country_flag = JAP_d3_received_anticom_mission }
+		}
+		remove_effect = {
+			army_experience = 20
+			add_war_support = 0.02
+			FROM = {
+				add_opinion_modifier = { target = ROOT modifier = large_increase }
+				army_experience = 25
+				add_timed_idea = { idea = JAP_d3_anticom_advisor_idea days = 180 }
+			}
+		}
+		ai_will_do = { base = 25 }
+	}
+
+	JAP_d3_nanyang_resource_trust = {
+		icon = hol_exchange_intelligence_data
+		cost = 25
+		days_remove = 25
+		days_re_enable = 60
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+			has_country_flag = JAP_d3_nanyang_trust_unlocked
+			check_variable = { var = jap_d3_nanyang_trust_level value = 3 compare = less_than }
+		}
+		available = {
+			is_subject = no
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_40_tt
+				check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -40 tooltip = JAP_dem_ubs_save_add_tt }
+		}
+		remove_effect = {
+			add_to_variable = { jap_d3_nanyang_trust_level = 1 tooltip = JAP_d3_nanyang_trust_level_add_tt }
+			navy_experience = 15
+			add_war_support = 0.02
+			country_event = { id = jap_dem.148 days = 1 }
+		}
+		ai_will_do = {
+			base = 35
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 100 compare = less_than }
+			}
+		}
+	}
 }
 
 ##################################################################
@@ -9870,6 +10032,312 @@ JAP_d2_social_reform_category = {
 	}
 }
 
+##################################################################
+# D3 立宪保守派专属决议组：帝国财阀金融网 × 堀北/坂柳双领袖施政
+##################################################################
+JAP_d3_zaibatsu_cabinet_category = {
+
+	# --- 堀北铃音专属施政（3项） ---
+	JAP_d3_horikita_ministry_discipline = {
+		icon = generic_scales
+		cost = 30
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_kbly }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d3_privy_cabinet
+		}
+		remove_effect = {
+			add_ideas = JAP_d3_horikita_discipline_idea
+			add_to_variable = { jap_circle_val_3 = 5 tooltip = JAP_dem_slot_3_add_tt }
+			add_to_variable = { jap_circle_val_4 = 6 tooltip = JAP_dem_slot_4_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+			JAP_d3_sync_leader_agenda_traits = yes
+			country_event = { id = jap_dem.141 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d3_horikita_zaibatsu_ordnance = {
+		icon = generic_industry
+		cost = 30
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_kbly }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d3_zaibatsu_charter
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_40_tt
+				check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -40 tooltip = JAP_dem_ubs_save_add_tt }
+		}
+		remove_effect = {
+			add_ideas = JAP_d3_horikita_ordnance_quota_idea
+			custom_effect_tooltip = generic_skip_one_line_tt
+			JAP_d3_upgrade_zaibatsu_network = yes
+			JAP_d3_increase_capital_heat = yes
+			country_event = { id = jap_dem.142 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d3_horikita_field_inspection = {
+		icon = generic_military
+		cost = 20
+		days_remove = 15
+		days_re_enable = 150
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_kbly }
+		}
+		remove_effect = {
+			add_command_power = 25
+			army_experience = 15
+			add_stability = 0.02
+			if = {
+				limit = { power_balance_value = { id = JAP_balance value > 0.1 } }
+				add_power_balance_value = { id = JAP_balance value = -0.10 }
+			}
+			else_if = {
+				limit = { power_balance_value = { id = JAP_balance value < -0.1 } }
+				add_power_balance_value = { id = JAP_balance value = 0.10 }
+			}
+			JAP_d3_cool_capital_heat = yes
+			add_to_variable = { jap_circle_val_4 = 5 tooltip = JAP_dem_slot_4_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = { base = 45 }
+	}
+
+	# --- 坂柳有栖专属施政（3项） ---
+	JAP_d3_arisu_holding_restructure = {
+		icon = generic_economy
+		cost = 30
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Sakayanagi_Arisu }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d3_zaibatsu_charter
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_40_tt
+				check_variable = { var = ubs_save value = 40 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -40 tooltip = JAP_dem_ubs_save_add_tt }
+		}
+		remove_effect = {
+			add_ideas = JAP_d3_arisu_holding_group_idea
+			custom_effect_tooltip = generic_skip_one_line_tt
+			JAP_d3_upgrade_zaibatsu_network = yes
+			JAP_d3_increase_capital_heat = yes
+			country_event = { id = jap_dem.143 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d3_arisu_trade_intel_bureau = {
+		icon = hol_exchange_intelligence_data
+		cost = 30
+		days_remove = 25
+		fire_only_once = yes
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Sakayanagi_Arisu }
+		}
+		available = {
+			has_completed_focus = JAP_dem_d3_kyoto_envoys
+		}
+		remove_effect = {
+			add_ideas = JAP_d3_arisu_intel_bureau_idea
+			add_to_variable = { jap_circle_val_1 = 5 tooltip = JAP_dem_slot_1_add_tt }
+			add_to_variable = { jap_circle_val_3 = 6 tooltip = JAP_dem_slot_3_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+			JAP_d3_sync_leader_agenda_traits = yes
+			country_event = { id = jap_dem.144 days = 2 }
+		}
+		ai_will_do = { base = 85 }
+	}
+
+	JAP_d3_arisu_bond_arbitrage = {
+		icon = generic_economy
+		cost = 20
+		days_remove = 15
+		days_re_enable = 150
+		visible = {
+			has_country_leader = { ruling_only = yes character = JAP_Sakayanagi_Arisu }
+			check_variable = { var = jap_d3_capital_tier value = 1 compare = greater_than_or_equals }
+		}
+		available = {
+			NOT = { has_idea = JAP_d3_arisu_bond_arbitrage_idea }
+		}
+		remove_effect = {
+			set_temp_variable = { arisu_gain = jap_d3_capital_tier }
+			multiply_temp_variable = { arisu_gain = 20 }
+			add_to_variable = { ubs_save = arisu_gain tooltip = JAP_dem_ubs_save_add_tt }
+			add_timed_idea = { idea = JAP_d3_arisu_bond_arbitrage_idea days = 120 }
+			JAP_d3_increase_capital_heat = yes
+			add_to_variable = { jap_circle_val_3 = 4 tooltip = JAP_dem_slot_3_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				factor = 0
+				check_variable = { var = jap_d3_capital_heat value = 2 compare = greater_than_or_equals }
+			}
+		}
+	}
+
+	# --- D3 通用财阀金融网扩盘与皇室/贵族院稳盘闭环（4项） ---
+	JAP_d3_zaibatsu_joint_venture = {
+		icon = generic_factory
+		cost = 25
+		days_remove = 35
+		days_re_enable = 90
+		visible = {
+			has_completed_focus = JAP_dem_d3_zaibatsu_charter
+			check_variable = { var = jap_d3_capital_tier value = 6 compare = less_than }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_50_tt
+				check_variable = { var = ubs_save value = 50 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -50 tooltip = JAP_dem_ubs_save_add_tt }
+		}
+		remove_effect = {
+			JAP_d3_upgrade_zaibatsu_network = yes
+			JAP_d3_increase_capital_heat = yes
+			if = {
+				limit = { has_country_flag = JAP_d3_path_heavy_industry }
+				random_owned_controlled_state = {
+					limit = { is_core_of = JAP }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = JAP }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+		}
+		ai_will_do = {
+			base = 35
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 110 compare = less_than }
+			}
+			modifier = {
+				factor = 0
+				check_variable = { var = jap_d3_capital_heat value = 2 compare = greater_than_or_equals }
+			}
+		}
+	}
+
+	JAP_d3_marunouchi_dividend = {
+		icon = generic_economy
+		cost = 15
+		days_remove = 15
+		days_re_enable = 150
+		visible = {
+			check_variable = { var = jap_d3_capital_tier value = 1 compare = greater_than_or_equals }
+		}
+		remove_effect = {
+			set_temp_variable = { marunouchi_div = jap_d3_capital_tier }
+			multiply_temp_variable = { marunouchi_div = 18 }
+			add_to_variable = { ubs_save = marunouchi_div tooltip = JAP_dem_ubs_save_add_tt }
+			add_to_variable = { jap_circle_val_3 = 5 tooltip = JAP_dem_slot_3_add_tt }
+			add_to_variable = { jap_circle_val_2 = -4 tooltip = JAP_dem_slot_2_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+			JAP_d3_increase_capital_heat = yes
+		}
+		ai_will_do = {
+			base = 25
+			modifier = {
+				factor = 0
+				check_variable = { var = jap_d3_capital_heat value = 2 compare = greater_than_or_equals }
+			}
+		}
+	}
+
+	JAP_d3_peerage_regulation_bill = {
+		icon = generic_political_discourse
+		cost = 25
+		days_remove = 20
+		days_re_enable = 90
+		visible = {
+			check_variable = { var = jap_d3_capital_heat value = 1 compare = greater_than_or_equals }
+		}
+		remove_effect = {
+			JAP_d3_cool_capital_heat = yes
+			add_stability = 0.02
+			add_to_variable = { jap_circle_val_1 = 4 tooltip = JAP_dem_slot_1_add_tt }
+			add_to_variable = { jap_circle_val_2 = 4 tooltip = JAP_dem_slot_2_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = {
+			base = 40
+			modifier = {
+				add = 60
+				check_variable = { var = jap_d3_capital_heat value = 2 compare = greater_than_or_equals }
+			}
+		}
+	}
+
+	JAP_d3_imperial_charity_tour = {
+		icon = generic_monarchy
+		cost = 20
+		days_remove = 20
+		days_re_enable = 120
+		visible = {
+			has_idea = JAP_ling_constitutional_monarch
+			check_variable = { var = jap_d3_capital_heat value = 1 compare = greater_than_or_equals }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_dem_req_ubs_30_tt
+				check_variable = { var = ubs_save value = 30 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { ubs_save = -30 tooltip = JAP_dem_ubs_save_add_tt }
+		}
+		remove_effect = {
+			JAP_d3_cool_capital_heat = yes
+			JAP_d3_cool_capital_heat = yes
+			add_stability = 0.04
+			add_war_support = 0.03
+			add_to_variable = { jap_circle_val_2 = 5 tooltip = JAP_dem_slot_2_add_tt }
+			add_to_variable = { jap_circle_val_4 = 5 tooltip = JAP_dem_slot_4_add_tt }
+			JAP_dem_clamp_and_check_diet = yes
+		}
+		ai_will_do = {
+			base = 35
+			modifier = {
+				add = 80
+				check_variable = { var = jap_d3_capital_heat value = 3 compare = greater_than_or_equals }
+			}
+			modifier = {
+				factor = 0
+				check_variable = { var = ubs_save value = 60 compare = less_than }
+			}
+		}
+	}
+}
+
 # ================================================================
 # 樱花国重做 Debug 测试决议（仅 is_debug = yes 可见）
 # ================================================================
@@ -10164,6 +10632,94 @@ JAP_debug_testing_category = {
 			set_country_flag = JAP_d2_asia_aid_unlocked
 			set_country_flag = JAP_dem_d2_asia_invites_unlocked
 			set_variable = { jap_d2_nanyang_prep = 3 }
+		}
+	}
+
+	JAP_debug_d3_switch_leader = {
+		icon = generic_democracy
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_kbly } }
+				JAP_Sakayanagi_Arisu = { promote_character = conservatism }
+				set_variable = { jap_circle_slot_3 = 3 }
+			}
+			else = {
+				JAP_kbly = { promote_character = conservatism }
+				set_variable = { jap_circle_slot_3 = 2 }
+			}
+			JAP_d3_sync_leader_agenda_traits = yes
+			JAP_dem_clamp_and_check_diet = yes
+		}
+	}
+
+	JAP_debug_d3_max_zaibatsu_network = {
+		icon = generic_economy
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = JAP_d3_path_heavy_industry }
+					NOT = { has_country_flag = JAP_d3_path_financial }
+				}
+				set_country_flag = JAP_d3_path_financial
+			}
+			set_variable = { jap_d3_capital_tier = 6 }
+			set_variable = { jap_d3_capital_heat = 0 }
+			if = {
+				limit = { has_idea = caifa }
+				swap_ideas = { remove_idea = caifa add_idea = JAP_dem_d3_financial_empire }
+			}
+			else_if = {
+				limit = { has_idea = JAP_dem_d3_state_zaibatsu }
+				swap_ideas = { remove_idea = JAP_dem_d3_state_zaibatsu add_idea = JAP_dem_d3_financial_empire }
+			}
+			JAP_d3_refresh_zaibatsu_network = yes
+			JAP_d3_sync_leader_agenda_traits = yes
+		}
+	}
+
+	JAP_debug_d3_cycle_capital_heat = {
+		icon = generic_political_discourse
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+		}
+		complete_effect = {
+			if = {
+				limit = { check_variable = { var = jap_d3_capital_heat value = 3 compare = greater_than_or_equals } }
+				set_variable = { jap_d3_capital_heat = 0 }
+			}
+			else = {
+				add_to_variable = { jap_d3_capital_heat = 1 }
+			}
+			JAP_d3_refresh_zaibatsu_network = yes
+			JAP_d3_sync_leader_agenda_traits = yes
+		}
+	}
+
+	JAP_debug_d3_unlock_guardian_diplo = {
+		icon = generic_nationalism
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_country_flag = JAP_dem_subroute_d3
+		}
+		complete_effect = {
+			set_country_flag = JAP_d3_capital_diplomacy_unlocked
+			set_country_flag = JAP_d3_anticom_missions_unlocked
+			set_country_flag = JAP_d3_nanyang_trust_unlocked
+			set_country_flag = JAP_dem_d3_nanyang_invites_unlocked
+			set_variable = { jap_d3_nanyang_trust_level = 3 }
 		}
 	}
 }
