@@ -1175,3 +1175,179 @@ JAP_dem_form_pacific_front_federation = {
 		}
 	}
 }
+
+##################################################################
+# D2 社会民主派：全民福利与社会改造工程及双搭档动态议案同步脚本
+##################################################################
+
+# 刷新 D2 全民福利与社会改造工程动态修正（按阶级 0..6 及公营/合作社路线实时核算）
+JAP_d2_refresh_welfare_reform = {
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = JAP_dem_subroute_d2
+				has_government = democratic
+			}
+			clamp_variable = { var = jap_d2_welfare_tier min = 0 max = 6 }
+			if = {
+				limit = {
+					check_variable = { var = jap_d2_welfare_tier value = 1 compare = greater_than_or_equals }
+					NOT = { has_dynamic_modifier = { modifier = JAP_d2_welfare_reform_dm } }
+				}
+				add_dynamic_modifier = { modifier = JAP_d2_welfare_reform_dm }
+			}
+			set_variable = { JAP_d2_wf_consumer_goods = jap_d2_welfare_tier }
+			if = {
+				limit = { has_country_flag = JAP_d2_path_cooperative }
+				multiply_variable = { JAP_d2_wf_consumer_goods = -0.025 }
+			}
+			else = {
+				multiply_variable = { JAP_d2_wf_consumer_goods = -0.015 }
+			}
+			set_variable = { JAP_d2_wf_max_eff = jap_d2_welfare_tier }
+			multiply_variable = { JAP_d2_wf_max_eff = 0.02 }
+			set_variable = { JAP_d2_wf_eff_gain = jap_d2_welfare_tier }
+			multiply_variable = { JAP_d2_wf_eff_gain = 0.02 }
+			set_variable = { JAP_d2_wf_stability = jap_d2_welfare_tier }
+			multiply_variable = { JAP_d2_wf_stability = 0.015 }
+			set_variable = { JAP_d2_wf_monthly_pop = jap_d2_welfare_tier }
+			multiply_variable = { JAP_d2_wf_monthly_pop = 0.04 }
+			set_variable = { JAP_d2_wf_consumption_tax = jap_d2_welfare_tier }
+			multiply_variable = { JAP_d2_wf_consumption_tax = 0.03 }
+			if = {
+				limit = { has_country_flag = JAP_d2_path_nationalize }
+				set_variable = { JAP_d2_wf_factory_cap = jap_d2_welfare_tier }
+				multiply_variable = { JAP_d2_wf_factory_cap = 0.015 }
+				set_variable = { JAP_d2_wf_build_speed = jap_d2_welfare_tier }
+				multiply_variable = { JAP_d2_wf_build_speed = 0.01 }
+				set_variable = { JAP_d2_wf_hcp_income = 0 }
+			}
+			else_if = {
+				limit = { has_country_flag = JAP_d2_path_cooperative }
+				set_variable = { JAP_d2_wf_factory_cap = 0 }
+				set_variable = { JAP_d2_wf_build_speed = 0 }
+				set_variable = { JAP_d2_wf_hcp_income = jap_d2_welfare_tier }
+				multiply_variable = { JAP_d2_wf_hcp_income = 0.02 }
+			}
+			else = {
+				set_variable = { JAP_d2_wf_factory_cap = 0 }
+				set_variable = { JAP_d2_wf_build_speed = 0 }
+				set_variable = { JAP_d2_wf_hcp_income = 0 }
+			}
+		}
+	}
+}
+
+# 提升 1 阶全民福利与社会改造工程（上限 6 阶，带标准动态提示）
+JAP_d2_upgrade_welfare_reform = {
+	if = {
+		limit = {
+			check_variable = { var = jap_d2_welfare_tier value = 6 compare = less_than }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = JAP_d2_welfare_reform_dm } } }
+			custom_effect_tooltip = JAP_d2_add_welfare_reform_tt
+		}
+		else = {
+			custom_effect_tooltip = JAP_d2_modify_welfare_reform_tt
+		}
+		add_to_variable = { jap_d2_welfare_tier = 1 tooltip = JAP_d2_welfare_tier_add_tt }
+		if = {
+			limit = { has_country_flag = JAP_d2_path_cooperative }
+			add_to_variable = { JAP_d2_wf_consumer_goods = -0.025 tooltip = consumer_goods_factor_tt }
+		}
+		else = {
+			add_to_variable = { JAP_d2_wf_consumer_goods = -0.015 tooltip = consumer_goods_factor_tt }
+		}
+		add_to_variable = { JAP_d2_wf_max_eff = 0.02 tooltip = production_factory_max_efficiency_factor_tt }
+		add_to_variable = { JAP_d2_wf_eff_gain = 0.02 tooltip = production_factory_efficiency_gain_factor_tt }
+		add_to_variable = { JAP_d2_wf_stability = 0.015 tooltip = stability_factor_tt }
+		add_to_variable = { JAP_d2_wf_monthly_pop = 0.04 tooltip = JAP_monthly_population_tt }
+		add_to_variable = { JAP_d2_wf_consumption_tax = 0.03 tooltip = hcp_Consumption_tax_factor_monthly_tooltip }
+		if = {
+			limit = { has_country_flag = JAP_d2_path_nationalize }
+			add_to_variable = { JAP_d2_wf_factory_cap = 0.015 tooltip = industrial_capacity_tt }
+			add_to_variable = { JAP_d2_wf_build_speed = 0.01 tooltip = production_speed_buildings_factor_tt }
+		}
+		else_if = {
+			limit = { has_country_flag = JAP_d2_path_cooperative }
+			add_to_variable = { JAP_d2_wf_hcp_income = 0.02 tooltip = hcp_income_factor_monthly_tooltip }
+		}
+		JAP_d2_refresh_welfare_reform = yes
+	}
+	else = {
+		add_stability = 0.02
+		add_to_variable = { ubs_save = 35 tooltip = JAP_dem_ubs_save_add_tt }
+	}
+}
+
+# 每周实时同步 D2 双搭档动态议案特质（未达成约束 / 达成转强力增益，可动态开关）
+JAP_d2_sync_leader_agenda_traits = {
+	hidden_effect = {
+		if = {
+			limit = {
+				has_country_flag = JAP_dem_subroute_d2
+				has_government = democratic
+			}
+			# 组合 A：小木曾雪菜（福利工程 >= 3级 且 社民党团 >= 55；社民党团 < 40 或等级不足则灭灯）
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_xmzxc } }
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_setsuna_zztz_welfare_off
+						check_variable = { var = jap_d2_welfare_tier value = 3 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_2 value = 55 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_setsuna_zztz_welfare_off
+					add_country_leader_trait = JAP_setsuna_zztz_welfare_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_setsuna_zztz_welfare_on
+						OR = {
+							check_variable = { var = jap_d2_welfare_tier value = 3 compare = less_than }
+							check_variable = { var = jap_circle_val_2 value = 40 compare = less_than }
+						}
+					}
+					remove_country_leader_trait = JAP_setsuna_zztz_welfare_on
+					add_country_leader_trait = JAP_setsuna_zztz_welfare_off
+				}
+			}
+
+			# 组合 B：加藤惠（福利工程 >= 3级 且 两院过半、四大党团均 >= 30）
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = JAP_jiatenghui } }
+				if = {
+					limit = {
+						has_country_leader_with_trait = JAP_katou_zztz_audit_off
+						check_variable = { var = jap_d2_welfare_tier value = 3 compare = greater_than_or_equals }
+						check_variable = { var = jap_diet_house_support value = 150 compare = greater_than_or_equals }
+						check_variable = { var = jap_diet_senate_support value = 50 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_1 value = 30 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_2 value = 30 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_3 value = 30 compare = greater_than_or_equals }
+						check_variable = { var = jap_circle_val_4 value = 30 compare = greater_than_or_equals }
+					}
+					remove_country_leader_trait = JAP_katou_zztz_audit_off
+					add_country_leader_trait = JAP_katou_zztz_audit_on
+				}
+				else_if = {
+					limit = {
+						has_country_leader_with_trait = JAP_katou_zztz_audit_on
+						OR = {
+							check_variable = { var = jap_d2_welfare_tier value = 3 compare = less_than }
+							check_variable = { var = jap_diet_house_support value = 150 compare = less_than }
+							check_variable = { var = jap_diet_senate_support value = 50 compare = less_than }
+							check_variable = { var = jap_circle_val_1 value = 30 compare = less_than }
+							check_variable = { var = jap_circle_val_2 value = 30 compare = less_than }
+							check_variable = { var = jap_circle_val_3 value = 30 compare = less_than }
+							check_variable = { var = jap_circle_val_4 value = 30 compare = less_than }
+						}
+					}
+					remove_country_leader_trait = JAP_katou_zztz_audit_on
+					add_country_leader_trait = JAP_katou_zztz_audit_off
+				}
+			}
+		}
+	}
+}
