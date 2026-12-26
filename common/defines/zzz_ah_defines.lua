@@ -7,7 +7,7 @@ NDefines.NCareerProfile.MOD_STATISTICS_GROUP_NAME = "ADORABLEHEART_CAREER_PROFIL
 NDefines.NGame.SAVE_VERSION = 318											-- Vanilla is 30 存档标识
 NDefines.NGame.END_DATE = "1999.1.1.1"										-- Vanilla is 1949.1.1.1
 NDefines.NGame.HANDS_OFF_START_TAG = "ATA"									-- Vanilla is "HAI"
-NDefines.NCountry.EVENT_PROCESS_OFFSET = 5									-- Vanilla is 20 再苦一苦CPU...
+NDefines.NCountry.EVENT_PROCESS_OFFSET = 10									-- Vanilla is 20
 
 --三军经验最大值
 NDefines.NMilitary.MAX_ARMY_EXPERIENCE = 1000
@@ -49,7 +49,7 @@ NDefines.NAI.ASSIGN_TANKS_TO_NON_WAR_FRONT = -4								-- Vanilla is 0.4 坦克�
 NDefines.NAI.ASSIGN_TANKS_TO_MOUNTAINS = -12								-- Vanilla is -6 坦克冲山是吧
 NDefines.NAI.ASSIGN_TANKS_TO_JUNGLE = -12									-- Vanilla is -6 逢林莫入
 NDefines.NAI.FRONT_EVAL_UNIT_ACCURACY = 1.5									-- Vanilla is 1.0 AI的微操速度
-NDefines.NAI.HOUR_BAD_COMBAT_REEVALUATE = 24								-- Vanilla is 100 重新评估计划的时间
+NDefines.NAI.HOUR_BAD_COMBAT_REEVALUATE = 48								-- Vanilla is 100 重新评估计划的时间
 NDefines.NAI.PLAN_ATTACK_MIN_STRENGTH_FACTOR_LOW = 0.85						-- Vanilla is 0.4 执行攻击的最低兵力
 NDefines.NAI.PLAN_ACTIVATION_SUPERIORITY_AGGRO = 1.2						-- Vanilla is 1.0 执行计划的力量比
 NDefines.NAI.ATTACK_HEAVILY_DEFENDED_LIMIT = 1.1							-- Vanilla is 0.5 除非比较强AI不会攻击严密防守的敌人
@@ -77,7 +77,7 @@ NDefines.NSupply.AI_FRONT_DIVISIONS_PER_SUPPLY_POINT = 0.7					-- Vanilla is 1.0
 NDefines.NAITheatre.AI_THEATRE_SUPPLY_CRISIS_LIMIT = 0.25					-- Vanilla is 0.1 部队逃荒了（）
 NDefines.NAI.STR_BOMB_SUPPLY_HUB_IMPORTANCE = 100	                        -- Vanilla is 1.0 补给中心的重要性 敌方
 NDefines.NAI.LAND_DEFENSE_SUPPLY_HUB_IMPORTANCE = 100	                    -- Vanilla is 4.0 补给中心的重要性 我方
-NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 24                 -- Vanilla is 168 多久检查一次补给不足
+NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 72                 -- Vanilla is 168 多久检查一次补给不足
 
 -- 市场
 NDefines.NDiplomacy.MARKET_ACCESS_ACCEPTANCE_OPINION = 1.1                              -- Acceptance factor for opinion
