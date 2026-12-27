@@ -52,29 +52,36 @@ PixelShader =
 			if ( c.a < 0.004f )
 				return float4( 0.0f, 0.0f, 0.0f, 0.0f );
 
-			// Organic top-to-bottom watercolor wash frontier with wet dark pigment rim
-			float paperWave = 0.5f
-			                + 0.28f * sin( uv.x * 9.5f + uv.y * 4.2f )
-			                + 0.14f * cos( uv.x * 21.0f - uv.y * 17.0f )
-			                + 0.08f * sin( uv.x * 39.0f + uv.y * 31.0f );
-			float flowY = saturate( uv.y * 0.78f + 0.11f + ( paperWave - 0.5f ) * 0.16f );
-			float cutoff = PAINT_STAGE;
-			float paintMask = 1.0f - smoothstep( cutoff - 0.11f, cutoff + 0.07f, flowY );
-
-			float frontierActive = smoothstep( 0.02f, 0.10f, PAINT_STAGE ) * ( 1.0f - smoothstep( 0.90f, 0.98f, PAINT_STAGE ) );
-			float wetBand = ( 1.0f - smoothstep( 0.0f, 0.09f, abs( flowY - cutoff ) ) ) * frontierActive;
-			float shimmer = 0.96f + 0.04f * sin( Time * 0.95f + uv.x * 4.5f - uv.y * 3.1f );
-
 			float luma = dot( c.rgb, float3( 0.299f, 0.587f, 0.114f ) );
-			// Filmic highlight roll-off guarantees white focus text and prerequisite links stay crisp
-			float safeScale = ( luma > 0.46f ) ? ( 0.46f + ( luma - 0.46f ) * 0.32f ) / max( luma, 0.001f ) : 1.0f;
-			float3 paintRgb = c.rgb * safeScale * shimmer;
-			paintRgb = lerp( paintRgb, float3( 0.58f, 0.33f, 0.25f ), wetBand * 0.42f );
+			float paintMask = 0.0f;
+			float3 paintRgb = float3( 0.0f, 0.0f, 0.0f );
 			float paintAlpha = c.a * 0.80f;
+			// Wave displacement <= 0.08. Beyond the 0.09 wet rim plus that
+			// displacement, only the charcoal layer contributes (0.001 margin).
+			if ( uv.y * 0.78f + 0.11f < PAINT_STAGE + 0.171f )
+			{
+				// Organic top-to-bottom watercolor wash frontier with wet dark pigment rim
+				float paperWave = 0.5f
+				                + 0.28f * sin( uv.x * 9.5f + uv.y * 4.2f )
+				                + 0.14f * cos( uv.x * 21.0f - uv.y * 17.0f )
+				                + 0.08f * sin( uv.x * 39.0f + uv.y * 31.0f );
+				float flowY = saturate( uv.y * 0.78f + 0.11f + ( paperWave - 0.5f ) * 0.16f );
+				float cutoff = PAINT_STAGE;
+				paintMask = 1.0f - smoothstep( cutoff - 0.11f, cutoff + 0.07f, flowY );
 
-			// Fully painted pixels never use the four sketch neighbours.
-			if ( paintMask >= 1.0f )
-				return float4( paintRgb, paintAlpha ) * Color;
+				float frontierActive = smoothstep( 0.02f, 0.10f, PAINT_STAGE ) * ( 1.0f - smoothstep( 0.90f, 0.98f, PAINT_STAGE ) );
+				float wetBand = ( 1.0f - smoothstep( 0.0f, 0.09f, abs( flowY - cutoff ) ) ) * frontierActive;
+				float shimmer = 0.96f + 0.04f * sin( Time * 0.95f + uv.x * 4.5f - uv.y * 3.1f );
+
+				// Filmic highlight roll-off guarantees white focus text and prerequisite links stay crisp
+				float safeScale = ( luma > 0.46f ) ? ( 0.46f + ( luma - 0.46f ) * 0.32f ) / max( luma, 0.001f ) : 1.0f;
+				paintRgb = c.rgb * safeScale * shimmer;
+				paintRgb = lerp( paintRgb, float3( 0.58f, 0.33f, 0.25f ), wetBand * 0.42f );
+
+				// Fully painted pixels never use the four sketch neighbours.
+				if ( paintMask >= 1.0f )
+					return float4( paintRgb, paintAlpha ) * Color;
+			}
 
 			// Synthesize charcoal line-art sketch from local luminance gradients
 			float2 e = float2( 0.0022f, 0.0018f );
