@@ -4672,6 +4672,12 @@ country_event = {
                     diplomatic_relation = { country = PAU relation = military_access active = yes }
                 }
             }
+            remove_targeted_decision = { target = FROM decision = PAU_guyong_zhunbei }
+            remove_targeted_decision = { target = FROM decision = PAU_guyong_attack }
+            if = {
+                limit = { NOT = { check_variable = { PAU_next_contract_days > 0 } } }
+                set_variable = { PAU_next_contract_days = 365 }
+            }
             activate_targeted_decision = { target = FROM decision = PAU_guyong_zhunbei }
         }
         FROM = { clr_country_flag = PAU_guyong_offer_pending }
@@ -4697,16 +4703,19 @@ country_event = {
     is_triggered_only = yes
     trigger = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
     option = {
+        remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
         if = {
             limit = { event_target:PAU_client = { PAU_contract_over = yes } }
             PAU_settle_contract = yes
         }
         else = {
             event_target:PAU_client = {
+                clamp_variable = { var = PAU_contract_extra_days min = 1 }
                 PAU = { set_variable = { PAU_next_contract_days = PREV.PAU_contract_extra_days } }
                 clear_variable = PAU_contract_extra_days
             }
             activate_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
+            set_variable = { PAU_next_contract_days = 365 }
         }
     }
 }
@@ -4717,16 +4726,19 @@ country_event = {
     desc = PAU.175.d
     hidden = yes
     is_triggered_only = yes
-    trigger = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
     option = {
         if = {
-            limit = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
-            remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
-            PAU_settle_contract = yes
-        }
-        else = {
+            limit = { has_event_target = PAU_client }
             remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_zhunbei }
-            PAU_close_contract = yes
+            remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
+            if = {
+                limit = { event_target:PAU_client = { has_country_flag = PAU_contract_fighting } }
+                PAU_settle_contract = yes
+            }
+            else_if = {
+                limit = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
+                PAU_close_contract = yes
+            }
         }
     }
 }
