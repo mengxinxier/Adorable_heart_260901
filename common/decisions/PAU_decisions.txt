@@ -241,8 +241,7 @@ PAU_LHS_weiji = {
         complete_effect = {
         }
         cancel_trigger = {
-            NOT = { has_war_with = LHS }
-            NOT = { has_war_with = ZDW }
+
         }
         cancel_effect = {
         }
@@ -379,8 +378,7 @@ PAU_LHS_weiji = {
         complete_effect = {
         }
         cancel_trigger = {
-            NOT = { has_war_with = LHS }
-            NOT = { has_war_with = ZDW }
+
         }
         cancel_effect = {
         }
@@ -1378,7 +1376,7 @@ PAU_hetong = {
         }
         complete_effect = {
             FROM = {
-                set_country_flag = { flag = PAU_guyong_offer_pending days = 65 value = 1 }
+                set_country_flag = { flag = PAU_guyong_offer_pending days = 15 value = 1 }
                 country_event = { id = PAU.172 hours = 6 }
             }
         }
@@ -1388,10 +1386,17 @@ PAU_hetong = {
     PAU_guyong_zhunbei = {
         icon = GFX_PAU_dec_mercenary_prep
         allowed = { always = no }
-        activation = { always = no }
+        fire_only_once = yes
         selectable_mission = yes
         days_mission_timeout = 30
-        available = { hidden_trigger = { FROM = { PAU_contract_route_open = yes } } }
+        available = {
+            hidden_trigger = {
+                FROM = {
+                    NOT = { has_country_flag = PAU_contract_fighting }
+                    PAU_contract_route_open = yes
+                }
+            }
+        }
         cancel_trigger = {
             custom_trigger_tooltip = {
                 tooltip = PAU_guyong_zhunbei_cancel_tt
@@ -1401,8 +1406,12 @@ PAU_hetong = {
         cancel_effect = {
             custom_effect_tooltip = PAU_guyong_zhunbei_cancel_effect_tt
             hidden_effect = {
-                FROM = { save_event_target_as = PAU_client }
-                PAU_close_contract = yes
+                remove_targeted_decision = { target = FROM decision = PAU_guyong_zhunbei }
+                if = {
+                    limit = { FROM = { NOT = { has_country_flag = PAU_contract_fighting } } }
+                    FROM = { save_event_target_as = PAU_client }
+                    PAU_close_contract = yes
+                }
             }
         }
         complete_effect = { PAU_begin_contract = yes }
@@ -1414,7 +1423,7 @@ PAU_hetong = {
         icon = GFX_PAU_dec_mercenary_strike
         allowed = { always = no }
         available = { always = no }
-        activation = { always = no }
+        fire_only_once = yes
         selectable_mission = no
         is_good = yes
         days_mission_timeout = var:PAU_next_contract_days
@@ -1427,6 +1436,7 @@ PAU_hetong = {
         cancel_effect = {
             custom_effect_tooltip = PAU_guyong_attack_cancel_effect_tt
             hidden_effect = {
+                remove_targeted_decision = { target = FROM decision = PAU_guyong_attack }
                 FROM = { save_event_target_as = PAU_client }
                 PAU_settle_contract = yes
             }
@@ -1438,6 +1448,7 @@ PAU_hetong = {
             }
             else = { custom_effect_tooltip = PAU_guyong_attack_timeout_effect_tt }
             hidden_effect = {
+                remove_targeted_decision = { target = FROM decision = PAU_guyong_attack }
                 FROM = { save_event_target_as = PAU_client }
                 if = {
                     limit = { FROM = { PAU_contract_over = yes } }
@@ -1548,9 +1559,18 @@ PAU_hetong = {
                     PAU_contract_reserves = yes
                 }
                 FROM = {
-                    random_controlled_state = {
-                        limit = { PAU_mercenary_port = yes }
-                        save_event_target_as = PAU_landing
+                    if = {
+                        limit = { any_controlled_state = { PAU_mercenary_port = yes is_in_home_area = yes } }
+                        random_controlled_state = {
+                            limit = { PAU_mercenary_port = yes is_in_home_area = yes }
+                            save_event_target_as = PAU_landing
+                        }
+                    }
+                    else = {
+                        random_controlled_state = {
+                            limit = { PAU_mercenary_port = yes }
+                            save_event_target_as = PAU_landing
+                        }
                     }
                 }
                 if = {

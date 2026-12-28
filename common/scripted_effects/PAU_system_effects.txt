@@ -2692,6 +2692,9 @@ PAU_record_pre_mercenary_wars = {
 
 #出兵准备
 PAU_begin_contract = {
+    hidden_effect = {
+        remove_targeted_decision = { target = FROM decision = PAU_guyong_zhunbei }
+    }
     if = {
         limit = {
             FROM = {
@@ -2711,9 +2714,17 @@ PAU_begin_contract = {
                 limit = { NOT = { has_idea = PAU_annex_debuff } }
                 add_ideas = PAU_annex_debuff
             }
-            set_variable = { PAU_next_contract_days = 365 }
-            activate_targeted_decision = { target = FROM decision = PAU_guyong_attack }
             FROM = { PAU_join_contract_wars = yes }
+            if = {
+                limit = { FROM = { any_enemy_country = { has_war_with = PAU } } }
+                remove_targeted_decision = { target = FROM decision = PAU_guyong_attack }
+                set_variable = { PAU_next_contract_days = 365 }
+                activate_targeted_decision = { target = FROM decision = PAU_guyong_attack }
+            }
+            else = {
+                FROM = { save_event_target_as = PAU_client }
+                PAU_close_contract = yes
+            }
         }
     }
     else_if = {
@@ -2966,6 +2977,11 @@ PAU_mercenary_retreat_peace = {
 #结清合同
 PAU_close_contract = {
     if = {
+        limit = { has_event_target = PAU_client }
+        remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_zhunbei }
+        remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
+    }
+    if = {
         limit = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
         if = {
             limit = { event_target:PAU_client = { has_country_flag = PAU_guyong_deployed } }
@@ -3020,12 +3036,122 @@ PAU_close_contract = {
         if = {
             limit = { check_variable = { PAU_mercenary_access_partners^num = 0 } }
             clr_country_flag = PAU_guyong_tracking_active
-            clear_variable = PAU_next_contract_days
+            set_variable = { PAU_next_contract_days = 365 }
             clear_array = PAU_contract_enemies
             every_possible_country = {
                 limit = { check_variable = { PAU_pre_contract_enemies^num > 0 } }
                 clear_array = PAU_pre_contract_enemies
             }
+        }
+    }
+}
+
+#雇佣合同状态核对
+PAU_check_finished_contracts = {
+    clear_temp_array = PAU_check_partners_tmp
+    for_each_scope_loop = {
+        array = PAU_mercenary_access_partners
+        add_to_temp_array = { array = PREV.PAU_check_partners_tmp value = THIS }
+    }
+    for_each_scope_loop = {
+        array = PAU_check_partners_tmp
+        if = {
+            limit = {
+                has_country_flag = PAU_contract_fighting
+                PAU_contract_over = yes
+            }
+            save_event_target_as = PAU_client
+            PAU = { PAU_settle_contract = yes }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = PAU_bop_loan_active
+                NOT = { has_country_flag = PAU_contract_fighting }
+                PAU_contract_route_open = no
+            }
+            save_event_target_as = PAU_client
+            PAU = { PAU_close_contract = yes }
+        }
+        else_if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_bop_loan_active }
+                }
+            }
+            save_event_target_as = PAU_client
+            remove_from_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
+            PAU = { PAU_close_contract = yes }
+        }
+    }
+}
+
+#雇佣目标决议清理
+PAU_cleanup_ghost_mercenary_decisions = {
+    set_country_flag = PAU_guyong_ghost_cleanup_v1
+    every_possible_country = {
+        if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_bop_loan_active }
+                    has_country_flag = PAU_contract_fighting
+                }
+            }
+            PAU = { remove_targeted_decision = { target = PREV decision = PAU_guyong_zhunbei } }
+        }
+        if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_contract_fighting }
+                }
+            }
+            PAU = { remove_targeted_decision = { target = PREV decision = PAU_guyong_attack } }
+        }
+        if = {
+            limit = { NOT = { has_country_flag = PAU_bop_loan_active } }
+            clr_country_flag = PAU_contract_fighting
+            clr_country_flag = PAU_guzhu_cap
+            clr_country_flag = PAU_contract_won
+            clr_country_flag = PAU_guyonged_touxiang_flag
+        }
+    }
+    clear_temp_array = PAU_cleanup_partners_tmp
+    for_each_scope_loop = {
+        array = PAU_mercenary_access_partners
+        add_to_temp_array = { array = PREV.PAU_cleanup_partners_tmp value = THIS }
+    }
+    for_each_scope_loop = {
+        array = PAU_cleanup_partners_tmp
+        if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_bop_loan_active }
+                }
+            }
+            remove_from_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
+        }
+    }
+    if = {
+        limit = { NOT = { check_variable = { PAU_next_contract_days > 0 } } }
+        set_variable = { PAU_next_contract_days = 365 }
+    }
+    if = {
+        limit = {
+            has_idea = PAU_annex_debuff
+            NOT = { any_of_scopes = { array = PAU_mercenary_access_partners has_country_flag = PAU_contract_fighting } }
+        }
+        remove_ideas = PAU_annex_debuff
+    }
+    if = {
+        limit = { check_variable = { PAU_mercenary_access_partners^num = 0 } }
+        clr_country_flag = PAU_guyong_tracking_active
+        clear_array = PAU_contract_enemies
+        every_possible_country = {
+            limit = { check_variable = { PAU_pre_contract_enemies^num > 0 } }
+            clear_array = PAU_pre_contract_enemies
         }
     }
 }
@@ -3213,6 +3339,20 @@ PAU_settle_contract = {
                     limit = { PAU_contract_over = no }
                     clr_country_flag = PAU_contract_won
                     clamp_variable = { var = PAU_contract_receipt min = 0 max = 3 }
+                }
+                else_if = {
+                    limit = {
+                        NOT = { has_country_flag = PAU_contract_won }
+                        any_of_scopes = {
+                            array = PAU_service_enemies
+                            OR = {
+                                exists = no
+                                has_capitulated = yes
+                                is_subject_of = event_target:PAU_client
+                            }
+                        }
+                    }
+                    set_country_flag = PAU_contract_won
                 }
                 if = {
                     limit = {
