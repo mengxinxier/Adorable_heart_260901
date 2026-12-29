@@ -5131,3 +5131,67 @@ DVL_Berlin_Economic_Agreement_effect = {
 	###  刷新经济阵营GDP
 	compute_global_gdp = yes
 }
+
+###  记录魔导国战时强占并设为总督区/自治区首都的原拥有者  ###
+# State scope; ROOT = DVL; called immediately BEFORE transfer_state_to = <GOV>
+DVL_record_seized_governorate_capital = {
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = { is_owned_by = ROOT }
+				NOT = { owner = { is_subject_of = ROOT } }
+			}
+			owner = {
+				set_variable = { PREV.DVL_seized_gov_capital_orig_owner = THIS }
+			}
+			set_state_flag = DVL_seized_gov_capital_flag
+		}
+		else = {
+			clr_state_flag = DVL_seized_gov_capital_flag
+			clear_variable = DVL_seized_gov_capital_orig_owner
+		}
+	}
+}
+
+###  总督区或魔导国投降时，在上谈判桌前归还战时割占的总督区首都所有权  ###
+# Country scope: a DVL governorate/autonomous region or DVL itself
+DVL_return_seized_governorate_capital = {
+	hidden_effect = {
+		save_event_target_as = dvl_returning_country
+		every_owned_state = {
+			limit = {
+				has_state_flag = DVL_seized_gov_capital_flag
+				has_variable = DVL_seized_gov_capital_orig_owner
+			}
+			if = {
+				limit = {
+					var:DVL_seized_gov_capital_orig_owner = {
+						exists = yes
+						NOT = { tag = event_target:dvl_returning_country }
+						NOT = { tag = DVL }
+						NOT = { is_subject_of = DVL }
+						NOT = { is_in_faction_with = DVL }
+					}
+				}
+				set_state_owner_to = var:DVL_seized_gov_capital_orig_owner
+				if = {
+					limit = { has_contested_owner = PREV }
+					remove_contested_owner = PREV
+				}
+			}
+			clr_state_flag = DVL_seized_gov_capital_flag
+			clear_variable = DVL_seized_gov_capital_orig_owner
+		}
+		if = {
+			limit = {
+				is_DVL_Governorate = yes
+				NOT = { any_owned_state = { always = yes } }
+			}
+			every_state = {
+				limit = { has_contested_owner = PREV }
+				remove_contested_owner = PREV
+			}
+			set_global_flag = AHM_ghost_country_check_needed
+		}
+	}
+}

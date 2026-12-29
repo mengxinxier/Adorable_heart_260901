@@ -22,6 +22,7 @@ VertexStruct VS_OUTPUT
 {
 	float4 vPosition : PDX_POSITION;
 	float2 vTexCoord : TEXCOORD0;
+	float2 vWeather : TEXCOORD1;
 };
 
 VertexShader =
@@ -33,6 +34,12 @@ VertexShader =
 			VS_OUTPUT Out;
 			Out.vPosition = mul( WorldViewProjectionMatrix, float4( v.vPosition.xyz, 1.0f ) );
 			Out.vTexCoord = v.vTexCoord;
+			//真实海风微摆倾角
+			float windSlant = 0.19f + 0.036f * sin( Time * 0.45f ) + 0.015f * cos( Time * 1.05f );
+			float ltCycle = frac( Time * 0.082f );
+			float ltPulse = saturate( 1.0f - abs( ltCycle - 0.84f ) * 55.0f );
+			ltPulse = ltPulse * ltPulse + 0.55f * saturate( 1.0f - abs( ltCycle - 0.865f ) * 75.0f );
+			Out.vWeather = float2( windSlant, ltPulse );
 			return Out;
 		}
 	]]
@@ -85,13 +92,17 @@ PixelShader =
 		//外缘克制玻璃微水珠
 		float edgeDroplets( float2 uv )
 		{
+			float2 cDist = abs( uv - 0.5f ) * 2.0f;
+			float edge = saturate( ( max( cDist.x, cDist.y ) - 0.60f ) * 2.8f );
+			if ( edge <= 0.0f ) return 0.0f;
+
 			float2 grid = float2( uv.x * 1.7778f * 11.5f, uv.y * 6.5f );
 			float2 id = floor( grid );
 			float2 f = frac( grid ) - 0.5f;
 
 			float h1 = hash21( id + 13.7f );
 			float h2 = frac( h1 * 37.13f );
-			float show = step( 0.68f, h1 );
+			if ( h1 < 0.68f ) return 0.0f;
 
 			float slideT = frac( Time * ( 0.035f + 0.030f * h2 ) + h1 );
 			float dropY = -0.34f + slideT * 0.68f;
@@ -107,10 +118,8 @@ PixelShader =
 			            * saturate( ( f.y - ( dropY - 0.24f ) ) * 4.2f )
 			            * step( f.y, dropY ) * 0.18f;
 
-			float2 cDist = abs( uv - 0.5f ) * 2.0f;
-			float edge = saturate( ( max( cDist.x, cDist.y ) - 0.60f ) * 2.8f );
 			float life = saturate( min( slideT, 1.0f - slideT ) * 4.5f );
-			return show * edge * life * saturate( body * 0.22f + spec * 0.62f + trail );
+			return edge * life * saturate( body * 0.22f + spec * 0.62f + trail );
 		}
 
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
@@ -119,8 +128,7 @@ PixelShader =
 			//保留极微贴图锚定兼容DX9
 			float texAnchor = tex2D( MapTexture, uv * 0.05f ).a * 0.0001f;
 
-			//真实海风微摆倾角
-			float windSlant = 0.19f + 0.036f * sin( Time * 0.45f ) + 0.015f * cos( Time * 1.05f );
+			float windSlant = v.vWeather.x;
 
 			//三层景深倾盆雨幕
 			float farRain  = rainLayer( uv, 96.0f, 9.0f,  4.0f, 14.5f, windSlant * 0.86f, 0.32f, 1.3f );
@@ -133,10 +141,7 @@ PixelShader =
 			float rainSheet = gw1 * gw2;
 
 			//远空阴云偶发隐雷微映
-			float ltCycle = frac( Time * 0.082f );
-			float ltPulse = saturate( 1.0f - abs( ltCycle - 0.84f ) * 55.0f );
-			ltPulse = ltPulse * ltPulse + 0.55f * saturate( 1.0f - abs( ltCycle - 0.865f ) * 75.0f );
-			float flash = ltPulse * saturate( 1.0f - uv.y * 1.6f );
+			float flash = v.vWeather.y * saturate( 1.0f - uv.y * 1.6f );
 
 			//外缘风暴暗角与空气雨雾
 			float2 dc = ( uv - 0.5f ) * float2( 1.0f, 1.12f );

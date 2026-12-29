@@ -508,3 +508,787 @@ LHS_mumian_junshi = {
             }
     }
 }
+
+#港口托管领保独追踪初始化
+LHS_pgm_init_war_tracking = {
+    LHS = {
+        clear_array = LHS_pgm_prewar_enemies
+        clear_array = LHS_pgm_guarantors
+        clr_country_flag = LHS_pgm_postpeace_cleanup
+        set_country_flag = LHS_pgm_war_tracking_active
+        set_country_flag = LHS_pgm_friendly_tmp
+        every_allied_country = {
+            set_country_flag = LHS_pgm_friendly_tmp
+            every_subject_country = { set_country_flag = LHS_pgm_friendly_tmp }
+        }
+        every_subject_country = {
+            set_country_flag = LHS_pgm_friendly_tmp
+            every_allied_country = { set_country_flag = LHS_pgm_friendly_tmp }
+        }
+        if = {
+            limit = { is_subject = yes }
+            overlord = {
+                set_country_flag = LHS_pgm_friendly_tmp
+                every_allied_country = {
+                    set_country_flag = LHS_pgm_friendly_tmp
+                    every_subject_country = { set_country_flag = LHS_pgm_friendly_tmp }
+                }
+                every_subject_country = { set_country_flag = LHS_pgm_friendly_tmp }
+            }
+        }
+        every_other_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                OR = {
+                    has_war_with = LHS
+                    any_enemy_country = { has_country_flag = LHS_pgm_friendly_tmp }
+                }
+                NOT = {
+                    OR = {
+                        has_guaranteed = PGM
+                        is_in_faction_with = PGM
+                        is_subject_of = PGM
+                        PGM = { is_subject_of = PREV }
+                    }
+                }
+            }
+            if = {
+                limit = { NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } } }
+                add_to_array = { LHS.LHS_pgm_prewar_enemies = THIS }
+            }
+        }
+        every_other_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                OR = {
+                    has_guaranteed = PGM
+                    is_in_faction_with = PGM
+                    is_subject_of = PGM
+                    PGM = { is_subject_of = PREV }
+                }
+                NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } }
+            }
+            if = {
+                limit = { NOT = { is_in_array = { array = LHS.LHS_pgm_guarantors value = THIS } } }
+                add_to_array = { LHS.LHS_pgm_guarantors = THIS }
+            }
+        }
+    }
+    every_possible_country = {
+        limit = { has_country_flag = LHS_pgm_friendly_tmp }
+        clr_country_flag = LHS_pgm_friendly_tmp
+    }
+}
+
+#港口托管领追踪清理
+LHS_pgm_clear_war_tracking = {
+    LHS = {
+        clr_country_flag = LHS_pgm_war_tracking_active
+        clr_country_flag = LHS_pgm_postpeace_cleanup
+        clear_array = LHS_pgm_prewar_enemies
+        clear_array = LHS_pgm_guarantors
+    }
+    every_possible_country = {
+        limit = {
+            OR = {
+                has_country_flag = LHS_pgm_friendly_tmp
+                has_country_flag = LHS_pgm_keep_war_tmp
+                has_country_flag = LHS_pgm_target_tmp
+            }
+        }
+        clr_country_flag = LHS_pgm_friendly_tmp
+        clr_country_flag = LHS_pgm_keep_war_tmp
+        clr_country_flag = LHS_pgm_target_tmp
+    }
+}
+
+#战后主动宣战豁免
+LHS_pgm_exclude_new_war = {
+    if = {
+        limit = {
+            LHS = {
+                exists = yes
+                has_country_flag = LHS_pgm_postpeace_cleanup
+            }
+        }
+        if = {
+            limit = { NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } } }
+            add_to_array = { LHS.LHS_pgm_prewar_enemies = THIS }
+        }
+        every_allied_country = {
+            if = {
+                limit = { NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } } }
+                add_to_array = { LHS.LHS_pgm_prewar_enemies = THIS }
+            }
+        }
+        every_subject_country = {
+            if = {
+                limit = { NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } } }
+                add_to_array = { LHS.LHS_pgm_prewar_enemies = THIS }
+            }
+        }
+        if = {
+            limit = { is_subject = yes }
+            overlord = {
+                if = {
+                    limit = { NOT = { is_in_array = { array = LHS.LHS_pgm_prewar_enemies value = THIS } } }
+                    add_to_array = { LHS.LHS_pgm_prewar_enemies = THIS }
+                }
+            }
+        }
+    }
+}
+
+#港口托管领保独国整盟白和
+LHS_pgm_white_peace_guarantors = {
+    LHS = {
+        if = {
+            limit = { exists = yes }
+            set_country_flag = LHS_pgm_friendly_tmp
+            every_allied_country = {
+                set_country_flag = LHS_pgm_friendly_tmp
+                every_subject_country = { set_country_flag = LHS_pgm_friendly_tmp }
+            }
+            every_subject_country = {
+                set_country_flag = LHS_pgm_friendly_tmp
+                every_allied_country = { set_country_flag = LHS_pgm_friendly_tmp }
+            }
+            if = {
+                limit = { is_subject = yes }
+                overlord = {
+                    set_country_flag = LHS_pgm_friendly_tmp
+                    every_allied_country = {
+                        set_country_flag = LHS_pgm_friendly_tmp
+                        every_subject_country = { set_country_flag = LHS_pgm_friendly_tmp }
+                    }
+                    every_subject_country = { set_country_flag = LHS_pgm_friendly_tmp }
+                }
+            }
+            for_each_scope_loop = {
+                array = LHS_pgm_prewar_enemies
+                set_country_flag = LHS_pgm_keep_war_tmp
+                every_allied_country = { set_country_flag = LHS_pgm_keep_war_tmp }
+                every_subject_country = { set_country_flag = LHS_pgm_keep_war_tmp }
+                if = {
+                    limit = { is_subject = yes }
+                    overlord = {
+                        set_country_flag = LHS_pgm_keep_war_tmp
+                        every_allied_country = { set_country_flag = LHS_pgm_keep_war_tmp }
+                        every_subject_country = { set_country_flag = LHS_pgm_keep_war_tmp }
+                    }
+                }
+            }
+        }
+    }
+    every_country = {
+        limit = {
+            NOT = { tag = PGM }
+            NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+            NOT = { has_country_flag = LHS_pgm_keep_war_tmp }
+            NOT = {
+                OR = {
+                    tag = LFC
+                    tag = PAQ
+                    tag = PAO
+                    tag = MGU
+                    tag = ENG
+                    is_in_faction_with = ENG
+                    is_subject_of = ENG
+                    tag = ELF
+                    is_in_faction_with = ELF
+                    tag = MGC
+                    tag = DVL
+                    is_in_faction_with = DVL
+                    tag = ROP
+                    tag = PAY
+                    tag = WRQ
+                    tag = MS1
+                    tag = MRB
+                    tag = MGR
+                    tag = PAM
+                    tag = PAU
+                }
+            }
+            any_enemy_country = { has_country_flag = LHS_pgm_friendly_tmp }
+            OR = {
+                is_in_array = { array = LHS.LHS_pgm_guarantors value = THIS }
+                has_war_with = LHS
+                AND = {
+                    country_exists = PGM
+                    OR = {
+                        has_guaranteed = PGM
+                        is_in_faction_with = PGM
+                        is_subject_of = PGM
+                        PGM = { is_subject_of = PREV }
+                        has_war_together_with = PGM
+                    }
+                }
+            }
+        }
+        set_country_flag = LHS_pgm_target_tmp
+        every_allied_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                NOT = { has_country_flag = LHS_pgm_keep_war_tmp }
+                NOT = {
+                    OR = {
+                        tag = ENG
+                        is_in_faction_with = ENG
+                        is_subject_of = ENG
+                    }
+                }
+            }
+            set_country_flag = LHS_pgm_target_tmp
+        }
+        every_subject_country = {
+            limit = {
+                NOT = { tag = PGM }
+                NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                NOT = { has_country_flag = LHS_pgm_keep_war_tmp }
+                NOT = {
+                    OR = {
+                        tag = ENG
+                        is_in_faction_with = ENG
+                        is_subject_of = ENG
+                    }
+                }
+            }
+            set_country_flag = LHS_pgm_target_tmp
+        }
+        if = {
+            limit = { is_subject = yes }
+            overlord = {
+                if = {
+                    limit = {
+                        NOT = { tag = PGM }
+                        NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                        NOT = { has_country_flag = LHS_pgm_keep_war_tmp }
+                        NOT = {
+                            OR = {
+                                tag = ENG
+                                is_in_faction_with = ENG
+                                is_subject_of = ENG
+                            }
+                        }
+                    }
+                    set_country_flag = LHS_pgm_target_tmp
+                }
+                every_allied_country = {
+                    limit = {
+                        NOT = { tag = PGM }
+                        NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                        NOT = { has_country_flag = LHS_pgm_keep_war_tmp }
+                        NOT = {
+                            OR = {
+                                tag = ENG
+                                is_in_faction_with = ENG
+                                is_subject_of = ENG
+                            }
+                        }
+                    }
+                    set_country_flag = LHS_pgm_target_tmp
+                }
+                every_subject_country = {
+                    limit = {
+                        NOT = { tag = PGM }
+                        NOT = { has_country_flag = LHS_pgm_friendly_tmp }
+                        NOT = { has_country_flag = LHS_pgm_keep_war_tmp }
+                        NOT = {
+                            OR = {
+                                tag = ENG
+                                is_in_faction_with = ENG
+                                is_subject_of = ENG
+                            }
+                        }
+                    }
+                    set_country_flag = LHS_pgm_target_tmp
+                }
+            }
+        }
+    }
+    if = {
+        limit = {
+            any_country = {
+                has_country_flag = LHS_pgm_target_tmp
+                any_enemy_country = { has_country_flag = LHS_pgm_friendly_tmp }
+            }
+        }
+        #我方阵营领袖先整盟停战
+        if = {
+            limit = { LHS = { is_in_faction = yes } }
+            LHS = {
+                faction_leader = {
+                    save_event_target_as = lhs_pgm_peace_ally
+                    every_country = {
+                        limit = {
+                            has_country_flag = LHS_pgm_target_tmp
+                            is_faction_leader = yes
+                            has_war_with = event_target:lhs_pgm_peace_ally
+                        }
+                        event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                        if = {
+                            limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                            white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                        }
+                    }
+                    every_country = {
+                        limit = {
+                            has_country_flag = LHS_pgm_target_tmp
+                            is_in_faction = no
+                            is_subject = no
+                            has_war_with = event_target:lhs_pgm_peace_ally
+                        }
+                        event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                        if = {
+                            limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                            white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                        }
+                    }
+                }
+            }
+        }
+        #LHS本体停战
+        LHS = {
+            save_event_target_as = lhs_pgm_peace_ally
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    is_faction_leader = yes
+                    has_war_with = event_target:lhs_pgm_peace_ally
+                }
+                event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                if = {
+                    limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                    white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                }
+            }
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    is_in_faction = no
+                    is_subject = no
+                    has_war_with = event_target:lhs_pgm_peace_ally
+                }
+                event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                if = {
+                    limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                    white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                }
+            }
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    has_war_with = event_target:lhs_pgm_peace_ally
+                }
+                event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                if = {
+                    limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                    white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                }
+            }
+        }
+        #己方其余盟友与附庸补扫
+        every_country = {
+            limit = {
+                has_country_flag = LHS_pgm_friendly_tmp
+                NOT = { tag = LHS }
+                any_enemy_country = { has_country_flag = LHS_pgm_target_tmp }
+            }
+            save_event_target_as = lhs_pgm_peace_ally
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    is_faction_leader = yes
+                    has_war_with = event_target:lhs_pgm_peace_ally
+                }
+                event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                if = {
+                    limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                    white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                }
+            }
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    is_in_faction = no
+                    is_subject = no
+                    has_war_with = event_target:lhs_pgm_peace_ally
+                }
+                event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                if = {
+                    limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                    white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                }
+            }
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    has_war_with = event_target:lhs_pgm_peace_ally
+                }
+                event_target:lhs_pgm_peace_ally = { white_peace = { tag = PREV } }
+                if = {
+                    limit = { has_war_with = event_target:lhs_pgm_peace_ally }
+                    white_peace = { tag = event_target:lhs_pgm_peace_ally }
+                }
+            }
+        }
+        #双向30天停战防重新拉战
+        every_country = {
+            limit = { has_country_flag = LHS_pgm_friendly_tmp }
+            every_country = {
+                limit = {
+                    has_country_flag = LHS_pgm_target_tmp
+                    NOT = { has_war_with = PREV }
+                    NOT = { has_truce_with = PREV }
+                }
+                meta_effect = {
+                    text = {
+                        set_truce = { target = [ALLY_TAG] days = 30 }
+                        [ALLY_TAG] = { set_truce = { target = [ENEMY_TAG] days = 30 } }
+                    }
+                    ALLY_TAG = "[PREV.GetTag]"
+                    ENEMY_TAG = "[THIS.GetTag]"
+                }
+            }
+        }
+    }
+    every_possible_country = {
+        limit = {
+            OR = {
+                has_country_flag = LHS_pgm_friendly_tmp
+                has_country_flag = LHS_pgm_keep_war_tmp
+                has_country_flag = LHS_pgm_target_tmp
+            }
+        }
+        clr_country_flag = LHS_pgm_friendly_tmp
+        clr_country_flag = LHS_pgm_keep_war_tmp
+        clr_country_flag = LHS_pgm_target_tmp
+    }
+}
+
+#雪伊土地建设进度
+LHS_apply_xueyi_urbanization_bonus = {
+    if = {
+        limit = {
+            has_country_flag = LHS_xueyitongyi
+            check_variable = { LHS_xueyi_urbanization_count < 10 }
+        }
+        if = {
+            limit = {
+                NOT = {
+                    has_dynamic_modifier = {
+                        modifier = LHS_xueyi_five_year_plan
+                    }
+                }
+            }
+            add_dynamic_modifier = {
+                modifier = LHS_xueyi_five_year_plan
+            }
+        }
+        add_to_variable = { LHS_xueyi_urbanization_count = 1 }
+        add_to_variable = { LHS_fyp_slots = 0.01 }
+        add_to_variable = { LHS_fyp_build_speed = 0.01 }
+        add_to_variable = { LHS_fyp_factory_output = 0.01 }
+        custom_effect_tooltip = LHS_xueyi_urbanization_bonus_tt
+    }
+}
+
+#自动土地建设调度
+LHS_try_start_auto_urbanization = {
+    if = {
+        limit = {
+            original_tag = LHS
+            is_ai = no
+            has_country_flag = LHS_urbanization_auto_on
+            NOT = { has_active_mission = LHS_urbanization_auto_task_1 }
+            NOT = { has_active_mission = LHS_urbanization_auto_task_2 }
+            NOT = { has_political_power < 100 }
+        }
+        if = {
+            limit = {
+                has_completed_focus = LHS_chengai
+                any_owned_state = {
+                    is_core_of = ROOT
+                    is_fully_controlled_by = ROOT
+                    OR = {
+                        has_state_category = zero_island
+                        has_state_category = zero
+                        has_state_category = one
+                        has_state_category = two
+                        has_state_category = three
+                        has_state_category = four
+                        has_state_category = five
+                        has_state_category = six
+                        has_state_category = seven
+                        has_state_category = eight
+                    }
+                }
+            }
+            add_political_power = -100
+            activate_mission = LHS_urbanization_auto_task_2
+        }
+        else_if = {
+            limit = {
+                NOT = { has_completed_focus = LHS_chengai }
+                OR = {
+                    has_completed_focus = LHS_minshen
+                    has_completed_focus = LHS_gbxd
+                    has_completed_focus = LHS_cylq
+                    has_completed_focus = LHS_wmyq
+                }
+                any_owned_state = {
+                    is_core_of = ROOT
+                    is_fully_controlled_by = ROOT
+                    NOT = { has_state_flag = LHS_urbanization_ah_done }
+                }
+            }
+            add_political_power = -100
+            activate_mission = LHS_urbanization_auto_task_1
+        }
+    }
+}
+
+#木棉账本AI托管
+LHS_ai_manage_red_ledger = {
+    if = {
+        limit = {
+            original_tag = LHS
+            is_ai = yes
+            has_dynamic_modifier = {
+                modifier = LHS_kapok_economic_miracle
+            }
+        }
+        #通用点数自动分配
+        if = {
+            limit = {
+                check_variable = { kapok_generic_point > 0 }
+            }
+            set_temp_variable = { lhs_rl_iter = 0 }
+            while_loop_effect = {
+                limit = {
+                    check_variable = { kapok_generic_point > 0 }
+                    check_variable = { lhs_rl_iter < 20 }
+                }
+                add_to_temp_variable = { lhs_rl_iter = 1 }
+                add_to_variable = { kapok_generic_point = -1 }
+                if = {
+                    limit = {
+                        OR = {
+                            has_war = yes
+                            PAQ = {
+                                exists = yes
+                                OR = {
+                                    focus_progress = { focus = PAQ_15 progress > 0 }
+                                    has_completed_focus = PAQ_15
+                                    has_war_with = LHS
+                                }
+                            }
+                        }
+                    }
+                    set_temp_variable = { lhs_rl_war_floor = kapok_industry }
+                    if = {
+                        limit = { check_variable = { kapok_infrastructure < lhs_rl_war_floor } }
+                        set_temp_variable = { lhs_rl_war_floor = kapok_infrastructure }
+                    }
+                    add_to_temp_variable = { lhs_rl_war_floor = -10 }
+                    if = {
+                        limit = { check_variable = { kapok_education < lhs_rl_war_floor } }
+                        add_to_variable = { kapok_education = 1 }
+                    }
+                    else_if = {
+                        limit = { check_variable = { kapok_welfare < lhs_rl_war_floor } }
+                        add_to_variable = { kapok_welfare = 1 }
+                    }
+                    else_if = {
+                        limit = { check_variable = { kapok_industry < kapok_infrastructure } }
+                        add_to_variable = { kapok_industry = 1 }
+                    }
+                    else = {
+                        add_to_variable = { kapok_infrastructure = 1 }
+                    }
+                }
+                else = {
+                    if = {
+                        limit = {
+                            NOT = { check_variable = { kapok_industry > kapok_infrastructure } }
+                            NOT = { check_variable = { kapok_industry > kapok_education } }
+                            NOT = { check_variable = { kapok_industry > kapok_welfare } }
+                        }
+                        add_to_variable = { kapok_industry = 1 }
+                    }
+                    else_if = {
+                        limit = {
+                            NOT = { check_variable = { kapok_infrastructure > kapok_education } }
+                            NOT = { check_variable = { kapok_infrastructure > kapok_welfare } }
+                        }
+                        add_to_variable = { kapok_infrastructure = 1 }
+                    }
+                    else_if = {
+                        limit = {
+                            NOT = { check_variable = { kapok_education > kapok_welfare } }
+                        }
+                        add_to_variable = { kapok_education = 1 }
+                    }
+                    else = {
+                        add_to_variable = { kapok_welfare = 1 }
+                    }
+                }
+            }
+            LHS_calculate_infrastructure_bonus = yes
+            LHS_calculate_welfare_bonus = yes
+            LHS_calculate_education_bonus = yes
+            LHS_calculate_industry_bonus = yes
+            LHS_calculate_synergy_bonus = yes
+            LHS_check_milestones = yes
+        }
+        #军民工自动互转
+        if = {
+            limit = {
+                check_variable = { kapok_conversion_point > 0 }
+            }
+            set_temp_variable = { lhs_rl_conv_iter = 0 }
+            while_loop_effect = {
+                limit = {
+                    check_variable = { kapok_conversion_point > 0 }
+                    check_variable = { lhs_rl_conv_iter < 2 }
+                }
+                add_to_temp_variable = { lhs_rl_conv_iter = 1 }
+                set_temp_variable = { lhs_rl_civ = num_of_civilian_factories }
+                set_temp_variable = { lhs_rl_mil = num_of_military_factories }
+                if = {
+                    limit = {
+                        OR = {
+                            has_war = yes
+                            PAQ = {
+                                exists = yes
+                                OR = {
+                                    focus_progress = { focus = PAQ_15 progress > 0 }
+                                    has_completed_focus = PAQ_15
+                                }
+                            }
+                        }
+                    }
+                    set_temp_variable = { lhs_rl_civ_limit = lhs_rl_mil }
+                    add_to_temp_variable = { lhs_rl_civ_limit = 2 }
+                    set_temp_variable = { lhs_rl_mil_limit = lhs_rl_civ }
+                    add_to_temp_variable = { lhs_rl_mil_limit = 14 }
+                    if = {
+                        limit = {
+                            check_variable = { lhs_rl_civ > lhs_rl_civ_limit }
+                            any_core_state = {
+                                is_controlled_by = ROOT
+                                industrial_complex > 0
+                            }
+                        }
+                        add_to_variable = { kapok_conversion_point = -1 }
+                        random_core_state = {
+                            limit = {
+                                is_controlled_by = ROOT
+                                industrial_complex > 0
+                            }
+                            remove_building = {
+                                type = industrial_complex
+                                level = 1
+                            }
+                            add_building_construction = {
+                                type = arms_factory
+                                level = 1
+                                instant_build = yes
+                            }
+                        }
+                    }
+                    else_if = {
+                        limit = {
+                            check_variable = { lhs_rl_mil > lhs_rl_mil_limit }
+                            any_core_state = {
+                                is_controlled_by = ROOT
+                                arms_factory > 0
+                            }
+                        }
+                        add_to_variable = { kapok_conversion_point = -1 }
+                        random_core_state = {
+                            limit = {
+                                is_controlled_by = ROOT
+                                arms_factory > 0
+                            }
+                            remove_building = {
+                                type = arms_factory
+                                level = 1
+                            }
+                            add_building_construction = {
+                                type = industrial_complex
+                                level = 1
+                                instant_build = yes
+                            }
+                        }
+                    }
+                    else = {
+                        set_temp_variable = { lhs_rl_conv_iter = 2 }
+                    }
+                }
+                else = {
+                    set_temp_variable = { lhs_rl_civ_limit = lhs_rl_mil }
+                    add_to_temp_variable = { lhs_rl_civ_limit = 4 }
+                    set_temp_variable = { lhs_rl_mil_limit = lhs_rl_civ }
+                    add_to_temp_variable = { lhs_rl_mil_limit = 4 }
+                    if = {
+                        limit = {
+                            check_variable = { lhs_rl_civ > lhs_rl_civ_limit }
+                            any_core_state = {
+                                is_controlled_by = ROOT
+                                industrial_complex > 0
+                            }
+                        }
+                        add_to_variable = { kapok_conversion_point = -1 }
+                        random_core_state = {
+                            limit = {
+                                is_controlled_by = ROOT
+                                industrial_complex > 0
+                            }
+                            remove_building = {
+                                type = industrial_complex
+                                level = 1
+                            }
+                            add_building_construction = {
+                                type = arms_factory
+                                level = 1
+                                instant_build = yes
+                            }
+                        }
+                    }
+                    else_if = {
+                        limit = {
+                            check_variable = { lhs_rl_mil > lhs_rl_mil_limit }
+                            any_core_state = {
+                                is_controlled_by = ROOT
+                                arms_factory > 0
+                            }
+                        }
+                        add_to_variable = { kapok_conversion_point = -1 }
+                        random_core_state = {
+                            limit = {
+                                is_controlled_by = ROOT
+                                arms_factory > 0
+                            }
+                            remove_building = {
+                                type = arms_factory
+                                level = 1
+                            }
+                            add_building_construction = {
+                                type = industrial_complex
+                                level = 1
+                                instant_build = yes
+                            }
+                        }
+                    }
+                    else = {
+                        set_temp_variable = { lhs_rl_conv_iter = 2 }
+                    }
+                }
+            }
+        }
+    }
+}

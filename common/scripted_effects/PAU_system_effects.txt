@@ -62,12 +62,20 @@ PAU_sync_desk_plum_frame = {
 PAU_sync_reform_durations = {
     set_variable = { PAU_mil_reform_days = 25 }
     if = {
+        limit = { has_variable = PAU_mil_reform_reduced_days }
+        subtract_from_variable = { PAU_mil_reform_days = PAU_mil_reform_reduced_days }
+    }
+    else_if = {
         limit = { has_variable = PAU_mil_focus_reduced_days }
         subtract_from_variable = { PAU_mil_reform_days = PAU_mil_focus_reduced_days }
     }
     clamp_variable = { var = PAU_mil_reform_days min = 4 max = 25 }
     set_variable = { PAU_eco_reform_days = 25 }
     if = {
+        limit = { has_variable = PAU_eco_reform_reduced_days }
+        subtract_from_variable = { PAU_eco_reform_days = PAU_eco_reform_reduced_days }
+    }
+    else_if = {
         limit = { has_variable = PAU_eco_focus_reduced_days }
         subtract_from_variable = { PAU_eco_reform_days = PAU_eco_focus_reduced_days }
     }
@@ -669,6 +677,26 @@ PAU_pull_into_white_night_faction = {
         }
         else = {
             PAU = { faction_leader = { add_to_faction = ROOT } }
+        }
+    }
+    if = {
+        limit = {
+            country_exists = PGM
+            PGM = {
+                NOT = { is_in_faction_with = PAU }
+                NOT = { is_subject_of = PAU }
+            }
+            ROOT = {
+                is_in_faction_with = PAU
+                has_guaranteed = PGM
+            }
+        }
+        ROOT = {
+            diplomatic_relation = {
+                country = PGM
+                relation = guarantee
+                active = no
+            }
         }
     }
     ROOT = {
@@ -2664,6 +2692,9 @@ PAU_record_pre_mercenary_wars = {
 
 #出兵准备
 PAU_begin_contract = {
+    hidden_effect = {
+        remove_targeted_decision = { target = FROM decision = PAU_guyong_zhunbei }
+    }
     if = {
         limit = {
             FROM = {
@@ -2683,9 +2714,17 @@ PAU_begin_contract = {
                 limit = { NOT = { has_idea = PAU_annex_debuff } }
                 add_ideas = PAU_annex_debuff
             }
-            set_variable = { PAU_next_contract_days = 365 }
-            activate_targeted_decision = { target = FROM decision = PAU_guyong_attack }
             FROM = { PAU_join_contract_wars = yes }
+            if = {
+                limit = { FROM = { any_enemy_country = { has_war_with = PAU } } }
+                remove_targeted_decision = { target = FROM decision = PAU_guyong_attack }
+                set_variable = { PAU_next_contract_days = 365 }
+                activate_targeted_decision = { target = FROM decision = PAU_guyong_attack }
+            }
+            else = {
+                FROM = { save_event_target_as = PAU_client }
+                PAU_close_contract = yes
+            }
         }
     }
     else_if = {
@@ -2938,6 +2977,11 @@ PAU_mercenary_retreat_peace = {
 #结清合同
 PAU_close_contract = {
     if = {
+        limit = { has_event_target = PAU_client }
+        remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_zhunbei }
+        remove_targeted_decision = { target = event_target:PAU_client decision = PAU_guyong_attack }
+    }
+    if = {
         limit = { event_target:PAU_client = { has_country_flag = PAU_bop_loan_active } }
         if = {
             limit = { event_target:PAU_client = { has_country_flag = PAU_guyong_deployed } }
@@ -2992,12 +3036,122 @@ PAU_close_contract = {
         if = {
             limit = { check_variable = { PAU_mercenary_access_partners^num = 0 } }
             clr_country_flag = PAU_guyong_tracking_active
-            clear_variable = PAU_next_contract_days
+            set_variable = { PAU_next_contract_days = 365 }
             clear_array = PAU_contract_enemies
             every_possible_country = {
                 limit = { check_variable = { PAU_pre_contract_enemies^num > 0 } }
                 clear_array = PAU_pre_contract_enemies
             }
+        }
+    }
+}
+
+#雇佣合同状态核对
+PAU_check_finished_contracts = {
+    clear_temp_array = PAU_check_partners_tmp
+    for_each_scope_loop = {
+        array = PAU_mercenary_access_partners
+        add_to_temp_array = { array = PREV.PAU_check_partners_tmp value = THIS }
+    }
+    for_each_scope_loop = {
+        array = PAU_check_partners_tmp
+        if = {
+            limit = {
+                has_country_flag = PAU_contract_fighting
+                PAU_contract_over = yes
+            }
+            save_event_target_as = PAU_client
+            PAU = { PAU_settle_contract = yes }
+        }
+        else_if = {
+            limit = {
+                has_country_flag = PAU_bop_loan_active
+                NOT = { has_country_flag = PAU_contract_fighting }
+                PAU_contract_route_open = no
+            }
+            save_event_target_as = PAU_client
+            PAU = { PAU_close_contract = yes }
+        }
+        else_if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_bop_loan_active }
+                }
+            }
+            save_event_target_as = PAU_client
+            remove_from_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
+            PAU = { PAU_close_contract = yes }
+        }
+    }
+}
+
+#雇佣目标决议清理
+PAU_cleanup_ghost_mercenary_decisions = {
+    set_country_flag = PAU_guyong_ghost_cleanup_v1
+    every_possible_country = {
+        if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_bop_loan_active }
+                    has_country_flag = PAU_contract_fighting
+                }
+            }
+            PAU = { remove_targeted_decision = { target = PREV decision = PAU_guyong_zhunbei } }
+        }
+        if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_contract_fighting }
+                }
+            }
+            PAU = { remove_targeted_decision = { target = PREV decision = PAU_guyong_attack } }
+        }
+        if = {
+            limit = { NOT = { has_country_flag = PAU_bop_loan_active } }
+            clr_country_flag = PAU_contract_fighting
+            clr_country_flag = PAU_guzhu_cap
+            clr_country_flag = PAU_contract_won
+            clr_country_flag = PAU_guyonged_touxiang_flag
+        }
+    }
+    clear_temp_array = PAU_cleanup_partners_tmp
+    for_each_scope_loop = {
+        array = PAU_mercenary_access_partners
+        add_to_temp_array = { array = PREV.PAU_cleanup_partners_tmp value = THIS }
+    }
+    for_each_scope_loop = {
+        array = PAU_cleanup_partners_tmp
+        if = {
+            limit = {
+                OR = {
+                    exists = no
+                    NOT = { has_country_flag = PAU_bop_loan_active }
+                }
+            }
+            remove_from_array = { array = PAU.PAU_mercenary_access_partners value = THIS }
+        }
+    }
+    if = {
+        limit = { NOT = { check_variable = { PAU_next_contract_days > 0 } } }
+        set_variable = { PAU_next_contract_days = 365 }
+    }
+    if = {
+        limit = {
+            has_idea = PAU_annex_debuff
+            NOT = { any_of_scopes = { array = PAU_mercenary_access_partners has_country_flag = PAU_contract_fighting } }
+        }
+        remove_ideas = PAU_annex_debuff
+    }
+    if = {
+        limit = { check_variable = { PAU_mercenary_access_partners^num = 0 } }
+        clr_country_flag = PAU_guyong_tracking_active
+        clear_array = PAU_contract_enemies
+        every_possible_country = {
+            limit = { check_variable = { PAU_pre_contract_enemies^num > 0 } }
+            clear_array = PAU_pre_contract_enemies
         }
     }
 }
@@ -3185,6 +3339,20 @@ PAU_settle_contract = {
                     limit = { PAU_contract_over = no }
                     clr_country_flag = PAU_contract_won
                     clamp_variable = { var = PAU_contract_receipt min = 0 max = 3 }
+                }
+                else_if = {
+                    limit = {
+                        NOT = { has_country_flag = PAU_contract_won }
+                        any_of_scopes = {
+                            array = PAU_service_enemies
+                            OR = {
+                                exists = no
+                                has_capitulated = yes
+                                is_subject_of = event_target:PAU_client
+                            }
+                        }
+                    }
+                    set_country_flag = PAU_contract_won
                 }
                 if = {
                     limit = {
@@ -3562,7 +3730,18 @@ PAU_pay_contract_extras = {
 }
 PAU_reduce_mil_focus_cost_step = {
     if = {
-        limit = { check_variable = { PAU_mil_focus_reduced_days < 21 } }
+        limit = {
+            NOT = { has_variable = PAU_mil_reform_reduced_days }
+            has_variable = PAU_mil_focus_reduced_days
+        }
+        set_variable = { PAU_mil_reform_reduced_days = PAU_mil_focus_reduced_days }
+    }
+    if = {
+        limit = { check_variable = { PAU_mil_reform_reduced_days < 21 } }
+        add_to_variable = { var = PAU_mil_reform_reduced_days value = 1 }
+    }
+    if = {
+        limit = { check_variable = { PAU_mil_focus_reduced_days < 14 } }
         add_to_variable = { var = PAU_mil_focus_reduced_days value = 1 }
         reduce_focus_completion_cost = {
             focus = PAM_xbhm
@@ -3680,7 +3859,18 @@ PAU_check_baiye_snack_overflow = {
 }
 PAU_reduce_eco_focus_cost_step = {
     if = {
-        limit = { check_variable = { PAU_eco_focus_reduced_days < 21 } }
+        limit = {
+            NOT = { has_variable = PAU_eco_reform_reduced_days }
+            has_variable = PAU_eco_focus_reduced_days
+        }
+        set_variable = { PAU_eco_reform_reduced_days = PAU_eco_focus_reduced_days }
+    }
+    if = {
+        limit = { check_variable = { PAU_eco_reform_reduced_days < 21 } }
+        add_to_variable = { var = PAU_eco_reform_reduced_days value = 1 }
+    }
+    if = {
+        limit = { check_variable = { PAU_eco_focus_reduced_days < 14 } }
         add_to_variable = { var = PAU_eco_focus_reduced_days value = 1 }
         reduce_focus_completion_cost = {
             focus = PAM_bxsb
@@ -10849,6 +11039,7 @@ PAU_pgm_peace_scope_against_targets = {
     every_country = {
         limit = {
             has_country_flag = PAU_pgm_peace_target_tmp
+            is_in_faction = no
             is_subject = no
             has_war_with = event_target:pau_pgm_peace_ally
         }
@@ -11140,6 +11331,40 @@ PAU_pgm_settle_guarantor_peace = {
                     any_enemy_country = { has_country_flag = PAU_pgm_friendly_side_tmp }
                 }
             }
+            #我方阵营领袖先对敌方阵营领袖与独立保独国整盟停战
+            if = {
+                limit = { PAU = { is_in_faction = yes } }
+                PAU = {
+                    faction_leader = {
+                        save_event_target_as = pau_pgm_leader_peace
+                        every_country = {
+                            limit = {
+                                has_country_flag = PAU_pgm_peace_target_tmp
+                                is_faction_leader = yes
+                                has_war_with = event_target:pau_pgm_leader_peace
+                            }
+                            event_target:pau_pgm_leader_peace = { white_peace = { tag = PREV } }
+                            if = {
+                                limit = { has_war_with = event_target:pau_pgm_leader_peace }
+                                white_peace = { tag = event_target:pau_pgm_leader_peace }
+                            }
+                        }
+                        every_country = {
+                            limit = {
+                                has_country_flag = PAU_pgm_peace_target_tmp
+                                is_in_faction = no
+                                is_subject = no
+                                has_war_with = event_target:pau_pgm_leader_peace
+                            }
+                            event_target:pau_pgm_leader_peace = { white_peace = { tag = PREV } }
+                            if = {
+                                limit = { has_war_with = event_target:pau_pgm_leader_peace }
+                                white_peace = { tag = event_target:pau_pgm_leader_peace }
+                            }
+                        }
+                    }
+                }
+            }
             if = {
                 limit = { country_exists = PGM }
                 if = {
@@ -11154,8 +11379,7 @@ PAU_pgm_settle_guarantor_peace = {
                             }
                         }
                     }
-                    set_temp_variable = { pau_pgm_peace_msg_sent = 0 }
-                    #我方阵营领袖优先对PGM停战
+                    #领袖或主攻方对PGM执行停战后直接吞并
                     if = {
                         limit = { PAU = { is_in_faction = yes } }
                         PAU = {
@@ -11166,27 +11390,18 @@ PAU_pgm_settle_guarantor_peace = {
                                         tag = PGM
                                         message = PAU_win_PGM
                                     }
-                                    set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
                                 }
                             }
                         }
                     }
-                    #主攻方与PAU补白和
-                    if = {
+                    else_if = {
                         limit = { has_event_target = pau_pgm_victor_target }
                         event_target:pau_pgm_victor_target = {
                             if = {
                                 limit = { has_war_with = PGM }
-                                if = {
-                                    limit = { check_variable = { pau_pgm_peace_msg_sent = 0 } }
-                                    white_peace = {
-                                        tag = PGM
-                                        message = PAU_win_PGM
-                                    }
-                                    set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
-                                }
-                                else = {
-                                    white_peace = { tag = PGM }
+                                white_peace = {
+                                    tag = PGM
+                                    message = PAU_win_PGM
                                 }
                             }
                         }
@@ -11195,40 +11410,11 @@ PAU_pgm_settle_guarantor_peace = {
                         PAU = {
                             if = {
                                 limit = { has_war_with = PGM }
-                                if = {
-                                    limit = { check_variable = { pau_pgm_peace_msg_sent = 0 } }
-                                    white_peace = {
-                                        tag = PGM
-                                        message = PAU_win_PGM
-                                    }
-                                    set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
-                                }
-                                else = {
-                                    white_peace = { tag = PGM }
+                                white_peace = {
+                                    tag = PGM
+                                    message = PAU_win_PGM
                                 }
                             }
-                        }
-                    }
-                    #其余己方残留对PGM停战
-                    every_country = {
-                        limit = {
-                            has_country_flag = PAU_pgm_friendly_side_tmp
-                            has_war_with = PGM
-                        }
-                        if = {
-                            limit = { check_variable = { pau_pgm_peace_msg_sent = 0 } }
-                            white_peace = {
-                                tag = PGM
-                                message = PAU_win_PGM
-                            }
-                            set_temp_variable = { pau_pgm_peace_msg_sent = 1 }
-                        }
-                        else = {
-                            white_peace = { tag = PGM }
-                        }
-                        if = {
-                            limit = { has_war_with = PGM }
-                            PGM = { white_peace = { tag = PREV } }
                         }
                     }
                     if = {
@@ -11270,6 +11456,21 @@ PAU_pgm_settle_guarantor_peace = {
                 }
             }
             PAU_pgm_force_white_peace_targets = yes
+            #清除可能残留的背叛阵营负面好感
+            if = {
+                limit = { PAU = { is_in_faction = yes } }
+                PAU = {
+                    every_other_country = {
+                        limit = { is_in_faction_with = PAU }
+                        PAU = {
+                            remove_opinion_modifier = { target = PREV modifier = faction_traitor }
+                            remove_opinion_modifier = { target = PREV modifier = faction_traitor_trade }
+                        }
+                        remove_opinion_modifier = { target = PAU modifier = faction_traitor }
+                        remove_opinion_modifier = { target = PAU modifier = faction_traitor_trade }
+                    }
+                }
+            }
             every_possible_country = {
                 limit = {
                     OR = {
