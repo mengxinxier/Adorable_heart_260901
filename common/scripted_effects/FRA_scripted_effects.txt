@@ -1605,10 +1605,25 @@ FRA_set_rule_party_name = {
 	}
 	if = {
 		limit = { check_variable = { FRA_Ruling_Party_VAR = 7 } }
-		set_party_name = {
-			ideology = fascism
-			long_name = Gensokyo_Mouvement_National_Republicain
-			name = Gensokyo_Mouvement_National_Republicain
+		if = {
+			limit = {
+				OR = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_system_unlocked
+				}
+			}
+			set_party_name = {
+				ideology = fascism
+				long_name = Gensokyo_Lunar_fascism_party_long
+				name = Gensokyo_Lunar_fascism_party
+			}
+		}
+		else = {
+			set_party_name = {
+				ideology = fascism
+				long_name = Gensokyo_Mouvement_National_Republicain
+				name = Gensokyo_Mouvement_National_Republicain
+			}
 		}
 		if = {
 			limit = { FRA_has_level_higher_one_tag = no }
@@ -5981,7 +5996,7 @@ FRA_split_release_MRY = {
 	hidden_effect = {
 		transfer_units_fraction= {
 			target = MRY
-			navy_ratio = 0
+			navy_ratio = 0.15
 			air_ratio = 0
 			stockpile_ratio = 0
 			army_ratio = 0.1
@@ -6055,7 +6070,7 @@ FRA_split_release_GNS = {
 	hidden_effect = {
 		transfer_units_fraction= {
 			target = GNS
-			navy_ratio = 0
+			navy_ratio = 0.12
 			air_ratio = 0
 			stockpile_ratio = 0
 			army_ratio = 0.13
@@ -6112,7 +6127,7 @@ FRA_split_release_PES = {
 	hidden_effect = {
 		transfer_units_fraction= {
 			target = PES
-			navy_ratio = 0
+			navy_ratio = 0.07
 			air_ratio = 0
 			stockpile_ratio = 0
 			army_ratio = 0.17
@@ -6142,7 +6157,7 @@ FRA_split_release_MYO = {
 	hidden_effect = {
 		transfer_units_fraction= {
 			target = MYO
-			navy_ratio = 0
+			navy_ratio = 0.14
 			air_ratio = 0
 			stockpile_ratio = 0
 			army_ratio = 0.2
@@ -6188,7 +6203,7 @@ FRA_split_release_MEI = {
 	hidden_effect = {
 		transfer_units_fraction= {
 			target = MEI
-			navy_ratio = 0
+			navy_ratio = 0.17
 			air_ratio = 0
 			stockpile_ratio = 0
 			army_ratio = 0.25
@@ -6219,7 +6234,7 @@ FRA_split_release_BRI = {
 	hidden_effect = {
 		transfer_units_fraction= {
 			target = BRI
-			navy_ratio = 0
+			navy_ratio = 0.30
 			air_ratio = 0
 			stockpile_ratio = 0
 			army_ratio = 0.33
@@ -6384,6 +6399,15 @@ FRA_lunar_init_mechanisms = {
 			icon = GFX_intelligence_agency_logo_FRA_Lunar
 		}
 	}
+	if = {
+		limit = {
+			NOT = { has_focus_tree = FRA_lunar_focus_tree }
+		}
+		load_focus_tree = {
+			tree = FRA_lunar_focus_tree
+			keep_completed = no
+		}
+	}
 	hidden_effect = {
 		every_core_state = {
 			limit = {
@@ -6410,6 +6434,11 @@ FRA_lunar_init_mechanisms = {
 		set_country_leader_description = {
 			ideology = fascism
 			desc = FRA_Watatsuki_no_Toyohime_desc_3
+		}
+		set_party_name = {
+			ideology = fascism
+			name = Gensokyo_Lunar_fascism_party
+			long_name = Gensokyo_Lunar_fascism_party_long
 		}
 		remove_ideas = {
 			FRA_Watatsuki_no_Yorihime_idea
@@ -6854,213 +6883,216 @@ FRA_lunar_sync_selected_state_stats = {
 			limit = { NOT = { check_variable = { FRA_lunar_ic_selected_state > 0 } } }
 			set_variable = { FRA_lunar_ic_selected_state = 32 }
 		}
-		var:FRA_lunar_ic_selected_state = {
-			FRA = {
-				set_variable = { FRA_lunar_ic_sel_pop_k = PREV.state_population_k }
-				set_variable = { FRA_lunar_ic_sel_pop_m = PREV.state_population_k }
-				divide_variable = { FRA_lunar_ic_sel_pop_m = 1000 }
-			}
-			if = {
-				limit = { has_state_flag = FRA_lunar_ideal_city_built }
-				set_variable = { FRA_ideal_city_progress = 100 }
-			}
-			else_if = {
-				limit = { NOT = { has_state_flag = FRA_lunar_ideal_city_in_progress } }
-				set_variable = { FRA_ideal_city_progress = 0 }
-			}
-			clamp_variable = { var = FRA_ideal_city_progress min = 0 max = 100 }
-			FRA = {
-				set_variable = { FRA_lunar_ic_sel_progress = PREV.FRA_ideal_city_progress }
-				set_variable = { FRA_lunar_ic_sel_progress_frame = PREV.FRA_ideal_city_progress }
-				divide_variable = { FRA_lunar_ic_sel_progress_frame = 5 }
-				round_variable = FRA_lunar_ic_sel_progress_frame
-				add_to_variable = { FRA_lunar_ic_sel_progress_frame = 1 }
-				clamp_variable = { var = FRA_lunar_ic_sel_progress_frame min = 1 max = 21 }
-			}
-			# 状态码 1..6
-			if = {
-				limit = {
-					is_owned_by = FRA
-					has_state_flag = FRA_lunar_ideal_city_built
+		if = {
+			limit = { check_variable = { FRA_lunar_ic_selected_state > 0 } }
+			var:FRA_lunar_ic_selected_state = {
+				FRA = {
+					set_variable = { FRA_lunar_ic_sel_pop_k = PREV.state_population_k }
+					set_variable = { FRA_lunar_ic_sel_pop_m = PREV.state_population_k }
+					divide_variable = { FRA_lunar_ic_sel_pop_m = 1000 }
 				}
-				FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 1 } }
-			}
-			else_if = {
-				limit = {
-					is_owned_by = FRA
-					has_state_flag = FRA_lunar_ideal_city_in_progress
-				}
-				FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 2 } }
-			}
-			else_if = {
-				limit = {
-					is_owned_by = FRA
-					is_core_of = FRA
-				}
-				FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 3 } }
-			}
-			else_if = {
-				limit = { is_owned_by = FRA }
-				FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 4 } }
-			}
-			else_if = {
-				limit = { owner = { is_subject_of = FRA } }
-				FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 5 } }
-			}
-			else = {
-				FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 6 } }
-			}
-			# 净化区归属编号 0..12
-			if = {
-				limit = { owner = { is_subject_of = FRA } }
 				if = {
-					limit = { owner = { tag = MRY } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 1 } }
+					limit = { has_state_flag = FRA_lunar_ideal_city_built }
+					set_variable = { FRA_ideal_city_progress = 100 }
 				}
 				else_if = {
-					limit = { owner = { tag = HKR } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 2 } }
+					limit = { NOT = { has_state_flag = FRA_lunar_ideal_city_in_progress } }
+					set_variable = { FRA_ideal_city_progress = 0 }
 				}
-				else_if = {
-					limit = { owner = { tag = GNS } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 3 } }
-				}
-				else_if = {
-					limit = { owner = { tag = GOS } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 4 } }
-				}
-				else_if = {
-					limit = { owner = { tag = PES } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 5 } }
-				}
-				else_if = {
-					limit = { owner = { tag = MYO } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 6 } }
-				}
-				else_if = {
-					limit = { owner = { tag = MEI } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 7 } }
-				}
-				else_if = {
-					limit = { owner = { tag = BRI } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 8 } }
-				}
-				else_if = {
-					limit = { owner = { tag = NOS } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 9 } }
-				}
-				else_if = {
-					limit = { owner = { tag = KMK } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 10 } }
-				}
-				else_if = {
-					limit = { owner = { tag = KNM } }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 11 } }
-				}
-				else = {
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 12 } }
-				}
-			}
-			else = {
-				FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 0 } }
-			}
-			# 清污状态与剩余天数、人口分档（1..5）同步
-			if = {
-				limit = {
-					check_variable = { FRA_lunar_purge_days_left > 0 }
-					OR = {
-						NOT = { is_owned_and_controlled_by = FRA }
-						is_core_of = FRA
-					}
-				}
-				clr_state_flag = FRA_lunar_purging_in_progress
-				clear_variable = FRA_lunar_purge_days_left
-			}
-			if = {
-				limit = {
-					has_state_flag = FRA_lunar_purging_in_progress
-					check_variable = { FRA_lunar_purge_days_left > 0 }
-				}
+				clamp_variable = { var = FRA_ideal_city_progress min = 0 max = 100 }
 				FRA = {
-					set_variable = { FRA_lunar_ic_sel_purge_days = PREV.FRA_lunar_purge_days_left }
-					set_variable = { FRA_lunar_ic_sel_purge_state = 1 }
+					set_variable = { FRA_lunar_ic_sel_progress = PREV.FRA_ideal_city_progress }
+					set_variable = { FRA_lunar_ic_sel_progress_frame = PREV.FRA_ideal_city_progress }
+					divide_variable = { FRA_lunar_ic_sel_progress_frame = 5 }
+					round_variable = FRA_lunar_ic_sel_progress_frame
+					add_to_variable = { FRA_lunar_ic_sel_progress_frame = 1 }
+					clamp_variable = { var = FRA_lunar_ic_sel_progress_frame min = 1 max = 21 }
 				}
-			}
-			else_if = {
-				limit = { has_state_flag = FRA_lunar_purging_in_progress }
-				FRA = {
-					set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
-					set_variable = { FRA_lunar_ic_sel_purge_state = 2 }
-				}
-			}
-			else_if = {
-				limit = {
-					is_owned_and_controlled_by = FRA
-					NOT = { is_core_of = FRA }
-					check_variable = { state_population_k < 1 }
-				}
-				FRA = {
-					set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
-					set_variable = { FRA_lunar_ic_sel_purge_state = 3 }
-				}
-			}
-			else_if = {
-				limit = {
-					is_owned_and_controlled_by = FRA
-					NOT = { is_core_of = FRA }
-				}
-				FRA = {
-					set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
-					set_variable = { FRA_lunar_ic_sel_purge_state = 4 }
-				}
-			}
-			else = {
-				FRA = {
-					set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
-					set_variable = { FRA_lunar_ic_sel_purge_state = 0 }
-				}
-			}
-			if = {
-				limit = { check_variable = { state_population_k < 200 } }
-				FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 1 } }
-			}
-			else_if = {
-				limit = { check_variable = { state_population_k < 800 } }
-				FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 2 } }
-			}
-			else_if = {
-				limit = { check_variable = { state_population_k < 1800 } }
-				FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 3 } }
-			}
-			else_if = {
-				limit = { check_variable = { state_population_k < 3500 } }
-				FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 4 } }
-			}
-			else = {
-				FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 5 } }
-			}
-			# 净化区附庸自主造核状态（0排队 / 1自主造核中 / 2已完成月都核心化）同步
-			if = {
-				limit = { owner = { is_subject_of = FRA } }
+				# 状态码 1..6
 				if = {
 					limit = {
-						OR = {
-							is_core_of = FRA
-							has_state_flag = FRA_pz_auto_cored_done
-						}
+						is_owned_by = FRA
+						has_state_flag = FRA_lunar_ideal_city_built
 					}
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 2 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 1 } }
 				}
 				else_if = {
-					limit = { has_state_flag = FRA_pz_auto_coring_active }
-					FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 1 } }
+					limit = {
+						is_owned_by = FRA
+						has_state_flag = FRA_lunar_ideal_city_in_progress
+					}
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 2 } }
+				}
+				else_if = {
+					limit = {
+						is_owned_by = FRA
+						is_core_of = FRA
+					}
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 3 } }
+				}
+				else_if = {
+					limit = { is_owned_by = FRA }
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 4 } }
+				}
+				else_if = {
+					limit = { owner = { is_subject_of = FRA } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 5 } }
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 6 } }
+				}
+				# 净化区归属编号 0..12
+				if = {
+					limit = { owner = { is_subject_of = FRA } }
+					if = {
+						limit = { owner = { tag = MRY } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 1 } }
+					}
+					else_if = {
+						limit = { owner = { tag = HKR } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 2 } }
+					}
+					else_if = {
+						limit = { owner = { tag = GNS } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 3 } }
+					}
+					else_if = {
+						limit = { owner = { tag = GOS } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 4 } }
+					}
+					else_if = {
+						limit = { owner = { tag = PES } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 5 } }
+					}
+					else_if = {
+						limit = { owner = { tag = MYO } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 6 } }
+					}
+					else_if = {
+						limit = { owner = { tag = MEI } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 7 } }
+					}
+					else_if = {
+						limit = { owner = { tag = BRI } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 8 } }
+					}
+					else_if = {
+						limit = { owner = { tag = NOS } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 9 } }
+					}
+					else_if = {
+						limit = { owner = { tag = KMK } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 10 } }
+					}
+					else_if = {
+						limit = { owner = { tag = KNM } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 11 } }
+					}
+					else = {
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 12 } }
+					}
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 0 } }
+				}
+				# 清污状态与剩余天数、人口分档（1..5）同步
+				if = {
+					limit = {
+						check_variable = { FRA_lunar_purge_days_left > 0 }
+						OR = {
+							NOT = { is_owned_and_controlled_by = FRA }
+							is_core_of = FRA
+						}
+					}
+					clr_state_flag = FRA_lunar_purging_in_progress
+					clear_variable = FRA_lunar_purge_days_left
+				}
+				if = {
+					limit = {
+						has_state_flag = FRA_lunar_purging_in_progress
+						check_variable = { FRA_lunar_purge_days_left > 0 }
+					}
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = PREV.FRA_lunar_purge_days_left }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 1 }
+					}
+				}
+				else_if = {
+					limit = { has_state_flag = FRA_lunar_purging_in_progress }
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 2 }
+					}
+				}
+				else_if = {
+					limit = {
+						is_owned_and_controlled_by = FRA
+						NOT = { is_core_of = FRA }
+						check_variable = { state_population_k < 1 }
+					}
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 3 }
+					}
+				}
+				else_if = {
+					limit = {
+						is_owned_and_controlled_by = FRA
+						NOT = { is_core_of = FRA }
+					}
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 4 }
+					}
+				}
+				else = {
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 0 }
+					}
+				}
+				if = {
+					limit = { check_variable = { state_population_k < 200 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 1 } }
+				}
+				else_if = {
+					limit = { check_variable = { state_population_k < 800 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 2 } }
+				}
+				else_if = {
+					limit = { check_variable = { state_population_k < 1800 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 3 } }
+				}
+				else_if = {
+					limit = { check_variable = { state_population_k < 3500 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 4 } }
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 5 } }
+				}
+				# 净化区附庸自主造核状态（0排队 / 1自主造核中 / 2已完成月都核心化）同步
+				if = {
+					limit = { owner = { is_subject_of = FRA } }
+					if = {
+						limit = {
+							OR = {
+								is_core_of = FRA
+								has_state_flag = FRA_pz_auto_cored_done
+							}
+						}
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 2 } }
+					}
+					else_if = {
+						limit = { has_state_flag = FRA_pz_auto_coring_active }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 1 } }
+					}
+					else = {
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 0 } }
+					}
 				}
 				else = {
 					FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 0 } }
 				}
-			}
-			else = {
-				FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 0 } }
 			}
 		}
 	}
