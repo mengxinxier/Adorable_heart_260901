@@ -6528,6 +6528,10 @@ FRA_lunar_instant_split_all_effect = {
 	set_cosmetic_tag = Gensokyo_Lunar
 	FRA_lunar_post_split_cleanup_and_depression_relief = yes
 	FRA_lunar_init_mechanisms = yes
+	every_country = {
+		limit = { is_Gensokyo_tag = yes }
+		FRA_refresh_gensokyo_war_map = yes
+	}
 	if = {
 		limit = { country_exists = LIB }
 		transfer_navy = {
@@ -7899,15 +7903,15 @@ FRA_lunar_start_purge_selected_state = {
 		if = {
 			limit = {
 				var:FRA_lunar_ic_selected_state = { check_variable = { state_population_k < 200 } }
-				has_political_power > 24.9
-				command_power > 9.9
-				has_equipment = { infantry_equipment > 199 }
+				has_political_power > 11.9
+				command_power > 4.9
+				has_equipment = { infantry_equipment > 99 }
 			}
-			add_political_power = -25
-			add_command_power = -10
+			add_political_power = -12
+			add_command_power = -5
 			add_equipment_to_stockpile = {
 				type = infantry_equipment
-				amount = -200
+				amount = -100
 			}
 			var:FRA_lunar_ic_selected_state = {
 				set_state_flag = FRA_lunar_purging_in_progress
@@ -7928,15 +7932,15 @@ FRA_lunar_start_purge_selected_state = {
 					NOT = { check_variable = { state_population_k < 200 } }
 					check_variable = { state_population_k < 800 }
 				}
-				has_political_power > 44.9
-				command_power > 19.9
-				has_equipment = { infantry_equipment > 499 }
+				has_political_power > 21.9
+				command_power > 9.9
+				has_equipment = { infantry_equipment > 249 }
 			}
-			add_political_power = -45
-			add_command_power = -20
+			add_political_power = -22
+			add_command_power = -10
 			add_equipment_to_stockpile = {
 				type = infantry_equipment
-				amount = -500
+				amount = -250
 			}
 			var:FRA_lunar_ic_selected_state = {
 				set_state_flag = FRA_lunar_purging_in_progress
@@ -7957,15 +7961,15 @@ FRA_lunar_start_purge_selected_state = {
 					NOT = { check_variable = { state_population_k < 800 } }
 					check_variable = { state_population_k < 1800 }
 				}
-				has_political_power > 69.9
-				command_power > 29.9
-				has_equipment = { infantry_equipment > 999 }
+				has_political_power > 34.9
+				command_power > 14.9
+				has_equipment = { infantry_equipment > 499 }
 			}
-			add_political_power = -70
-			add_command_power = -30
+			add_political_power = -35
+			add_command_power = -15
 			add_equipment_to_stockpile = {
 				type = infantry_equipment
-				amount = -1000
+				amount = -500
 			}
 			var:FRA_lunar_ic_selected_state = {
 				set_state_flag = FRA_lunar_purging_in_progress
@@ -7986,15 +7990,15 @@ FRA_lunar_start_purge_selected_state = {
 					NOT = { check_variable = { state_population_k < 1800 } }
 					check_variable = { state_population_k < 3500 }
 				}
-				has_political_power > 99.9
-				command_power > 44.9
-				has_equipment = { infantry_equipment > 1799 }
+				has_political_power > 49.9
+				command_power > 21.9
+				has_equipment = { infantry_equipment > 899 }
 			}
-			add_political_power = -100
-			add_command_power = -45
+			add_political_power = -50
+			add_command_power = -22
 			add_equipment_to_stockpile = {
 				type = infantry_equipment
-				amount = -1800
+				amount = -900
 			}
 			var:FRA_lunar_ic_selected_state = {
 				set_state_flag = FRA_lunar_purging_in_progress
@@ -8014,15 +8018,15 @@ FRA_lunar_start_purge_selected_state = {
 				var:FRA_lunar_ic_selected_state = {
 					NOT = { check_variable = { state_population_k < 3500 } }
 				}
-				has_political_power > 139.9
-				command_power > 59.9
-				has_equipment = { infantry_equipment > 2999 }
+				has_political_power > 69.9
+				command_power > 29.9
+				has_equipment = { infantry_equipment > 1499 }
 			}
-			add_political_power = -140
-			add_command_power = -60
+			add_political_power = -70
+			add_command_power = -30
 			add_equipment_to_stockpile = {
 				type = infantry_equipment
-				amount = -3000
+				amount = -1500
 			}
 			var:FRA_lunar_ic_selected_state = {
 				set_state_flag = FRA_lunar_purging_in_progress
@@ -8192,5 +8196,312 @@ FRA_lunar_pz_complete_state_coring = {
 	FRA = {
 		FRA_lunar_recalculate_core_purity = yes
 		FRA_lunar_refresh_ideal_city_map = yes
+	}
+}
+
+##########################################################################
+# 幻想乡内战决议地图（NOS_war_map）12 区分层实时刷新
+##########################################################################
+
+# 州作用域：评估单个地区主州对应的国旗帧(1..13)、描边帧(1..13实线 / 14..26虚线)、黄斜线帧(1/2)、金光帧(1/2)与控制状态(1未控/2已控/3傀儡/4非核)
+# 调用约定：THIS = 地区主州，PREV = 查看地图的国家 ROOT
+FRA_gensokyo_war_map_eval_key_state = {
+	owner = {
+		if = { limit = { tag = GNS } set_temp_variable = { _map_flag = 1 } }
+		else_if = { limit = { tag = KMK } set_temp_variable = { _map_flag = 2 } }
+		else_if = { limit = { tag = KNM } set_temp_variable = { _map_flag = 3 } }
+		else_if = { limit = { tag = MYO } set_temp_variable = { _map_flag = 4 } }
+		else_if = { limit = { tag = NOS } set_temp_variable = { _map_flag = 5 } }
+		else_if = { limit = { tag = HKR } set_temp_variable = { _map_flag = 6 } }
+		else_if = { limit = { tag = BRI } set_temp_variable = { _map_flag = 7 } }
+		else_if = { limit = { tag = PES } set_temp_variable = { _map_flag = 8 } }
+		else_if = { limit = { tag = GOS } set_temp_variable = { _map_flag = 9 } }
+		else_if = { limit = { tag = FRA } set_temp_variable = { _map_flag = 10 } }
+		else_if = { limit = { tag = MEI } set_temp_variable = { _map_flag = 11 } }
+		else_if = { limit = { tag = MRY } set_temp_variable = { _map_flag = 12 } }
+		else = { set_temp_variable = { _map_flag = 13 } }
+
+		if = {
+			limit = { is_subject = yes }
+			OVERLORD = {
+				if = { limit = { tag = GNS } set_temp_variable = { _map_border = 14 } }
+				else_if = { limit = { tag = KMK } set_temp_variable = { _map_border = 15 } }
+				else_if = { limit = { tag = KNM } set_temp_variable = { _map_border = 16 } }
+				else_if = { limit = { tag = MYO } set_temp_variable = { _map_border = 17 } }
+				else_if = { limit = { tag = NOS } set_temp_variable = { _map_border = 18 } }
+				else_if = { limit = { tag = HKR } set_temp_variable = { _map_border = 19 } }
+				else_if = { limit = { tag = BRI } set_temp_variable = { _map_border = 20 } }
+				else_if = { limit = { tag = PES } set_temp_variable = { _map_border = 21 } }
+				else_if = { limit = { tag = GOS } set_temp_variable = { _map_border = 22 } }
+				else_if = { limit = { tag = FRA } set_temp_variable = { _map_border = 23 } }
+				else_if = { limit = { tag = MEI } set_temp_variable = { _map_border = 24 } }
+				else_if = { limit = { tag = MRY } set_temp_variable = { _map_border = 25 } }
+				else = { set_temp_variable = { _map_border = 26 } }
+			}
+		}
+		else = {
+			set_temp_variable = { _map_border = _map_flag }
+		}
+	}
+	if = {
+		limit = { is_owned_by = PREV }
+		set_temp_variable = { _map_glow = 2 }
+	}
+	else = {
+		set_temp_variable = { _map_glow = 1 }
+	}
+	if = {
+		limit = { NOT = { is_core_of = THIS.owner } }
+		set_temp_variable = { _map_hatch = 2 }
+	}
+	else = {
+		set_temp_variable = { _map_hatch = 1 }
+	}
+	if = {
+		limit = { is_owned_by = PREV }
+		if = {
+			limit = { is_core_of = PREV }
+			set_temp_variable = { _map_status = 2 }
+		}
+		else = {
+			set_temp_variable = { _map_status = 4 }
+		}
+	}
+	else_if = {
+		limit = { owner = { is_subject_of = PREV } }
+		set_temp_variable = { _map_status = 3 }
+	}
+	else = {
+		set_temp_variable = { _map_status = 1 }
+	}
+}
+
+# 国家作用域：刷新本国视角下全部 12 个内战区域的 GUI 显示变量
+FRA_refresh_gensokyo_war_map = {
+	hidden_effect = {
+		# 1. 玄武川 (GNS): 17, 29, 980
+		980 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					17 = { NOT = { is_core_of = THIS.owner } }
+					29 = { NOT = { is_core_of = THIS.owner } }
+					980 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_1_var = _map_status }
+		set_variable = { NOS_state_1_flag_var = _map_flag }
+		set_variable = { NOS_state_1_border_var = _map_border }
+		set_variable = { NOS_state_1_hatch_var = _map_hatch }
+		set_variable = { NOS_state_1_glow_var = _map_glow }
+
+		# 2. 红魔馆 (KMK): 6, 8, 34, 741, 925, 948, 979
+		925 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					6 = { NOT = { is_core_of = THIS.owner } }
+					8 = { NOT = { is_core_of = THIS.owner } }
+					34 = { NOT = { is_core_of = THIS.owner } }
+					741 = { NOT = { is_core_of = THIS.owner } }
+					925 = { NOT = { is_core_of = THIS.owner } }
+					948 = { NOT = { is_core_of = THIS.owner } }
+					979 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_2_var = _map_status }
+		set_variable = { NOS_state_2_flag_var = _map_flag }
+		set_variable = { NOS_state_2_border_var = _map_border }
+		set_variable = { NOS_state_2_hatch_var = _map_hatch }
+		set_variable = { NOS_state_2_glow_var = _map_glow }
+
+		# 3. 雾之湖 (KNM): 7, 35, 36, 866, 978
+		7 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					7 = { NOT = { is_core_of = THIS.owner } }
+					35 = { NOT = { is_core_of = THIS.owner } }
+					36 = { NOT = { is_core_of = THIS.owner } }
+					866 = { NOT = { is_core_of = THIS.owner } }
+					978 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_3_var = _map_status }
+		set_variable = { NOS_state_3_flag_var = _map_flag }
+		set_variable = { NOS_state_3_border_var = _map_border }
+		set_variable = { NOS_state_3_hatch_var = _map_hatch }
+		set_variable = { NOS_state_3_glow_var = _map_glow }
+
+		# 4. 命莲寺 (MYO): 15
+		15 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		set_variable = { NOS_state_4_var = _map_status }
+		set_variable = { NOS_state_4_flag_var = _map_flag }
+		set_variable = { NOS_state_4_border_var = _map_border }
+		set_variable = { NOS_state_4_hatch_var = _map_hatch }
+		set_variable = { NOS_state_4_glow_var = _map_glow }
+
+		# 5. 人间之里 (NOS): 16, 18, 24
+		16 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					16 = { NOT = { is_core_of = THIS.owner } }
+					18 = { NOT = { is_core_of = THIS.owner } }
+					24 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_5_var = _map_status }
+		set_variable = { NOS_state_5_flag_var = _map_flag }
+		set_variable = { NOS_state_5_border_var = _map_border }
+		set_variable = { NOS_state_5_hatch_var = _map_hatch }
+		set_variable = { NOS_state_5_glow_var = _map_glow }
+
+		# 6. 博丽神社 (HKR): 28, 785
+		785 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					28 = { NOT = { is_core_of = THIS.owner } }
+					785 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_6_var = _map_status }
+		set_variable = { NOS_state_6_flag_var = _map_flag }
+		set_variable = { NOS_state_6_border_var = _map_border }
+		set_variable = { NOS_state_6_hatch_var = _map_hatch }
+		set_variable = { NOS_state_6_glow_var = _map_glow }
+
+		# 7. 冥界 (BRI): 14, 983
+		983 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					14 = { NOT = { is_core_of = THIS.owner } }
+					983 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_7_var = _map_status }
+		set_variable = { NOS_state_7_flag_var = _map_flag }
+		set_variable = { NOS_state_7_border_var = _map_border }
+		set_variable = { NOS_state_7_hatch_var = _map_hatch }
+		set_variable = { NOS_state_7_glow_var = _map_glow }
+
+		# 8. 旧地狱 (PES): 23, 30
+		23 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					23 = { NOT = { is_core_of = THIS.owner } }
+					30 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_8_var = _map_status }
+		set_variable = { NOS_state_8_flag_var = _map_flag }
+		set_variable = { NOS_state_8_border_var = _map_border }
+		set_variable = { NOS_state_8_hatch_var = _map_hatch }
+		set_variable = { NOS_state_8_glow_var = _map_glow }
+
+		# 9. 魔法之森 (GOS): 25, 33
+		25 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					25 = { NOT = { is_core_of = THIS.owner } }
+					33 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_9_var = _map_status }
+		set_variable = { NOS_state_9_flag_var = _map_flag }
+		set_variable = { NOS_state_9_border_var = _map_border }
+		set_variable = { NOS_state_9_hatch_var = _map_hatch }
+		set_variable = { NOS_state_9_glow_var = _map_glow }
+
+		# 10. 月之都 (FRA): 20, 26, 27, 32
+		32 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					20 = { NOT = { is_core_of = THIS.owner } }
+					26 = { NOT = { is_core_of = THIS.owner } }
+					27 = { NOT = { is_core_of = THIS.owner } }
+					32 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_10_var = _map_status }
+		set_variable = { NOS_state_10_flag_var = _map_flag }
+		set_variable = { NOS_state_10_border_var = _map_border }
+		set_variable = { NOS_state_10_hatch_var = _map_hatch }
+		set_variable = { NOS_state_10_glow_var = _map_glow }
+
+		# 11. 天界 (MEI): 1, 19, 22, 31, 779, 817, 984
+		19 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					1 = { NOT = { is_core_of = THIS.owner } }
+					19 = { NOT = { is_core_of = THIS.owner } }
+					22 = { NOT = { is_core_of = THIS.owner } }
+					31 = { NOT = { is_core_of = THIS.owner } }
+					779 = { NOT = { is_core_of = THIS.owner } }
+					817 = { NOT = { is_core_of = THIS.owner } }
+					984 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_11_var = _map_status }
+		set_variable = { NOS_state_11_flag_var = _map_flag }
+		set_variable = { NOS_state_11_border_var = _map_border }
+		set_variable = { NOS_state_11_hatch_var = _map_hatch }
+		set_variable = { NOS_state_11_glow_var = _map_glow }
+
+		# 12. 妖怪之山 (MRY): 21, 735, 763, 943
+		763 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					21 = { NOT = { is_core_of = THIS.owner } }
+					735 = { NOT = { is_core_of = THIS.owner } }
+					763 = { NOT = { is_core_of = THIS.owner } }
+					943 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			set_temp_variable = { _map_hatch = 2 }
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_12_var = _map_status }
+		set_variable = { NOS_state_12_flag_var = _map_flag }
+		set_variable = { NOS_state_12_border_var = _map_border }
+		set_variable = { NOS_state_12_hatch_var = _map_hatch }
+		set_variable = { NOS_state_12_glow_var = _map_glow }
 	}
 }
