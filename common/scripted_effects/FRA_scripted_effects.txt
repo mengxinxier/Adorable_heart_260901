@@ -1632,6 +1632,11 @@ FRA_set_rule_party_name = {
 		}
 		clear_array = THIS.Ruling_coalition_array
 		add_to_array = { Ruling_coalition_array = 7 }
+		if = {
+			limit = { has_country_flag = FRA_lunar_eientei_coalition_reconciled }
+			add_to_array = { Ruling_coalition_array = 6 }
+			add_to_array = { Ruling_coalition_array = 11 }
+		}
 	}
 	if = {
 		limit = { check_variable = { FRA_Ruling_Party_VAR = 8 } }
@@ -5768,30 +5773,33 @@ FRA_warlord_spawn_militia = {
 
 # 国家作用域：解锁中国式幻想乡邻国逐鹿宣战决议，并按三梯队性格设置错峰开火延迟
 FRA_warlord_unlock_war_decisions = {
-	custom_effect_tooltip = FRA_warlord_unlock_war_decisions_tt
-	set_country_flag = FRA_warlord_war_decisions_unlocked
-	hidden_effect = {
-		if = {
-			limit = {
-				OR = {
-					tag = GNS
-					tag = HKR
-					tag = PES
-					tag = GOS
+	if = {
+		limit = { NOT = { tag = NOS } }
+		custom_effect_tooltip = FRA_warlord_unlock_war_decisions_tt
+		set_country_flag = FRA_warlord_war_decisions_unlocked
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						tag = GNS
+						tag = HKR
+						tag = PES
+						tag = GOS
+					}
+					NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
 				}
-				NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
+				set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 45 }
 			}
-			set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 45 }
-		}
-		else_if = {
-			limit = {
-				OR = {
-					tag = BRI
-					tag = MYO
+			else_if = {
+				limit = {
+					OR = {
+						tag = BRI
+						tag = MYO
+					}
+					NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
 				}
-				NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
+				set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 90 }
 			}
-			set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 90 }
 		}
 	}
 }
@@ -5860,6 +5868,106 @@ FRA_lunar_post_split_cleanup_and_depression_relief = {
 		add_to_variable = {
 			var = FRA_Overcapacity_var
 			value = -30
+			tooltip = FRA_Overcapacity_var_change_tt
+		}
+		FRA_Calculate_Great_Depression_debuff = yes
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { FRA_financial_crisis_var > 0 } }
+					NOT = { check_variable = { FRA_credit_crunch_var > 0 } }
+					NOT = { check_variable = { FRA_Overcapacity_var > 0 } }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				}
+				clr_country_flag = FRA_Black_Tuesday_decision_categories
+			}
+		}
+	}
+}
+
+# 国家作用域：月都中线小幅削减大萧条（三项指标各 -10，归零则彻底移除危机修正）
+FRA_lunar_reduce_depression_10 = {
+	if = {
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		custom_effect_tooltip = FRA_financial_crisis_influence_tt
+		add_to_variable = {
+			var = FRA_financial_crisis_var
+			value = -10
+			tooltip = FRA_financial_crisis_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_credit_crunch_var
+			value = -10
+			tooltip = FRA_credit_crunch_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_Overcapacity_var
+			value = -10
+			tooltip = FRA_Overcapacity_var_change_tt
+		}
+		FRA_Calculate_Great_Depression_debuff = yes
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { FRA_financial_crisis_var > 0 } }
+					NOT = { check_variable = { FRA_credit_crunch_var > 0 } }
+					NOT = { check_variable = { FRA_Overcapacity_var > 0 } }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				}
+				clr_country_flag = FRA_Black_Tuesday_decision_categories
+			}
+		}
+	}
+}
+
+# 国家作用域：月都中线削减大萧条（三项指标各 -15，归零则彻底移除危机修正）
+FRA_lunar_reduce_depression_15 = {
+	if = {
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		custom_effect_tooltip = FRA_financial_crisis_influence_tt
+		add_to_variable = {
+			var = FRA_financial_crisis_var
+			value = -15
+			tooltip = FRA_financial_crisis_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_credit_crunch_var
+			value = -15
+			tooltip = FRA_credit_crunch_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_Overcapacity_var
+			value = -15
 			tooltip = FRA_Overcapacity_var_change_tt
 		}
 		FRA_Calculate_Great_Depression_debuff = yes
@@ -6334,7 +6442,6 @@ FRA_lunar_instant_split_all_effect = {
 	set_cosmetic_tag = Gensokyo_Lunar
 	FRA_lunar_post_split_cleanup_and_depression_relief = yes
 	FRA_lunar_init_mechanisms = yes
-	FRA_warlord_unlock_war_decisions = yes
 	if = {
 		limit = { country_exists = LIB }
 		transfer_navy = {
@@ -6408,6 +6515,13 @@ FRA_lunar_init_mechanisms = {
 			keep_completed = no
 		}
 	}
+	if = {
+		limit = {
+			has_focus_tree = FRA_lunar_focus_tree
+			NOT = { has_completed_focus = FRA_lunar_watatsuki_regency }
+		}
+		unlock_national_focus = FRA_lunar_watatsuki_regency
+	}
 	hidden_effect = {
 		every_core_state = {
 			limit = {
@@ -6429,8 +6543,7 @@ FRA_lunar_init_mechanisms = {
 			}
 			disable_state_integration = yes
 		}
-		set_country_flag = FRA_lunar_purification_system_unlocked
-		set_country_flag = FRA_lunar_purification_coring_unlocked
+		set_variable = { FRA_lunar_purity_cap = 0.70 }
 		set_country_leader_description = {
 			ideology = fascism
 			desc = FRA_Watatsuki_no_Toyohime_desc_3
@@ -6439,6 +6552,12 @@ FRA_lunar_init_mechanisms = {
 			ideology = fascism
 			name = Gensokyo_Lunar_fascism_party
 			long_name = Gensokyo_Lunar_fascism_party_long
+		}
+		if = {
+			limit = { NOT = { has_country_flag = FRA_lunar_mnr_popularity_boosted } }
+			set_country_flag = FRA_lunar_mnr_popularity_boosted
+			add_to_variable = { support_of_MNR = 250 }
+			FRA_change_to_hoi_pie_chart = yes
 		}
 		remove_ideas = {
 			FRA_Watatsuki_no_Yorihime_idea
@@ -6451,10 +6570,6 @@ FRA_lunar_init_mechanisms = {
 		}
 		set_variable = { deputy_country_leader_var = token:FRA_Watatsuki_no_Yorihime_3 }
 		FRA_lunar_recalculate_core_purity = yes
-		if = {
-			limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } } }
-			add_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
-		}
 		FRA_lunar_refresh_ideal_city_map = yes
 		# 裂开后触发圣杯夺取幻想乡海外殖民地小岛事件链（延迟 5 天，位于正常裂开第 22 天八云紫带走舰队之后；一键裂开 Debug 同走此入口）
 		if = {
@@ -6519,6 +6634,19 @@ FRA_lunar_recalculate_core_purity = {
 			set_variable = { FRA_lunar_purity_ratio = 0 }
 		}
 		clamp_variable = { var = FRA_lunar_purity_ratio min = 0 max = 1 }
+		if = {
+			limit = { NOT = { check_variable = { FRA_lunar_purity_cap > 0 } } }
+			set_variable = { FRA_lunar_purity_cap = 0.70 }
+		}
+		set_variable = { FRA_lunar_purity_cap_pct = FRA_lunar_purity_cap }
+		multiply_variable = { FRA_lunar_purity_cap_pct = 100 }
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_purity_debug_override }
+				check_variable = { FRA_lunar_purity_ratio > FRA_lunar_purity_cap }
+			}
+			set_variable = { FRA_lunar_purity_ratio = FRA_lunar_purity_cap }
+		}
 		# Debug 核心度档位覆写（用于预览 0% / 25% / 50% / 75% / 100% 盈亏与修正）
 		if = {
 			limit = { has_country_flag = FRA_lunar_purity_debug_override }
@@ -7129,6 +7257,17 @@ FRA_lunar_start_ideal_city_selected = {
 		limit = {
 			check_variable = { FRA_lunar_ic_selected_state > 0 }
 			has_political_power > 49
+			OR = {
+				has_country_flag = FRA_lunar_ui_debug_force_show
+				AND = {
+					has_country_flag = FRA_lunar_ideal_city_capital_unlocked
+					check_variable = { FRA_lunar_ic_selected_state = 32 }
+				}
+				AND = {
+					has_country_flag = FRA_lunar_ideal_city_all_unlocked
+					32 = { has_state_flag = FRA_lunar_ideal_city_built }
+				}
+			}
 			var:FRA_lunar_ic_selected_state = {
 				is_owned_by = FRA
 				is_core_of = FRA

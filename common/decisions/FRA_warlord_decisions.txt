@@ -14,6 +14,8 @@ FRA_warlord_unification = {
 		visible = {
 			NOT = { tag = KMK }
 			NOT = { tag = KNM }
+			NOT = { tag = NOS }
+			NOT = { has_global_flag = reunit_gensokyo }
 			OR = {
 				NOT = { tag = FRA }
 				has_cosmetic_tag = Gensokyo_Lunar
@@ -31,8 +33,27 @@ FRA_warlord_unification = {
 				remove_ideas = FRA_warlord_unification_war_idea
 			}
 			if = {
+				limit = { has_idea = FRA_lunar_westward_fan_idea }
+				remove_ideas = FRA_lunar_westward_fan_idea
+			}
+			if = {
+				limit = { has_idea = FRA_lunar_gaze_north_idea }
+				remove_ideas = FRA_lunar_gaze_north_idea
+			}
+			if = {
 				limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
 				FRA_warlord_enable_gensokyo_50_compliance = yes
+			}
+			if = {
+				limit = { has_cosmetic_tag = Gensokyo_Lunar }
+				hidden_effect = {
+					every_country = {
+						limit = { is_ai = no }
+						news_event = { id = FRA_Gensokyo_news.025 }
+						set_variable = { adorable_heart_super_event_var = 318 }
+						adorable_heart_fire_super_event = yes
+					}
+				}
 			}
 		}
 		ai_will_do = {
@@ -40,36 +61,42 @@ FRA_warlord_unification = {
 		}
 	}
 
-	# 幻想乡军阀逐鹿宣战决议（仿中国统一宣战决议：邻国限域 + 单线作战节流 + 防围殴 + 三梯队错峰节奏）
+	# 幻想乡军阀统一宣战决议（对齐中国地区 CHI_generic_attck_FROM 标准，暂排除 NOS）
 	FRA_warlord_attack_FROM = {
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = {
 			is_Gensokyo_tag = yes
+			NOT = { tag = FRA }
 			NOT = { tag = KMK }
 			NOT = { tag = KNM }
+			NOT = { tag = NOS }
 		}
-		visible = {
-			always = no
+		target_root_trigger = {
+			is_subject = no
+			NOT = { tag = FRA }
+			NOT = { tag = KMK }
+			NOT = { tag = KNM }
+			NOT = { tag = NOS }
+			has_country_flag = FRA_warlord_war_decisions_unlocked
 		}
 		targets = { FRA GOG KMK KNM GNS COM GOS BRI PES HKR MRY MYO NOS MEI KFL }
 		target_trigger = {
-			ROOT = {
-				is_subject = no
-				has_country_flag = FRA_warlord_war_decisions_unlocked
-				OR = {
-					NOT = { tag = FRA }
-					has_cosmetic_tag = Gensokyo_Lunar
-				}
-			}
+			ROOT = { is_subject = no }
 			FROM = {
 				exists = yes
-				is_subject = no
 				NOT = { tag = ROOT }
 				NOT = {
 					OR = {
 						has_war_with = ROOT
 						is_in_faction_with = ROOT
 						is_subject_of = ROOT
+					}
+				}
+				if = {
+					limit = { is_subject = yes }
+					OVERLORD = {
+						NOT = { tag = ROOT }
+						NOT = { is_in_faction_with = ROOT }
 					}
 				}
 			}
@@ -81,9 +108,15 @@ FRA_warlord_unification = {
 						has_war_with = ROOT
 						is_in_faction_with = ROOT
 						is_subject_of = ROOT
+						has_truce_with = ROOT
 					}
 				}
+				if = {
+					limit = { is_subject = yes }
+					OVERLORD = { NOT = { has_truce_with = ROOT } }
+				}
 			}
+			NOT = { has_global_flag = Gensokyo_cooldown_global }
 			NOT = { has_country_flag = FRA_warlord_war_plan_going_on }
 			FROM_subject_neighbor_with_root = yes
 			NOT = { has_non_aggression_pact_with = FROM }
@@ -91,6 +124,31 @@ FRA_warlord_unification = {
 		cost = 10
 		days_remove = 15
 		war_with_target_on_remove = yes
+		cancel_trigger = {
+			OR = {
+				is_subject = yes
+				has_truce_with = FROM
+				has_non_aggression_pact_with = FROM
+				FROM = {
+					OR = {
+						exists = no
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+						AND = {
+							is_subject = yes
+							OVERLORD = {
+								OR = {
+									tag = ROOT
+									is_in_faction_with = ROOT
+									has_truce_with = ROOT
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 		complete_effect = {
 			set_country_flag = { flag = FRA_warlord_war_plan_going_on value = 1 days = 17 }
 			FROM_country_is_defender_and_ROOT_is_accacker = yes
@@ -98,29 +156,15 @@ FRA_warlord_unification = {
 		cancel_effect = {
 			clr_country_flag = FRA_warlord_war_plan_going_on
 		}
-		remove_trigger = {
-			OR = {
-				ROOT = { is_subject = yes }
-				FROM = {
-					OR = {
-						exists = no
-						is_subject = yes
-						has_war_with = ROOT
-						is_in_faction_with = ROOT
-						is_subject_of = ROOT
-					}
-				}
-			}
-		}
 		remove_effect = {
 			clr_country_flag = FRA_warlord_war_plan_going_on
-			set_country_flag = { flag = FRA_warlord_post_war_cooldown value = 1 days = 45 }
 			if = {
 				limit = {
-					ROOT = { is_subject = no }
+					is_subject = no
+					NOT = { has_truce_with = FROM }
+					NOT = { has_non_aggression_pact_with = FROM }
 					FROM = {
 						exists = yes
-						is_subject = no
 						NOT = {
 							OR = {
 								has_war_with = ROOT
@@ -128,8 +172,17 @@ FRA_warlord_unification = {
 								is_subject_of = ROOT
 							}
 						}
+						OR = {
+							is_subject = no
+							OVERLORD = {
+								NOT = { tag = ROOT }
+								NOT = { is_in_faction_with = ROOT }
+								NOT = { has_truce_with = ROOT }
+							}
+						}
 					}
 				}
+				set_country_flag = { flag = FRA_warlord_post_war_cooldown value = 1 days = 45 }
 				declare_war_on = {
 					target = FROM
 					type = annex_everything
@@ -161,6 +214,17 @@ FRA_warlord_unification = {
 					if = {
 						limit = { is_subject = yes }
 						overlord = { is_stronger_than_ROOT_and_not_vulnerable = yes }
+					}
+				}
+				factor = 0
+			}
+			# 避免前期招惹域外宗主国（对标中国防日军保护机制）
+			modifier = {
+				date < 1939.9.1
+				FROM = {
+					is_subject = yes
+					OVERLORD = {
+						NOT = { is_Gensokyo_tag = yes }
 					}
 				}
 				factor = 0
@@ -202,13 +266,11 @@ FRA_warlord_unification = {
 				}
 				factor = 0.05
 			}
-			# 第一梯队（进取主力）：月之都/守矢/天界/人间之里优先主导统一
+			# 第一梯队（进取主力）：守矢/天界优先主导统一（月之都走专属国策激活决议，NOS 独立处理）
 			modifier = {
 				OR = {
-					tag = FRA
 					tag = MRY
 					tag = MEI
-					tag = NOS
 				}
 				factor = 1.5
 			}
@@ -220,6 +282,162 @@ FRA_warlord_unification = {
 					tag = MYO
 				}
 				factor = 0.3
+			}
+		}
+	}
+
+	# 月之都国策激活定向宣战决议（对齐中国地区 CHI_generic_attck_FROM 标准，仅由右线国策逐个激活）
+	FRA_lunar_attack_FROM = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = {
+			always = no
+		}
+		visible = {
+			tag = FRA
+			has_cosmetic_tag = Gensokyo_Lunar
+			FROM = {
+				exists = yes
+				NOT = {
+					OR = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+				if = {
+					limit = { is_subject = yes }
+					OVERLORD = {
+						NOT = { tag = ROOT }
+						NOT = { is_in_faction_with = ROOT }
+					}
+				}
+			}
+		}
+		available = {
+			is_subject = no
+			FROM = {
+				NOT = {
+					OR = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+						has_truce_with = ROOT
+					}
+				}
+				if = {
+					limit = { is_subject = yes }
+					OVERLORD = { NOT = { has_truce_with = ROOT } }
+				}
+			}
+			NOT = { has_global_flag = Gensokyo_cooldown_global }
+			NOT = { has_country_flag = FRA_warlord_war_plan_going_on }
+			FROM_subject_neighbor_with_root = yes
+			NOT = { has_non_aggression_pact_with = FROM }
+		}
+		cost = 10
+		days_remove = 15
+		war_with_target_on_remove = yes
+		cancel_trigger = {
+			OR = {
+				is_subject = yes
+				has_truce_with = FROM
+				has_non_aggression_pact_with = FROM
+				FROM = {
+					OR = {
+						exists = no
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+						AND = {
+							is_subject = yes
+							OVERLORD = {
+								OR = {
+									tag = ROOT
+									is_in_faction_with = ROOT
+									has_truce_with = ROOT
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = FRA_warlord_war_plan_going_on value = 1 days = 17 }
+			FROM_country_is_defender_and_ROOT_is_accacker = yes
+		}
+		cancel_effect = {
+			clr_country_flag = FRA_warlord_war_plan_going_on
+		}
+		remove_effect = {
+			clr_country_flag = FRA_warlord_war_plan_going_on
+			if = {
+				limit = {
+					is_subject = no
+					NOT = { has_truce_with = FROM }
+					NOT = { has_non_aggression_pact_with = FROM }
+					FROM = {
+						exists = yes
+						NOT = {
+							OR = {
+								has_war_with = ROOT
+								is_in_faction_with = ROOT
+								is_subject_of = ROOT
+							}
+						}
+						OR = {
+							is_subject = no
+							OVERLORD = {
+								NOT = { tag = ROOT }
+								NOT = { is_in_faction_with = ROOT }
+								NOT = { has_truce_with = ROOT }
+							}
+						}
+					}
+				}
+				set_country_flag = { flag = FRA_warlord_post_war_cooldown value = 1 days = 45 }
+				declare_war_on = {
+					target = FROM
+					type = annex_everything
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1500
+			# 单线作战节流：已在与接壤邻国交战时绝不主动开第二战场
+			modifier = {
+				any_home_area_neighbor_country = {
+					has_war_with = ROOT
+				}
+				factor = 0
+			}
+			# 战后 45 天休整窗
+			modifier = {
+				has_country_flag = FRA_warlord_post_war_cooldown
+				factor = 0
+			}
+			# 避免盲目送死：目标明显更强且未陷入消耗战时不自杀式进攻（1938.6 后放宽以防僵持）
+			modifier = {
+				date < 1938.6.1
+				FROM = {
+					is_stronger_than_ROOT_and_not_vulnerable = yes
+					if = {
+						limit = { is_subject = yes }
+						overlord = { is_stronger_than_ROOT_and_not_vulnerable = yes }
+					}
+				}
+				factor = 0
+			}
+			# 避免前期招惹域外宗主国（对标中国防日军保护机制）
+			modifier = {
+				date < 1939.9.1
+				FROM = {
+					is_subject = yes
+					OVERLORD = {
+						NOT = { is_Gensokyo_tag = yes }
+					}
+				}
+				factor = 0
 			}
 		}
 	}
