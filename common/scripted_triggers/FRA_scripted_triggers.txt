@@ -956,3 +956,174 @@ FRA_is_gensokyo_43_state = {
 	}
 }
 
+# 幻想乡内战分级赛区判定（北大赛区：低地[KMK/KNM] + 北幻想乡[MYO/NOS/HKR/GNS]；南大赛区：南西[BRI/PES/GOS] + 南东[MEI/FRA/MRY]）
+FRA_is_gensokyo_lowland_subregion_tag = {
+	OR = {
+		tag = KMK
+		tag = KNM
+	}
+}
+
+FRA_is_gensokyo_north_core_subregion_tag = {
+	OR = {
+		tag = MYO
+		tag = NOS
+		tag = HKR
+		tag = GNS
+	}
+}
+
+FRA_is_gensokyo_southwest_subregion_tag = {
+	OR = {
+		tag = BRI
+		tag = PES
+		tag = GOS
+	}
+}
+
+FRA_is_gensokyo_southeast_subregion_tag = {
+	OR = {
+		tag = MEI
+		tag = FRA
+		tag = MRY
+	}
+}
+
+FRA_is_gensokyo_north_region_tag = {
+	OR = {
+		FRA_is_gensokyo_lowland_subregion_tag = yes
+		FRA_is_gensokyo_north_core_subregion_tag = yes
+	}
+}
+
+FRA_is_gensokyo_south_region_tag = {
+	OR = {
+		FRA_is_gensokyo_southwest_subregion_tag = yes
+		FRA_is_gensokyo_southeast_subregion_tag = yes
+	}
+}
+
+# 本小赛区是否已统一（不存在其他独立且非盟友势力；不在 12 家赛区表内则放行）
+FRA_own_gensokyo_subregion_unified = {
+	OR = {
+		AND = {
+			FRA_is_gensokyo_lowland_subregion_tag = yes
+			NOT = {
+				any_other_country = {
+					FRA_is_gensokyo_lowland_subregion_tag = yes
+					is_subject = no
+					NOT = { is_in_faction_with = PREV }
+				}
+			}
+		}
+		AND = {
+			FRA_is_gensokyo_north_core_subregion_tag = yes
+			NOT = {
+				any_other_country = {
+					FRA_is_gensokyo_north_core_subregion_tag = yes
+					is_subject = no
+					NOT = { is_in_faction_with = PREV }
+				}
+			}
+		}
+		AND = {
+			FRA_is_gensokyo_southwest_subregion_tag = yes
+			NOT = {
+				any_other_country = {
+					FRA_is_gensokyo_southwest_subregion_tag = yes
+					is_subject = no
+					NOT = { is_in_faction_with = PREV }
+				}
+			}
+		}
+		AND = {
+			FRA_is_gensokyo_southeast_subregion_tag = yes
+			NOT = {
+				any_other_country = {
+					FRA_is_gensokyo_southeast_subregion_tag = yes
+					is_subject = no
+					NOT = { is_in_faction_with = PREV }
+				}
+			}
+		}
+		AND = {
+			FRA_is_gensokyo_north_region_tag = no
+			FRA_is_gensokyo_south_region_tag = no
+		}
+	}
+}
+
+# 本大赛区是否已统一（不存在其他独立且非盟友势力；不在 12 家赛区表内则放行）
+FRA_own_gensokyo_region_unified = {
+	OR = {
+		AND = {
+			FRA_is_gensokyo_north_region_tag = yes
+			NOT = {
+				any_other_country = {
+					FRA_is_gensokyo_north_region_tag = yes
+					is_subject = no
+					NOT = { is_in_faction_with = PREV }
+				}
+			}
+		}
+		AND = {
+			FRA_is_gensokyo_south_region_tag = yes
+			NOT = {
+				any_other_country = {
+					FRA_is_gensokyo_south_region_tag = yes
+					is_subject = no
+					NOT = { is_in_faction_with = PREV }
+				}
+			}
+		}
+		AND = {
+			FRA_is_gensokyo_north_region_tag = no
+			FRA_is_gensokyo_south_region_tag = no
+		}
+	}
+}
+
+# 分级赛区宣战许可（ROOT 是否可进攻 FROM）：小赛区 → 大赛区 → 全国决战
+FRA_warlord_can_attack_FROM_by_zone = {
+	OR = {
+		# 阶段 1：同一小赛区内直接交战
+		AND = {
+			FRA_is_gensokyo_lowland_subregion_tag = yes
+			FROM = { FRA_is_gensokyo_lowland_subregion_tag = yes }
+		}
+		AND = {
+			FRA_is_gensokyo_north_core_subregion_tag = yes
+			FROM = { FRA_is_gensokyo_north_core_subregion_tag = yes }
+		}
+		AND = {
+			FRA_is_gensokyo_southwest_subregion_tag = yes
+			FROM = { FRA_is_gensokyo_southwest_subregion_tag = yes }
+		}
+		AND = {
+			FRA_is_gensokyo_southeast_subregion_tag = yes
+			FROM = { FRA_is_gensokyo_southeast_subregion_tag = yes }
+		}
+		# 阶段 2：本小赛区已统一后，可进攻同一大赛区内其他势力
+		AND = {
+			FRA_own_gensokyo_subregion_unified = yes
+			OR = {
+				AND = {
+					FRA_is_gensokyo_north_region_tag = yes
+					FROM = { FRA_is_gensokyo_north_region_tag = yes }
+				}
+				AND = {
+					FRA_is_gensokyo_south_region_tag = yes
+					FROM = { FRA_is_gensokyo_south_region_tag = yes }
+				}
+			}
+		}
+		# 阶段 3：本大赛区已统一后，进入全国决战
+		FRA_own_gensokyo_region_unified = yes
+		# 兜底：目标不在 12 家赛区表内时放行
+		FROM = {
+			FRA_is_gensokyo_north_region_tag = no
+			FRA_is_gensokyo_south_region_tag = no
+		}
+	}
+}
+

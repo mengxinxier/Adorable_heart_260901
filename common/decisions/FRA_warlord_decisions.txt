@@ -1,18 +1,20 @@
-FRA_warlord_unification = {
+FRA_Gensokyo_war = {
 	FRA_warlord_unify_gensokyo = {
 		icon = GFX_decision_generic_political_discourse
 		available = {
 			is_subject = no
-			NOT = {
-				any_country = {
-					is_Gensokyo_tag = yes
-					NOT = { tag = ROOT }
-					is_subject = no
+			custom_trigger_tooltip = {
+				tooltip = FRA_warlord_unify_gensokyo_available_tt
+				NOT = {
+					any_country = {
+						is_Gensokyo_tag = yes
+						NOT = { tag = ROOT }
+						is_subject = no
+					}
 				}
 			}
 		}
 		visible = {
-			NOT = { tag = KMK }
 			NOT = { tag = KNM }
 			NOT = { tag = NOS }
 			NOT = { has_global_flag = reunit_gensokyo }
@@ -20,25 +22,32 @@ FRA_warlord_unification = {
 				NOT = { tag = FRA }
 				has_cosmetic_tag = Gensokyo_Lunar
 			}
+			OR = {
+				NOT = { tag = KMK }
+				AND = {
+					has_global_flag = FRA_civil_war
+					OR = {
+						has_country_leader = { ruling_only = yes character = KMK_Remilia }
+						has_country_leader = { ruling_only = yes character = KMK_Flandre }
+						has_country_flag = FRA_warlord_war_decisions_unlocked
+					}
+				}
+			}
 		}
 		cost = 0
 		fire_only_once = yes
 		complete_effect = {
-			set_global_flag = reunit_gensokyo
 			add_stability = 0.1
 			add_political_power = 50
-			set_country_flag = FRA_warlord_unified_gensokyo
 			if = {
-				limit = { has_idea = FRA_warlord_unification_war_idea }
-				remove_ideas = FRA_warlord_unification_war_idea
-			}
-			if = {
-				limit = { has_idea = FRA_lunar_westward_fan_idea }
-				remove_ideas = FRA_lunar_westward_fan_idea
-			}
-			if = {
-				limit = { has_idea = FRA_lunar_gaze_north_idea }
-				remove_ideas = FRA_lunar_gaze_north_idea
+				limit = {
+					OR = {
+						has_idea = FRA_warlord_unification_war_idea
+						has_idea = FRA_lunar_westward_fan_idea
+						has_idea = FRA_lunar_gaze_north_idea
+					}
+				}
+				custom_effect_tooltip = FRA_warlord_unify_remove_war_ideas_tt
 			}
 			if = {
 				limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
@@ -46,7 +55,25 @@ FRA_warlord_unification = {
 			}
 			if = {
 				limit = { has_cosmetic_tag = Gensokyo_Lunar }
-				hidden_effect = {
+				custom_effect_tooltip = FRA_lunar_unify_proclaim_tt
+			}
+			hidden_effect = {
+				set_global_flag = reunit_gensokyo
+				set_country_flag = FRA_warlord_unified_gensokyo
+				if = {
+					limit = { has_idea = FRA_warlord_unification_war_idea }
+					remove_ideas = FRA_warlord_unification_war_idea
+				}
+				if = {
+					limit = { has_idea = FRA_lunar_westward_fan_idea }
+					remove_ideas = FRA_lunar_westward_fan_idea
+				}
+				if = {
+					limit = { has_idea = FRA_lunar_gaze_north_idea }
+					remove_ideas = FRA_lunar_gaze_north_idea
+				}
+				if = {
+					limit = { has_cosmetic_tag = Gensokyo_Lunar }
 					every_country = {
 						limit = { is_ai = no }
 						news_event = { id = FRA_Gensokyo_news.025 }
@@ -61,21 +88,217 @@ FRA_warlord_unification = {
 		}
 	}
 
+	# 雾之湖莉莉白线专属统一决议：释放社会民主党幻想乡（对接正常战胜法西斯幻想乡流程）
+	#将春天还给幻想乡
+	KNM_warlord_restore_socdem_fra = {
+		icon = GFX_decision_generic_political_discourse
+		visible = {
+			tag = KNM
+			has_global_flag = FRA_civil_war
+			NOT = { has_global_flag = reunit_gensokyo }
+			OR = {
+				has_country_flag = KNM_Lilywhite
+				has_country_flag = FRA_warlord_war_decisions_unlocked
+			}
+		}
+		available = {
+			is_subject = no
+			has_completed_focus = KNM_wfdn
+			16 = { is_owned_by = ROOT }
+			custom_trigger_tooltip = {
+				tooltip = FRA_warlord_unify_gensokyo_available_tt
+				NOT = {
+					any_country = {
+						is_Gensokyo_tag = yes
+						NOT = { tag = ROOT }
+						is_subject = no
+					}
+				}
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			custom_effect_tooltip = KNM_warlord_restore_socdem_fra_tt
+			if = {
+				limit = { has_idea = FRA_warlord_unification_war_idea }
+				remove_ideas = FRA_warlord_unification_war_idea
+			}
+			hidden_effect = {
+				set_global_flag = reunit_gensokyo
+				set_country_flag = FRA_warlord_unified_gensokyo
+				# 恢复幻想乡本土全部核心并移交 KNM 持有的原幻想乡领土（KNM 保留低地 KMK_orgin_core_state）
+				every_state = {
+					limit = {
+						has_state_flag = FRA_orgin_core_state
+						NOT = { has_state_flag = KMK_orgin_core_state }
+					}
+					add_core_of = FRA
+					if = {
+						limit = { is_owned_by = ROOT }
+						FRA = { transfer_state = PREV }
+					}
+				}
+				# 将内战裂开分流到各军阀的人物归还给 FRA（确保 FRA_Kasen / FRA_Reimu / FRA_Marisa / FRA_Clownpiece 等到位）
+				every_possible_country = {
+					limit = {
+						OR = {
+							tag = MRY
+							tag = HKR
+							tag = GNS
+							tag = GOS
+							tag = PES
+							tag = MYO
+							tag = MEI
+							tag = BRI
+							tag = NOS
+						}
+						exists = no
+					}
+					every_character = {
+						limit = { is_general_advisor = no }
+						set_nationality = FRA
+					}
+				}
+				# 彻底清理月之都残留并切回正常幻想乡国策树 FRA_foucs_tree
+				FRA = {
+					drop_cosmetic_tag = yes
+					if = {
+						limit = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } }
+						remove_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+					}
+					if = {
+						limit = { has_idea = race_lunarian }
+						swap_ideas = {
+							remove_idea = race_lunarian
+							add_idea = race_youkai
+						}
+					}
+					if = {
+						limit = { has_idea = keyan_jingfei_0 }
+						swap_ideas = {
+							remove_idea = keyan_jingfei_0
+							add_idea = mofa
+						}
+					}
+					if = {
+						limit = { has_idea = FRA_Watatsuki_no_Yorihime_3 }
+						remove_ideas = FRA_Watatsuki_no_Yorihime_3
+					}
+					if = {
+						limit = { has_idea = FRA_lunar_westward_fan_idea }
+						remove_ideas = FRA_lunar_westward_fan_idea
+					}
+					if = {
+						limit = { has_idea = FRA_lunar_gaze_north_idea }
+						remove_ideas = FRA_lunar_gaze_north_idea
+					}
+					if = {
+						limit = { has_idea = FRA_warlord_unification_war_idea }
+						remove_ideas = FRA_warlord_unification_war_idea
+					}
+					clr_country_flag = FRA_MNR_win_flag
+					clr_country_flag = FRA_lunar_purification_coring_unlocked
+					clr_country_flag = FRA_lunar_mnr_popularity_boosted
+					if = {
+						limit = { NOT = { has_focus_tree = FRA_foucs_tree } }
+						load_focus_tree = {
+							tree = FRA_foucs_tree
+							keep_completed = no
+						}
+					}
+					if = {
+						limit = { owns_state = 16 }
+						set_capital = {
+							state = 16
+							remember_old_capital = no
+						}
+					}
+				}
+			}
+			set_country_flag = KNM_Lilywhite2
+			mark_focus_tree_layout_dirty = yes
+			custom_effect_tooltip = jiesuoguoce
+			add_research_slot = 1
+			inherit_technology = FRA
+			set_autonomy = {
+				target = FRA
+				autonomy_state = KNM_lilisubject
+			}
+			if = {
+				limit = {
+					is_faction_leader = yes
+					FRA = { is_in_faction = no }
+				}
+				add_to_faction = FRA
+			}
+			FRA = {
+				hidden_effect = {
+					set_country_flag = KNM_ai
+					set_country_flag = The_country_with_customized_AI
+					add_to_variable = { var = FRA_financial_crisis_var value = -20 }
+					add_to_variable = { var = FRA_credit_crunch_var value = -20 }
+					add_to_variable = { var = FRA_Overcapacity_var value = -20 }
+					FRA_Calculate_Great_Depression_debuff = yes
+					set_country_flag = has_knm_subject_flag
+					mark_focus_tree_layout_dirty = yes
+				}
+			}
+			effect_tooltip = {
+				FRA = {
+					set_country_flag = FRA_The_election_results_in
+					FRA_remove_all_ideas = yes
+					promote_character = FRA_Kasen
+					set_politics = {
+						ruling_party = democratic
+						elections_allowed = yes
+					}
+					add_to_variable = { support_of_PSG = 25 }
+					set_variable = { FRA_Ruling_Party_VAR = 3 }
+					FRA_set_rule_party_name = yes
+					FRA_Initialization_of_seats_in_National_Assembly = yes
+					complete_national_focus = FRA_first_term_of_Ibaraki_Kasen
+					add_ideas = FRA_Reimu_idea
+				}
+			}
+			hidden_effect = {
+				FRA = {
+					country_event = {
+						id = KNM_fra.1
+					}
+				}
+				if = {
+					limit = {
+						any_owned_state = { is_core_of = LIB }
+					}
+					set_temp_variable = { tag_to_release = LIB }
+					puppet_released_tag_and_old_govern = yes
+				}
+				if = {
+					limit = {
+						any_owned_state = { is_core_of = COG }
+					}
+					set_temp_variable = { tag_to_release = COG }
+					puppet_released_tag_and_old_govern = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1000
+		}
+	}
+
 	# 幻想乡军阀统一宣战决议（对齐中国地区 CHI_generic_attck_FROM 标准，暂排除 NOS）
 	FRA_warlord_attack_FROM = {
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = {
 			is_Gensokyo_tag = yes
 			NOT = { tag = FRA }
-			NOT = { tag = KMK }
-			NOT = { tag = KNM }
 			NOT = { tag = NOS }
 		}
 		target_root_trigger = {
 			is_subject = no
 			NOT = { tag = FRA }
-			NOT = { tag = KMK }
-			NOT = { tag = KNM }
 			NOT = { tag = NOS }
 			has_country_flag = FRA_warlord_war_decisions_unlocked
 		}
@@ -120,6 +343,10 @@ FRA_warlord_unification = {
 			NOT = { has_country_flag = FRA_warlord_war_plan_going_on }
 			FROM_subject_neighbor_with_root = yes
 			NOT = { has_non_aggression_pact_with = FROM }
+			custom_trigger_tooltip = {
+				tooltip = FRA_warlord_zone_lock_tt
+				FRA_warlord_can_attack_FROM_by_zone = yes
+			}
 		}
 		cost = 10
 		days_remove = 15
@@ -333,6 +560,10 @@ FRA_warlord_unification = {
 			NOT = { has_country_flag = FRA_warlord_war_plan_going_on }
 			FROM_subject_neighbor_with_root = yes
 			NOT = { has_non_aggression_pact_with = FROM }
+			custom_trigger_tooltip = {
+				tooltip = FRA_warlord_zone_lock_tt
+				FRA_warlord_can_attack_FROM_by_zone = yes
+			}
 		}
 		cost = 10
 		days_remove = 15
