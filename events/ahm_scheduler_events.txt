@@ -75,45 +75,55 @@ country_event = {
 		every_country = {
 			limit = {
 				is_ai = yes
-				check_variable = { resource@coal < -2 }
-				check_variable = { resource@originium > 0 }
 				has_tech = magic_weapons0
 			}
-			# 计算精确整数补煤量 min(-resource@coal, resource@originium)，并避免四舍五入透支源翠石
-			set_temp_variable = { oem_coal_need = 0 }
-			subtract_from_temp_variable = { oem_coal_need = resource@coal }
-			set_temp_variable = { oem_ori_avail = resource@originium }
-			clamp_temp_variable = {
-				var = oem_coal_need
-				min = 0
-				max = oem_ori_avail
+			OEM_initialize_energy_vars = yes
+			if = {
+				limit = { check_variable = { OEM_country_resource_originium_var > OEM_max_originium_cap } }
+				OEM_trim_to_cap = yes
 			}
-			round_temp_variable = oem_coal_need
 			if = {
 				limit = {
-					check_variable = { oem_coal_need > oem_ori_avail }
+					check_variable = { resource@coal < -2 }
+					check_variable = { resource@originium > 0 }
+					check_variable = { OEM_country_resource_originium_var < OEM_max_originium_cap }
 				}
-				subtract_from_temp_variable = { oem_coal_need = 1 }
-			}
-			if = {
-				limit = {
-					check_variable = { oem_coal_need > 0 }
+				# 计算精确整数补煤量 min(-resource@coal, resource@originium, 剩余转化上限)，避免透支或超限
+				set_temp_variable = { oem_coal_need = 0 }
+				subtract_from_temp_variable = { oem_coal_need = resource@coal }
+				set_temp_variable = { oem_ori_avail = resource@originium }
+				set_temp_variable = { oem_cap_rem = OEM_max_originium_cap }
+				subtract_from_temp_variable = { oem_cap_rem = OEM_country_resource_originium_var }
+				clamp_temp_variable = { var = oem_cap_rem min = 0 }
+				clamp_temp_variable = {
+					var = oem_coal_need
+					min = 0
+					max = oem_ori_avail
+				}
+				clamp_temp_variable = {
+					var = oem_coal_need
+					min = 0
+					max = oem_cap_rem
+				}
+				round_temp_variable = oem_coal_need
+				if = {
+					limit = { check_variable = { oem_coal_need > oem_ori_avail } }
+					subtract_from_temp_variable = { oem_coal_need = 1 }
 				}
 				if = {
-					limit = {
-						NOT = { has_variable = OEM_country_resource_coal_var }
-					}
-					set_variable = { OEM_country_resource_coal_var = oem_coal_need }
+					limit = { check_variable = { oem_coal_need > oem_cap_rem } }
+					subtract_from_temp_variable = { oem_coal_need = 1 }
 				}
-				else = {
+				if = {
+					limit = { check_variable = { oem_coal_need > 0 } }
 					add_to_variable = { OEM_country_resource_coal_var = oem_coal_need }
-				}
-				OEM_refresh_originium_energy_cost = yes
-				if = {
-					limit = {
-						NOT = { has_dynamic_modifier = { modifier = originium_energy_modifer } }
+					OEM_refresh_originium_energy_cost = yes
+					if = {
+						limit = {
+							NOT = { has_dynamic_modifier = { modifier = originium_energy_modifer } }
+						}
+						add_dynamic_modifier = { modifier = originium_energy_modifer }
 					}
-					add_dynamic_modifier = { modifier = originium_energy_modifer }
 				}
 			}
 		}
