@@ -1,44 +1,10 @@
 	on_actions = {
 #不要修改头尾文件
 #除非你知道你在干什么
-	on_capitulation = {
+	on_capitulation_immediate = {
 		effect = {
 
-			log = "[GetDateText]: FROM: [From.GetName] ROOT: [Root.GetName] on_capitulation"
-
-			set_global_flag = show_peace_popup_alert
-			FROM = {
-				save_global_event_target_as = winning_country
-			}
-			ROOT = {
-				save_global_event_target_as = losing_country
-			}
-
-			log = "[GetDateText]: winner/loser: FROM: [winning_country.GetName] ROOT: [losing_country.GetName] on_capitulation"
-
-			if = {
-				limit = {
-					event_target:losing_country = {
-						any_allied_country = {
-							has_war_together_with = event_target:losing_country
-						}
-					}
-				}
-				set_global_flag = losing_country_multiple
-			}
-
-			if = {
-				limit = {
-					event_target:winning_country = {
-						any_allied_country = {
-							has_war_together_with = event_target:winning_country
-						}
-					}
-				}
-				set_global_flag = winning_country_multiple
-			}
-
-			# 幻想乡内战统一脚本和平（覆盖全部 12 家势力，无漏项/无重复；白和后先转移海军再吞并）
+			# 幻想乡内战统一脚本和平（覆盖全部 12 家势力：直接转移海军与战线控制区后吞并，不调用 white_peace 以彻底避免原版“XX条约—无条件和平”弹窗）
 			if = {
 				limit = {
 					has_global_flag = FRA_civil_war
@@ -47,6 +13,7 @@
 						is_Gensokyo_tag = yes
 					}
 					ROOT = {
+						exists = yes
 						is_Gensokyo_tag = yes
 						NOT = { tag = FROM }
 						NOT = {
@@ -56,67 +23,63 @@
 						}
 					}
 				}
-				if = {
-					limit = { ROOT = { tag = GNS } }
-					FROM = { white_peace = { tag = ROOT message = GNS_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = HKR } }
-					FROM = { white_peace = { tag = ROOT message = HKR_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = BRI } }
-					FROM = { white_peace = { tag = ROOT message = BRI_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = MYO } }
-					FROM = { white_peace = { tag = ROOT message = MYO_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = GOS } }
-					FROM = { white_peace = { tag = ROOT message = GOS_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = PES } }
-					FROM = { white_peace = { tag = ROOT message = PES_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = MEI } }
-					FROM = { white_peace = { tag = ROOT message = MEI_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = MRY } }
-					FROM = { white_peace = { tag = ROOT message = MRY_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = FRA } }
-					FROM = { white_peace = { tag = ROOT message = FRA_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = NOS } }
-					FROM = { white_peace = { tag = ROOT message = NOS_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = KMK } }
-					FROM = { white_peace = { tag = ROOT message = KMK_Die } }
-				}
-				else_if = {
-					limit = { ROOT = { tag = KNM } }
-					FROM = { white_peace = { tag = ROOT message = KNM_Die } }
-				}
-				else = {
-					FROM = { white_peace = ROOT }
-				}
+				FROM = { set_temp_variable = { _ah_pp_winner = THIS } }
+				ROOT = { set_temp_variable = { _ah_pp_loser = THIS } }
+				set_temp_variable = { _ah_pp_type = 1 }
 				ROOT = {
 					transfer_navy = {
 						target = FROM
 					}
 				}
-				FROM = {
-					annex_country = {
-						target = ROOT
+				# 参考中国停战协议：先将已被其他参战幻想乡势力（或其附庸）实际控制的地块按战线转移，再由击败方吞并剩余领土
+				ROOT = {
+					every_owned_state = {
+						limit = {
+							controller = {
+								NOT = { tag = ROOT }
+								NOT = { tag = FROM }
+								has_war_with = ROOT
+								OR = {
+									is_Gensokyo_tag = yes
+									AND = {
+										is_subject = yes
+										OVERLORD = { is_Gensokyo_tag = yes }
+									}
+								}
+							}
+						}
+						controller = {
+							if = {
+								limit = {
+									is_subject = yes
+									OVERLORD = { is_Gensokyo_tag = yes }
+								}
+								OVERLORD = { transfer_state = PREV.PREV }
+							}
+							else = {
+								transfer_state = PREV
+							}
+						}
 					}
 				}
+				if = {
+					limit = { ROOT = { exists = yes } }
+					if = {
+						limit = { ROOT = { is_in_faction = yes } }
+						ROOT = { leave_faction = yes }
+					}
+					FROM = {
+						annex_country = {
+							target = ROOT
+							transfer_troops = no
+						}
+					}
+				}
+				every_country = {
+					limit = { is_Gensokyo_tag = yes }
+					FRA_refresh_gensokyo_war_map = yes
+				}
+				AH_fire_scripted_peace_popup = yes
 			}
 		}
 	}
