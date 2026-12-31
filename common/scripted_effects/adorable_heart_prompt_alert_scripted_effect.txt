@@ -71,3 +71,53 @@ adorable_heart_test = {
     #启用弹窗
     adorable_heart_prompt_alert_operation = yes
 }
+
+# =========================================================
+# 通用脚本和平弹窗（蓝白金 TNO 布局，支持 gridboxtype 多弹窗同时弹出不互相覆盖）
+# 调用示例：
+#   FROM = { set_temp_variable = { _ah_pp_winner = THIS } }
+#   ROOT = { set_temp_variable = { _ah_pp_loser = THIS } }
+#   set_temp_variable = { _ah_pp_type = 1 }   # 可选，0=通用兜底，1=幻想乡内战，后续新脚本和平按编号递增
+#   set_temp_variable = { _ah_pp_sub = 0 }    # 可选，同战局内细分子结局编号（默认0）
+#   AH_fire_scripted_peace_popup = yes
+# =========================================================
+AH_fire_scripted_peace_popup = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_variable = temp_var:_ah_pp_type } }
+			set_temp_variable = { _ah_pp_type = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = temp_var:_ah_pp_sub } }
+			set_temp_variable = { _ah_pp_sub = 0 }
+		}
+		if = {
+			limit = {
+				check_variable = { _ah_pp_type = 1 }
+				check_variable = { _ah_pp_sub = 0 }
+			}
+			var:_ah_pp_loser = {
+				if = { limit = { tag = GNS } set_temp_variable = { _ah_pp_sub = 1 } }
+				else_if = { limit = { tag = HKR } set_temp_variable = { _ah_pp_sub = 2 } }
+				else_if = { limit = { tag = BRI } set_temp_variable = { _ah_pp_sub = 3 } }
+				else_if = { limit = { tag = MYO } set_temp_variable = { _ah_pp_sub = 4 } }
+				else_if = { limit = { tag = GOS } set_temp_variable = { _ah_pp_sub = 5 } }
+				else_if = { limit = { tag = PES } set_temp_variable = { _ah_pp_sub = 6 } }
+				else_if = { limit = { tag = MEI } set_temp_variable = { _ah_pp_sub = 7 } }
+				else_if = { limit = { tag = MRY } set_temp_variable = { _ah_pp_sub = 8 } }
+				else_if = { limit = { tag = FRA } set_temp_variable = { _ah_pp_sub = 9 } }
+				else_if = { limit = { tag = NOS } set_temp_variable = { _ah_pp_sub = 10 } }
+				else_if = { limit = { tag = KMK } set_temp_variable = { _ah_pp_sub = 11 } }
+				else_if = { limit = { tag = KNM } set_temp_variable = { _ah_pp_sub = 12 } }
+			}
+		}
+		every_country = {
+			limit = { is_ai = no }
+			add_to_array = { AH_peace_popup_winner_arr = _ah_pp_winner }
+			add_to_array = { AH_peace_popup_loser_arr = _ah_pp_loser }
+			add_to_array = { AH_peace_popup_type_arr = _ah_pp_type }
+			add_to_array = { AH_peace_popup_sub_arr = _ah_pp_sub }
+		}
+		set_variable_to_random = global.adorable_heart_alerts_dirty
+	}
+}
