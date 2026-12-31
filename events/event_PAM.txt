@@ -783,47 +783,6 @@ country_event = {
         }
     }
 }
-
-
-#来自作者的一番话
-country_event = {
-    id = PAM.78
-    title = PAM.78.t
-    desc = PAM.78.d
-    is_triggered_only = yes
-    picture = GFX_event_xhh
-    is_triggered_only = yes
-    fire_only_once = yes
-    option = {
-        trigger = {
-            not = {
-                tag = PAO
-            }
-        }
-        name = PAM.78.a
-        ai_chance = {
-            base = 10
-        }
-    }
-    option = {
-        trigger = {
-            tag = PAO
-        }
-        name = PAM.78.b
-        ai_chance = {
-            base = 10
-        }
-    }
-    option = {
-        name = PAM.78.c
-        trigger = {
-            tag = PAM
-            not = {
-                has_dlc = "No Compromise, No Surrender"
-            }
-        }
-    }
-}
 #坐垫下的荆棘
 country_event = {
     id = PAM.1
@@ -1458,10 +1417,40 @@ country_event = {
         }
         PAO = {
             remove_ideas = LHS_zdwl
+            hidden_effect = {
+                remove_ideas = LHS_zdwl1
+                if = {
+                    limit = {
+                        OR = {
+                            has_idea = PAO_lxag
+                            NOT = { has_country_flag = PAO_lxlygl }
+                        }
+                    }
+                    remove_ideas = PAO_lxag
+                    set_temp_variable = { ah_wl_del_guard = 0 }
+                    while_loop_effect = {
+                        limit = {
+                            has_template = "夜莺骑士团"
+                            check_variable = { ah_wl_del_guard < 16 }
+                        }
+                        add_to_temp_variable = { ah_wl_del_guard = 1 }
+                        delete_unit_template_and_units = {
+                            division_template = "夜莺骑士团"
+                            disband = no
+                        }
+                    }
+                }
+                PAM_clear_temp_undead_templates = yes
+            }
             PAM = {
                 annex_country = {
                     target = PAO
                     transfer_troops = yes
+                }
+                hidden_effect = {
+                    remove_ideas = LHS_zdwl
+                    remove_ideas = LHS_zdwl1
+                    PAM_clear_temp_undead_templates = yes
                 }
             }
         }
@@ -3825,7 +3814,15 @@ country_event = {
     picture = GFX_event_wlpk
     is_triggered_only = yes
 
-    # 对手出红骨
+    immediate = {
+        hidden_effect = {
+            clr_country_flag = pam_ai_chose_red
+            clr_country_flag = pam_ai_chose_gold
+            clr_country_flag = pam_ai_chose_black
+        }
+    }
+
+    #对手出红骨
     option = {
         name = PAM.62.a
         ai_chance = {
@@ -3833,11 +3830,10 @@ country_event = {
             modifier = { factor = 10 has_government = communism }
         }
         set_country_flag = pam_ai_chose_red
-        # 告诉索拉娜我已经选好了
-        hidden_effect = {FROM = { country_event = { id = PAM.63 } }}
+        hidden_effect = { FROM = { country_event = { id = PAM.63 } } }
     }
 
-    # 对手出金骨
+    #对手出金骨
     option = {
         name = PAM.62.b
         ai_chance = {
@@ -3846,10 +3842,10 @@ country_event = {
             modifier = { factor = 15 has_government = neutrality }
         }
         set_country_flag = pam_ai_chose_gold
-        hidden_effect = {FROM = { country_event = { id = PAM.63 } }}
+        hidden_effect = { FROM = { country_event = { id = PAM.63 } } }
     }
 
-    # 选项C：对手出黑骨
+    #对手出黑骨
     option = {
         name = PAM.62.c
         ai_chance = {
@@ -3857,7 +3853,7 @@ country_event = {
             modifier = { factor = 10 has_government = fascism }
         }
         set_country_flag = pam_ai_chose_black
-        hidden_effect = {FROM = { country_event = { id = PAM.63 } }}
+        hidden_effect = { FROM = { country_event = { id = PAM.63 } } }
     }
 }
 
@@ -3869,166 +3865,162 @@ country_event = {
     picture = GFX_event_wlpk
     is_triggered_only = yes
 
-    # 玩家出红骨
+    #玩家出红骨
     option = {
-        name = PAM.63.a # 出红骨
-        # 判定胜负
+        name = PAM.63.a
         if = {
             limit = {
-                FROM = { has_country_flag = pam_ai_chose_red }
-                not = {
-                    is_fully_decrypted = FROM
-                    FROM = {is_ai = no}
-                }
-            }
-            hidden_effect = {
-                country_event = { id = PAM.66 } # 平局
-                FROM = {
-                    country_event = { id = PAM.66 }
-                }
-            }
-        }
-        if = {
-            limit = {
-                or = {
+                OR = {
                     FROM = { has_country_flag = pam_ai_chose_gold }
-                    and = {
+                    AND = {
                         is_fully_decrypted = FROM
-                        FROM = {is_ai = yes}
+                        FROM = { is_ai = yes }
                     }
                 }
             }
             hidden_effect = {
-                country_event = { id = PAM.64 }# 胜利
-                FROM = {
-                    country_event = { id = PAM.65 }
-                }
+                country_event = { id = PAM.64 }
+                FROM = { country_event = { id = PAM.65 } }
             }
         }
-        if = {
-            limit = {
-                FROM = { has_country_flag = pam_ai_chose_black }
-                not = {
-                    is_fully_decrypted = FROM
-                    FROM = {is_ai = no}
-                }
-            }
-            hidden_effect = {
-                country_event = { id = PAM.65 } # 战败
-                FROM = {
-                    country_event = { id = PAM.64 }
-                }
-            }
-        }
-    }
-
-    # 玩家出金骨
-    option = {
-        name = PAM.63.b # 出金骨
-        if = {
+        else_if = {
             limit = {
                 FROM = { has_country_flag = pam_ai_chose_red }
-                not = {
-                    is_fully_decrypted = FROM
-                    FROM = {is_ai = no}
-                }
             }
             hidden_effect = {
-                country_event = { id = PAM.65 }# 战败
-                FROM = {
-                    country_event = { id = PAM.64 }
-                }
+                country_event = { id = PAM.66 }
+                FROM = { country_event = { id = PAM.66 } }
             }
         }
-        if = {
+        else_if = {
             limit = {
-                FROM = { has_country_flag = pam_ai_chose_gold }
-                not = {
-                    is_fully_decrypted = FROM
-                    FROM = {is_ai = no}
-                }
+                FROM = { has_country_flag = pam_ai_chose_black }
             }
             hidden_effect = {
-                country_event = { id = PAM.66 }# 平局
-                FROM = {
-                    country_event = { id = PAM.66 }
-                }
+                country_event = { id = PAM.65 }
+                FROM = { country_event = { id = PAM.64 } }
             }
         }
-        if = {
-            limit = {
-                or = {
-                    FROM = { has_country_flag = pam_ai_chose_black }
-                    and = {
-                        is_fully_decrypted = FROM
-                        FROM = {is_ai = yes}
-                    }
-                }
-            }
+        else = {
             hidden_effect = {
-                country_event = { id = PAM.64 }# 胜利
-                FROM = {
-                    country_event = { id = PAM.65 }
-                }
+                country_event = { id = PAM.66 }
+                FROM = { country_event = { id = PAM.66 } }
+            }
+        }
+        hidden_effect = {
+            FROM = {
+                clr_country_flag = pam_ai_chose_red
+                clr_country_flag = pam_ai_chose_gold
+                clr_country_flag = pam_ai_chose_black
             }
         }
     }
 
-    # 玩家出黑骨
+    #玩家出金骨
     option = {
-        name = PAM.63.c # 出黑骨
+        name = PAM.63.b
         if = {
             limit = {
-                or = {
-                    FROM = { has_country_flag = pam_ai_chose_red }
-                    and = {
+                OR = {
+                    FROM = { has_country_flag = pam_ai_chose_black }
+                    AND = {
                         is_fully_decrypted = FROM
-                        FROM = {is_ai = yes}
+                        FROM = { is_ai = yes }
                     }
                 }
             }
             hidden_effect = {
-                country_event = { id = PAM.64 }# 胜利
-                FROM = {
-                    country_event = { id = PAM.65 }
-                }
+                country_event = { id = PAM.64 }
+                FROM = { country_event = { id = PAM.65 } }
             }
         }
-        if = {
+        else_if = {
             limit = {
                 FROM = { has_country_flag = pam_ai_chose_gold }
-                not = {
-                    is_fully_decrypted = FROM
-                    FROM = {is_ai = no}
-                }
             }
             hidden_effect = {
-                country_event = { id = PAM.65 }# 战败
-                FROM = {
-                    country_event = { id = PAM.64 }
-                }
+                country_event = { id = PAM.66 }
+                FROM = { country_event = { id = PAM.66 } }
             }
         }
+        else_if = {
+            limit = {
+                FROM = { has_country_flag = pam_ai_chose_red }
+            }
+            hidden_effect = {
+                country_event = { id = PAM.65 }
+                FROM = { country_event = { id = PAM.64 } }
+            }
+        }
+        else = {
+            hidden_effect = {
+                country_event = { id = PAM.66 }
+                FROM = { country_event = { id = PAM.66 } }
+            }
+        }
+        hidden_effect = {
+            FROM = {
+                clr_country_flag = pam_ai_chose_red
+                clr_country_flag = pam_ai_chose_gold
+                clr_country_flag = pam_ai_chose_black
+            }
+        }
+    }
+
+    #玩家出黑骨
+    option = {
+        name = PAM.63.c
         if = {
             limit = {
-                FROM = { has_country_flag = pam_ai_chose_black }
-                not = {
-                    is_fully_decrypted = FROM
-                    FROM = {is_ai = no}
+                OR = {
+                    FROM = { has_country_flag = pam_ai_chose_red }
+                    AND = {
+                        is_fully_decrypted = FROM
+                        FROM = { is_ai = yes }
+                    }
                 }
             }
             hidden_effect = {
-                country_event = { id = PAM.66 } # 平局
-                FROM = {
-                    country_event = { id = PAM.66 }
-                }
+                country_event = { id = PAM.64 }
+                FROM = { country_event = { id = PAM.65 } }
+            }
+        }
+        else_if = {
+            limit = {
+                FROM = { has_country_flag = pam_ai_chose_black }
+            }
+            hidden_effect = {
+                country_event = { id = PAM.66 }
+                FROM = { country_event = { id = PAM.66 } }
+            }
+        }
+        else_if = {
+            limit = {
+                FROM = { has_country_flag = pam_ai_chose_gold }
+            }
+            hidden_effect = {
+                country_event = { id = PAM.65 }
+                FROM = { country_event = { id = PAM.64 } }
+            }
+        }
+        else = {
+            hidden_effect = {
+                country_event = { id = PAM.66 }
+                FROM = { country_event = { id = PAM.66 } }
+            }
+        }
+        hidden_effect = {
+            FROM = {
+                clr_country_flag = pam_ai_chose_red
+                clr_country_flag = pam_ai_chose_gold
+                clr_country_flag = pam_ai_chose_black
             }
         }
     }
 }
 
 #结果结算
-# 胜利
+#胜利
 country_event = {
     id = PAM.64
     title = PAM.64.t
@@ -4037,9 +4029,7 @@ country_event = {
     is_triggered_only = yes
 
     immediate = {
-        # 让对手受损
         FROM.FROM = {
-            # 清理 Flag 以便下次再玩
             clr_country_flag = pam_ai_chose_red
             clr_country_flag = pam_ai_chose_gold
             clr_country_flag = pam_ai_chose_black
@@ -4051,15 +4041,15 @@ country_event = {
             limit = { tag = PAM }
             add_to_variable = { var = pam_sl value = 1 }
             custom_effect_tooltip = PAM_sl_tt4
-        }
-        if = {
-            limit = {
-                FROM.FROM = {
-                    has_country_flag = PAM_ewdj
+            if = {
+                limit = {
+                    FROM.FROM = {
+                        has_country_flag = PAM_ewdj
+                    }
                 }
+                add_to_variable = { var = pam_sl value = 1 }
+                custom_effect_tooltip = PAM_sl_tt4
             }
-            add_to_variable = { var = pam_sl value = 1 }
-            custom_effect_tooltip = PAM_sl_tt4
         }
         add_political_power = 25
     }

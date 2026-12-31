@@ -545,15 +545,32 @@ country_event = {
 	picture = GFX_event_GXC_baietan_banquet
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+		NOT = { has_country_flag = GXC_branch_C_chosen }
+	}
 
 	option = {
 		name = gxc.07.a
-		set_country_flag = GXC_wang_took_power
-		hidden_effect = {
-			GXC_remove_all_deputy_ideas = yes
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = GXC_yuikawa_coup_flag
+					has_country_flag = GXC_branch_C_chosen
+				}
+			}
+			hidden_effect = {
+				set_country_flag = GXC_gxc07_post_coup_skipped
+			}
 		}
-		GXC_promote_wang_neutrality = yes
-		add_ideas = GXC_Lu_Yuguang_deputy_idea
+		else = {
+			set_country_flag = GXC_wang_took_power
+			hidden_effect = {
+				GXC_remove_all_deputy_ideas = yes
+			}
+			GXC_promote_wang_neutrality = yes
+			add_ideas = GXC_Lu_Yuguang_deputy_idea
+		}
 		add_stability = 0.10
 		add_political_power = -25
 		if = {
@@ -594,12 +611,25 @@ country_event = {
 
 	option = {
 		name = gxc.07.b
-		set_country_flag = GXC_wang_took_power
-		hidden_effect = {
-			GXC_remove_all_deputy_ideas = yes
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = GXC_yuikawa_coup_flag
+					has_country_flag = GXC_branch_C_chosen
+				}
+			}
+			hidden_effect = {
+				set_country_flag = GXC_gxc07_post_coup_skipped
+			}
 		}
-		GXC_promote_wang_neutrality = yes
-		add_ideas = GXC_Chen_Gongbo_deputy_idea
+		else = {
+			set_country_flag = GXC_wang_took_power
+			hidden_effect = {
+				GXC_remove_all_deputy_ideas = yes
+			}
+			GXC_promote_wang_neutrality = yes
+			add_ideas = GXC_Chen_Gongbo_deputy_idea
+		}
 		add_political_power = 75
 		add_stability = -0.05
 		if = {
@@ -681,6 +711,10 @@ country_event = {
 	picture = GFX_event_GXC_hongkong_telegrams
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		NOT = { has_country_flag = GXC_yuikawa_coup_flag }
+		NOT = { has_country_flag = GXC_branch_C_chosen }
+	}
 
 	option = {
 		name = gxc.10.a
@@ -715,15 +749,36 @@ country_event = {
 
 	option = {
 		name = gxc.11.a
-		add_equipment_to_stockpile = {
-			type = infantry_equipment
-			amount = 3000
-			producer = JAP
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+					is_ai = no
+				}
+			}
+			custom_effect_tooltip = GXC_ask_jap_gxc11_full_arms_tt
+			JAP = {
+				country_event = { id = gxc.412 days = 1 }
+			}
 		}
-		add_equipment_to_stockpile = {
-			type = artillery_equipment
-			amount = 150
-			producer = JAP
+		else_if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 3000
+				producer = JAP
+			}
+			add_equipment_to_stockpile = {
+				type = artillery_equipment
+				amount = 150
+				producer = JAP
+			}
 		}
 		add_political_power = 50
 		GXC_sakura_infiltration_add_10 = yes
@@ -765,10 +820,31 @@ country_event = {
 
 	option = {
 		name = gxc.11.b
-		add_equipment_to_stockpile = {
-			type = infantry_equipment
-			amount = 1000
-			producer = JAP
+		if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+					is_ai = no
+				}
+			}
+			custom_effect_tooltip = GXC_ask_jap_gxc11_light_arms_tt
+			JAP = {
+				country_event = { id = gxc.413 days = 1 }
+			}
+		}
+		else_if = {
+			limit = {
+				JAP = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 1000
+				producer = JAP
+			}
 		}
 		add_stability = 0.05
 		GXC_sakura_infiltration_add_5 = yes
@@ -2374,27 +2450,79 @@ country_event = {
 
 	option = {
 		name = gxc.401.a
-		add_equipment_to_stockpile = {
-			type = infantry_equipment
-			amount = 750
-			producer = JAP
-		}
-		add_equipment_to_stockpile = {
-			type = artillery_equipment
-			amount = 50
-			producer = JAP
-		}
-		GXC_sakura_infiltration_add_10 = yes
 		if = {
-			limit = { has_power_balance = { id = GXC_power_balance } }
-			add_power_balance_value = {
-				id = GXC_power_balance
-				value = -0.05
+			limit = {
+				JAP = { is_ai = no }
+			}
+			if = {
+				limit = {
+					JAP = {
+						exists = yes
+						NOT = { has_war_with = ROOT }
+						has_equipment = { infantry_equipment > 749 }
+						has_equipment = { artillery_equipment > 49 }
+					}
+				}
+				JAP = {
+					send_equipment = {
+						target = GXC
+						type = infantry_equipment
+						amount = 750
+						old_prioritised = yes
+					}
+					send_equipment = {
+						target = GXC
+						type = artillery_equipment
+						amount = 50
+						old_prioritised = yes
+					}
+				}
+				GXC_sakura_infiltration_add_10 = yes
+				if = {
+					limit = { has_power_balance = { id = GXC_power_balance } }
+					add_power_balance_value = {
+						id = GXC_power_balance
+						value = -0.05
+					}
+				}
+				hidden_effect = {
+					JAP = {
+						country_event = { id = gxc.405 days = 1 }
+					}
+				}
+			}
+			else = {
+				custom_effect_tooltip = GXC_jap_stockpile_insufficient_tt
+				hidden_effect = {
+					JAP = {
+						country_event = { id = gxc.406 days = 1 }
+					}
+				}
 			}
 		}
-		hidden_effect = {
-			JAP = {
-				country_event = { id = gxc.405 days = 1 }
+		else = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 750
+				producer = JAP
+			}
+			add_equipment_to_stockpile = {
+				type = artillery_equipment
+				amount = 50
+				producer = JAP
+			}
+			GXC_sakura_infiltration_add_10 = yes
+			if = {
+				limit = { has_power_balance = { id = GXC_power_balance } }
+				add_power_balance_value = {
+					id = GXC_power_balance
+					value = -0.05
+				}
+			}
+			hidden_effect = {
+				JAP = {
+					country_event = { id = gxc.405 days = 1 }
+				}
 			}
 		}
 		ai_chance = {
@@ -2436,16 +2564,6 @@ country_event = {
 		}
 		hidden_effect = {
 			JAP = {
-				add_equipment_to_stockpile = {
-					type = infantry_equipment
-					amount = 750
-					producer = JAP
-				}
-				add_equipment_to_stockpile = {
-					type = artillery_equipment
-					amount = 50
-					producer = JAP
-				}
 				country_event = { id = gxc.406 days = 1 }
 			}
 		}
@@ -2815,6 +2933,321 @@ country_event = {
 		}
 		ai_chance = {
 			base = 100
+		}
+	}
+}
+
+#南宁求购步兵军械（玩家樱花现货审批）
+country_event = {
+	id = gxc.407
+	title = gxc.407.title
+	desc = gxc.407.desc
+	picture = GFX_event_GXC_canton_port_trade
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.407.a
+		trigger = {
+			has_equipment = { infantry_equipment > 749 }
+		}
+		send_equipment = {
+			target = GXC
+			type = infantry_equipment
+			amount = 750
+			old_prioritised = yes
+		}
+		add_political_power = 15
+		GXC = {
+			GXC_sakura_infiltration_add_5 = yes
+			if = {
+				limit = { has_power_balance = { id = GXC_power_balance } }
+				add_power_balance_value = {
+					id = GXC_power_balance
+					value = -0.05
+				}
+			}
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.407.b
+		GXC = {
+			add_political_power = 25
+		}
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+#南宁求购野战火炮（玩家樱花现货审批）
+country_event = {
+	id = gxc.408
+	title = gxc.408.title
+	desc = gxc.408.desc
+	picture = GFX_event_GXC_canton_port_trade
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.408.a
+		trigger = {
+			has_equipment = { artillery_equipment > 74 }
+		}
+		send_equipment = {
+			target = GXC
+			type = artillery_equipment
+			amount = 75
+			old_prioritised = yes
+		}
+		add_political_power = 15
+		GXC = {
+			GXC_sakura_infiltration_add_5 = yes
+			if = {
+				limit = { has_power_balance = { id = GXC_power_balance } }
+				add_power_balance_value = {
+					id = GXC_power_balance
+					value = -0.05
+				}
+			}
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.408.b
+		GXC = {
+			add_political_power = 25
+		}
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+#南宁商团试运首批步枪（玩家樱花现货审批）
+country_event = {
+	id = gxc.409
+	title = gxc.409.title
+	desc = gxc.409.desc
+	picture = GFX_event_GXC_canton_port_trade
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.409.a
+		trigger = {
+			has_equipment = { infantry_equipment > 1499 }
+		}
+		send_equipment = {
+			target = GXC
+			type = infantry_equipment
+			amount = 1500
+			old_prioritised = yes
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.409.b
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+#黄埔大宗军械交割（玩家樱花现货审批）
+country_event = {
+	id = gxc.412
+	title = gxc.412.title
+	desc = gxc.412.desc
+	picture = GFX_event_GXC_canton_port_trade
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.412.a
+		trigger = {
+			has_equipment = { infantry_equipment > 2999 }
+			has_equipment = { artillery_equipment > 149 }
+		}
+		send_equipment = {
+			target = GXC
+			type = infantry_equipment
+			amount = 3000
+			old_prioritised = yes
+		}
+		send_equipment = {
+			target = GXC
+			type = artillery_equipment
+			amount = 150
+			old_prioritised = yes
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.412.b
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+#黄埔试航步枪交割（玩家樱花现货审批）
+country_event = {
+	id = gxc.413
+	title = gxc.413.title
+	desc = gxc.413.desc
+	picture = GFX_event_GXC_canton_port_trade
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.413.a
+		trigger = {
+			has_equipment = { infantry_equipment > 999 }
+		}
+		send_equipment = {
+			target = GXC
+			type = infantry_equipment
+			amount = 1000
+			old_prioritised = yes
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.413.b
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+#和平建国军首拨军械（玩家樱花现货审批）
+country_event = {
+	id = gxc.414
+	title = gxc.414.title
+	desc = gxc.414.desc
+	picture = GFX_event_GXC_A_treaty_signing
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.414.a
+		trigger = {
+			has_equipment = { infantry_equipment > 1999 }
+			has_equipment = { artillery_equipment > 99 }
+		}
+		send_equipment = {
+			target = GXC
+			type = infantry_equipment
+			amount = 2000
+			old_prioritised = yes
+		}
+		send_equipment = {
+			target = GXC
+			type = artillery_equipment
+			amount = 100
+			old_prioritised = yes
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.414.b
+		ai_chance = {
+			base = 0
+		}
+	}
+}
+
+#督军府教导旅团补给军械（玩家樱花现货审批）
+country_event = {
+	id = gxc.415
+	title = gxc.415.title
+	desc = gxc.415.desc
+	picture = GFX_event_GXC_C_sakura_coup
+	is_triggered_only = yes
+	trigger = {
+		GXC = {
+			exists = yes
+			NOT = { has_war_with = ROOT }
+		}
+	}
+
+	option = {
+		name = gxc.415.a
+		trigger = {
+			has_equipment = { infantry_equipment > 1999 }
+			has_equipment = { artillery_equipment > 299 }
+		}
+		send_equipment = {
+			target = GXC
+			type = infantry_equipment
+			amount = 2000
+			old_prioritised = yes
+		}
+		send_equipment = {
+			target = GXC
+			type = artillery_equipment
+			amount = 300
+			old_prioritised = yes
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = {
+		name = gxc.415.b
+		ai_chance = {
+			base = 0
 		}
 	}
 }
