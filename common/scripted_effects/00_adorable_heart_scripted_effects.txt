@@ -1446,11 +1446,21 @@ add_core_of_ROOT = {
 #计算太空竞赛
 increase_state_category_by_one_level = {
 	if = {
-		limit = { has_state_category = zero }
+		limit = {
+			OR = {
+				has_state_category = zero
+				has_state_category = zero_island
+			}
+		}
 		set_state_category = one
 	}
 	else_if = {
-		limit = { has_state_category = one }
+		limit = {
+			OR = {
+				has_state_category = one
+				has_state_category = one_island
+			}
+		}
 		set_state_category = two
 	}
 	else_if = {
@@ -2123,45 +2133,108 @@ character_retire = {  ##退休
 	hidden_effect = { retire = yes }
 }
 
-# 源翠石能源兑换：确保所有交换变量存在，避免动态修正读取未初始化变量
+# 源翠石能源兑换：重置优先级与单资源自动开关为默认值（钢、煤、铝、钨、橡胶、铬、石油）
+OEM_reset_priority_defaults = {
+	clear_array = OEM_priority_array
+	add_to_array = { OEM_priority_array = 5 }
+	add_to_array = { OEM_priority_array = 8 }
+	add_to_array = { OEM_priority_array = 2 }
+	add_to_array = { OEM_priority_array = 4 }
+	add_to_array = { OEM_priority_array = 3 }
+	add_to_array = { OEM_priority_array = 6 }
+	add_to_array = { OEM_priority_array = 1 }
+	clear_array = OEM_priority_enabled
+	add_to_array = { OEM_priority_enabled = 2 }
+	add_to_array = { OEM_priority_enabled = 2 }
+	add_to_array = { OEM_priority_enabled = 2 }
+	add_to_array = { OEM_priority_enabled = 2 }
+	add_to_array = { OEM_priority_enabled = 2 }
+	add_to_array = { OEM_priority_enabled = 2 }
+	add_to_array = { OEM_priority_enabled = 2 }
+}
+
+# 源翠石能源兑换：刷新炼金工坊数量与转化总量上限（解锁科技基础 50，每座 +10）
+OEM_refresh_cap = {
+	if = {
+		limit = { has_tech = magic_weapons0 }
+		set_variable = { OEM_alchemy_workshop_count = 0 }
+		every_controlled_state = {
+			PREV = {
+				add_to_variable = { OEM_alchemy_workshop_count = PREV.building_level@Alchemy_Workshop }
+			}
+		}
+		set_variable = { OEM_max_originium_cap = OEM_alchemy_workshop_count }
+		multiply_variable = { OEM_max_originium_cap = 10 }
+		add_to_variable = { OEM_max_originium_cap = 50 }
+	}
+	else = {
+		set_variable = { OEM_alchemy_workshop_count = 0 }
+		set_variable = { OEM_max_originium_cap = 0 }
+	}
+}
+
+# 源翠石能源兑换：确保所有交换变量、开关与优先级数组存在
 OEM_initialize_energy_vars = {
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_oil_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_oil_var } }
 		set_variable = { OEM_country_resource_oil_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_aluminium_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_aluminium_var } }
 		set_variable = { OEM_country_resource_aluminium_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_rubber_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_rubber_var } }
 		set_variable = { OEM_country_resource_rubber_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_tungsten_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_tungsten_var } }
 		set_variable = { OEM_country_resource_tungsten_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_steel_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_steel_var } }
 		set_variable = { OEM_country_resource_steel_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_chromium_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_chromium_var } }
 		set_variable = { OEM_country_resource_chromium_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_coal_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_coal_var } }
 		set_variable = { OEM_country_resource_coal_var = 0 }
 	}
 	if = {
-		limit = { not = { has_variable = OEM_country_resource_originium_var } }
+		limit = { NOT = { has_variable = OEM_country_resource_originium_var } }
 		set_variable = { OEM_country_resource_originium_var = 0 }
 	}
+	if = {
+		limit = { NOT = { has_variable = OEM_auto_toggle_frame } }
+		set_variable = { OEM_auto_toggle_frame = 1 }
+	}
+	if = {
+		limit = { NOT = { has_variable = OEM_oil_fuel_target } }
+		set_variable = { OEM_oil_fuel_target = 0 }
+	}
+	if = {
+		limit = { check_variable = { OEM_priority_array^num < 7 } }
+		OEM_reset_priority_defaults = yes
+	}
+	if = {
+		limit = { check_variable = { OEM_priority_enabled^num < 7 } }
+		clear_array = OEM_priority_enabled
+		add_to_array = { OEM_priority_enabled = 2 }
+		add_to_array = { OEM_priority_enabled = 2 }
+		add_to_array = { OEM_priority_enabled = 2 }
+		add_to_array = { OEM_priority_enabled = 2 }
+		add_to_array = { OEM_priority_enabled = 2 }
+		add_to_array = { OEM_priority_enabled = 2 }
+		add_to_array = { OEM_priority_enabled = 2 }
+	}
+	OEM_refresh_cap = yes
 }
 
 # 源翠石能源兑换：所有已兑换资源的总量即为额外源翠石消耗
 OEM_refresh_originium_energy_cost = {
-	OEM_initialize_energy_vars = yes
 	set_variable = { OEM_country_resource_originium_var = OEM_country_resource_oil_var }
 	add_to_variable = { OEM_country_resource_originium_var = OEM_country_resource_aluminium_var }
 	add_to_variable = { OEM_country_resource_originium_var = OEM_country_resource_rubber_var }
@@ -2171,7 +2244,7 @@ OEM_refresh_originium_energy_cost = {
 	add_to_variable = { OEM_country_resource_originium_var = OEM_country_resource_coal_var }
 }
 
-# 源翠石能源兑换：透支归零时清空全部兑换变量
+# 源翠石能源兑换：清空全部兑换变量
 OEM_clear_energy_vars = {
 	set_variable = { OEM_country_resource_oil_var = 0 }
 	set_variable = { OEM_country_resource_aluminium_var = 0 }
@@ -2181,6 +2254,429 @@ OEM_clear_energy_vars = {
 	set_variable = { OEM_country_resource_chromium_var = 0 }
 	set_variable = { OEM_country_resource_coal_var = 0 }
 	set_variable = { OEM_country_resource_originium_var = 0 }
+}
+
+# 源翠石能源兑换：捕获当日无 OEM 与无进口的基础净平衡（剔除进口源翠石防死循环）
+OEM_capture_daily_snapshot = {
+	set_temp_variable = { oem_raw_ori = resource@originium }
+	add_to_temp_variable = { oem_raw_ori = OEM_country_resource_originium_var }
+	subtract_from_temp_variable = { oem_raw_ori = resource_imported@originium }
+	set_variable = { OEM_avail_originium = oem_raw_ori }
+	round_variable = OEM_avail_originium
+	if = {
+		limit = { check_variable = { OEM_avail_originium > oem_raw_ori } }
+		subtract_from_variable = { OEM_avail_originium = 1 }
+	}
+	clamp_variable = { var = OEM_avail_originium min = 0 }
+
+	set_variable = { OEM_base_net_oil = resource@oil }
+	subtract_from_variable = { OEM_base_net_oil = OEM_country_resource_oil_var }
+	subtract_from_variable = { OEM_base_net_oil = resource_imported@oil }
+
+	set_variable = { OEM_base_net_aluminium = resource@aluminium }
+	subtract_from_variable = { OEM_base_net_aluminium = OEM_country_resource_aluminium_var }
+	subtract_from_variable = { OEM_base_net_aluminium = resource_imported@aluminium }
+
+	set_variable = { OEM_base_net_rubber = resource@rubber }
+	subtract_from_variable = { OEM_base_net_rubber = OEM_country_resource_rubber_var }
+	subtract_from_variable = { OEM_base_net_rubber = resource_imported@rubber }
+
+	set_variable = { OEM_base_net_tungsten = resource@tungsten }
+	subtract_from_variable = { OEM_base_net_tungsten = OEM_country_resource_tungsten_var }
+	subtract_from_variable = { OEM_base_net_tungsten = resource_imported@tungsten }
+
+	set_variable = { OEM_base_net_steel = resource@steel }
+	subtract_from_variable = { OEM_base_net_steel = OEM_country_resource_steel_var }
+	subtract_from_variable = { OEM_base_net_steel = resource_imported@steel }
+
+	set_variable = { OEM_base_net_chromium = resource@chromium }
+	subtract_from_variable = { OEM_base_net_chromium = OEM_country_resource_chromium_var }
+	subtract_from_variable = { OEM_base_net_chromium = resource_imported@chromium }
+
+	set_variable = { OEM_base_net_coal = resource@coal }
+	subtract_from_variable = { OEM_base_net_coal = OEM_country_resource_coal_var }
+	subtract_from_variable = { OEM_base_net_coal = resource_imported@coal }
+}
+
+# 源翠石能源兑换：同日暂停连点保护（每日仅首次交互捕获快照）
+OEM_ensure_snapshot = {
+	if = {
+		limit = { NOT = { has_country_flag = OEM_same_day_gui_edited } }
+		OEM_capture_daily_snapshot = yes
+		set_country_flag = OEM_same_day_gui_edited
+	}
+}
+
+# 源翠石能源兑换：每日更新石油补油目标（滞回区 0.85..0.95 防震荡并接管自动进口石油份额）
+OEM_update_oil_fuel_target = {
+	if = {
+		limit = { has_country_flag = OEM_auto_convert_enabled }
+		set_temp_variable = { oem_oil_auto_on = 0 }
+		for_loop_effect = {
+			start = 0
+			end = 7
+			add = 1
+			value = oem_k
+			if = {
+				limit = {
+					check_variable = { OEM_priority_array^oem_k = 1 }
+					check_variable = { OEM_priority_enabled^oem_k = 2 }
+				}
+				set_temp_variable = { oem_oil_auto_on = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { oem_oil_auto_on = 0 } }
+			set_variable = { OEM_oil_fuel_target = 0 }
+		}
+		else = {
+			if = {
+				limit = {
+					check_variable = { resource_imported@oil > 0 }
+					fuel_ratio < 0.98
+				}
+				set_temp_variable = { oem_imp_oil_raw = resource_imported@oil }
+				set_temp_variable = { oem_imp_oil_ceil = oem_imp_oil_raw }
+				round_temp_variable = oem_imp_oil_ceil
+				if = {
+					limit = { check_variable = { oem_imp_oil_ceil < oem_imp_oil_raw } }
+					add_to_temp_variable = { oem_imp_oil_ceil = 1 }
+				}
+				add_to_variable = { OEM_oil_fuel_target = oem_imp_oil_ceil }
+			}
+			else_if = {
+				limit = { fuel_ratio < 0.50 }
+				add_to_variable = { OEM_oil_fuel_target = 20 }
+			}
+			else_if = {
+				limit = { fuel_ratio < 0.85 }
+				if = {
+					limit = { check_variable = { OEM_oil_fuel_target < 10 } }
+					set_variable = { OEM_oil_fuel_target = 10 }
+				}
+				else = {
+					add_to_variable = { OEM_oil_fuel_target = 5 }
+				}
+			}
+			else_if = {
+				limit = { fuel_ratio > 0.95 }
+				add_to_variable = { OEM_oil_fuel_target = -5 }
+			}
+			clamp_variable = { var = OEM_oil_fuel_target min = 0 max = OEM_max_originium_cap }
+		}
+	}
+}
+
+# 源翠石能源兑换：按优先级与上限从快照自动分配
+OEM_allocate_from_snapshot = {
+	OEM_refresh_cap = yes
+	set_temp_variable = { oem_budget = OEM_avail_originium }
+	if = {
+		limit = { check_variable = { oem_budget > OEM_max_originium_cap } }
+		set_temp_variable = { oem_budget = OEM_max_originium_cap }
+	}
+	clamp_temp_variable = { var = oem_budget min = 0 }
+
+	set_variable = { OEM_country_resource_oil_var = 0 }
+	set_variable = { OEM_country_resource_aluminium_var = 0 }
+	set_variable = { OEM_country_resource_rubber_var = 0 }
+	set_variable = { OEM_country_resource_tungsten_var = 0 }
+	set_variable = { OEM_country_resource_steel_var = 0 }
+	set_variable = { OEM_country_resource_chromium_var = 0 }
+	set_variable = { OEM_country_resource_coal_var = 0 }
+
+	for_loop_effect = {
+		start = 0
+		end = 7
+		add = 1
+		value = oem_k
+		if = {
+			limit = {
+				check_variable = { OEM_priority_enabled^oem_k = 2 }
+				check_variable = { oem_budget > 0 }
+			}
+			set_temp_variable = { oem_rid = OEM_priority_array^oem_k }
+			set_temp_variable = { oem_need = 0 }
+			if = {
+				limit = { check_variable = { oem_rid = 1 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_oil < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_oil }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+				}
+				if = {
+					limit = { check_variable = { OEM_oil_fuel_target > oem_need } }
+					set_temp_variable = { oem_need = OEM_oil_fuel_target }
+				}
+				set_temp_variable = { oem_alloc = oem_need }
+				clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+				set_variable = { OEM_country_resource_oil_var = oem_alloc }
+				subtract_from_temp_variable = { oem_budget = oem_alloc }
+			}
+			else_if = {
+				limit = { check_variable = { oem_rid = 2 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_aluminium < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_aluminium }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+					set_temp_variable = { oem_alloc = oem_need }
+					clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+					set_variable = { OEM_country_resource_aluminium_var = oem_alloc }
+					subtract_from_temp_variable = { oem_budget = oem_alloc }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { oem_rid = 3 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_rubber < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_rubber }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+					set_temp_variable = { oem_alloc = oem_need }
+					clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+					set_variable = { OEM_country_resource_rubber_var = oem_alloc }
+					subtract_from_temp_variable = { oem_budget = oem_alloc }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { oem_rid = 4 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_tungsten < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_tungsten }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+					set_temp_variable = { oem_alloc = oem_need }
+					clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+					set_variable = { OEM_country_resource_tungsten_var = oem_alloc }
+					subtract_from_temp_variable = { oem_budget = oem_alloc }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { oem_rid = 5 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_steel < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_steel }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+					set_temp_variable = { oem_alloc = oem_need }
+					clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+					set_variable = { OEM_country_resource_steel_var = oem_alloc }
+					subtract_from_temp_variable = { oem_budget = oem_alloc }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { oem_rid = 6 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_chromium < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_chromium }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+					set_temp_variable = { oem_alloc = oem_need }
+					clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+					set_variable = { OEM_country_resource_chromium_var = oem_alloc }
+					subtract_from_temp_variable = { oem_budget = oem_alloc }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { oem_rid = 8 } }
+				if = {
+					limit = { check_variable = { OEM_base_net_coal < -0.05 } }
+					set_temp_variable = { oem_raw_need = 0 }
+					subtract_from_temp_variable = { oem_raw_need = OEM_base_net_coal }
+					set_temp_variable = { oem_need = oem_raw_need }
+					round_temp_variable = oem_need
+					if = {
+						limit = { check_variable = { oem_need < oem_raw_need } }
+						add_to_temp_variable = { oem_need = 1 }
+					}
+					set_temp_variable = { oem_alloc = oem_need }
+					clamp_temp_variable = { var = oem_alloc min = 0 max = oem_budget }
+					set_variable = { OEM_country_resource_coal_var = oem_alloc }
+					subtract_from_temp_variable = { oem_budget = oem_alloc }
+				}
+			}
+		}
+	}
+	OEM_refresh_originium_energy_cost = yes
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = originium_energy_modifer } } }
+		add_dynamic_modifier = { modifier = originium_energy_modifer }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# 源翠石能源兑换：超上限时按低优先级到高优先级逐项裁剪
+OEM_trim_to_cap = {
+	OEM_refresh_cap = yes
+	OEM_refresh_originium_energy_cost = yes
+	set_temp_variable = { oem_excess = OEM_country_resource_originium_var }
+	subtract_from_temp_variable = { oem_excess = OEM_max_originium_cap }
+	if = {
+		limit = { check_variable = { oem_excess > 0 } }
+		for_loop_effect = {
+			start = 0
+			end = 7
+			add = 1
+			value = oem_k
+			if = {
+				limit = { check_variable = { oem_excess > 0 } }
+				set_temp_variable = { oem_idx = 6 }
+				subtract_from_temp_variable = { oem_idx = oem_k }
+				set_temp_variable = { oem_rid = OEM_priority_array^oem_idx }
+				if = {
+					limit = { check_variable = { oem_rid = 1 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_oil_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_oil_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+				else_if = {
+					limit = { check_variable = { oem_rid = 2 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_aluminium_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_aluminium_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+				else_if = {
+					limit = { check_variable = { oem_rid = 3 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_rubber_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_rubber_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+				else_if = {
+					limit = { check_variable = { oem_rid = 4 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_tungsten_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_tungsten_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+				else_if = {
+					limit = { check_variable = { oem_rid = 5 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_steel_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_steel_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+				else_if = {
+					limit = { check_variable = { oem_rid = 6 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_chromium_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_chromium_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+				else_if = {
+					limit = { check_variable = { oem_rid = 8 } }
+					set_temp_variable = { oem_cut = OEM_country_resource_coal_var }
+					clamp_temp_variable = { var = oem_cut min = 0 max = oem_excess }
+					subtract_from_variable = { OEM_country_resource_coal_var = oem_cut }
+					subtract_from_temp_variable = { oem_excess = oem_cut }
+				}
+			}
+		}
+		OEM_refresh_originium_energy_cost = yes
+		force_update_dynamic_modifier = yes
+	}
+}
+
+# 源翠石能源兑换：交换优先级数组中 oem_swap_a 与 oem_swap_b 两项
+OEM_swap_priority_entries = {
+	set_temp_variable = { oem_tmp_res = OEM_priority_array^oem_swap_a }
+	set_variable = { OEM_priority_array^oem_swap_a = OEM_priority_array^oem_swap_b }
+	set_variable = { OEM_priority_array^oem_swap_b = oem_tmp_res }
+	set_temp_variable = { oem_tmp_en = OEM_priority_enabled^oem_swap_a }
+	set_variable = { OEM_priority_enabled^oem_swap_a = OEM_priority_enabled^oem_swap_b }
+	set_variable = { OEM_priority_enabled^oem_swap_b = oem_tmp_en }
+}
+
+# 源翠石能源兑换：手动调整单项转化量（由 temp oem_res_id 与 oem_delta 传入）
+OEM_manual_adjust_selected = {
+	OEM_initialize_energy_vars = yes
+	OEM_ensure_snapshot = yes
+	OEM_refresh_originium_energy_cost = yes
+	if = {
+		limit = { check_variable = { oem_delta > 0 } }
+		set_temp_variable = { oem_rem_cap = OEM_max_originium_cap }
+		subtract_from_temp_variable = { oem_rem_cap = OEM_country_resource_originium_var }
+		clamp_temp_variable = { var = oem_rem_cap min = 0 }
+		if = {
+			limit = { check_variable = { oem_delta > oem_rem_cap } }
+			set_temp_variable = { oem_delta = oem_rem_cap }
+		}
+	}
+	if = {
+		limit = { check_variable = { oem_res_id = 1 } }
+		add_to_variable = { OEM_country_resource_oil_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_oil_var min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { oem_res_id = 2 } }
+		add_to_variable = { OEM_country_resource_aluminium_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_aluminium_var min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { oem_res_id = 3 } }
+		add_to_variable = { OEM_country_resource_rubber_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_rubber_var min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { oem_res_id = 4 } }
+		add_to_variable = { OEM_country_resource_tungsten_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_tungsten_var min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { oem_res_id = 5 } }
+		add_to_variable = { OEM_country_resource_steel_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_steel_var min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { oem_res_id = 6 } }
+		add_to_variable = { OEM_country_resource_chromium_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_chromium_var min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { oem_res_id = 8 } }
+		add_to_variable = { OEM_country_resource_coal_var = oem_delta }
+		clamp_variable = { var = OEM_country_resource_coal_var min = 0 }
+	}
+	OEM_refresh_originium_energy_cost = yes
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = originium_energy_modifer } } }
+		add_dynamic_modifier = { modifier = originium_energy_modifer }
+	}
+	force_update_dynamic_modifier = yes
 }
 
 # 巴尔干一体化排名刷新（写点与吞并/附庸事件即时调用，on_weekly_AHM 兜底；未激活时仅一次全局旗标判定）

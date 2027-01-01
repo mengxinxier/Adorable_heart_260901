@@ -64,16 +64,16 @@ LHS_start1 = {
         type = garrison
         value = -60
     }
-    #经验优先升编制
+    #经验分配平衡
     ai_strategy = {
         type = land_xp_spend_priority
         id = division_template
-        value = 200
+        value = 120
     }
     ai_strategy = {
         type = land_xp_spend_priority
         id = equipment_variant
-        value = 150
+        value = 80
     }
     ai_strategy = {
         type = land_xp_spend_priority
@@ -124,7 +124,11 @@ LHS_force_build_armies_debt_safe = {
         }
         OR = {
             num_divisions < 16
-            has_equipment = { infantry_equipment > 1200 }
+            AND = {
+                has_war = yes
+                has_equipment = { infantry_equipment > 0 }
+            }
+            has_equipment = { infantry_equipment > 600 }
         }
     }
     abort_when_not_enabled = yes
@@ -340,6 +344,17 @@ LHS_balance_keeper_civilian_hungry = {
         has_war = no
         num_of_civilian_factories < 80
         num_of_military_factories > 35
+        NOT = {
+            PAQ = {
+                exists = yes
+                OR = {
+                    focus_progress = { focus = PAQ_15 progress > 0 }
+                    has_completed_focus = PAQ_15
+                    focus_progress = { focus = PAQ_24 progress > 0 }
+                    focus_progress = { focus = PAQ_25 progress > 0 }
+                }
+            }
+        }
     }
     abort_when_not_enabled = yes
 
@@ -376,6 +391,17 @@ LHS_wants_civ2 = {
         has_war = no
         has_idea = LHS_gongcheng2
         num_of_civilian_factories < 160
+        NOT = {
+            PAQ = {
+                exists = yes
+                OR = {
+                    focus_progress = { focus = PAQ_15 progress > 0 }
+                    has_completed_focus = PAQ_15
+                    focus_progress = { focus = PAQ_24 progress > 0 }
+                    focus_progress = { focus = PAQ_25 progress > 0 }
+                }
+            }
+        }
     }
     abort_when_not_enabled = yes
 
@@ -416,6 +442,7 @@ LHS_ai_research_early_prereqs = {
         date > 1936.5.1
         NOT = {
             AND = {
+                has_tech = support_weapons
                 has_tech = interwar_antiair
                 has_tech = interwar_antitank
                 has_tech = interwar_artillery
@@ -430,6 +457,8 @@ LHS_ai_research_early_prereqs = {
         }
     }
     abort_when_not_enabled = yes
+    ai_strategy = { type = research_tech id = support_weapons value = 100 }
+    ai_strategy = { type = research_weight_factor id = support_weapons value = 650 }
     ai_strategy = { type = research_tech id = interwar_antiair value = 100 }
     ai_strategy = { type = research_weight_factor id = interwar_antiair value = 600 }
     ai_strategy = { type = research_tech id = interwar_antitank value = 100 }
@@ -1128,6 +1157,34 @@ LHS_air_production = {
     }
 }
 
+#缺铝期优先陆军防空
+LHS_low_aluminium_ground_focus = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        NOT = { has_country_flag = LHS_nanmeitongyi }
+        NOT = {
+            has_resources_in_country = {
+                resource = aluminium
+                amount > 20
+                extracted = yes
+            }
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = air_factory_balance
+        value = -20
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = anti_air
+        value = 2
+    }
+}
+
 #中期空军产线启动
 LHS_midgame_air_start = {
     allowed = {
@@ -1137,6 +1194,14 @@ LHS_midgame_air_start = {
         num_of_military_factories > 22
         num_of_military_factories < 51
         has_tech = basic_small_airframe
+        OR = {
+            has_country_flag = LHS_nanmeitongyi
+            has_resources_in_country = {
+                resource = aluminium
+                amount > 20
+                extracted = yes
+            }
+        }
     }
     abort_when_not_enabled = yes
 
@@ -1160,6 +1225,14 @@ LHS_wartime_air_superiority = {
     enable = {
         num_of_military_factories > 50
         has_tech = basic_small_airframe
+        OR = {
+            has_country_flag = LHS_nanmeitongyi
+            has_resources_in_country = {
+                resource = aluminium
+                amount > 24
+                extracted = yes
+            }
+        }
     }
     abort_when_not_enabled = yes
 
@@ -1236,7 +1309,7 @@ LHS_mid_core_production = {
     ai_strategy = {
         type = equipment_production_min_factories
         id = artillery
-        value = 3
+        value = 4
     }
     ai_strategy = {
         type = equipment_production_min_factories
@@ -1245,8 +1318,13 @@ LHS_mid_core_production = {
     }
     ai_strategy = {
         type = equipment_production_min_factories
-        id = anti_air
+        id = anti_tank
         value = 1
+    }
+    ai_strategy = {
+        type = equipment_production_min_factories
+        id = anti_air
+        value = 2
     }
     ai_strategy = {
         type = equipment_production_min_factories
@@ -1425,7 +1503,7 @@ LHS_artillery_production = {
     }
 }
 
-#高工业反坦补产
+#反坦补产
 LHS_anti_tank_production = {
     allowed = {
         original_tag = LHS
@@ -1433,14 +1511,14 @@ LHS_anti_tank_production = {
     enable = {
         has_tech = interwar_antitank
         has_equipment = { anti_tank_equipment < 300 }
-        num_of_military_factories > 50
+        num_of_military_factories > 19
     }
     abort_when_not_enabled = yes
 
     ai_strategy = {
         type = equipment_production_min_factories
         id = anti_tank
-        value = 3
+        value = 2
     }
 }
 
@@ -1551,6 +1629,16 @@ LHS_prewar_stockpile_rush = {
             focus_progress = { focus = LHS_zhuiji   progress > 0.5 }
             focus_progress = { focus = LHS_nmwl     progress > 0.5 }
             focus_progress = { focus = LHS_qpdy     progress > 0.5 }
+            focus_progress = { focus = LHS_guitu    progress > 0.3 }
+            focus_progress = { focus = LHS_gmdl     progress > 0.3 }
+            focus_progress = { focus = LHS_Unite_All_Breathing progress > 0.3 }
+            PAQ = {
+                exists = yes
+                OR = {
+                    focus_progress = { focus = PAQ_24 progress > 0 }
+                    focus_progress = { focus = PAQ_25 progress > 0 }
+                }
+            }
         }
         OR = {
             has_equipment = { infantry_equipment < 25000 }
@@ -1586,7 +1674,7 @@ LHS_prewar_stockpile_rush = {
     }
     ai_strategy = {
         type = equipment_stockpile_surplus_ratio
-        value = 80
+        value = 20
     }
 }
 
@@ -1856,7 +1944,7 @@ LHS_unit_buffer_for_asian_threat = {
         original_tag = LHS
     }
     enable = {
-        always = yes
+        has_country_flag = LHS_nanmeitongyi
     }
     abort_when_not_enabled = yes
 
@@ -2032,8 +2120,8 @@ LHS_push_enemy_capital = {
     ai_strategy = {
         type = front_control
         state_trigger = {
-            owner = { has_war_with = LHS }
             is_capital = yes
+            owner = { has_war_with = LHS }
             any_neighbor_state = { is_controlled_by = LHS }
         }
         priority = 60
@@ -2045,8 +2133,8 @@ LHS_push_enemy_capital = {
     ai_strategy = {
         type = front_unit_request
         state_trigger = {
-            owner = { has_war_with = LHS }
             is_capital = yes
+            owner = { has_war_with = LHS }
             any_neighbor_state = { is_controlled_by = LHS }
         }
         value = 180
@@ -2054,8 +2142,8 @@ LHS_push_enemy_capital = {
     ai_strategy = {
         type = invasion_unit_request
         state_trigger = {
-            controller = { has_war_with = LHS }
             is_coastal = yes
+            controller = { has_war_with = LHS }
             OR = {
                 any_province_building_level = {
                     province = { all_provinces = yes }
@@ -2081,6 +2169,21 @@ LHS_state_is_zhanlue = {
     enable = {
         has_war = yes
         has_completed_focus = LHS_jiemeng
+        NOT = {
+            AND = {
+                has_war_with = PAQ
+                PAQ = {
+                    NOT = { surrender_progress > 0.20 }
+                    OR = {
+                        has_idea = PAQ_dxrd_buff
+                        strength_ratio = {
+                            tag = LHS
+                            ratio > 0.9
+                        }
+                    }
+                }
+            }
+        }
         OR = {
             any_enemy_country = {
                 strength_ratio = {
@@ -2307,11 +2410,11 @@ LHS_capital_shield = {
                     is_controlled_by = LHS
                 }
                 AND = {
+                    is_controlled_by = LHS
                     any_neighbor_state = {
                         is_capital = yes
                         is_controlled_by = LHS
                     }
-                    is_controlled_by = LHS
                 }
             }
         }
@@ -2320,11 +2423,11 @@ LHS_capital_shield = {
     ai_strategy = {
         type = front_control
         state_trigger = {
+            is_controlled_by = LHS
             any_neighbor_state = {
                 is_capital = yes
                 is_controlled_by = LHS
             }
-            is_controlled_by = LHS
             any_neighbor_state = {
                 controller = { has_war_with = LHS }
             }
@@ -2352,12 +2455,12 @@ LHS_encirclement_hunter = {
     ai_strategy = {
         type = front_control
         state_trigger = {
+            NOT = { is_coastal = yes }
+            NOT = { is_capital = yes }
             controller = {
                 has_war_with = LHS
                 divisions_in_state = { state = PREV size < 2 }
             }
-            NOT = { is_coastal = yes }
-            NOT = { is_capital = yes }
             NOT = { is_fully_controlled_by = FROM }
             any_neighbor_state = { is_controlled_by = LHS }
         }
@@ -2370,12 +2473,12 @@ LHS_encirclement_hunter = {
     ai_strategy = {
         type = front_unit_request
         state_trigger = {
+            NOT = { is_coastal = yes }
+            NOT = { is_capital = yes }
             controller = {
                 has_war_with = LHS
                 divisions_in_state = { state = PREV size < 2 }
             }
-            NOT = { is_coastal = yes }
-            NOT = { is_capital = yes }
             NOT = { is_fully_controlled_by = FROM }
             any_neighbor_state = { is_controlled_by = LHS }
         }
@@ -2522,11 +2625,11 @@ LHS_victory_phase2_exploit = {
     ai_strategy = {
         type = front_control
         state_trigger = {
+            is_capital = yes
             owner = {
                 has_war_with = LHS
                 surrender_progress > 0.20
             }
-            is_capital = yes
             any_neighbor_state = { is_controlled_by = LHS }
         }
         priority = 55
@@ -4049,33 +4152,97 @@ LHS_prepare_war_with_PAQ = {
         original_tag = LHS
     }
     enable = {
-        has_war = no
+        PAQ = {
+            exists = yes
+            NOT = { is_in_faction_with = LHS }
+            NOT = { is_subject_of = LHS }
+        }
+        NOT = { has_war_with = PAQ }
         OR = {
-            focus_progress = {
-                focus = LHS_guitu
-                progress > 0
-            }
+            focus_progress = { focus = LHS_guitu progress > 0 }
+            focus_progress = { focus = LHS_jiaomie progress > 0 }
+            focus_progress = { focus = LHS_gmdl progress > 0 }
+            focus_progress = { focus = LHS_qpdy progress > 0 }
+            focus_progress = { focus = LHS_zfzl progress > 0 }
+            focus_progress = { focus = LHS_xzdt progress > 0 }
+            focus_progress = { focus = LHS_Unite_All_Breathing progress > 0 }
+            focus_progress = { focus = LHS_Disease_Not_God progress > 0 }
             PAQ = {
-                focus_progress = {
-                    focus = PAQ_25
-                    progress > 0
+                OR = {
+                    focus_progress = { focus = PAQ_15 progress > 0 }
+                    has_completed_focus = PAQ_15
+                    focus_progress = { focus = PAQ_24 progress > 0 }
+                    focus_progress = { focus = PAQ_25 progress > 0 }
+                }
+            }
+            AND = {
+                is_neighbor_of = PAQ
+                PAQ = {
+                    OR = {
+                        has_war_with = PAM
+                        has_war_with = PAU
+                        has_war_with = PAO
+                        has_war_with = MGU
+                    }
                 }
             }
         }
     }
-    abort = {
-        NOT = { country_exists = PAQ }
-    }
+    abort_when_not_enabled = yes
 
     ai_strategy = {
         type = prepare_for_war
         id = "PAQ"
-        value = 100
+        value = 200
     }
     ai_strategy = {
         type = front_unit_request
         tag = PAQ
-        value = 100
+        value = 150
+    }
+}
+
+#对PAQ劣势扛压固守
+LHS_war_with_PAQ_hold = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_war_with = PAQ
+        NOT = {
+            PAQ = { surrender_progress > 0.20 }
+        }
+        OR = {
+            PAQ = { has_idea = PAQ_dxrd_buff }
+            PAQ = {
+                strength_ratio = {
+                    tag = LHS
+                    ratio > 0.9
+                }
+            }
+            has_equipment = { infantry_equipment < 500 }
+        }
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = front_control
+        tag = PAQ
+        priority = 185
+        ordertype = front
+        execution_type = careful
+        execute_order = no
+        manual_attack = yes
+    }
+    ai_strategy = {
+        type = invade
+        id = "PAQ"
+        value = -100
+    }
+    ai_strategy = {
+        type = invasion_unit_request
+        tag = PAQ
+        value = -100
     }
 }
 
@@ -4100,19 +4267,12 @@ LHS_war1_with_PAQ = {
     ai_strategy = {
         type = invade
         id = "PAQ"
-        value = 200
+        value = -100
     }
     ai_strategy = {
-        type = front_control
-        state_trigger = {
-            is_controlled_by = PAQ
-            is_coastal = yes
-        }
-        ratio = 0.2
-        priority = 170
-        ordertype = front
-        execution_type = rush
-        manual_attack = yes
+        type = invasion_unit_request
+        tag = PAQ
+        value = -100
     }
     ai_strategy = {
         type = front_control
@@ -4131,7 +4291,7 @@ LHS_war1_with_PAQ = {
     ai_strategy = {
         type = front_unit_request
         tag = PAQ
-        value = 400
+        value = 420
     }
     ai_strategy = {
         type = garrison
@@ -4168,19 +4328,12 @@ LHS_war_with_PAQ = {
     ai_strategy = {
         type = invade
         id = "PAQ"
-        value = 200
+        value = -100
     }
     ai_strategy = {
-        type = front_control
-        state_trigger = {
-            is_controlled_by = PAQ
-            is_coastal = yes
-        }
-        ratio = 0.2
-        priority = 170
-        ordertype = front
-        execution_type = rush
-        manual_attack = yes
+        type = invasion_unit_request
+        tag = PAQ
+        value = -100
     }
     ai_strategy = {
         type = front_control
@@ -4199,11 +4352,34 @@ LHS_war_with_PAQ = {
     ai_strategy = {
         type = front_unit_request
         tag = PAQ
-        value = 220
+        value = 260
     }
     ai_strategy = {
         type = garrison
         value = -80
+    }
+}
+
+#对PAQ溃败追击
+LHS_war_with_PAQ_finish = {
+    allowed = {
+        original_tag = LHS
+    }
+    enable = {
+        has_war_with = PAQ
+        PAQ = { surrender_progress > 0.25 }
+        surrender_progress < 0.15
+    }
+    abort_when_not_enabled = yes
+
+    ai_strategy = {
+        type = front_control
+        tag = PAQ
+        priority = 175
+        ordertype = front
+        execution_type = rush_weak
+        execute_order = yes
+        manual_attack = yes
     }
 }
 
@@ -4973,37 +5149,37 @@ LHS_zhunbei_PAQ = {
             country_exists = PAQ
             country_exists = PGM
         }
-        NOT = { has_war_with = PAM }
-        NOT = { has_war_with = PAO }
         OR = {
             AND = {
-                has_completed_focus = LHS_zhuiji
-                PAO = {
-                    OR = {
-                        exists = no
-                        is_subject_of = LHS
+                NOT = { has_war_with = PAM }
+                NOT = { has_war_with = PAO }
+                OR = {
+                    AND = {
+                        has_completed_focus = LHS_zhuiji
+                        PAO = {
+                            OR = {
+                                exists = no
+                                is_subject_of = LHS
+                            }
+                        }
                     }
+                    focus_progress = { focus = LHS_guitu progress > 0 }
+                    focus_progress = { focus = LHS_jiaomie progress > 0 }
+                    focus_progress = { focus = LHS_zfzl progress > 0 }
+                    focus_progress = { focus = LHS_gmdl progress > 0 }
+                    focus_progress = { focus = LHS_xzdt progress > 0 }
+                    focus_progress = { focus = LHS_Unite_All_Breathing progress > 0 }
+                    focus_progress = { focus = LHS_Disease_Not_God progress > 0 }
                 }
             }
-            focus_progress = {
-                focus = LHS_guitu
-                progress > 0
-            }
-            focus_progress = {
-                focus = LHS_zfzl
-                progress > 0
-            }
-            focus_progress = {
-                focus = LHS_gmdl
-                progress > 0
-            }
-            focus_progress = {
-                focus = LHS_xzdt
-                progress > 0
-            }
-            focus_progress = {
-                focus = LHS_Disease_Not_God
-                progress > 0
+            PAQ = {
+                exists = yes
+                OR = {
+                    focus_progress = { focus = PAQ_15 progress > 0 }
+                    has_completed_focus = PAQ_15
+                    focus_progress = { focus = PAQ_24 progress > 0 }
+                    focus_progress = { focus = PAQ_25 progress > 0 }
+                }
             }
             has_war_with = PAQ
         }
