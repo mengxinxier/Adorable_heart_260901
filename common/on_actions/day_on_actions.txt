@@ -18,10 +18,30 @@ on_actions = {
 		effect = {
 			every_country = {
 				limit = {
+					NOT = { has_country_flag = OEM_auto_convert_enabled }
 					check_variable = { OEM_country_resource_originium_var > 0 }
 					check_variable = { resource@originium < -10 }
 				}
 				OEM_clear_energy_vars = yes
+			}
+			# 玩家源翠石转化器每日刷新（上限同步、自动转化优先接管自动贸易）
+			every_country = {
+				limit = {
+					is_ai = no
+					has_tech = magic_weapons0
+				}
+				clr_country_flag = OEM_same_day_gui_edited
+				OEM_initialize_energy_vars = yes
+				if = {
+					limit = { has_country_flag = OEM_auto_convert_enabled }
+					OEM_capture_daily_snapshot = yes
+					OEM_update_oil_fuel_target = yes
+					OEM_allocate_from_snapshot = yes
+				}
+				else_if = {
+					limit = { check_variable = { OEM_country_resource_originium_var > OEM_max_originium_cap } }
+					OEM_trim_to_cap = yes
+				}
 			}
 		}
 	}
@@ -56,12 +76,13 @@ on_actions = {
 			AHM_refresh_nordic_integration_ranking = yes
 		}
 	}
-	# AHM 错峰月度调度：6日/21日（days = 5 / 20）AI 源翠石转煤补齐、10 日（days = 9）欧共体经济阵营同步、15 日（days = 14）PAU 对日防卫扫描（避开 1 日与 3 日经济结算）
+	# AHM 错峰月度调度：6日/21日（days = 5 / 20）AI 源翠石转煤补齐、10 日（days = 9）欧共体经济阵营同步、15 日（days = 14）PAU 对日防卫扫描、20 日（days = 19）幻想乡文化地块人口结算（避开 1 日与 3 日经济结算）
 	on_monthly_AHM = {
 		effect = {
 			country_event = { id = ahm_scheduler.5 days = 5 }
 			country_event = { id = ahm_scheduler.3 days = 9 }
 			country_event = { id = ahm_scheduler.2 days = 14 }
+			country_event = { id = ahm_scheduler.4 days = 19 }
 			country_event = { id = ahm_scheduler.5 days = 20 }
 			set_global_flag = AHM_ghost_country_check_needed
 		}

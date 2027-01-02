@@ -1,0 +1,92 @@
+	on_actions = {
+#不要修改头尾文件
+#除非你知道你在干什么
+	on_capitulation_immediate = {
+		effect = {
+
+			# 幻想乡内战统一脚本和平（覆盖全部 12 家势力：直接转移海军与战线控制区后吞并，不调用 white_peace 以彻底避免原版“XX条约—无条件和平”弹窗）
+			if = {
+				limit = {
+					has_global_flag = FRA_civil_war
+					NOT = { has_global_flag = reunit_gensokyo }
+					FROM = {
+						is_Gensokyo_tag = yes
+					}
+					ROOT = {
+						exists = yes
+						is_Gensokyo_tag = yes
+						NOT = { tag = FROM }
+						NOT = {
+							any_allied_country = {
+								is_Gensokyo_tag = no
+							}
+						}
+					}
+				}
+				FROM = { set_temp_variable = { _ah_pp_winner = THIS } }
+				ROOT = { set_temp_variable = { _ah_pp_loser = THIS } }
+				set_temp_variable = { _ah_pp_type = 1 }
+				ROOT = {
+					transfer_navy = {
+						target = FROM
+					}
+				}
+				# 参考中国停战协议：先将已被其他参战幻想乡势力（或其附庸）实际控制的地块按战线转移，再由击败方吞并剩余领土
+				ROOT = {
+					every_owned_state = {
+						limit = {
+							controller = {
+								NOT = { tag = ROOT }
+								NOT = { tag = FROM }
+								has_war_with = ROOT
+								OR = {
+									is_Gensokyo_tag = yes
+									AND = {
+										is_subject = yes
+										OVERLORD = { is_Gensokyo_tag = yes }
+									}
+								}
+							}
+						}
+						controller = {
+							if = {
+								limit = {
+									is_subject = yes
+									OVERLORD = { is_Gensokyo_tag = yes }
+								}
+								OVERLORD = { transfer_state = PREV.PREV }
+							}
+							else = {
+								transfer_state = PREV
+							}
+						}
+					}
+				}
+				if = {
+					limit = { ROOT = { exists = yes } }
+					if = {
+						limit = { ROOT = { is_in_faction = yes } }
+						ROOT = { leave_faction = yes }
+					}
+					FROM = {
+						annex_country = {
+							target = ROOT
+							transfer_troops = no
+						}
+					}
+				}
+				every_country = {
+					limit = { is_Gensokyo_tag = yes }
+					FRA_refresh_gensokyo_war_map = yes
+				}
+				AH_fire_scripted_peace_popup = yes
+			}
+		}
+	}
+
+	on_declare_war = {
+		effect = {
+			log="[GetDateText]: [Root.GetName] declared war on [From.GetName]"
+		}
+	}
+}
