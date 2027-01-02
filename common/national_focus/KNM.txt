@@ -1827,24 +1827,58 @@ focus_tree = {
         prerequisite = { focus = KNM_hxyydygs }
         prerequisite = { focus = KNM_mfsyxzdb }
         available = {
-            NOT = {
-                OR = {
-                    has_war_with = FRA
-                    NOT = { country_exists = FRA }
+            OR = {
+                AND = {
+                    NOT = { has_global_flag = FRA_civil_war }
+                    country_exists = FRA
+                    NOT = { has_war_with = FRA }
+                }
+                AND = {
+                    has_global_flag = FRA_civil_war
+                    custom_trigger_tooltip = {
+                        tooltip = KMK_warlord_target_exists_tt
+                        any_other_country = {
+                            is_Gensokyo_tag = yes
+                            NOT = { is_subject_of = ROOT }
+                        }
+                    }
                 }
             }
         }
         allow_branch = { has_country_flag = KNM_Lilywhite }
         bypass = {
             OR = {
-                has_war_with = FRA
-                NOT = { country_exists = FRA }
+                AND = {
+                    NOT = { has_global_flag = FRA_civil_war }
+                    OR = {
+                        has_war_with = FRA
+                        NOT = { country_exists = FRA }
+                    }
+                }
+                AND = {
+                    has_global_flag = FRA_civil_war
+                    NOT = {
+                        any_other_country = {
+                            is_Gensokyo_tag = yes
+                            is_subject = no
+                        }
+                    }
+                }
             }
         }
         bypass_effect = {
-            set_country_flag = KNM_Lilywhite2
-            mark_focus_tree_layout_dirty = yes
-            custom_effect_tooltip = jiesuoguoce
+            if = {
+                limit = { has_global_flag = FRA_civil_war }
+                if = {
+                    limit = { NOT = { has_country_flag = FRA_warlord_war_decisions_unlocked } }
+                    FRA_warlord_unlock_war_decisions = yes
+                }
+            }
+            else = {
+                set_country_flag = KNM_Lilywhite2
+                mark_focus_tree_layout_dirty = yes
+                custom_effect_tooltip = jiesuoguoce
+            }
         }
         relative_position_id = KNM_gdjg
         ai_will_do = { base = 150 }
@@ -1855,6 +1889,18 @@ focus_tree = {
                 tooltip = KNM_focus_var_change_tt
             }
             if = {
+                limit = { has_global_flag = FRA_civil_war }
+                FRA_warlord_unlock_war_decisions = yes
+                add_ideas = FRA_warlord_unification_war_idea
+                add_war_support = 0.15
+                if = {
+                    limit = { is_in_faction = no }
+                    create_faction_from_template = {
+                        template = faction_template_spring
+                    }
+                }
+            }
+            else_if = {
                 limit = { FRA = { NOT = { has_government = fascism } } }
                 FRA = { country_event = { id = KNM.13 hours = 6 } }
                 random_owned_controlled_state = {

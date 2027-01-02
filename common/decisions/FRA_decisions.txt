@@ -75,6 +75,7 @@ FRA_Black_Tuesday_decision_categories = {
 			factor = 100
 		}
 		visible = {
+			tag = FRA
 		}
 		complete_effect = {
 		}
@@ -97,6 +98,9 @@ FRA_Black_Tuesday_decision_categories = {
 				value = -20
 				tooltip = FRA_credit_crunch_var_subtract20_tt
 			}
+			set_temp_variable = { FRA_gd_delta_fin = -20 }
+			set_temp_variable = { FRA_gd_delta_cred = -20 }
+			FRA_preview_great_depression_debuff_change = yes
 			FRA_Calculate_Great_Depression_debuff = yes
 		}
 	}
@@ -114,6 +118,7 @@ FRA_Black_Tuesday_decision_categories = {
 		}
 		custom_cost_text = HCP_200_and_PP_50
 		visible = {
+			tag = FRA
 			has_completed_focus = FRA_End_rationing
 		}
 		complete_effect = {
@@ -369,6 +374,102 @@ FRA_foreign_ministry = {
 			}
 		}
 	}
+	#净化进军目标
+	FRA_lunar_p2_attack_FROM = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = {
+			always = no
+		}
+		target_trigger = {
+			ROOT = { is_subject = no }
+		}
+		available = {
+			FROM = {
+				NOT = {
+					OR = {
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+			NOT = {
+				has_country_flag = FRA_lunar_p2_war_plan_going_on
+			}
+			if = {
+				limit = {
+					FROM = {
+						tag = DVL
+					}
+				}
+				OR = {
+					date > 1939.9.1
+					has_global_flag = second_weltkrieg_has_started
+				}
+			}
+		}
+		cost = 10
+		days_remove = 15
+		war_with_target_on_remove = yes
+		cancel_trigger = {
+			OR = {
+				ROOT = { is_subject = yes }
+				FROM = {
+					OR = {
+						exists = no
+						has_war_with = ROOT
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+						has_truce_with = ROOT
+					}
+				}
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = FRA_lunar_p2_war_plan_going_on value = 1 days = 17 }
+			FROM = { THIS_country_is_defender_and_ROOT_is_accacker = yes }
+			setup_decision_attack_AI = yes
+		}
+		cancel_effect = {
+			clr_country_flag = FRA_lunar_p2_war_plan_going_on
+			clear_decision_attack_AI = yes
+		}
+		remove_effect = {
+			clr_country_flag = FRA_lunar_p2_war_plan_going_on
+			clear_decision_attack_AI = yes
+			if = {
+				limit = {
+					FROM = { tag = DVL }
+					NOT = { has_global_flag = second_weltkrieg_has_started }
+				}
+				set_global_flag = second_weltkrieg_has_started
+			}
+			declare_war_on = {
+				target = FROM
+				type = annex_everything
+			}
+			if = {
+				limit = {
+					FROM = { tag = LIB }
+					has_country_flag = FRA_lunar_sagume_uprising_ready
+				}
+				FRA_lunar_spawn_sagume_north_africa_uprising = yes
+			}
+		}
+		ai_will_do = {
+			base = 1000
+			modifier = {
+				FROM_subject_neighbor_with_root = no
+				factor = 0
+			}
+			modifier = {
+				any_home_area_neighbor_country = {
+					has_war_with = ROOT
+				}
+				factor = 0
+			}
+		}
+	}
 	FRA_invite_democratic_country = {
 		targets = { NPT ARF BLA TRB KVO ROM BUL GRE TUR DEN SWE NOR UKR FOT }
 		target_root_trigger = {
@@ -523,6 +624,7 @@ FRA_foreign_ministry = {
 	FRA_adapt_KMK = {
 		visible = {
 			tag = FRA
+			NOT = { has_cosmetic_tag = Gensokyo_Lunar }
 			not = { country_exists = KMK }
 			not = { country_exists = KNM }
 		}
@@ -532,6 +634,7 @@ FRA_foreign_ministry = {
 		}
 		fire_only_once = yes
 		available = {
+			NOT = { has_cosmetic_tag = Gensokyo_Lunar }
 			controls_state = 925
 			not = { country_exists = KMK }
 			not = { country_exists = KNM }
@@ -2476,6 +2579,12 @@ FRA_foreign_ministry = {
 					another_country_leader_group = 1
 				}
 			}
+			hidden_effect = {
+				country_event = {
+					id = FRA_Gensokyo.145
+					days = 2
+				}
+			}
 		}
 	}
  ####
@@ -2689,6 +2798,10 @@ FRA_National_Assemblyy = {
 					value = -20
 					tooltip = FRA_Overcapacity_var_subtract20_tt
 				}
+				set_temp_variable = { FRA_gd_delta_fin = -10 }
+				set_temp_variable = { FRA_gd_delta_cred = -10 }
+				set_temp_variable = { FRA_gd_delta_over = -20 }
+				FRA_preview_great_depression_debuff_change = yes
 				FRA_Calculate_Great_Depression_debuff = yes
 				add_ideas = FRA_New_Labour_Code
 				custom_effect_tooltip = Processes_effects_of_previous_selection
@@ -4385,6 +4498,111 @@ FRA_revolutionary_state = {
 }
 
 FRA_Debug = {
+	FRA_trigger_end_window_debug = {
+		priority = 200
+		complete_effect = {
+			if = {
+				limit = { has_country_leader = { ruling_only = yes character = FRA_Sanae } }
+				set_variable = { end_ui_var = 1 }
+			}
+			else_if = {
+				limit = {
+					or = {
+						FRA_Social_Democratic_elections_foucs_tree = yes
+						has_country_leader = { ruling_only = yes character = FRA_Kasen }
+					}
+				}
+				set_variable = { end_ui_var = 2 }
+			}
+			else_if = {
+				limit = { has_country_leader = { ruling_only = yes character = FRA_Marisa } }
+				set_variable = { end_ui_var = 3 }
+			}
+			else_if = {
+				limit = { has_country_leader = { ruling_only = yes character = FRA_Kamishirasawa_Keine } }
+				set_variable = { end_ui_var = 4 }
+			}
+			else_if = {
+				limit = { has_country_leader = { ruling_only = yes character = FRA_Reisen_Udongein_Inaba } }
+				set_variable = { end_ui_var = 5 }
+			}
+			else_if = {
+				limit = { has_country_leader = { ruling_only = yes character = FRA_Houraisan_Kaguya } }
+				set_variable = { end_ui_var = 6 }
+			}
+			else = {
+				set_variable = { end_ui_var = 4 }
+			}
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_end_IDU_debug = {
+		priority = 196
+		complete_effect = {
+			set_variable = { end_ui_var = 4 }
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_end_PSG_debug = {
+		priority = 195
+		complete_effect = {
+			set_variable = { end_ui_var = 2 }
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_end_PFG_debug = {
+		priority = 194
+		complete_effect = {
+			set_variable = { end_ui_var = 3 }
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_end_Sanae_debug = {
+		priority = 193
+		complete_effect = {
+			set_variable = { end_ui_var = 1 }
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_end_GFN_debug = {
+		priority = 192
+		complete_effect = {
+			set_variable = { end_ui_var = 5 }
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_end_HKP_debug = {
+		priority = 191
+		complete_effect = {
+			set_variable = { end_ui_var = 6 }
+			FRA_play_end_bgm_effect = yes
+		}
+	}
+	FRA_Laboratory_unlock_all_debug = {
+		priority = 185
+		complete_effect = {
+			complete_national_focus = FRA_GFN_Yagokoro_Eirin_Laboratory
+			clear_array = FRA_Laboratory_optional_material_array
+			add_to_array = { FRA_Laboratory_optional_material_array = 1 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 2 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 3 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 4 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 5 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 6 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 7 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 8 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 9 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 10 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 11 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 12 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 13 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 14 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 15 }
+			add_to_array = { FRA_Laboratory_optional_material_array = 16 }
+			add_political_power = 900
+			FRA_Laboratory_refresh_codex_state = yes
+		}
+	}
 	FRA_revolutionary_state_Debug = {
 		complete_effect = {
 			set_variable = { FRA_revolutionary_republic_state_of_the_nation_var = 30 }
@@ -4475,6 +4693,12 @@ FRA_Debug = {
 			FRA_set_rule_party_name = yes
 			mark_focus_tree_layout_dirty = yes
 			FRA_Initialization_of_seats_in_National_Assembly = yes
+			hidden_effect = {
+				country_event = {
+					id = FRA_Gensokyo.140
+					days = 2
+				}
+			}
 		}
 	}
 	FRA_Reisen_Udongein_Inaba_win_debug = {
@@ -4517,6 +4741,637 @@ FRA_Debug = {
 			}
 			FRA_change_to_hoi_pie_chart = yes
 		}
+	}
+	FRA_Triple_Alliance_coup_debug = {
+		complete_effect = {
+			set_variable = { num_of_support_people_font = 0 }
+			country_event = { id = FRA_Gensokyo.014 }
+		}
+	}
+	FRA_Lunar_route_enter_debug = {
+		visible = {
+			NOT = { has_country_flag = FRA_MNR_win_flag }
+			NOT = { has_cosmetic_tag = Gensokyo_Lunar }
+		}
+		complete_effect = {
+			FRA_ensure_black_tuesday_for_debug = yes
+			country_event = { id = FRA_Gensokyo.198 }
+		}
+	}
+	FRA_Lunar_route_instant_split_debug = {
+		visible = {
+			NOT = { has_country_flag = FRA_MNR_win_flag }
+			NOT = { has_cosmetic_tag = Gensokyo_Lunar }
+		}
+		complete_effect = {
+			FRA_lunar_instant_split_all_effect = yes
+		}
+	}
+	FRA_Lunar_pop_overflow_test_debug = {
+		complete_effect = {
+			country_event = { id = FRA_Gensokyo.220 }
+		}
+	}
+	# 月都 GUI / 核心度 / 理想城机制 Debug 决议组（共 5 条）
+	FRA_Lunar_debug_toggle_ui = {
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = FRA_lunar_ui_debug_force_show }
+				clr_country_flag = FRA_lunar_ui_debug_force_show
+				clr_country_flag = FRA_lunar_ideal_city_window_open
+				if = {
+					limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
+					clr_country_flag = FRA_lunar_purification_system_unlocked
+					if = {
+						limit = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } }
+						remove_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+			else = {
+				set_country_flag = FRA_lunar_ui_debug_force_show
+				set_country_flag = FRA_lunar_purification_system_unlocked
+				clr_country_flag = FRA_lunar_focus_hud_collapsed
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } } }
+					add_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_open_ideal_city = {
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = FRA_lunar_ideal_city_window_open }
+				clr_country_flag = FRA_lunar_ideal_city_window_open
+			}
+			else = {
+				set_country_flag = FRA_lunar_ideal_city_window_open
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_cycle_purity = {
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = FRA_lunar_purity_debug_override } }
+				set_country_flag = FRA_lunar_purity_debug_override
+				set_variable = { FRA_lunar_purity_debug_stage = 1 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.0 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 1 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 2 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.25 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 2 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 3 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.50 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 3 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 4 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 0.75 }
+			}
+			else_if = {
+				limit = { check_variable = { FRA_lunar_purity_debug_stage = 4 } }
+				set_variable = { FRA_lunar_purity_debug_stage = 5 }
+				set_variable = { FRA_lunar_purity_debug_override_var = 1.00 }
+			}
+			else = {
+				clr_country_flag = FRA_lunar_purity_debug_override
+				set_variable = { FRA_lunar_purity_debug_stage = 0 }
+				clear_variable = FRA_lunar_purity_debug_override_var
+			}
+			if = {
+				limit = {
+					NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier } }
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_ui_debug_force_show
+					}
+				}
+				add_dynamic_modifier = { modifier = FRA_Lunar_Core_Purity_Modifier }
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_advance_ideal_city = {
+		complete_effect = {
+			if = {
+				limit = { NOT = { check_variable = { FRA_lunar_ic_selected_state > 0 } } }
+				set_variable = { FRA_lunar_ic_selected_state = 32 }
+			}
+			if = {
+				limit = { check_variable = { FRA_lunar_ic_selected_state > 0 } }
+				var:FRA_lunar_ic_selected_state = {
+					if = {
+						limit = {
+							owner = { is_subject_of = FRA }
+							NOT = { is_core_of = FRA }
+						}
+						FRA_lunar_pz_complete_state_coring = yes
+					}
+					else_if = {
+						limit = { has_state_flag = FRA_lunar_ideal_city_built }
+						FRA_lunar_complete_ideal_city_in_state = yes
+					}
+					else = {
+						if = {
+							limit = { NOT = { has_state_flag = FRA_lunar_ideal_city_in_progress } }
+							set_state_flag = FRA_lunar_ideal_city_in_progress
+						}
+						add_to_variable = { FRA_ideal_city_progress = 50 }
+						clamp_variable = { var = FRA_ideal_city_progress min = 0 max = 100 }
+						FRA_lunar_check_ideal_city_milestones = yes
+						if = {
+							limit = { check_variable = { FRA_ideal_city_progress > 99 } }
+							FRA_lunar_complete_ideal_city_in_state = yes
+						}
+						else = {
+							FRA = { FRA_lunar_refresh_ideal_city_map = yes }
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_demo_purification_zones = {
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
+				FRA_lunar_instant_split_all_effect = yes
+			}
+			32 = { FRA_lunar_complete_ideal_city_in_state = yes }
+			26 = {
+				clr_state_flag = FRA_lunar_ideal_city_built
+				set_state_flag = FRA_lunar_ideal_city_in_progress
+				set_variable = { FRA_ideal_city_progress = 50 }
+			}
+			if = {
+				limit = { MRY = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				MRY = {
+					set_cosmetic_tag = MRY_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { HKR = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				HKR = {
+					set_cosmetic_tag = HKR_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { GNS = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				GNS = {
+					set_cosmetic_tag = GNS_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { GOS = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				GOS = {
+					set_cosmetic_tag = GOS_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { PES = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				PES = {
+					set_cosmetic_tag = PES_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { MYO = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				MYO = {
+					set_cosmetic_tag = MYO_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { MEI = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				MEI = {
+					set_cosmetic_tag = MEI_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { BRI = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				BRI = {
+					set_cosmetic_tag = BRI_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { NOS = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				NOS = {
+					set_cosmetic_tag = NOS_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { KMK = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				KMK = {
+					set_cosmetic_tag = KMK_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			if = {
+				limit = { KNM = { exists = yes is_ai = yes NOT = { is_subject_of = FRA } } }
+				KNM = {
+					set_cosmetic_tag = KNM_lunar_purification
+					FRA_lunar_setup_purification_zone_subject = yes
+				}
+			}
+			set_variable = { FRA_lunar_ic_selected_state = 32 }
+			set_country_flag = FRA_lunar_ideal_city_window_open
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_wavelength_units_t1 = {
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_tech = basic_medium_tank_chassis } }
+				set_technology = {
+					basic_medium_tank_chassis = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = mechanised_infantry } }
+				set_technology = {
+					mechanised_infantry = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = basic_light_tank_chassis } }
+				set_technology = {
+					basic_light_tank_chassis = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = paratroopers } }
+				set_technology = {
+					paratroopers = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = gw_artillery } }
+				set_technology = {
+					gw_artillery = 1
+					popup = no
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = artillery_equipment_1
+				amount = 200
+				producer = FRA
+			}
+			set_technology = {
+				FRA_lunar_wavelength_core_equip_tech_1 = 1
+				FRA_lunar_wavelength_core_tech_1 = 1
+				FRA_lunar_wavelength_airborne_tank_tech = 1
+				popup = yes
+			}
+			add_equipment_to_stockpile = {
+				type = FRA_lunar_wavelength_core_equipment_1
+				amount = 200
+				producer = FRA
+			}
+			add_equipment_to_stockpile = {
+				type = mechanized_equipment_1
+				amount = 400
+				producer = FRA
+			}
+			division_template = {
+				name = "月面波长偏导实验师"
+				regiments = {
+					FRA_lunar_wavelength_tank = { x = 0 y = 0 }
+					FRA_lunar_wavelength_tank = { x = 0 y = 1 }
+					FRA_lunar_wavelength_tank = { x = 0 y = 2 }
+					FRA_lunar_wavelength_tank = { x = 0 y = 3 }
+					FRA_lunar_wavelength_tank = { x = 1 y = 0 }
+					FRA_lunar_wavelength_tank = { x = 1 y = 1 }
+					FRA_lunar_wavelength_tank = { x = 1 y = 2 }
+					FRA_lunar_wavelength_mechanized = { x = 2 y = 0 }
+					FRA_lunar_wavelength_mechanized = { x = 2 y = 1 }
+					FRA_lunar_wavelength_mechanized = { x = 2 y = 2 }
+					FRA_lunar_wavelength_mechanized = { x = 2 y = 3 }
+					FRA_lunar_wavelength_mechanized = { x = 3 y = 0 }
+					FRA_lunar_wavelength_mechanized = { x = 3 y = 1 }
+					FRA_lunar_wavelength_mechanized = { x = 3 y = 2 }
+					FRA_lunar_wavelength_mechanized = { x = 3 y = 3 }
+				}
+				regimental_support = {
+					FRA_lunar_wavelength_support = { x = 0 y = 0 }
+					FRA_lunar_wavelength_support = { x = 1 y = 0 }
+					FRA_lunar_wavelength_support = { x = 2 y = 0 }
+					FRA_lunar_wavelength_support = { x = 3 y = 0 }
+				}
+			}
+			division_template = {
+				name = "月面波长偏导卫队师"
+				regiments = {
+					FRA_lunar_wavelength_tank = { x = 0 y = 0 }
+					FRA_lunar_wavelength_tank = { x = 0 y = 1 }
+					FRA_lunar_wavelength_tank = { x = 0 y = 2 }
+					FRA_lunar_wavelength_tank = { x = 0 y = 3 }
+					FRA_lunar_wavelength_tank = { x = 1 y = 0 }
+					FRA_lunar_wavelength_tank = { x = 1 y = 1 }
+					FRA_lunar_wavelength_tank = { x = 1 y = 2 }
+					FRA_lunar_wavelength_infantry = { x = 2 y = 0 }
+					FRA_lunar_wavelength_infantry = { x = 2 y = 1 }
+					FRA_lunar_wavelength_infantry = { x = 2 y = 2 }
+					FRA_lunar_wavelength_infantry = { x = 2 y = 3 }
+					FRA_lunar_wavelength_infantry = { x = 3 y = 0 }
+					FRA_lunar_wavelength_infantry = { x = 3 y = 1 }
+					FRA_lunar_wavelength_infantry = { x = 3 y = 2 }
+					FRA_lunar_wavelength_infantry = { x = 3 y = 3 }
+				}
+				regimental_support = {
+					FRA_lunar_wavelength_support = { x = 0 y = 0 }
+					FRA_lunar_wavelength_support = { x = 1 y = 0 }
+					FRA_lunar_wavelength_support = { x = 2 y = 0 }
+					FRA_lunar_wavelength_support = { x = 3 y = 0 }
+				}
+			}
+			division_template = {
+				name = "月面波长空降装甲师"
+				regiments = {
+					FRA_lunar_wavelength_airborne_tank = { x = 0 y = 0 }
+					FRA_lunar_wavelength_airborne_tank = { x = 0 y = 1 }
+					FRA_lunar_wavelength_airborne_tank = { x = 0 y = 2 }
+					FRA_lunar_wavelength_airborne_tank = { x = 1 y = 0 }
+					FRA_lunar_wavelength_airborne_tank = { x = 1 y = 1 }
+					paratrooper = { x = 2 y = 0 }
+					paratrooper = { x = 2 y = 1 }
+					paratrooper = { x = 2 y = 2 }
+					paratrooper = { x = 2 y = 3 }
+				}
+				regimental_support = {
+					FRA_lunar_wavelength_support = { x = 0 y = 0 }
+					FRA_lunar_wavelength_support = { x = 1 y = 0 }
+				}
+			}
+			division_template = {
+				name = "月面波长重炮突击师"
+				regiments = {
+					FRA_lunar_wavelength_infantry = { x = 0 y = 0 }
+					FRA_lunar_wavelength_infantry = { x = 0 y = 1 }
+					FRA_lunar_wavelength_infantry = { x = 0 y = 2 }
+					FRA_lunar_wavelength_infantry = { x = 0 y = 3 }
+					FRA_lunar_wavelength_artillery = { x = 1 y = 0 }
+					FRA_lunar_wavelength_artillery = { x = 1 y = 1 }
+					FRA_lunar_wavelength_artillery = { x = 1 y = 2 }
+					FRA_lunar_wavelength_sp_artillery = { x = 2 y = 0 }
+					FRA_lunar_wavelength_sp_artillery = { x = 2 y = 1 }
+				}
+				regimental_support = {
+					FRA_lunar_wavelength_support = { x = 0 y = 0 }
+					FRA_lunar_wavelength_artillery_support = { x = 1 y = 0 }
+					FRA_lunar_wavelength_artillery_support = { x = 2 y = 0 }
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_wavelength_units_t2 = {
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_tech = FRA_lunar_wavelength_core_equip_tech_1 } }
+				set_technology = {
+					FRA_lunar_wavelength_core_equip_tech_1 = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = FRA_lunar_wavelength_core_tech_1 } }
+				set_technology = {
+					FRA_lunar_wavelength_core_tech_1 = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = main_battle_tank_chassis } }
+				set_technology = {
+					main_battle_tank_chassis = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = Siege_helicopter_0 } }
+				set_technology = {
+					Siege_helicopter_0 = 1
+					popup = no
+				}
+			}
+			set_technology = {
+				FRA_lunar_wavelength_core_tech_2 = 1
+				FRA_lunar_wavelength_modern_tank_tech = 1
+				FRA_lunar_wavelength_helicopter_tech = 1
+				popup = yes
+			}
+			add_equipment_to_stockpile = {
+				type = FRA_lunar_wavelength_core_equipment_2
+				amount = 200
+				producer = FRA
+			}
+			add_equipment_to_stockpile = {
+				type = siege_helicopter_land_equipment_0
+				amount = 400
+				producer = FRA
+			}
+			division_template = {
+				name = "月面波长偏导决战师"
+				regiments = {
+					FRA_lunar_wavelength_modern_tank = { x = 0 y = 0 }
+					FRA_lunar_wavelength_modern_tank = { x = 0 y = 1 }
+					FRA_lunar_wavelength_modern_tank = { x = 0 y = 2 }
+					FRA_lunar_wavelength_modern_tank = { x = 0 y = 3 }
+					FRA_lunar_wavelength_modern_tank = { x = 1 y = 0 }
+					FRA_lunar_wavelength_modern_tank = { x = 1 y = 1 }
+					FRA_lunar_wavelength_modern_tank = { x = 1 y = 2 }
+					FRA_lunar_wavelength_helicopter = { x = 2 y = 0 }
+					FRA_lunar_wavelength_helicopter = { x = 2 y = 1 }
+					FRA_lunar_wavelength_helicopter = { x = 2 y = 2 }
+					FRA_lunar_wavelength_helicopter = { x = 2 y = 3 }
+					FRA_lunar_wavelength_helicopter = { x = 3 y = 0 }
+					FRA_lunar_wavelength_helicopter = { x = 3 y = 1 }
+					FRA_lunar_wavelength_helicopter = { x = 3 y = 2 }
+					FRA_lunar_wavelength_helicopter = { x = 3 y = 3 }
+				}
+				regimental_support = {
+					FRA_lunar_wavelength_support = { x = 0 y = 0 }
+					FRA_lunar_wavelength_support = { x = 1 y = 0 }
+					FRA_lunar_wavelength_support = { x = 2 y = 0 }
+					FRA_lunar_wavelength_support = { x = 3 y = 0 }
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_air_modules = {
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_tech = improved_small_airframe } }
+				set_technology = {
+					improved_small_airframe = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = improved_medium_airframe } }
+				set_technology = {
+					improved_medium_airframe = 1
+					popup = no
+				}
+			}
+			if = {
+				limit = { NOT = { has_tech = improved_large_airframe } }
+				set_technology = {
+					improved_large_airframe = 1
+					popup = no
+				}
+			}
+			set_technology = {
+				FRA_lunar_air_modules_tech_1 = 1
+				FRA_lunar_air_modules_tech_2 = 1
+				popup = yes
+			}
+			if = {
+				limit = { has_dlc = "By Blood Alone" }
+				create_equipment_variant = {
+					name = "月之羽衣·白银截击机"
+					type = small_plane_airframe_2
+					modules = {
+						fixed_main_weapon_slot = FRA_lunar_phase_beam_cannon
+						fixed_auxiliary_weapon_slot_1 = FRA_lunar_phase_beam_cannon
+						engine_type_slot = FRA_lunar_feather_engine_1x_2
+						special_type_slot_1 = FRA_lunar_air_wavelength_shield_small
+						special_type_slot_2 = FRA_lunar_remote_fire_control
+					}
+				}
+				create_equipment_variant = {
+					name = "净土聚能·月兔强击机"
+					type = small_plane_cas_airframe_2
+					modules = {
+						fixed_main_weapon_slot = FRA_lunar_purification_ray_pod
+						fixed_auxiliary_weapon_slot_1 = FRA_lunar_purification_ray_pod
+						engine_type_slot = FRA_lunar_feather_engine_1x_2
+						special_type_slot_1 = FRA_lunar_air_wavelength_shield_small
+						special_type_slot_2 = FRA_lunar_remote_fire_control
+					}
+				}
+				create_equipment_variant = {
+					name = "清净光束·静海战略机"
+					type = large_plane_airframe_2
+					modules = {
+						fixed_main_weapon_slot = FRA_lunar_purification_beam_array
+						fixed_auxiliary_weapon_slot_1 = FRA_lunar_purification_beam_array
+						engine_type_slot = FRA_lunar_feather_engine_4x_2
+						special_type_slot_1 = FRA_lunar_air_wavelength_shield_large
+						special_type_slot_2 = FRA_lunar_remote_fire_control
+					}
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+	FRA_Lunar_debug_special_projects = {
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_cosmetic_tag = Gensokyo_Lunar } }
+				set_cosmetic_tag = Gensokyo_Lunar
+			}
+			add_breakthrough_points = {
+				specialization = specialization_land
+				value = 5
+			}
+			add_breakthrough_points = {
+				specialization = specialization_air
+				value = 5
+			}
+			add_breakthrough_points = {
+				specialization = specialization_nuclear
+				value = 5
+			}
+			if = {
+				limit = {
+					NOT = {
+						any_controlled_state = {
+							land_facility > 0
+						}
+					}
+				}
+				if = {
+					limit = {
+						32 = {
+							is_fully_controlled_by = ROOT
+							can_construct_building = land_facility
+						}
+					}
+					32 = {
+						construct_building_in_random_province = {
+							land_facility = 1
+						}
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = {
+							can_construct_building = land_facility
+						}
+						prioritize = { 32 20 26 27 }
+						construct_building_in_random_province = {
+							land_facility = 1
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						any_controlled_state = {
+							air_facility > 0
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						can_construct_building = air_facility
+					}
+					prioritize = { 20 26 27 32 }
+					construct_building_in_random_province = {
+						air_facility = 1
+					}
+				}
+			}
+		}
+		ai_will_do = { base = 0 }
 	}
 }
 
@@ -4933,6 +5788,6491 @@ FRA_gensokyo_union_integration_category = {
 				factor = 0
 				LIB = { is_ai = no }
 			}
+		}
+	}
+}
+
+FRA_lunar_purification_category = {
+	# 隐藏清污与造核决议
+	FRA_lunar_hide_coring_decisions = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 99
+		allowed = {
+			original_tag = FRA
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		available = {
+			is_ai = no
+		}
+		cost = 0
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_hide_coring_decisions_tt
+			hidden_effect = {
+				set_country_flag = FRA_lunar_hide_coring_decisions_flag
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 显示清污与造核决议
+	FRA_lunar_show_coring_decisions = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 99
+		allowed = {
+			original_tag = FRA
+		}
+		visible = {
+			is_ai = no
+			has_country_flag = FRA_lunar_hide_coring_decisions_flag
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		available = {
+			is_ai = no
+		}
+		cost = 0
+		fire_only_once = no
+		days_re_enable = 0
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_show_coring_decisions_tt
+			hidden_effect = {
+				clr_country_flag = FRA_lunar_hide_coring_decisions_flag
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 幻想乡本土 43 州：迁入 1000 名月都核心人口并建立核心（仅地图钉显示，避免与理想城 GUI 重复刷屏决议列表）
+	FRA_lunar_migrate_and_core_state = {
+		icon = GFX_decision_generic_nationalism
+		priority = 70
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				FRA_is_gensokyo_43_state = yes
+				FRA_lunar_homeland_state_fate_decided = yes
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				check_variable = { state_population_k < 1 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FRA_lunar_homeland_state_fate_decided_tt
+					FRA_lunar_homeland_state_fate_decided = yes
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { has_state_flag = FRA_lunar_migrating_in_progress }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRA_lunar_has_core_pop_for_migration_tt
+				any_owned_state = {
+					is_core_of = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_population_k > 10 }
+				}
+			}
+		}
+		cost = 25
+		days_remove = 15
+		cancel_trigger = {
+			OR = {
+				FROM = {
+					OR = {
+						NOT = { is_owned_and_controlled_by = ROOT }
+						is_core_of = ROOT
+					}
+				}
+				NOT = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_population_k > 10 }
+					}
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				FROM = { set_state_flag = FRA_lunar_migrating_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_migrating_in_progress }
+			}
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					check_variable = { state_population_k > 10 }
+				}
+				add_manpower = -1000
+			}
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_migrating_in_progress }
+				add_manpower = 1000
+				add_core_of = ROOT
+				set_variable = { state_culture = token:culture_Lunarian_Noble }
+				FRA_apply_state_culture_modifier = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 域外（非幻想乡 43 州）：迁入 1000 名月都核心人口并建立核心（地图与决议栏双显）
+	FRA_lunar_ext_migrate_and_core_state = {
+		icon = GFX_decision_generic_nationalism
+		priority = 68
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { FRA_is_gensokyo_43_state = yes }
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				check_variable = { state_population_k < 1 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { has_state_flag = FRA_lunar_migrating_in_progress }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRA_lunar_has_core_pop_for_migration_tt
+				any_owned_state = {
+					is_core_of = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_population_k > 10 }
+				}
+			}
+		}
+		cost = 25
+		days_remove = 15
+		cancel_trigger = {
+			OR = {
+				FROM = {
+					OR = {
+						NOT = { is_owned_and_controlled_by = ROOT }
+						is_core_of = ROOT
+					}
+				}
+				NOT = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_population_k > 10 }
+					}
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				FROM = { set_state_flag = FRA_lunar_migrating_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_migrating_in_progress }
+			}
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					check_variable = { state_population_k > 10 }
+				}
+				add_manpower = -1000
+			}
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_migrating_in_progress }
+				add_manpower = 1000
+				add_core_of = ROOT
+				set_variable = { state_culture = token:culture_Lunarian_Noble }
+				FRA_apply_state_culture_modifier = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 整合已完成全境自主造核的净化区（仅收回领土，严禁转移任何地上人物或部队）
+	FRA_lunar_integrate_purification_zone = {
+		icon = GFX_decision_eng_trade_unions_support
+		priority = 65
+		target_array = subjects
+		target_root_trigger = {
+			tag = FRA
+			OR = {
+				has_cosmetic_tag = Gensokyo_Lunar
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				has_country_flag = FRA_lunar_pz_integration_unlocked
+			}
+		}
+		available = {
+			FROM = {
+				is_subject_of = ROOT
+				NOT = {
+					any_owned_state = {
+						NOT = { is_core_of = ROOT }
+					}
+				}
+			}
+		}
+		cost = 75
+		days_remove = 120
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					exists = no
+					NOT = { is_subject_of = ROOT }
+				}
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = FRA_lunar_integrate_pz_no_chars_tt
+			FROM = {
+				every_owned_state = {
+					limit = { NOT = { is_core_of = ROOT } }
+					add_core_of = ROOT
+				}
+				clr_country_flag = FRA_lunar_pz_ready_for_integration
+				clr_country_flag = FRA_lunar_pz_integration_unlocked
+				ROOT = {
+					annex_country = {
+						target = PREV
+						transfer_troops = no
+					}
+				}
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	# 幻想乡本土 43 州清污净化（第1档：30天 / 25PP / 10CP / 200步枪；仅地图钉显示）
+	FRA_lunar_purge_state_t1 = {
+		icon = GFX_decision_oppression
+		priority = 59
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				FRA_is_gensokyo_43_state = yes
+				FRA_lunar_homeland_state_fate_decided = yes
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 1 } }
+				check_variable = { state_population_k < 200 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FRA_lunar_homeland_state_fate_decided_tt
+					FRA_lunar_homeland_state_fate_decided = yes
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 11.9
+			command_power > 1.9
+			has_equipment = { infantry_equipment > 99 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_homeland_t1
+		days_remove = 30
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -12
+				add_command_power = -2
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -100
+				}
+				FROM = {
+					set_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = {
+					clr_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 幻想乡本土 43 州清污净化（第2档：50天 / 45PP / 20CP / 500步枪；仅地图钉显示）
+	FRA_lunar_purge_state_t2 = {
+		icon = GFX_decision_oppression
+		priority = 58
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				FRA_is_gensokyo_43_state = yes
+				FRA_lunar_homeland_state_fate_decided = yes
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 200 } }
+				check_variable = { state_population_k < 800 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FRA_lunar_homeland_state_fate_decided_tt
+					FRA_lunar_homeland_state_fate_decided = yes
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 21.9
+			command_power > 4.9
+			has_equipment = { infantry_equipment > 249 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_homeland_t2
+		days_remove = 50
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -22
+				add_command_power = -5
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -250
+				}
+				FROM = {
+					set_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = {
+					clr_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 幻想乡本土 43 州清污净化（第3档：75天 / 70PP / 30CP / 1000步枪；仅地图钉显示）
+	FRA_lunar_purge_state_t3 = {
+		icon = GFX_decision_oppression
+		priority = 57
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				FRA_is_gensokyo_43_state = yes
+				FRA_lunar_homeland_state_fate_decided = yes
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 800 } }
+				check_variable = { state_population_k < 1800 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FRA_lunar_homeland_state_fate_decided_tt
+					FRA_lunar_homeland_state_fate_decided = yes
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 34.9
+			command_power > 6.9
+			has_equipment = { infantry_equipment > 499 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_homeland_t3
+		days_remove = 75
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -35
+				add_command_power = -7
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -500
+				}
+				FROM = {
+					set_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = {
+					clr_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 幻想乡本土 43 州清污净化（第4档：100天 / 100PP / 45CP / 1800步枪；仅地图钉显示）
+	FRA_lunar_purge_state_t4 = {
+		icon = GFX_decision_oppression
+		priority = 56
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				FRA_is_gensokyo_43_state = yes
+				FRA_lunar_homeland_state_fate_decided = yes
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 1800 } }
+				check_variable = { state_population_k < 3500 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FRA_lunar_homeland_state_fate_decided_tt
+					FRA_lunar_homeland_state_fate_decided = yes
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 49.9
+			command_power > 10.9
+			has_equipment = { infantry_equipment > 899 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_homeland_t4
+		days_remove = 100
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -50
+				add_command_power = -11
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -900
+				}
+				FROM = {
+					set_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = {
+					clr_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 幻想乡本土 43 州清污净化（第5档：135天 / 140PP / 60CP / 3000步枪；仅地图钉显示）
+	FRA_lunar_purge_state_t5 = {
+		icon = GFX_decision_oppression
+		priority = 55
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				FRA_is_gensokyo_43_state = yes
+				FRA_lunar_homeland_state_fate_decided = yes
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 3500 } }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				custom_trigger_tooltip = {
+					tooltip = FRA_lunar_homeland_state_fate_decided_tt
+					FRA_lunar_homeland_state_fate_decided = yes
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 69.9
+			command_power > 14.9
+			has_equipment = { infantry_equipment > 1499 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_homeland_t5
+		days_remove = 135
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -70
+				add_command_power = -15
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -1500
+				}
+				FROM = {
+					set_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = {
+					clr_state_flag = FRA_lunar_purging_in_progress
+					FRA_lunar_compute_state_map_frame = yes
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	# 域外（非幻想乡 43 州）清污净化（第1档：30天 / 25PP / 10CP / 200步枪；地图与决议栏双显）
+	FRA_lunar_ext_purge_state_t1 = {
+		icon = GFX_decision_oppression
+		priority = 54
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { FRA_is_gensokyo_43_state = yes }
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 1 } }
+				check_variable = { state_population_k < 200 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 24.9
+			command_power > 4.9
+			has_equipment = { infantry_equipment > 199 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t1
+		days_remove = 30
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -25
+				add_command_power = -5
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -200
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 域外（非幻想乡 43 州）清污净化（第2档：50天 / 45PP / 20CP / 500步枪；地图与决议栏双显）
+	FRA_lunar_ext_purge_state_t2 = {
+		icon = GFX_decision_oppression
+		priority = 53
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { FRA_is_gensokyo_43_state = yes }
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 200 } }
+				check_variable = { state_population_k < 800 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 44.9
+			command_power > 9.9
+			has_equipment = { infantry_equipment > 499 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t2
+		days_remove = 50
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -45
+				add_command_power = -10
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -500
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 域外（非幻想乡 43 州）清污净化（第3档：75天 / 70PP / 30CP / 1000步枪；地图与决议栏双显）
+	FRA_lunar_ext_purge_state_t3 = {
+		icon = GFX_decision_oppression
+		priority = 52
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { FRA_is_gensokyo_43_state = yes }
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 800 } }
+				check_variable = { state_population_k < 1800 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 69.9
+			command_power > 14.9
+			has_equipment = { infantry_equipment > 999 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t3
+		days_remove = 75
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -70
+				add_command_power = -15
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -1000
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 域外（非幻想乡 43 州）清污净化（第4档：100天 / 100PP / 45CP / 1800步枪；地图与决议栏双显）
+	FRA_lunar_ext_purge_state_t4 = {
+		icon = GFX_decision_oppression
+		priority = 51
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { FRA_is_gensokyo_43_state = yes }
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 1800 } }
+				check_variable = { state_population_k < 3500 }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 99.9
+			command_power > 21.9
+			has_equipment = { infantry_equipment > 1799 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t4
+		days_remove = 100
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -100
+				add_command_power = -22
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -1800
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# 域外（非幻想乡 43 州）清污净化（第5档：135天 / 140PP / 60CP / 3000步枪；地图与决议栏双显，兼容数千万人口海外特大都会）
+	FRA_lunar_ext_purge_state_t5 = {
+		icon = GFX_decision_oppression
+		priority = 50
+		state_target = yes
+		on_map_mode = map_and_decisions_view
+		target_array = owned_states
+		visible = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+		}
+		target_root_trigger = {
+			OR = {
+				is_ai = yes
+				NOT = { has_country_flag = FRA_lunar_hide_coring_decisions_flag }
+			}
+			OR = {
+				AND = {
+					OR = {
+						has_cosmetic_tag = Gensokyo_Lunar
+						has_country_flag = FRA_lunar_purification_system_unlocked
+					}
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { FRA_is_gensokyo_43_state = yes }
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { check_variable = { state_population_k < 3500 } }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		custom_cost_trigger = {
+			has_political_power > 139.9
+			command_power > 29.9
+			has_equipment = { infantry_equipment > 2999 }
+		}
+		custom_cost_text = FRA_lunar_purge_cost_t5
+		days_remove = 135
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -140
+				add_command_power = -30
+				add_equipment_to_stockpile = {
+					type = infantry_equipment
+					amount = -3000
+				}
+				FROM = { set_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				FROM = { clr_state_flag = FRA_lunar_purging_in_progress }
+			}
+		}
+		remove_effect = {
+			FROM = {
+				hidden_effect = { clr_state_flag = FRA_lunar_purging_in_progress }
+				custom_effect_tooltip = FRA_lunar_purge_complete_tt
+				FRA_lunar_reduce_state_pop_below_1000 = yes
+			}
+			FRA_lunar_recalculate_core_purity = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	# GUI 清污净化读条任务（第1档：30天，由理想城面板自动激活，仅决议栏显示进度条）
+	FRA_lunar_gui_purge_mission_t1 = {
+		icon = GFX_decision_oppression
+		priority = 62
+		state_target = yes
+		on_map_mode = decision_view_only
+		allowed = { always = no }
+		activation = { always = no }
+		fire_only_once = yes
+		available = { always = no }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 30
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t1
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FRA_lunar_purge_complete_tt
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t1
+				}
+			}
+		}
+	}
+	# GUI 清污净化读条任务（第2档：50天，由理想城面板自动激活，仅决议栏显示进度条）
+	FRA_lunar_gui_purge_mission_t2 = {
+		icon = GFX_decision_oppression
+		priority = 62
+		state_target = yes
+		on_map_mode = decision_view_only
+		allowed = { always = no }
+		activation = { always = no }
+		fire_only_once = yes
+		available = { always = no }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 50
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t2
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FRA_lunar_purge_complete_tt
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t2
+				}
+			}
+		}
+	}
+	# GUI 清污净化读条任务（第3档：75天，由理想城面板自动激活，仅决议栏显示进度条）
+	FRA_lunar_gui_purge_mission_t3 = {
+		icon = GFX_decision_oppression
+		priority = 62
+		state_target = yes
+		on_map_mode = decision_view_only
+		allowed = { always = no }
+		activation = { always = no }
+		fire_only_once = yes
+		available = { always = no }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 75
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t3
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FRA_lunar_purge_complete_tt
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t3
+				}
+			}
+		}
+	}
+	# GUI 清污净化读条任务（第4档：100天，由理想城面板自动激活，仅决议栏显示进度条）
+	FRA_lunar_gui_purge_mission_t4 = {
+		icon = GFX_decision_oppression
+		priority = 62
+		state_target = yes
+		on_map_mode = decision_view_only
+		allowed = { always = no }
+		activation = { always = no }
+		fire_only_once = yes
+		available = { always = no }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 100
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t4
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FRA_lunar_purge_complete_tt
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t4
+				}
+			}
+		}
+	}
+	# GUI 清污净化读条任务（第5档：135天，由理想城面板自动激活，仅决议栏显示进度条）
+	FRA_lunar_gui_purge_mission_t5 = {
+		icon = GFX_decision_oppression
+		priority = 62
+		state_target = yes
+		on_map_mode = decision_view_only
+		allowed = { always = no }
+		activation = { always = no }
+		fire_only_once = yes
+		available = { always = no }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 135
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t5
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FRA_lunar_purge_complete_tt
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_gui_purge_mission_t5
+				}
+			}
+		}
+	}
+	# 净化区附庸自主造核宗主读条任务（210天，由净化区开始造核时自动激活）
+	FRA_lunar_pz_coring_mission = {
+		icon = GFX_decision_generic_nationalism
+		priority = 61
+		state_target = yes
+		on_map_mode = decision_view_only
+		allowed = { always = no }
+		activation = { always = no }
+		fire_only_once = yes
+		available = { always = no }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 210
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					is_core_of = ROOT
+					NOT = { has_state_flag = FRA_pz_auto_coring_active }
+					NOT = { owner = { is_subject_of = ROOT } }
+				}
+			}
+		}
+		cancel_effect = {
+			hidden_effect = {
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_pz_coring_mission
+				}
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = FRA_lunar_pz_coring_mission_complete_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							NOT = { is_core_of = FRA }
+							has_state_flag = FRA_pz_auto_coring_active
+							owner = { is_subject_of = FRA }
+						}
+						FRA_lunar_pz_complete_state_coring = yes
+					}
+				}
+				remove_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_pz_coring_mission
+				}
+			}
+		}
+	}
+	# 命运抉择：守矢的命运（弹出事件二选一：设立守矢净化区 / 直接纳入月都直辖）
+	FRA_lunar_release_pz_MRY = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 30
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_MRY }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_MRY }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_MRY }
+			MRY = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = MRY
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = MRY
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = MRY }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_MRY
+			country_event = { id = FRA_Gensokyo.231 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：博丽的命运
+	FRA_lunar_release_pz_HKR = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 29
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_HKR }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_HKR }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_HKR }
+			HKR = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = HKR
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = HKR
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = HKR }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_HKR
+			country_event = { id = FRA_Gensokyo.232 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：玄武之泽的命运
+	FRA_lunar_release_pz_GNS = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 28
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_GNS }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_GNS }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_GNS }
+			GNS = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = GNS
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = GNS
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = GNS }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_GNS
+			country_event = { id = FRA_Gensokyo.233 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：魔法之森的命运
+	FRA_lunar_release_pz_GOS = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 27
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_GOS }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_GOS }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_GOS }
+			GOS = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = GOS
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = GOS
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = GOS }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_GOS
+			country_event = { id = FRA_Gensokyo.234 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：地灵殿的命运
+	FRA_lunar_release_pz_PES = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 26
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_PES }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_PES }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_PES }
+			PES = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = PES
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = PES
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = PES }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_PES
+			country_event = { id = FRA_Gensokyo.235 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：命莲寺的命运
+	FRA_lunar_release_pz_MYO = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 25
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_MYO }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_MYO }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_MYO }
+			MYO = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = MYO
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = MYO
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = MYO }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_MYO
+			country_event = { id = FRA_Gensokyo.236 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：天界的命运
+	FRA_lunar_release_pz_MEI = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 24
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_MEI }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_MEI }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_MEI }
+			MEI = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = MEI
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = MEI
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = MEI }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_MEI
+			country_event = { id = FRA_Gensokyo.237 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：白玉楼的命运
+	FRA_lunar_release_pz_BRI = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 23
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_BRI }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_BRI }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_BRI }
+			BRI = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = BRI
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = BRI
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = BRI }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_BRI
+			country_event = { id = FRA_Gensokyo.238 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：人间之里的命运
+	FRA_lunar_release_pz_NOS = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 22
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_NOS }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_NOS }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_NOS }
+			NOS = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = NOS
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = NOS
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = NOS }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_NOS
+			country_event = { id = FRA_Gensokyo.239 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：红魔馆的命运（仅移交非核心地块并排除雾之湖核心）
+	FRA_lunar_release_pz_KMK = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 21
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_KMK }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_KMK }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_KMK }
+			KMK = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = KMK
+					NOT = { is_core_of = ROOT }
+					NOT = { is_core_of = KNM }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = KMK
+						NOT = { is_core_of = ROOT }
+						NOT = { is_core_of = KNM }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = KMK }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_KMK
+			country_event = { id = FRA_Gensokyo.240 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+	# 命运抉择：雾之湖的命运
+	FRA_lunar_release_pz_KNM = {
+		icon = GFX_decision_generic_political_discourse
+		priority = 20
+		fire_only_once = yes
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_fate_direct_KNM }
+			NOT = { has_country_flag = FRA_lunar_fate_decided_KNM }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_KNM }
+			KNM = {
+				OR = {
+					exists = no
+					AND = {
+						is_subject_of = ROOT
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					}
+				}
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = KNM
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = KNM
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		available = {
+			NOT = { has_war_with = KNM }
+		}
+		cost = 0
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_KNM
+			country_event = { id = FRA_Gensokyo.241 }
+		}
+		ai_will_do = {
+			base = 20
+		}
+	}
+
+### 移交新占领土至本土净化区 ###
+	# 移交新占领土至守矢净化区
+	FRA_lunar_expand_pz_MRY = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			MRY = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = MRY
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = MRY
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = MRY
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = MRY
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = MRY
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = MRY }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = MRY
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = MRY
+					}
+				}
+				MRY = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至博丽净化区
+	FRA_lunar_expand_pz_HKR = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			HKR = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = HKR
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = HKR
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = HKR
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = HKR
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = HKR
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = HKR }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = HKR
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = HKR
+					}
+				}
+				HKR = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至玄武之泽净化区
+	FRA_lunar_expand_pz_GNS = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			GNS = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = GNS
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = GNS
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = GNS
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = GNS
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = GNS
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = GNS }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = GNS
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = GNS
+					}
+				}
+				GNS = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至魔法之森净化区
+	FRA_lunar_expand_pz_GOS = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			GOS = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = GOS
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = GOS
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = GOS
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = GOS
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = GOS
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = GOS }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = GOS
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = GOS
+					}
+				}
+				GOS = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至地灵殿净化区
+	FRA_lunar_expand_pz_PES = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			PES = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = PES
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = PES
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = PES
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = PES
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = PES
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = PES }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = PES
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = PES
+					}
+				}
+				PES = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至命莲寺净化区
+	FRA_lunar_expand_pz_MYO = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			MYO = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = MYO
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = MYO
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = MYO
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = MYO
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = MYO
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = MYO }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = MYO
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = MYO
+					}
+				}
+				MYO = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至天界净化区
+	FRA_lunar_expand_pz_MEI = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			MEI = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = MEI
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = MEI
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = MEI
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = MEI
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = MEI
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = MEI }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = MEI
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = MEI
+					}
+				}
+				MEI = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至白玉楼净化区
+	FRA_lunar_expand_pz_BRI = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			BRI = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = BRI
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = BRI
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = BRI
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = BRI
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = BRI
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = BRI }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = BRI
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = BRI
+					}
+				}
+				BRI = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至人间之里净化区
+	FRA_lunar_expand_pz_NOS = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOS = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = NOS
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = NOS
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = NOS
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = NOS
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = NOS
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = NOS }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = NOS
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = NOS
+					}
+				}
+				NOS = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至红魔馆净化区
+	FRA_lunar_expand_pz_KMK = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			KMK = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = KMK
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { is_core_of = KNM }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = KMK
+						NOT = { is_core_of = ROOT }
+						NOT = { is_core_of = KNM }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = KMK
+				NOT = { is_core_of = KNM }
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = KMK
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+						NOT = { is_core_of = KNM }
+					}
+					transfer_state_to = KMK
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = KMK }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = KMK
+							NOT = { is_core_of = ROOT }
+							NOT = { is_core_of = KNM }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = KMK
+					}
+				}
+				KMK = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+	# 移交新占领土至雾之湖净化区
+	FRA_lunar_expand_pz_KNM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 19
+		visible = {
+			has_cosmetic_tag = Gensokyo_Lunar
+			OR = {
+				has_country_flag = FRA_lunar_purification_domains_unlocked
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			KNM = {
+				exists = yes
+				is_subject_of = ROOT
+			}
+			OR = {
+				any_owned_state = {
+					is_core_of = KNM
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						is_core_of = KNM
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				is_core_of = KNM
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_expand_pz_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						is_core_of = KNM
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = KNM
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = KNM }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							is_core_of = KNM
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = KNM
+					}
+				}
+				KNM = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+				}
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+		}
+		ai_will_do = {
+			base = 25
+		}
+	}
+
+	#全球外域净化区决议
+	#隐藏全球外域净化区决议
+	FRA_lunar_hide_gpz_decisions = {
+		icon = GFX_decision_generic_civil_support
+		priority = 98
+		visible = {
+			is_ai = no
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			set_country_flag = FRA_lunar_gpz_decisions_hidden
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	#显示全球外域净化区决议
+	FRA_lunar_show_gpz_decisions = {
+		icon = GFX_decision_generic_civil_support
+		priority = 98
+		visible = {
+			is_ai = no
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			has_country_flag = FRA_lunar_gpz_decisions_hidden
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			clr_country_flag = FRA_lunar_gpz_decisions_hidden
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	#命运抉择：不列颠的命运
+	FRA_lunar_gpz_create_LGB = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LGB }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LGB }
+			LGB = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LGB = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LGB = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LGB = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LGB
+			country_event = { id = FRA_Gensokyo.261 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至不列颠净化区
+	FRA_lunar_gpz_expand_LGB = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LGB = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LGB = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LGB = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LGB = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LGB = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LGB
+					if = { limit = { NOT = { is_core_of = LGB } NOT = { is_claimed_by = LGB } } add_claim_by = LGB }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LGB }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LGB = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LGB
+						if = { limit = { NOT = { is_core_of = LGB } NOT = { is_claimed_by = LGB } } add_claim_by = LGB }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LGB = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 126 } set_capital = { state = 126 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：伊比利亚的命运
+	FRA_lunar_gpz_create_LBI = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LBI }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LBI }
+			LBI = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LBI = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LBI = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LBI = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LBI
+			country_event = { id = FRA_Gensokyo.262 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至伊比利亚净化区
+	FRA_lunar_gpz_expand_LBI = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LBI = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LBI = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LBI = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LBI = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LBI = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LBI
+					if = { limit = { NOT = { is_core_of = LBI } NOT = { is_claimed_by = LBI } } add_claim_by = LBI }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LBI }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LBI = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LBI
+						if = { limit = { NOT = { is_core_of = LBI } NOT = { is_claimed_by = LBI } } add_claim_by = LBI }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LBI = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 41 } set_capital = { state = 41 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：中欧的命运
+	FRA_lunar_gpz_create_LCE = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LCE }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LCE }
+			LCE = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LCE = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LCE = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LCE = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LCE
+			country_event = { id = FRA_Gensokyo.263 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至中欧重工净化区
+	FRA_lunar_gpz_expand_LCE = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LCE = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LCE = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LCE = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LCE = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LCE = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LCE
+					if = { limit = { NOT = { is_core_of = LCE } NOT = { is_claimed_by = LCE } } add_claim_by = LCE }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LCE }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LCE = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LCE
+						if = { limit = { NOT = { is_core_of = LCE } NOT = { is_claimed_by = LCE } } add_claim_by = LCE }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LCE = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 64 } set_capital = { state = 64 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：亚平宁与阿尔卑斯的命运
+	FRA_lunar_gpz_create_LAP = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LAP }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LAP }
+			LAP = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LAP = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LAP = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LAP = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LAP
+			country_event = { id = FRA_Gensokyo.264 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至亚平宁—阿尔卑斯净化区
+	FRA_lunar_gpz_expand_LAP = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LAP = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LAP = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LAP = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LAP = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LAP = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LAP
+					if = { limit = { NOT = { is_core_of = LAP } NOT = { is_claimed_by = LAP } } add_claim_by = LAP }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LAP }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LAP = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LAP
+						if = { limit = { NOT = { is_core_of = LAP } NOT = { is_claimed_by = LAP } } add_claim_by = LAP }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LAP = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 2 } set_capital = { state = 2 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：北欧的命运
+	FRA_lunar_gpz_create_LND = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LND }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LND }
+			LND = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LND = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LND = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LND = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LND
+			country_event = { id = FRA_Gensokyo.265 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至北欧极昼净化区
+	FRA_lunar_gpz_expand_LND = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LND = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LND = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LND = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LND = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LND = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LND
+					if = { limit = { NOT = { is_core_of = LND } NOT = { is_claimed_by = LND } } add_claim_by = LND }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LND }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LND = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LND
+						if = { limit = { NOT = { is_core_of = LND } NOT = { is_claimed_by = LND } } add_claim_by = LND }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LND = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 1097 } set_capital = { state = 1097 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：中东欧的命运
+	FRA_lunar_gpz_create_LEE = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LEE }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LEE }
+			LEE = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LEE = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LEE = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LEE = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LEE
+			country_event = { id = FRA_Gensokyo.266 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至中东欧隔离净化区
+	FRA_lunar_gpz_expand_LEE = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LEE = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LEE = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LEE = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LEE = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LEE = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LEE
+					if = { limit = { NOT = { is_core_of = LEE } NOT = { is_claimed_by = LEE } } add_claim_by = LEE }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LEE }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LEE = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LEE
+						if = { limit = { NOT = { is_core_of = LEE } NOT = { is_claimed_by = LEE } } add_claim_by = LEE }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LEE = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 10 } set_capital = { state = 10 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：巴尔干的命运
+	FRA_lunar_gpz_create_LBK = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LBK }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LBK }
+			LBK = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LBK = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LBK = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LBK = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LBK
+			country_event = { id = FRA_Gensokyo.267 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至巴尔干—海峡净化区
+	FRA_lunar_gpz_expand_LBK = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LBK = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LBK = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LBK = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LBK = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LBK = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LBK
+					if = { limit = { NOT = { is_core_of = LBK } NOT = { is_claimed_by = LBK } } add_claim_by = LBK }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LBK }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LBK = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LBK
+						if = { limit = { NOT = { is_core_of = LBK } NOT = { is_claimed_by = LBK } } add_claim_by = LBK }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LBK = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 46 } set_capital = { state = 46 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：东欧平原的命运
+	FRA_lunar_gpz_create_LRU = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LRU }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LRU }
+			LRU = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LRU = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LRU = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LRU = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LRU
+			country_event = { id = FRA_Gensokyo.268 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至东欧平原净化区
+	FRA_lunar_gpz_expand_LRU = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LRU = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LRU = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LRU = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LRU = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LRU = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LRU
+					if = { limit = { NOT = { is_core_of = LRU } NOT = { is_claimed_by = LRU } } add_claim_by = LRU }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LRU }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LRU = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LRU
+						if = { limit = { NOT = { is_core_of = LRU } NOT = { is_claimed_by = LRU } } add_claim_by = LRU }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LRU = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 219 } set_capital = { state = 219 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：三途河南岸的命运
+	FRA_lunar_gpz_create_LNA = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LNA }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LNA }
+			LNA = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LNA = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LNA = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LNA = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LNA
+			country_event = { id = FRA_Gensokyo.269 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至三途河南岸直属净化区
+	FRA_lunar_gpz_expand_LNA = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LNA = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LNA = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LNA = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LNA = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LNA = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LNA
+					if = { limit = { NOT = { is_core_of = LNA } NOT = { is_claimed_by = LNA } } add_claim_by = LNA }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LNA }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LNA = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LNA
+						if = { limit = { NOT = { is_core_of = LNA } NOT = { is_claimed_by = LNA } } add_claim_by = LNA }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LNA = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 459 } set_capital = { state = 459 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：非洲大陆的命运
+	FRA_lunar_gpz_create_LAF = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LAF }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LAF }
+			LAF = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LAF = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LAF = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LAF = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LAF
+			country_event = { id = FRA_Gensokyo.270 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至非洲大陆净化区
+	FRA_lunar_gpz_expand_LAF = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LAF = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LAF = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LAF = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LAF = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LAF = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LAF
+					if = { limit = { NOT = { is_core_of = LAF } NOT = { is_claimed_by = LAF } } add_claim_by = LAF }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LAF }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LAF = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LAF
+						if = { limit = { NOT = { is_core_of = LAF } NOT = { is_claimed_by = LAF } } add_claim_by = LAF }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LAF = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 275 } set_capital = { state = 275 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：近东与能源带的命运
+	FRA_lunar_gpz_create_LME = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LME }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LME }
+			LME = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LME = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LME = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LME = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LME
+			country_event = { id = FRA_Gensokyo.271 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至近东—高加索能源净化区
+	FRA_lunar_gpz_expand_LME = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LME = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LME = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LME = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LME = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LME = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LME
+					if = { limit = { NOT = { is_core_of = LME } NOT = { is_claimed_by = LME } } add_claim_by = LME }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LME }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LME = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LME
+						if = { limit = { NOT = { is_core_of = LME } NOT = { is_claimed_by = LME } } add_claim_by = LME }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LME = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 49 } set_capital = { state = 49 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：西伯利亚的命运
+	FRA_lunar_gpz_create_LSB = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LSB }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LSB }
+			LSB = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LSB = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LSB = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LSB = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LSB
+			country_event = { id = FRA_Gensokyo.272 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至西伯利亚隔离净化区
+	FRA_lunar_gpz_expand_LSB = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LSB = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LSB = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LSB = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LSB = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LSB = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LSB
+					if = { limit = { NOT = { is_core_of = LSB } NOT = { is_claimed_by = LSB } } add_claim_by = LSB }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LSB }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LSB = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LSB
+						if = { limit = { NOT = { is_core_of = LSB } NOT = { is_claimed_by = LSB } } add_claim_by = LSB }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LSB = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 407 } set_capital = { state = 407 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：艾恩格朗特的命运
+	FRA_lunar_gpz_create_LIN = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LIN }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LIN }
+			LIN = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LIN = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LIN = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LIN = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LIN
+			country_event = { id = FRA_Gensokyo.273 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至艾恩格朗特净化区
+	FRA_lunar_gpz_expand_LIN = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LIN = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LIN = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LIN = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LIN = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LIN = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LIN
+					if = { limit = { NOT = { is_core_of = LIN } NOT = { is_claimed_by = LIN } } add_claim_by = LIN }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LIN }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LIN = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LIN
+						if = { limit = { NOT = { is_core_of = LIN } NOT = { is_claimed_by = LIN } } add_claim_by = LIN }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LIN = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 439 } set_capital = { state = 439 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：神州大陆的命运
+	FRA_lunar_gpz_create_LCN = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LCN }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LCN }
+			LCN = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LCN = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LCN = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LCN = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LCN
+			country_event = { id = FRA_Gensokyo.274 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至神州大陆净化区
+	FRA_lunar_gpz_expand_LCN = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LCN = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LCN = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LCN = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LCN = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LCN = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LCN
+					if = { limit = { NOT = { is_core_of = LCN } NOT = { is_claimed_by = LCN } } add_claim_by = LCN }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LCN }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LCN = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LCN
+						if = { limit = { NOT = { is_core_of = LCN } NOT = { is_claimed_by = LCN } } add_claim_by = LCN }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LCN = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 608 } set_capital = { state = 608 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：樱花与东海的命运
+	FRA_lunar_gpz_create_LJP = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LJP }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LJP }
+			LJP = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LJP = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LJP = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LJP = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LJP
+			country_event = { id = FRA_Gensokyo.275 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至樱花—东海净化区
+	FRA_lunar_gpz_expand_LJP = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LJP = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LJP = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LJP = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LJP = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LJP = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LJP
+					if = { limit = { NOT = { is_core_of = LJP } NOT = { is_claimed_by = LJP } } add_claim_by = LJP }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LJP }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LJP = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LJP
+						if = { limit = { NOT = { is_core_of = LJP } NOT = { is_claimed_by = LJP } } add_claim_by = LJP }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LJP = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 282 } set_capital = { state = 282 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：南洋赤道的命运
+	FRA_lunar_gpz_create_LSE = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LSE }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LSE }
+			LSE = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LSE = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LSE = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LSE = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LSE
+			country_event = { id = FRA_Gensokyo.276 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至南洋赤道净化区
+	FRA_lunar_gpz_expand_LSE = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LSE = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LSE = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LSE = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LSE = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LSE = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LSE
+					if = { limit = { NOT = { is_core_of = LSE } NOT = { is_claimed_by = LSE } } add_claim_by = LSE }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LSE }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LSE = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LSE
+						if = { limit = { NOT = { is_core_of = LSE } NOT = { is_claimed_by = LSE } } add_claim_by = LSE }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LSE = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 1020 } set_capital = { state = 1020 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：南溟大洋洲的命运
+	FRA_lunar_gpz_create_LOC = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LOC }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LOC }
+			LOC = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LOC = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LOC = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LOC = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LOC
+			country_event = { id = FRA_Gensokyo.277 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至南溟大洋洲净化区
+	FRA_lunar_gpz_expand_LOC = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LOC = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LOC = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LOC = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LOC = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LOC = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LOC
+					if = { limit = { NOT = { is_core_of = LOC } NOT = { is_claimed_by = LOC } } add_claim_by = LOC }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LOC }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LOC = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LOC
+						if = { limit = { NOT = { is_core_of = LOC } NOT = { is_claimed_by = LOC } } add_claim_by = LOC }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LOC = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 1174 } set_capital = { state = 1174 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：北美的命运
+	FRA_lunar_gpz_create_LNM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LNM }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LNM }
+			LNM = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LNM = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LNM = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LNM = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LNM
+			country_event = { id = FRA_Gensokyo.278 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至北美重工净化区
+	FRA_lunar_gpz_expand_LNM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LNM = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LNM = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LNM = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LNM = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LNM = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LNM
+					if = { limit = { NOT = { is_core_of = LNM } NOT = { is_claimed_by = LNM } } add_claim_by = LNM }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LNM }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LNM = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LNM
+						if = { limit = { NOT = { is_core_of = LNM } NOT = { is_claimed_by = LNM } } add_claim_by = LNM }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LNM = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 361 } set_capital = { state = 361 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：中美与加勒比的命运
+	FRA_lunar_gpz_create_LCM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LCM }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LCM }
+			LCM = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LCM = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LCM = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LCM = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LCM
+			country_event = { id = FRA_Gensokyo.279 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至中美—加勒比净化区
+	FRA_lunar_gpz_expand_LCM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LCM = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LCM = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LCM = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LCM = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LCM = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LCM
+					if = { limit = { NOT = { is_core_of = LCM } NOT = { is_claimed_by = LCM } } add_claim_by = LCM }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LCM }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LCM = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LCM
+						if = { limit = { NOT = { is_core_of = LCM } NOT = { is_claimed_by = LCM } } add_claim_by = LCM }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LCM = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 1123 } set_capital = { state = 1123 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#命运抉择：南美大陆的命运
+	FRA_lunar_gpz_create_LSM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 60
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			NOT = { has_country_flag = FRA_lunar_fate_direct_LSM }
+			NOT = { has_country_flag = FRA_lunar_fate_event_open_LSM }
+			LSM = { exists = no }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LSM = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LSM = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LSM = yes
+			}
+		}
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = FRA_lunar_fate_event_open_LSM
+			country_event = { id = FRA_Gensokyo.280 }
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+	#移交新占领土至南美大陆净化区
+	FRA_lunar_gpz_expand_LSM = {
+		icon = GFX_decision_generic_nationalism
+		priority = 55
+		visible = {
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_domains_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			NOT = { has_country_flag = FRA_lunar_gpz_decisions_hidden }
+			LSM = { exists = yes is_subject_of = ROOT }
+			OR = {
+				any_owned_state = {
+					FRA_lunar_gpz_state_LSM = yes
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+				}
+				any_subject_country = {
+					NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+					NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					any_owned_state = {
+						FRA_lunar_gpz_state_LSM = yes
+						NOT = { is_core_of = ROOT }
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+				}
+			}
+		}
+		highlight_states = {
+			highlight_states_trigger = {
+				FRA_lunar_gpz_state_LSM = yes
+				FRA_lunar_state_owned_by_root_or_normal_subject = yes
+			}
+		}
+		cost = 0
+		fire_only_once = no
+		complete_effect = {
+			custom_effect_tooltip = FRA_lunar_gpz_expand_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						FRA_lunar_gpz_state_LSM = yes
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					transfer_state_to = LSM
+					if = { limit = { NOT = { is_core_of = LSM } NOT = { is_claimed_by = LSM } } add_claim_by = LSM }
+					if = { limit = { has_resistance = yes } add_compliance = 25 }
+				}
+				every_subject_country = {
+					limit = {
+						NOT = { tag = LSM }
+						NOT = { has_country_flag = FRA_is_lunar_purification_zone }
+						NOT = { has_country_flag = FRA_is_lunar_global_purification_zone }
+					}
+					every_owned_state = {
+						limit = {
+							FRA_lunar_gpz_state_LSM = yes
+							NOT = { is_core_of = ROOT }
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+						}
+						transfer_state_to = LSM
+						if = { limit = { NOT = { is_core_of = LSM } NOT = { is_claimed_by = LSM } } add_claim_by = LSM }
+						if = { limit = { has_resistance = yes } add_compliance = 25 }
+					}
+				}
+				LSM = {
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+						clr_country_flag = FRA_lunar_pz_ready_for_integration
+					}
+					if = {
+						limit = { has_country_flag = FRA_lunar_pz_integration_unlocked }
+						clr_country_flag = FRA_lunar_pz_integration_unlocked
+					}
+					if = { limit = { owns_state = 500 } set_capital = { state = 500 } }
+				}
+				FRA_lunar_recalculate_core_purity = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+		}
+	}
+}
+
+# 月都净化区附庸自主缓慢造核决议组（零 on_monthly 轮询，单线 210 天/州，零宗主消耗）
+FRA_lunar_pz_category = {
+	FRA_lunar_pz_auto_core_state = {
+		icon = GFX_decision_generic_nationalism
+		priority = 100
+		state_target = yes
+		target_array = owned_states
+		target_root_trigger = {
+			OR = {
+				has_country_flag = FRA_is_lunar_purification_zone
+				has_country_flag = FRA_is_lunar_global_purification_zone
+			}
+			is_subject_of = FRA
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = FRA }
+			}
+		}
+		available = {
+			NOT = { has_country_flag = FRA_pz_auto_coring_busy }
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = FRA }
+				NOT = { has_state_flag = FRA_pz_auto_coring_active }
+			}
+		}
+		cost = 0
+		days_remove = 210
+		complete_effect = {
+			set_country_flag = FRA_pz_auto_coring_busy
+			FROM = {
+				set_state_flag = FRA_pz_auto_coring_active
+				set_variable = { FRA_lunar_pz_core_days_left = 210 }
+			}
+			FRA = {
+				activate_targeted_decision = {
+					target = FROM
+					decision = FRA_lunar_pz_coring_mission
+				}
+				if = {
+					limit = { ROOT = { has_country_flag = FRA_is_lunar_purification_zone } }
+					FRA_lunar_refresh_ideal_city_map = yes
+				}
+			}
+		}
+		cancel_trigger = {
+			OR = {
+				NOT = { is_subject_of = FRA }
+				FROM = {
+					OR = {
+						NOT = { is_owned_and_controlled_by = ROOT }
+						is_core_of = FRA
+					}
+				}
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = FRA_pz_auto_coring_busy
+			FROM = {
+				clr_state_flag = FRA_pz_auto_coring_active
+				clear_variable = FRA_lunar_pz_core_days_left
+			}
+			if = {
+				limit = { ROOT = { has_country_flag = FRA_is_lunar_purification_zone } }
+				FRA = { FRA_lunar_refresh_ideal_city_map = yes }
+			}
+		}
+		remove_effect = {
+			clr_country_flag = FRA_pz_auto_coring_busy
+			FROM = {
+				if = {
+					limit = { NOT = { is_core_of = FRA } }
+					FRA_lunar_pz_complete_state_coring = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1000
+		}
+	}
+	#确立外域净化区辖地核心
+	FRA_lunar_gpz_core_claimed_state = {
+		icon = GFX_decision_generic_nationalism
+		priority = 90
+		state_target = yes
+		target_array = owned_states
+		target_root_trigger = {
+			has_country_flag = FRA_is_lunar_global_purification_zone
+			is_subject_of = FRA
+		}
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				is_claimed_by = ROOT
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				is_claimed_by = ROOT
+				NOT = { is_core_of = ROOT }
+				OR = {
+					has_resistance = no
+					compliance > 49.9
+				}
+			}
+		}
+		cost = 25
+		days_remove = 30
+		fire_only_once = no
+		cancel_trigger = {
+			OR = {
+				NOT = { is_subject_of = FRA }
+				FROM = {
+					OR = {
+						NOT = { is_owned_and_controlled_by = ROOT }
+						is_core_of = ROOT
+					}
+				}
+			}
+		}
+		remove_effect = {
+			FROM = {
+				if = {
+					limit = { is_claimed_by = ROOT }
+					remove_claim_by = ROOT
+				}
+				if = {
+					limit = { NOT = { is_core_of = ROOT } }
+					add_core_of = ROOT
+				}
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+}
+
+### 波长军团扩编署 ###
+FRA_lunar_wavelength_corps_category = {
+	#解锁波长偏导主战坦克
+	FRA_lunar_unlock_wavelength_modern_tank_dec = {
+		icon = GFX_decision_generic_tank
+		allowed = {
+			tag = FRA
+		}
+		available = {
+			has_tech = main_battle_tank_chassis
+		}
+		cost = 50
+		fire_only_once = yes
+		complete_effect = {
+			set_technology = {
+				FRA_lunar_wavelength_modern_tank_tech = 1
+				popup = yes
+			}
+			add_equipment_to_stockpile = {
+				type = FRA_lunar_wavelength_core_equipment_2
+				amount = 60
+				producer = FRA
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	#解锁波长偏导武装直升机
+	FRA_lunar_unlock_wavelength_helicopter_dec = {
+		icon = GFX_decision_generic_air
+		allowed = {
+			tag = FRA
+		}
+		available = {
+			has_tech = Siege_helicopter_0
+		}
+		cost = 50
+		fire_only_once = yes
+		complete_effect = {
+			set_technology = {
+				FRA_lunar_wavelength_helicopter_tech = 1
+				popup = yes
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	#装甲专项科研加速
+	FRA_lunar_dec_armor_tech_card = {
+		icon = GFX_decision_generic_research
+		allowed = {
+			tag = FRA
+		}
+		cost = 75
+		fire_only_once = yes
+		complete_effect = {
+			add_tech_bonus = {
+				name = FRA_lunar_dec_armor_tech_card
+				bonus = 1.0
+				uses = 1
+				category = armor
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+	#旋翼专项科研加速
+	FRA_lunar_dec_helicopter_tech_card = {
+		icon = GFX_decision_generic_research
+		allowed = {
+			tag = FRA
+		}
+		cost = 75
+		fire_only_once = yes
+		complete_effect = {
+			add_tech_bonus = {
+				name = FRA_lunar_dec_helicopter_tech_card
+				bonus = 1.0
+				uses = 1
+				category = cat_helicopter
+			}
+			add_breakthrough_progress = {
+				specialization = specialization_air
+				value = 0.5
+			}
+		}
+		ai_will_do = {
+			base = 10
 		}
 	}
 }

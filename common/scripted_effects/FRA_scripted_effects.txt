@@ -10,6 +10,9 @@ FRA_remove_all_ideas = {
 			FRA_Reimu_idea
 			FRA_Houraisan_Kaguya_idea
 			FRA_Watatsuki_no_Yorihime_idea
+			FRA_Watatsuki_no_Yorihime_1
+			FRA_Watatsuki_no_Yorihime_2
+			FRA_Watatsuki_no_Yorihime_3
 			FRA_Medicine_idea
 			FRA_Reisen_Udongein_Inaba_idea
 			FRA_Tewi_Inaba_idea
@@ -23,6 +26,7 @@ FRA_remove_all_ideas = {
 			FRA_Shinki_idea
 			FRA_Daiyousei_idea
 		}
+		clear_variable = deputy_country_leader_var
 	}
 }
 
@@ -1601,10 +1605,25 @@ FRA_set_rule_party_name = {
 	}
 	if = {
 		limit = { check_variable = { FRA_Ruling_Party_VAR = 7 } }
-		set_party_name = {
-			ideology = fascism
-			long_name = Gensokyo_Mouvement_National_Republicain
-			name = Gensokyo_Mouvement_National_Republicain
+		if = {
+			limit = {
+				OR = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_system_unlocked
+				}
+			}
+			set_party_name = {
+				ideology = fascism
+				long_name = Gensokyo_Lunar_fascism_party_long
+				name = Gensokyo_Lunar_fascism_party
+			}
+		}
+		else = {
+			set_party_name = {
+				ideology = fascism
+				long_name = Gensokyo_Mouvement_National_Republicain
+				name = Gensokyo_Mouvement_National_Republicain
+			}
 		}
 		if = {
 			limit = { FRA_has_level_higher_one_tag = no }
@@ -1613,6 +1632,11 @@ FRA_set_rule_party_name = {
 		}
 		clear_array = THIS.Ruling_coalition_array
 		add_to_array = { Ruling_coalition_array = 7 }
+		if = {
+			limit = { has_country_flag = FRA_lunar_eientei_coalition_reconciled }
+			add_to_array = { Ruling_coalition_array = 6 }
+			add_to_array = { Ruling_coalition_array = 11 }
+		}
 	}
 	if = {
 		limit = { check_variable = { FRA_Ruling_Party_VAR = 8 } }
@@ -2271,6 +2295,81 @@ FRA_Soldiers_mutinied = {
 	}
 	declare_war_on = { target = GOG type = annex_everything }
 	mark_focus_tree_layout_dirty = yes
+}
+
+#国家作用域：临时变量实时预览大萧条削减后动态民族精神变化（运算必须在hidden_effect外以供悬停求值）
+FRA_preview_great_depression_debuff_change = {
+	# 1. 金融体系崩坏 (FRA_Financial_crisis_HCP)
+	if = {
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+			}
+		}
+		set_temp_variable = { FRA_gd_old_fin = FRA_financial_crisis_var }
+		clamp_temp_variable = { var = FRA_gd_old_fin min = 0 }
+		set_temp_variable = { FRA_gd_new_fin = FRA_gd_old_fin }
+		add_to_temp_variable = { FRA_gd_new_fin = FRA_gd_delta_fin }
+		clamp_temp_variable = { var = FRA_gd_new_fin min = 0 }
+		set_temp_variable = { FRA_gd_eff_hcp = FRA_gd_new_fin }
+		subtract_from_temp_variable = { FRA_gd_eff_hcp = FRA_gd_old_fin }
+		divide_temp_variable = { FRA_gd_eff_hcp = -200 }
+	}
+	else = {
+		set_temp_variable = { FRA_gd_eff_hcp = FRA_gd_delta_fin }
+		divide_temp_variable = { FRA_gd_eff_hcp = -200 }
+	}
+	if = {
+		limit = {
+			NOT = { check_variable = { FRA_gd_eff_hcp = 0 } }
+		}
+		custom_effect_tooltip = FRA_gd_hcp_modifier_change_tt
+	}
+	# 2. 大萧条 (FRA_Financial_crisis)
+	if = {
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		set_temp_variable = { FRA_gd_old_cred = FRA_credit_crunch_var }
+		clamp_temp_variable = { var = FRA_gd_old_cred min = 0 }
+		set_temp_variable = { FRA_gd_new_cred = FRA_gd_old_cred }
+		add_to_temp_variable = { FRA_gd_new_cred = FRA_gd_delta_cred }
+		clamp_temp_variable = { var = FRA_gd_new_cred min = 0 }
+		set_temp_variable = { FRA_gd_old_over = FRA_Overcapacity_var }
+		clamp_temp_variable = { var = FRA_gd_old_over min = 0 }
+		set_temp_variable = { FRA_gd_new_over = FRA_gd_old_over }
+		add_to_temp_variable = { FRA_gd_new_over = FRA_gd_delta_over }
+		clamp_temp_variable = { var = FRA_gd_new_over min = 0 }
+		set_temp_variable = { FRA_gd_sum_diff = FRA_gd_new_cred }
+		add_to_temp_variable = { FRA_gd_sum_diff = FRA_gd_new_over }
+		subtract_from_temp_variable = { FRA_gd_sum_diff = FRA_gd_old_cred }
+		subtract_from_temp_variable = { FRA_gd_sum_diff = FRA_gd_old_over }
+	}
+	else = {
+		set_temp_variable = { FRA_gd_sum_diff = FRA_gd_delta_cred }
+		add_to_temp_variable = { FRA_gd_sum_diff = FRA_gd_delta_over }
+	}
+	set_temp_variable = { FRA_gd_eff_cg = FRA_gd_sum_diff }
+	divide_temp_variable = { FRA_gd_eff_cg = 333 }
+	set_temp_variable = { FRA_gd_eff_prod = FRA_gd_sum_diff }
+	divide_temp_variable = { FRA_gd_eff_prod = -333 }
+	set_temp_variable = { FRA_gd_eff_stab = FRA_gd_eff_prod }
+	divide_temp_variable = { FRA_gd_eff_stab = 2 }
+	if = {
+		limit = {
+			NOT = { check_variable = { FRA_gd_sum_diff = 0 } }
+		}
+		custom_effect_tooltip = FRA_gd_crisis_modifier_change_tt
+	}
+	# 清零输入临时变量，防止同块连续调用残留
+	set_temp_variable = { FRA_gd_delta_fin = 0 }
+	set_temp_variable = { FRA_gd_delta_cred = 0 }
+	set_temp_variable = { FRA_gd_delta_over = 0 }
 }
 
 #计算大萧条
@@ -4112,38 +4211,89 @@ FRA_remove_all_oligarchy_state_modifier = {
 			limit = { has_dynamic_modifier = { modifier = FRA_Kappa_Heavy_Industries_modifier } }
 			remove_dynamic_modifier = { modifier = FRA_Kappa_Heavy_Industries_modifier }
 		}
+		FRA_refresh_state_oligarchy_count = yes
+	}
+}
+# 地块作用域：按当前挂载的巨企动态修正同步本州已入驻巨企数量及按钮帧状态（最多 3 家）
+FRA_refresh_state_oligarchy_count = {
+	set_variable = { FRA_state_oligarchy_count = 0 }
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_Federal_Reserve_System_modifier } }
+		add_to_variable = { FRA_state_oligarchy_count = 1 }
+		set_variable = { FRA_Federal_Reserve_System_button_var = 2 }
+	}
+	else = {
+		set_variable = { FRA_Federal_Reserve_System_button_var = 1 }
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_ENGIE_Group_modifier } }
+		add_to_variable = { FRA_state_oligarchy_count = 1 }
+		set_variable = { FRA_ENGIE_Group_button_var = 2 }
+	}
+	else = {
+		set_variable = { FRA_ENGIE_Group_button_var = 1 }
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_Renault_modifier } }
+		add_to_variable = { FRA_state_oligarchy_count = 1 }
+		set_variable = { FRA_Renault_button_var = 2 }
+	}
+	else = {
+		set_variable = { FRA_Renault_button_var = 1 }
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_TotalEnergies_modifier } }
+		add_to_variable = { FRA_state_oligarchy_count = 1 }
+		set_variable = { FRA_TotalEnergies_button_var = 2 }
+	}
+	else = {
+		set_variable = { FRA_TotalEnergies_button_var = 1 }
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_Kappa_Heavy_Industries_modifier } }
+		add_to_variable = { FRA_state_oligarchy_count = 1 }
+		set_variable = { Kappa_Heavy_Industries_button_var = 2 }
+	}
+	else = {
+		set_variable = { Kappa_Heavy_Industries_button_var = 1 }
 	}
 }
 FRA_compute_oligarchy_num = {
+	if = {
+		limit = { ROOT = { check_variable = { FRA_oligarchy_state_max < 1 } } }
+		set_variable = { ROOT.FRA_oligarchy_state_max = 1 }
+	}
 	set_variable = { ROOT.num_of_Federal_Reserve_System = 0 }
 	set_variable = { ROOT.num_of_ENGIE_Group = 0 }
 	set_variable = { ROOT.num_of_Renault = 0 }
 	set_variable = { ROOT.num_of_TotalEnergies = 0 }
 	set_variable = { ROOT.num_of_Kappa_Heavy_Industries = 0 }
-	every_state = {
-		limit = {
-			is_controlled_by = ROOT
-			has_state_flag = FRA_mainland_state
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = FRA_Federal_Reserve_System_modifier } }
-			add_to_variable = { ROOT.num_of_Federal_Reserve_System = 1 }
-		}
-		else_if = {
-			limit = { has_dynamic_modifier = { modifier = FRA_ENGIE_Group_modifier } }
-			add_to_variable = { ROOT.num_of_ENGIE_Group = 1 }
-		}
-		else_if = {
-			limit = { has_dynamic_modifier = { modifier = FRA_Renault_modifier } }
-			add_to_variable = { ROOT.num_of_Renault = 1 }
-		}
-		else_if = {
-			limit = { has_dynamic_modifier = { modifier = FRA_TotalEnergies_modifier } }
-			add_to_variable = { ROOT.num_of_TotalEnergies = 1 }
-		}
-		else_if = {
-			limit = { has_dynamic_modifier = { modifier = FRA_Kappa_Heavy_Industries_modifier } }
-			add_to_variable = { ROOT.num_of_Kappa_Heavy_Industries = 1 }
+	ROOT = {
+		every_controlled_state = {
+			limit = {
+				has_state_flag = FRA_mainland_state
+			}
+			FRA_refresh_state_oligarchy_count = yes
+			if = {
+				limit = { has_dynamic_modifier = { modifier = FRA_Federal_Reserve_System_modifier } }
+				add_to_variable = { ROOT.num_of_Federal_Reserve_System = 1 }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = FRA_ENGIE_Group_modifier } }
+				add_to_variable = { ROOT.num_of_ENGIE_Group = 1 }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = FRA_Renault_modifier } }
+				add_to_variable = { ROOT.num_of_Renault = 1 }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = FRA_TotalEnergies_modifier } }
+				add_to_variable = { ROOT.num_of_TotalEnergies = 1 }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = FRA_Kappa_Heavy_Industries_modifier } }
+				add_to_variable = { ROOT.num_of_Kappa_Heavy_Industries = 1 }
+			}
 		}
 	}
 	set_variable = { ROOT.FRA_Oligarchy_consumer_goods_factor_var = 0 }
@@ -4204,88 +4354,148 @@ FRA_compute_france_state_num = {
 		}
 	}
 }
-##幻想乡结局-触发
+##幻想乡结局-按 end_ui_var 播放对应结语BGM
+FRA_play_end_bgm_effect = {
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { end_ui_var = 1 } }
+			scoped_play_song = "果てなき風の軌跡さえ～破～"
+		}
+		else_if = {
+			limit = { check_variable = { end_ui_var = 2 } }
+			scoped_play_song = "春色小径"
+		}
+		else_if = {
+			limit = { check_variable = { end_ui_var = 3 } }
+			scoped_play_song = "恋色マスタースパーク"
+		}
+		else_if = {
+			limit = { check_variable = { end_ui_var = 4 } }
+			scoped_play_song = "想いが歴史に変わる時"
+		}
+		else_if = {
+			limit = { check_variable = { end_ui_var = 5 } }
+			scoped_play_song = "狂気の瞳 ～ Invisible Full Moon"
+		}
+		else_if = {
+			limit = { check_variable = { end_ui_var = 6 } }
+			scoped_play_song = "永遠の都で"
+		}
+	}
+}
+
+##幻想乡结局-触发（新版 end_ui_var 体系：1早苗/2社民/3自由/4民盟/5国民阵线/6月夜议会）
 FRA_end_window_effect = {
-##社民
 	if = {
 		limit = {
-			or = {
-				FRA_Social_Democratic_elections_foucs_tree = yes
+			is_ai = no
+			not = { has_country_flag = has_Adorable_Heart_End_window_view }
+		}
+		##早苗帝国
+		if = {
+			limit = {
 				has_country_leader = {
 					ruling_only = yes
-					character = FRA_Kasen
+					character = FRA_Sanae
+				}
+				has_completed_focus = FRA_Destroy_encirclement
+				has_war = no
+			}
+			set_variable = { end_ui_var = 1 }
+			set_country_flag = has_Adorable_Heart_End_window_view
+			FRA_play_end_bgm_effect = yes
+		}
+		##社民
+		else_if = {
+			limit = {
+				or = {
+					FRA_Social_Democratic_elections_foucs_tree = yes
+					has_country_leader = {
+						ruling_only = yes
+						character = FRA_Kasen
+					}
+				}
+				has_completed_focus = FRA_Democratic_socialism
+				has_completed_focus = FRA_Workers_autonomy
+				has_completed_focus = FRA_Establishment_of_People_Commune
+				or = {
+					has_completed_focus = FRA_Deterrence_ENG
+					has_completed_focus = FRA_Across_the_strait
+					has_completed_focus = FRA_Start_integration_process
+					has_completed_focus = FRA_Kremlin_red_flag_landed
+					has_completed_focus = FRA_All_out_competition
 				}
 			}
-			has_completed_focus = FRA_Democratic_socialism
-			has_completed_focus = FRA_Workers_autonomy
-			has_completed_focus = FRA_Establishment_of_People_Commune
-			or = {
-				has_completed_focus = FRA_Deterrence_ENG
-				has_completed_focus = FRA_Across_the_strait
-				has_completed_focus = FRA_Start_integration_process
-				has_completed_focus = FRA_Kremlin_red_flag_landed
-				has_completed_focus = FRA_All_out_competition
-			}
+			set_variable = { end_ui_var = 2 }
+			set_country_flag = has_Adorable_Heart_End_window_view
+			FRA_play_end_bgm_effect = yes
 		}
-		set_country_flag = Adorable_Heart_End_window_view
-	}
-##自由党
-	if = {
-		limit = {
-			has_country_leader = {
-				ruling_only = yes
-				character = FRA_Marisa
+		##自由党
+		else_if = {
+			limit = {
+				has_country_leader = {
+					ruling_only = yes
+					character = FRA_Marisa
+				}
+				has_completed_focus = FRA_PFD_This_is_beginning_of_better_future
+				or = {
+					has_completed_focus = FRA_Start_integration_process
+					has_completed_focus = FRA_Kremlin_red_flag_landed
+					has_completed_focus = FRA_All_out_competition
+				}
 			}
-			has_completed_focus = FRA_PFD_This_is_beginning_of_better_future
-			or = {
-				has_completed_focus = FRA_Start_integration_process
-				has_completed_focus = FRA_Kremlin_red_flag_landed
-				has_completed_focus = FRA_All_out_competition
-			}
+			set_variable = { end_ui_var = 3 }
+			set_country_flag = has_Adorable_Heart_End_window_view
+			FRA_play_end_bgm_effect = yes
 		}
-		set_country_flag = Adorable_Heart_End_window_view
-	}
-##独立民盟
-	if = {
-		limit = {
-			has_country_leader = {
-				ruling_only = yes
-				character = FRA_Kamishirasawa_Keine
+		##独立民盟
+		else_if = {
+			limit = {
+				has_country_leader = {
+					ruling_only = yes
+					character = FRA_Kamishirasawa_Keine
+				}
+				has_completed_focus = FRA_Money_rolls_in
+				or = {
+					has_completed_focus = FRA_Start_integration_process
+					has_completed_focus = FRA_Kremlin_red_flag_landed
+					has_completed_focus = FRA_All_out_competition
+				}
 			}
-			has_completed_focus = FRA_Money_rolls_in
-			or = {
-				has_completed_focus = FRA_Start_integration_process
-				has_completed_focus = FRA_Kremlin_red_flag_landed
-				has_completed_focus = FRA_All_out_competition
-			}
+			set_variable = { end_ui_var = 4 }
+			set_country_flag = has_Adorable_Heart_End_window_view
+			FRA_play_end_bgm_effect = yes
 		}
-		set_country_flag = Adorable_Heart_End_window_view
-	}
-##国民阵线
-	if = {
-		limit = {
-			has_country_leader = {
-				ruling_only = yes
-				character = FRA_Reisen_Udongein_Inaba
+		##国民阵线
+		else_if = {
+			limit = {
+				has_country_leader = {
+					ruling_only = yes
+					character = FRA_Reisen_Udongein_Inaba
+				}
+				has_completed_focus = FRA_Rule_over_world
+				has_completed_focus = FRA_moonlight_purifies_world
+				has_completed_focus = FRA_Integrating_Client_State_Resources
 			}
-			has_completed_focus = FRA_Rule_over_world
-			has_completed_focus = FRA_moonlight_purifies_world
-			has_completed_focus = FRA_Integrating_Client_State_Resources
+			set_variable = { end_ui_var = 5 }
+			set_country_flag = has_Adorable_Heart_End_window_view
+			FRA_play_end_bgm_effect = yes
 		}
-		set_country_flag = Adorable_Heart_End_window_view
-	}
-##月夜议会
-	if = {
-		limit = {
-			has_country_leader = {
-				ruling_only = yes
-				character = FRA_Houraisan_Kaguya
+		##月夜议会
+		else_if = {
+			limit = {
+				has_country_leader = {
+					ruling_only = yes
+					character = FRA_Houraisan_Kaguya
+				}
+				has_completed_focus = FRA_Rule_over_world
+				has_completed_focus = FRA_Liberty_equality_fraternity_and_king
+				has_completed_focus = FRA_The_Gensokyo_Crusaders
 			}
-			has_completed_focus = FRA_Rule_over_world
-			has_completed_focus = FRA_Liberty_equality_fraternity_and_king
-			has_completed_focus = FRA_The_Gensokyo_Crusaders
+			set_variable = { end_ui_var = 6 }
+			set_country_flag = has_Adorable_Heart_End_window_view
+			FRA_play_end_bgm_effect = yes
 		}
-		set_country_flag = Adorable_Heart_End_window_view
 	}
 }
 
@@ -4885,6 +5095,368 @@ FRA_Laboratory_synthesis_effect = {
 		#
 		set_variable = { FRA_Laboratory_synthesis_material_var_01 = 17 }
 		set_variable = { FRA_Laboratory_synthesis_material_var_02 = 17 }
+		FRA_Laboratory_refresh_codex_state = yes
+	}
+}
+
+### 八意永琳实验室图鉴状态刷新
+FRA_Laboratory_refresh_codex_state = {
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { FRA_Lab_codex_p_unlocked^num < 19 } }
+			resize_array = {
+				array = FRA_Lab_codex_p_unlocked
+				value = 0
+				size = 19
+			}
+		}
+		if = {
+			limit = { check_variable = { FRA_Lab_codex_m_owned^num < 17 } }
+			resize_array = {
+				array = FRA_Lab_codex_m_owned
+				value = 0
+				size = 17
+			}
+		}
+		if = {
+			limit = { not = { check_variable = { FRA_Lab_codex_tab = 1 } } not = { check_variable = { FRA_Lab_codex_tab = 2 } } }
+			set_variable = { FRA_Lab_codex_tab = 1 }
+		}
+		if = {
+			limit = { or = { check_variable = { FRA_Lab_codex_selected < 1 } check_variable = { FRA_Lab_codex_selected > 18 } } }
+			set_variable = { FRA_Lab_codex_selected = 1 }
+		}
+		if = {
+			limit = { or = { check_variable = { FRA_Lab_codex_mat_selected < 1 } check_variable = { FRA_Lab_codex_mat_selected > 16 } } }
+			set_variable = { FRA_Lab_codex_mat_selected = 1 }
+		}
+		if = {
+			limit = { check_variable = { FRA_Lab_codex_tab = 1 } }
+			set_variable = { FRA_Lab_codex_tab1_frame = 2 }
+			set_variable = { FRA_Lab_codex_tab2_frame = 1 }
+		}
+		else = {
+			set_variable = { FRA_Lab_codex_tab1_frame = 1 }
+			set_variable = { FRA_Lab_codex_tab2_frame = 2 }
+		}
+		set_variable = { FRA_Lab_codex_potion_count = 0 }
+		if = {
+			limit = { or = { has_idea = FRA_Cryogenic_Order_Fluid check_variable = { FRA_Laboratory_potion_array^141 = 1 } check_variable = { FRA_Laboratory_potion_array^216 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^1 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^1 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Singularity_Drive_Fuel check_variable = { FRA_Laboratory_potion_array^174 = 1 } check_variable = { FRA_Laboratory_potion_array^234 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^2 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^2 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Miracle_Probability_Amplifier check_variable = { FRA_Laboratory_potion_array^121 = 1 } check_variable = { FRA_Laboratory_potion_array^151 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^3 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^3 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Sovereign_Covenant_of_Fate_Realignment check_variable = { FRA_Laboratory_potion_array^207 = 1 } check_variable = { FRA_Laboratory_potion_array^252 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^4 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^4 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Necro_Vitality_Reagent check_variable = { FRA_Laboratory_potion_array^20 = 1 } check_variable = { FRA_Laboratory_potion_array^65 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^5 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^5 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Acoustic_Cognitive_Nullification check_variable = { FRA_Laboratory_potion_array^192 = 1 } check_variable = { FRA_Laboratory_potion_array^267 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^6 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^6 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Superhuman_Scripture_Fuel check_variable = { FRA_Laboratory_potion_array^86 = 1 } check_variable = { FRA_Laboratory_potion_array^101 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^7 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^7 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Powder_of_Nullified_Existence check_variable = { FRA_Laboratory_potion_array^35 = 1 } check_variable = { FRA_Laboratory_potion_array^50 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^8 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^8 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Expired_Divinity_Chowder check_variable = { FRA_Laboratory_potion_array^25 = 1 } check_variable = { FRA_Laboratory_potion_array^145 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^9 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^9 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Desiccated_Bio_Archive check_variable = { FRA_Laboratory_potion_array^80 = 1 } check_variable = { FRA_Laboratory_potion_array^260 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^10 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^10 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Supersonic_Data_Processing_Fluid check_variable = { FRA_Laboratory_potion_array^173 = 1 } check_variable = { FRA_Laboratory_potion_array^218 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^11 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^11 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Namu_Sanzu_Nightingale_Ode check_variable = { FRA_Laboratory_potion_array^107 = 1 } check_variable = { FRA_Laboratory_potion_array^182 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^12 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^12 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_The_Redacted_True_History check_variable = { FRA_Laboratory_potion_array^44 = 1 } check_variable = { FRA_Laboratory_potion_array^194 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^13 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^13 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Cryo_Ghost_Condensate check_variable = { FRA_Laboratory_potion_array^64 = 1 } check_variable = { FRA_Laboratory_potion_array^259 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^14 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^14 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Hyper_Density_Bio_Armor check_variable = { FRA_Laboratory_potion_array^78 = 1 } check_variable = { FRA_Laboratory_potion_array^228 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^15 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^15 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Causality_Severance_Stealth_Oil check_variable = { FRA_Laboratory_potion_array^39 = 1 } check_variable = { FRA_Laboratory_potion_array^114 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^16 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^16 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Boiling_Agent_of_Divine_Destiny check_variable = { FRA_Laboratory_potion_array^159 = 1 } check_variable = { FRA_Laboratory_potion_array^249 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^17 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^17 = 0 } }
+		if = {
+			limit = { or = { has_idea = FRA_Absolute_Avarice_Singularity check_variable = { FRA_Laboratory_potion_array^24 = 1 } check_variable = { FRA_Laboratory_potion_array^129 = 1 } } }
+			set_variable = { FRA_Lab_codex_p_unlocked^18 = 1 }
+			add_to_variable = { FRA_Lab_codex_potion_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_p_unlocked^18 = 0 } }
+		set_variable = { FRA_Lab_codex_mat_count = 0 }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 1 } }
+			set_variable = { FRA_Lab_codex_m_owned^1 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^1 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 2 } }
+			set_variable = { FRA_Lab_codex_m_owned^2 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^2 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 3 } }
+			set_variable = { FRA_Lab_codex_m_owned^3 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^3 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 4 } }
+			set_variable = { FRA_Lab_codex_m_owned^4 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^4 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 5 } }
+			set_variable = { FRA_Lab_codex_m_owned^5 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^5 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 6 } }
+			set_variable = { FRA_Lab_codex_m_owned^6 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^6 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 7 } }
+			set_variable = { FRA_Lab_codex_m_owned^7 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^7 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 8 } }
+			set_variable = { FRA_Lab_codex_m_owned^8 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^8 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 9 } }
+			set_variable = { FRA_Lab_codex_m_owned^9 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^9 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 10 } }
+			set_variable = { FRA_Lab_codex_m_owned^10 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^10 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 11 } }
+			set_variable = { FRA_Lab_codex_m_owned^11 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^11 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 12 } }
+			set_variable = { FRA_Lab_codex_m_owned^12 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^12 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 13 } }
+			set_variable = { FRA_Lab_codex_m_owned^13 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^13 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 14 } }
+			set_variable = { FRA_Lab_codex_m_owned^14 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^14 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 15 } }
+			set_variable = { FRA_Lab_codex_m_owned^15 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^15 = 0 } }
+		if = {
+			limit = { is_in_array = { FRA_Laboratory_optional_material_array = 16 } }
+			set_variable = { FRA_Lab_codex_m_owned^16 = 1 }
+			add_to_variable = { FRA_Lab_codex_mat_count = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_m_owned^16 = 0 } }
+		if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 1 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 8 }
+			set_variable = { FRA_Lab_codex_mat2_var = 13 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 2 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 10 }
+			set_variable = { FRA_Lab_codex_mat2_var = 14 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 3 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 7 }
+			set_variable = { FRA_Lab_codex_mat2_var = 9 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 4 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 12 }
+			set_variable = { FRA_Lab_codex_mat2_var = 15 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 5 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 1 }
+			set_variable = { FRA_Lab_codex_mat2_var = 4 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 6 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 11 }
+			set_variable = { FRA_Lab_codex_mat2_var = 16 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 7 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 5 }
+			set_variable = { FRA_Lab_codex_mat2_var = 6 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 8 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 2 }
+			set_variable = { FRA_Lab_codex_mat2_var = 3 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 9 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 1 }
+			set_variable = { FRA_Lab_codex_mat2_var = 9 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 10 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 4 }
+			set_variable = { FRA_Lab_codex_mat2_var = 16 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 11 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 10 }
+			set_variable = { FRA_Lab_codex_mat2_var = 13 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 12 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 6 }
+			set_variable = { FRA_Lab_codex_mat2_var = 11 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 13 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 2 }
+			set_variable = { FRA_Lab_codex_mat2_var = 12 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 14 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 3 }
+			set_variable = { FRA_Lab_codex_mat2_var = 16 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 15 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 4 }
+			set_variable = { FRA_Lab_codex_mat2_var = 14 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 16 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 2 }
+			set_variable = { FRA_Lab_codex_mat2_var = 7 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 17 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 9 }
+			set_variable = { FRA_Lab_codex_mat2_var = 15 }
+		}
+		else_if = {
+			limit = { check_variable = { FRA_Lab_codex_selected = 18 } }
+			set_variable = { FRA_Lab_codex_mat1_var = 1 }
+			set_variable = { FRA_Lab_codex_mat2_var = 8 }
+		}
+		set_variable = { FRA_Lab_codex_sel_p_unlocked = FRA_Lab_codex_p_unlocked^FRA_Lab_codex_selected }
+		if = {
+			limit = { or = { check_variable = { FRA_Lab_codex_sel_p_unlocked = 1 } has_country_flag = read_FRA_Laboratory_Infor } }
+			set_variable = { FRA_Lab_codex_sel_p_revealed = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_sel_p_revealed = 0 } }
+		set_variable = { FRA_Lab_codex_sel_m_owned = FRA_Lab_codex_m_owned^FRA_Lab_codex_mat_selected }
+		if = {
+			limit = { or = { check_variable = { FRA_Lab_codex_sel_m_owned = 1 } has_country_flag = read_FRA_Laboratory_Infor } }
+			set_variable = { FRA_Lab_codex_sel_m_revealed = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_sel_m_revealed = 0 } }
+		if = {
+			limit = {
+				check_variable = { FRA_Lab_codex_sel_p_revealed = 1 }
+				check_variable = { FRA_Lab_codex_sel_p_unlocked = 0 }
+				check_variable = { FRA_Lab_codex_m_owned^FRA_Lab_codex_mat1_var = 1 }
+				check_variable = { FRA_Lab_codex_m_owned^FRA_Lab_codex_mat2_var = 1 }
+			}
+			set_variable = { FRA_Lab_codex_can_quick_fill = 1 }
+		}
+		else = { set_variable = { FRA_Lab_codex_can_quick_fill = 0 } }
 	}
 }
 
@@ -4975,3 +5547,3818 @@ FRA_CU_clear_member_idea = {
 	}
 }
 
+# 幻想乡地块文化隐藏修正挂载、月度人口错峰结算与种族隔离精神清理工具
+
+# 州作用域：按当前 state_culture 挂载对应隐藏州动态修正并同步月度人口倍率
+FRA_apply_state_culture_modifier = {
+	clear_variable = state_culture_pop_mult
+	if = {
+		limit = { check_variable = { state_culture = token:culture_Gensokyo_Human } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Gensokyo_Human_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Gensokyo_Human_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = 0.10 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Lunarian_Noble } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Lunarian_Noble_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Lunarian_Noble_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = -0.15 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Earth_Rabbits } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Earth_Rabbits_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Earth_Rabbits_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = 0.25 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Kappa } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Kappa_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Kappa_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Tengu } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Tengu_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Tengu_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Gensokyo_Fairy } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Gensokyo_Fairy_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Gensokyo_Fairy_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = 0.15 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Magicians } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Magicians_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Magicians_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = -0.15 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Oni } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Oni_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Oni_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Flower_Fairy } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Flower_Fairy_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Flower_Fairy_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Gensokyo_Vampires } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Gensokyo_Vampires_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Gensokyo_Vampires_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = -0.15 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Kobito } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Kobito_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Kobito_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Underground_Youkai } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Underground_Youkai_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Underground_Youkai_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Phantoms } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Phantoms_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Phantoms_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = -0.20 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Immortals } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Immortals_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Immortals_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = -0.10 }
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Celestials } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Celestials_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Celestials_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Secret_Gods } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Secret_Gods_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Secret_Gods_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Dream_Dwellers } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Dream_Dwellers_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Dream_Dwellers_state_modifier }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { state_culture = token:culture_Magical_Creature } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = culture_Magical_Creature_state_modifier } } }
+			add_dynamic_modifier = { modifier = culture_Magical_Creature_state_modifier }
+		}
+		set_variable = { state_culture_pop_mult = -0.25 }
+	}
+
+	if = {
+		limit = {
+			has_variable = state_culture_pop_mult
+			NOT = { is_in_array = { global.gensokyo_culture_pop_states = THIS } }
+		}
+		add_to_array = { global.gensokyo_culture_pop_states = THIS }
+	}
+}
+
+# 启动时遍历全部已标注 state_culture 的省份（仅 43 州）完成一次性初始化
+FRA_init_all_state_culture_modifiers = {
+	clear_array = global.gensokyo_culture_pop_states
+	every_state = {
+		limit = {
+			has_variable = state_culture
+		}
+		FRA_apply_state_culture_modifier = yes
+	}
+}
+
+# AHM 每月 20 日错峰结算：按原版基础月增长率 0.15%（即 state_population_k * 1.5 * 倍率）增减州总人口
+FRA_monthly_culture_population_tick = {
+	for_each_scope_loop = {
+		array = global.gensokyo_culture_pop_states
+		if = {
+			limit = {
+				has_variable = state_culture_pop_mult
+				check_variable = { state_population_k > 10 }
+			}
+			set_temp_variable = { fra_culture_pop_delta = state_population_k }
+			multiply_temp_variable = { fra_culture_pop_delta = 1.5 }
+			multiply_temp_variable = { fra_culture_pop_delta = state_culture_pop_mult }
+			round_temp_variable = fra_culture_pop_delta
+			if = {
+				limit = {
+					NOT = { check_variable = { fra_culture_pop_delta = 0 } }
+				}
+				add_manpower = fra_culture_pop_delta
+			}
+		}
+	}
+}
+
+# 国家作用域：安全清理开局种族隔离及各路线过渡态民族精神（防止换届换党产生双份精神）
+FRA_remove_any_segregation_idea = {
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_idea }
+		remove_ideas = FRA_Racial_Segregation_idea
+	}
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_left_transition_idea }
+		remove_ideas = FRA_Racial_Segregation_left_transition_idea
+	}
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_liberal_transition_idea }
+		remove_ideas = FRA_Racial_Segregation_liberal_transition_idea
+	}
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_liberal_moderate_idea }
+		remove_ideas = FRA_Racial_Segregation_liberal_moderate_idea
+	}
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_idu_transition_idea }
+		remove_ideas = FRA_Racial_Segregation_idu_transition_idea
+	}
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_empire_transition_idea }
+		remove_ideas = FRA_Racial_Segregation_empire_transition_idea
+	}
+	if = {
+		limit = { has_idea = FRA_Racial_Segregation_gfn_transition_idea }
+		remove_ideas = FRA_Racial_Segregation_gfn_transition_idea
+	}
+}
+
+##########################################################################
+# 幻想乡军阀统一战争辅助效果（50% 顺从度造核 / 地方义勇师 / 逐鹿宣战决议错峰解锁）
+##########################################################################
+
+# 国家作用域：解锁全幻想乡（含红魔馆、雾之湖及原幻想乡领土）50% 顺从度造核与宣称
+FRA_warlord_enable_gensokyo_50_compliance = {
+	custom_effect_tooltip = FRA_warlord_enable_gensokyo_50_compliance_tt
+	hidden_effect = {
+		every_state = {
+			limit = {
+				OR = {
+					has_state_flag = FRA_mainland_state
+					has_state_flag = FRA_orgin_core_state
+					has_state_flag = KMK_orgin_core_state
+				}
+				NOT = { is_core_of = PREV }
+			}
+			add_claim_by = PREV
+			enable_state_integration_50_compliance = yes
+		}
+	}
+}
+
+# 国家作用域：军阀动员民兵国策刷出 3 支轻量「幻想乡义勇旅」步兵师（确保小军阀推得动战线）
+FRA_warlord_spawn_militia = {
+	custom_effect_tooltip = FRA_warlord_spawn_militia_tt
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_template = "幻想乡义勇旅" } }
+			division_template = {
+				name = "幻想乡义勇旅"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+				}
+			}
+		}
+		if = {
+			limit = { capital_scope = { is_controlled_by = PREV } }
+			capital_scope = {
+				create_unit = {
+					division = "name = \"第一幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第二幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第三幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+			}
+		}
+		else = {
+			random_controlled_state = {
+				create_unit = {
+					division = "name = \"第一幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第二幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+				create_unit = {
+					division = "name = \"第三幻想乡义勇旅\" division_template = \"幻想乡义勇旅\" start_experience_factor = 0.1 start_equipment_factor = 0.85"
+					owner = PREV
+					allow_spawning_on_enemy_provs = no
+				}
+			}
+		}
+	}
+}
+
+# 国家作用域：解锁中国式幻想乡邻国逐鹿宣战决议，并按三梯队性格设置错峰开火延迟
+FRA_warlord_unlock_war_decisions = {
+	if = {
+		limit = { NOT = { tag = NOS } }
+		custom_effect_tooltip = FRA_warlord_unlock_war_decisions_tt
+		set_country_flag = FRA_warlord_war_decisions_unlocked
+		hidden_effect = {
+			if = {
+				limit = {
+					OR = {
+						tag = GNS
+						tag = HKR
+						tag = PES
+						tag = GOS
+					}
+					NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
+				}
+				set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 45 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						tag = BRI
+						tag = MYO
+					}
+					NOT = { has_country_flag = FRA_warlord_opening_pace_delay }
+				}
+				set_country_flag = { flag = FRA_warlord_opening_pace_delay value = 1 days = 90 }
+			}
+		}
+	}
+}
+
+##########################################################################
+# 月都线进线清理、弱化版大萧条同步与全军阀裂开辅助效果
+##########################################################################
+
+# 国家作用域：安全移除各阶段「迈入民主化」民族精神
+FRA_remove_any_democratization_idea = {
+	if = {
+		limit = { has_idea = FRA_Step_in_Democratization }
+		remove_ideas = FRA_Step_in_Democratization
+	}
+	if = {
+		limit = { has_idea = FRA_Step_in_Democratization_1 }
+		remove_ideas = FRA_Step_in_Democratization_1
+	}
+	if = {
+		limit = { has_idea = FRA_Step_in_Democratization_2 }
+		remove_ideas = FRA_Step_in_Democratization_2
+	}
+}
+
+# 国家作用域：月都线裂开后移除迈入民主化、种族隔离、幻想乡团结度与“伟大战争”胜利者，提升一级经济动员法案，并令大萧条三项指标各 -30
+FRA_lunar_post_split_cleanup_and_depression_relief = {
+	FRA_remove_any_democratization_idea = yes
+	FRA_remove_any_segregation_idea = yes
+	set_country_flag = FRA_segregation_resolved
+	if = {
+		limit = { has_idea = FRA_victors_of_Great_War }
+		remove_ideas = FRA_victors_of_Great_War
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = FRA_Degree_of_unity } }
+		remove_dynamic_modifier = { modifier = FRA_Degree_of_unity }
+	}
+	if = {
+		limit = { NOT = { has_country_flag = FRA_lunar_post_split_econ_upgraded } }
+		set_country_flag = FRA_lunar_post_split_econ_upgraded
+		upgrade_economy_law = yes
+	}
+	if = {
+		limit = {
+			NOT = { has_country_flag = FRA_lunar_post_split_relief_applied }
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		set_country_flag = FRA_lunar_post_split_relief_applied
+		custom_effect_tooltip = FRA_financial_crisis_influence_tt
+		add_to_variable = {
+			var = FRA_financial_crisis_var
+			value = -30
+			tooltip = FRA_financial_crisis_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_credit_crunch_var
+			value = -30
+			tooltip = FRA_credit_crunch_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_Overcapacity_var
+			value = -30
+			tooltip = FRA_Overcapacity_var_change_tt
+		}
+		FRA_Calculate_Great_Depression_debuff = yes
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { FRA_financial_crisis_var > 0 } }
+					NOT = { check_variable = { FRA_credit_crunch_var > 0 } }
+					NOT = { check_variable = { FRA_Overcapacity_var > 0 } }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				}
+				clr_country_flag = FRA_Black_Tuesday_decision_categories
+			}
+		}
+	}
+}
+
+# 国家作用域：月都中线小幅削减大萧条（三项指标各 -10，归零则彻底移除危机修正）
+FRA_lunar_reduce_depression_10 = {
+	if = {
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		custom_effect_tooltip = FRA_financial_crisis_influence_tt
+		add_to_variable = {
+			var = FRA_financial_crisis_var
+			value = -10
+			tooltip = FRA_financial_crisis_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_credit_crunch_var
+			value = -10
+			tooltip = FRA_credit_crunch_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_Overcapacity_var
+			value = -10
+			tooltip = FRA_Overcapacity_var_change_tt
+		}
+		set_temp_variable = { FRA_gd_delta_fin = -10 }
+		set_temp_variable = { FRA_gd_delta_cred = -10 }
+		set_temp_variable = { FRA_gd_delta_over = -10 }
+		FRA_preview_great_depression_debuff_change = yes
+		FRA_Calculate_Great_Depression_debuff = yes
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { FRA_financial_crisis_var > 0 } }
+					NOT = { check_variable = { FRA_credit_crunch_var > 0 } }
+					NOT = { check_variable = { FRA_Overcapacity_var > 0 } }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				}
+				clr_country_flag = FRA_Black_Tuesday_decision_categories
+			}
+		}
+	}
+}
+
+# 国家作用域：月都中线削减大萧条（三项指标各 -15，归零则彻底移除危机修正）
+FRA_lunar_reduce_depression_15 = {
+	if = {
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				check_variable = { FRA_financial_crisis_var > 0 }
+				check_variable = { FRA_credit_crunch_var > 0 }
+				check_variable = { FRA_Overcapacity_var > 0 }
+			}
+		}
+		custom_effect_tooltip = FRA_financial_crisis_influence_tt
+		add_to_variable = {
+			var = FRA_financial_crisis_var
+			value = -15
+			tooltip = FRA_financial_crisis_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_credit_crunch_var
+			value = -15
+			tooltip = FRA_credit_crunch_var_change_tt
+		}
+		add_to_variable = {
+			var = FRA_Overcapacity_var
+			value = -15
+			tooltip = FRA_Overcapacity_var_change_tt
+		}
+		set_temp_variable = { FRA_gd_delta_fin = -15 }
+		set_temp_variable = { FRA_gd_delta_cred = -15 }
+		set_temp_variable = { FRA_gd_delta_over = -15 }
+		FRA_preview_great_depression_debuff_change = yes
+		FRA_Calculate_Great_Depression_debuff = yes
+		hidden_effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { FRA_financial_crisis_var > 0 } }
+					NOT = { check_variable = { FRA_credit_crunch_var > 0 } }
+					NOT = { check_variable = { FRA_Overcapacity_var > 0 } }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis }
+				}
+				if = {
+					limit = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } }
+					remove_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+				}
+				clr_country_flag = FRA_Black_Tuesday_decision_categories
+			}
+		}
+	}
+}
+
+# 军阀国家作用域：裂开时赋予与月都线裂开后同款的弱化版大萧条（复制 FRA 三指标，若 FRA 尚未执行裂后 -30 则同步 -30；若尚未爆发黑二则按 70/70/70 兜底）
+FRA_apply_warlord_weakened_great_depression = {
+	hidden_effect = {
+		if = {
+			limit = {
+				FRA = {
+					OR = {
+						has_dynamic_modifier = { modifier = FRA_Financial_crisis }
+						has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+						check_variable = { FRA_financial_crisis_var > 0 }
+						check_variable = { FRA_credit_crunch_var > 0 }
+						check_variable = { FRA_Overcapacity_var > 0 }
+					}
+				}
+			}
+			set_variable = { FRA_financial_crisis_var = FRA.FRA_financial_crisis_var }
+			set_variable = { FRA_credit_crunch_var = FRA.FRA_credit_crunch_var }
+			set_variable = { FRA_Overcapacity_var = FRA.FRA_Overcapacity_var }
+			if = {
+				limit = {
+					FRA = { NOT = { has_country_flag = FRA_lunar_post_split_relief_applied } }
+				}
+				add_to_variable = { FRA_financial_crisis_var = -30 }
+				add_to_variable = { FRA_credit_crunch_var = -30 }
+				add_to_variable = { FRA_Overcapacity_var = -30 }
+				clamp_variable = { var = FRA_financial_crisis_var min = 0 }
+				clamp_variable = { var = FRA_credit_crunch_var min = 0 }
+				clamp_variable = { var = FRA_Overcapacity_var min = 0 }
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = { has_global_flag = FRA_great_depression_started_flag }
+			}
+			set_variable = { FRA_financial_crisis_var = 70 }
+			set_variable = { FRA_credit_crunch_var = 70 }
+			set_variable = { FRA_Overcapacity_var = 70 }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { FRA_financial_crisis_var > 0 }
+					check_variable = { FRA_credit_crunch_var > 0 }
+					check_variable = { FRA_Overcapacity_var > 0 }
+				}
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+			}
+			set_country_flag = FRA_Black_Tuesday_decision_categories
+			FRA_Calculate_Great_Depression_debuff = yes
+		}
+	}
+}
+
+# Debug 辅助：若在黑色星期二（第 52 天）之前使用测试决议进月都线，先初始化大萧条（100/100/100）并标记已爆发，防止 52 天后重置回 100
+FRA_ensure_black_tuesday_for_debug = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_global_flag = FRA_great_depression_started_flag } }
+			set_global_flag = FRA_great_depression_started_flag
+			if = {
+				limit = { has_idea = FRA_Financial_spree }
+				remove_ideas = FRA_Financial_spree
+			}
+			if = {
+				limit = { has_idea = FRA_developed_industry }
+				remove_ideas = FRA_developed_industry
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP } } }
+				add_dynamic_modifier = { modifier = FRA_Financial_crisis_HCP }
+			}
+			set_country_flag = FRA_Black_Tuesday_decision_categories
+			set_variable = { FRA_financial_crisis_var = 100 }
+			set_variable = { FRA_credit_crunch_var = 100 }
+			set_variable = { FRA_Overcapacity_var = 100 }
+			set_variable = { FRA_degree_of_economic_crisis_var = 100 }
+			FRA_Calculate_Great_Depression_debuff = yes
+		}
+	}
+}
+
+# 月都裂开释放军阀：MRY（由 FRA_Gensokyo.124 与一键裂开 Debug 共用）
+FRA_split_release_MRY = {
+	hidden_effect = {
+		every_state = {
+			limit = {
+				or = {
+					state = 735
+					state = 763
+					state = 21
+					state = 943
+					state = 762
+				}
+			}
+			MRY = { add_state_core = PREV }
+		}
+	}
+	release = MRY
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = MRY
+			navy_ratio = 0.15
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.1
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		MRY = { inherit_technology = ROOT }
+		MRY = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Inubashiri = { set_nationality = MRY }
+		FRA_Syameimaru = { set_nationality = MRY }
+		# FRA_Sakata_Nemuno = { set_nationality = MRY } # 未在 FRA 开局招募
+		FRA_Shizuha = { set_nationality = MRY }
+		FRA_Aki_Minoriko = { set_nationality = MRY }
+		FRA_Himemushi_Momoyo = { set_nationality = MRY }
+		FRA_Komakusa_Sannyo = { set_nationality = MRY }
+		FRA_Yamashiro_Takane = { set_nationality = MRY }
+		FRA_Goutokuzi_Mike = { set_nationality = MRY }
+		FRA_Son_Biten = { set_nationality = MRY }
+		FRA_Hoshiguma_Yugi = { set_nationality = MRY }
+		FRA_Iizunamaru_Megumu = { set_nationality = MRY }
+		FRA_Himekaidou_Hatate = { set_nationality = MRY }
+		#FRA_Kagiyama_Hina = { set_nationality = MRY }
+		FRA_Sanae = { set_nationality = MRY }
+		FRA_Kanako = { set_nationality = MRY }
+		FRA_Suwako = { set_nationality = MRY }
+	}
+}
+
+# 月都裂开释放军阀：HKR（由 FRA_Gensokyo.125 与一键裂开 Debug 共用）
+FRA_split_release_HKR = {
+	hidden_effect = {
+		HKR = { add_state_core = 785 }
+		HKR = { add_state_core = 28 }
+	}
+	release = HKR
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = HKR
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.11
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		HKR = { inherit_technology = ROOT }
+		HKR = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Suika = { set_nationality = HKR }
+		FRA_Kasen = { set_nationality = HKR }
+		FRA_Reimu = { set_nationality = HKR }
+		FRA_Clownpiece = { set_nationality = HKR }
+		# FRA_Star_Sapphire = { set_nationality = HKR }
+		FRA_Luna_Child = { set_nationality = HKR }
+		# FRA_Sunny_Milk = { set_nationality = HKR }
+		# FRA_Sukuna_Shinmyoumaru = { set_nationality = HKR }
+		FRA_Yorigami_Shion = { set_nationality = HKR }
+		FRA_Komano_Aun = { set_nationality = HKR }
+	}
+}
+
+# 月都裂开释放军阀：GNS（由 FRA_Gensokyo.126 与一键裂开 Debug 共用）
+FRA_split_release_GNS = {
+	hidden_effect = {
+		GNS = { add_state_core = 29 }
+		GNS = { add_state_core = 17 }
+		GNS = { add_state_core = 980 }
+	}
+	release = GNS
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = GNS
+			navy_ratio = 0.12
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.13
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		GNS = { inherit_technology = ROOT }
+		GNS = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Nitori = { set_nationality = GNS }
+		FRA_Okazaki_Yumemi = { set_nationality = GNS }
+	}
+}
+
+# 月都裂开释放军阀：GOS（由 FRA_Gensokyo.127 与一键裂开 Debug 共用）
+FRA_split_release_GOS = {
+	hidden_effect = {
+		GOS = { add_state_core = 25 }
+		GOS = { add_state_core = 33 }
+	}
+	release = GOS
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = GOS
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.14
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		GOS = { inherit_technology = ROOT }
+		GOS = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Marisa = { set_nationality = GOS }
+		FRA_Medicine = { set_nationality = GOS }
+		FRA_Kazami_Yuka = { set_nationality = GOS }
+		FRA_Alice_Margatroid = { set_nationality = GOS }
+		FRA_Satsuki_Rin = { set_nationality = GOS }
+		# FRA_Shanghai = { set_nationality = GOS }
+		FRA_Yatadera_Narumi = { set_nationality = GOS }
+		# FRA_Eternity_Larva = { set_nationality = GOS } # 开局归属 LIB，未在 FRA 招募
+		FRA_Mitsugashira_Enoko = { set_nationality = GOS }
+	}
+}
+
+# 月都裂开释放军阀：PES（由 FRA_Gensokyo.128 与一键裂开 Debug 共用）
+FRA_split_release_PES = {
+	hidden_effect = {
+		PES = { add_state_core = 23 }
+		PES = { add_state_core = 30 }
+	}
+	release = PES
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = PES
+			navy_ratio = 0.07
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.17
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		PES = { inherit_technology = ROOT }
+		PES = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Reiuji_Utsuho = { set_nationality = PES }
+		FRA_Komeiji_Koishi = { set_nationality = PES }
+		FRA_Komeiji_Satori = { set_nationality = PES }
+		FRA_Kaenbyou_Rin = { set_nationality = PES }
+		FRA_Shikieiki_Yamaxanadu = { set_nationality = PES }
+		FRA_Komachi_Onoduka = { set_nationality = PES }
+		FRA_Nippaku_Zanmu = { set_nationality = PES }
+		FRA_Yomotsu_Hisami = { set_nationality = PES }
+	}
+}
+
+# 月都裂开释放军阀：MYO（由 FRA_Gensokyo.129 与一键裂开 Debug 共用）
+FRA_split_release_MYO = {
+	hidden_effect = {
+		MYO = { add_state_core = 15 }
+	}
+	release = MYO
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = MYO
+			navy_ratio = 0.14
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.2
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		MYO = { inherit_technology = ROOT }
+		MYO = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Hijiri_Byakuren = { set_nationality = MYO }
+		FRA_Murasa_Minamitsu = { set_nationality = MYO }
+		FRA_Kumoi_Ichirin = { set_nationality = MYO }
+		FRA_Tatara_Kogasa = { set_nationality = MYO }
+		FRA_Kokoro = { set_nationality = MYO }
+		FRA_Mamizou = { set_nationality = MYO }
+		FRA_Nazrin = { set_nationality = MYO }
+		FRA_Toramaru_Shou = { set_nationality = MYO }
+		FRA_Kasodani_Kyouko = { set_nationality = MYO }
+	}
+}
+
+# 月都裂开释放军阀：MEI（由 FRA_Gensokyo.130 与一键裂开 Debug 共用）
+FRA_split_release_MEI = {
+	hidden_effect = {
+		every_state = {
+			limit = {
+				or = {
+					state = 1
+					state = 817
+					state = 984
+					state = 779
+					state = 22
+					state = 31
+					state = 19
+				}
+			}
+			MEI = {
+				add_state_core = PREV
+			}
+		}
+	}
+	release = MEI
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = MEI
+			navy_ratio = 0.17
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.25
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		MEI = { inherit_technology = ROOT }
+		MEI = { FRA_apply_warlord_weakened_great_depression = yes }
+		# FRA_Matara_Okina = { set_nationality = MEI } # 开局归属 LIB，MEI 历史文件已自带领袖
+		FRA_Nishida_Satono = { set_nationality = MEI }
+		FRA_Teireida_Mai = { set_nationality = MEI }
+		FRA_Doremy_Sweet = { set_nationality = MEI }
+		FRA_Hecatia_Lapislazuli = { set_nationality = MEI }
+		FRA_Hinanawi_Tenshi = { set_nationality = MEI }
+		FRA_Junko = { set_nationality = MEI }
+		#FRA_Lilywhite = { set_nationality = MEI }
+	}
+}
+
+# 月都裂开释放军阀：BRI（由 FRA_Gensokyo.131 与一键裂开 Debug 共用）
+FRA_split_release_BRI = {
+	hidden_effect = {
+		BRI = { add_state_core = 983 }
+		BRI = { add_state_core = 14 }
+	}
+	release = BRI
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = BRI
+			navy_ratio = 0.30
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.33
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		BRI = { inherit_technology = ROOT }
+		BRI = { FRA_apply_warlord_weakened_great_depression = yes }
+		FRA_Letty_Whiterock = { set_nationality = BRI }
+		if = {
+			limit = { has_character = FRA_Youmu }
+			every_character = {
+				limit = { is_character = FRA_Youmu }
+				set_nationality = BRI
+			}
+		}
+		FRA_Saigyouji_Yuyuko = { set_nationality = BRI }
+		FRA_Maribel_Hearn = { set_nationality = BRI }
+	}
+}
+
+# 月都裂开释放军阀：NOS（由 FRA_Gensokyo.132 与一键裂开 Debug 共用）
+FRA_split_release_NOS = {
+	hidden_effect = {
+		set_capital = {
+			state = 32
+			remember_old_capital = no
+		}
+		NOS = { add_state_core = 24 }
+		NOS = { add_state_core = 18 }
+		NOS = { add_state_core = 16 }
+	}
+	release = NOS
+	hidden_effect = {
+		transfer_units_fraction= {
+			target = NOS
+			navy_ratio = 0
+			air_ratio = 0
+			stockpile_ratio = 0
+			army_ratio = 0.5
+			keep_unit_leaders_trigger = {
+				always = yes
+			}
+		}
+		NOS = { inherit_technology = ROOT }
+		NOS = { FRA_apply_warlord_weakened_great_depression = yes }
+		# FRA_Motoori_Kosuzu = { set_nationality = NOS }
+		FRA_Kamishirasawa_Keine = { set_nationality = NOS }
+		FRA_Sekibanki = { set_nationality = NOS }
+		FRA_Okunoda_Miyoi = { set_nationality = NOS }
+		FRA_Mystia_Lorelei = { set_nationality = NOS }
+		FRA_Usami_Sumireko = { set_nationality = NOS }
+		FRA_Lunasa_Prismriver = { set_nationality = NOS }
+		FRA_Horikawa = { set_nationality = NOS }
+		FRA_Toyosatomimi_no_Miko = { set_nationality = NOS }
+		FRA_Soga_no_Toziko = { set_nationality = NOS }
+		FRA_Seiga_NyanNyan = { set_nationality = NOS }
+		FRA_Motoori_Kosuzu_dep = {set_nationality = NOS}
+		NOS = {load_focus_tree = NOS_foucs_tree}
+		NOS = {set_variable = {NOS_national_value = 60}}
+	}
+}
+
+# Debug 一键进入月都线并立即裂开（等同走完 FRA_Gensokyo.198 + 124~134，免 22 天等待与连环弹窗）
+FRA_lunar_instant_split_all_effect = {
+	FRA_ensure_black_tuesday_for_debug = yes
+	FRA_remove_all_ideas = yes
+	if = {
+		limit = { has_idea = FRA_Political_unrest_01 }
+		remove_ideas = FRA_Political_unrest_01
+	}
+	if = {
+		limit = { has_idea = FRA_Political_unrest }
+		remove_ideas = FRA_Political_unrest
+	}
+	add_ideas = FRA_Watatsuki_no_Yorihime_3
+	promote_character = FRA_Watatsuki_no_Toyohime
+	set_politics = {
+		ruling_party = fascism
+		elections_allowed = no
+	}
+	add_stability = -0.15
+	add_to_variable = { support_of_MNR = 30 }
+	set_variable = { FRA_Ruling_Party_VAR = 7 }
+	FRA_set_rule_party_name = yes
+	FRA_change_to_hoi_pie_chart = yes
+	set_country_flag = FRA_Triple_Alliance_resolved
+	set_country_flag = FRA_MNR_win_flag
+	set_global_flag = FRA_civil_war
+	clear_variable = FRA_tri_yuka
+	clear_variable = FRA_tri_alice
+	clear_variable = FRA_tri_toyohime
+	mark_focus_tree_layout_dirty = yes
+	FRA_split_release_MRY = yes
+	FRA_split_release_HKR = yes
+	FRA_split_release_GNS = yes
+	FRA_split_release_GOS = yes
+	FRA_split_release_PES = yes
+	FRA_split_release_MYO = yes
+	FRA_split_release_MEI = yes
+	FRA_split_release_BRI = yes
+	FRA_split_release_NOS = yes
+	KMK = {
+		set_variable = { NOS_state_1_var = 1 }
+		set_variable = { NOS_state_2_var = 2 }
+		if = {
+			limit = { KNM = { exists = no } }
+			set_variable = { NOS_state_3_var = 2 }
+		}
+		else = {
+			set_variable = { NOS_state_3_var = 1 }
+		}
+		set_variable = { NOS_state_4_var = 1 }
+		set_variable = { NOS_state_5_var = 1 }
+		set_variable = { NOS_state_6_var = 1 }
+		set_variable = { NOS_state_7_var = 1 }
+		set_variable = { NOS_state_8_var = 1 }
+		set_variable = { NOS_state_9_var = 1 }
+		set_variable = { NOS_state_10_var = 1 }
+		set_variable = { NOS_state_11_var = 1 }
+		set_variable = { NOS_state_12_var = 1 }
+		if = {
+			limit = {
+				OR = {
+					has_completed_focus = KMK_Remilia_09
+					has_completed_focus = KMK_Flandre_09
+				}
+				NOT = { has_country_flag = FRA_warlord_war_decisions_unlocked }
+			}
+			FRA_warlord_unlock_war_decisions = yes
+			if = {
+				limit = { NOT = { has_idea = FRA_warlord_unification_war_idea } }
+				add_ideas = FRA_warlord_unification_war_idea
+			}
+		}
+	}
+	KNM = {
+		set_variable = { NOS_state_1_var = 1 }
+		if = {
+			limit = { KMK = { exists = no } }
+			set_variable = { NOS_state_2_var = 2 }
+		}
+		else = {
+			set_variable = { NOS_state_2_var = 1 }
+		}
+		set_variable = { NOS_state_3_var = 2 }
+		set_variable = { NOS_state_4_var = 1 }
+		set_variable = { NOS_state_5_var = 1 }
+		set_variable = { NOS_state_6_var = 1 }
+		set_variable = { NOS_state_7_var = 1 }
+		set_variable = { NOS_state_8_var = 1 }
+		set_variable = { NOS_state_9_var = 1 }
+		set_variable = { NOS_state_10_var = 1 }
+		set_variable = { NOS_state_11_var = 1 }
+		set_variable = { NOS_state_12_var = 1 }
+		if = {
+			limit = { is_subject_of = FRA }
+			end_puppet_this = yes
+			if = {
+				limit = { is_in_faction_with = FRA }
+				leave_faction = yes
+			}
+		}
+		if = {
+			limit = {
+				has_completed_focus = KNM_wfdn
+				NOT = { has_country_flag = FRA_warlord_war_decisions_unlocked }
+			}
+			FRA_warlord_unlock_war_decisions = yes
+			if = {
+				limit = { NOT = { has_idea = FRA_warlord_unification_war_idea } }
+				add_ideas = FRA_warlord_unification_war_idea
+			}
+			if = {
+				limit = { is_in_faction = no }
+				create_faction_from_template = {
+					template = faction_template_spring
+				}
+			}
+		}
+	}
+	set_cosmetic_tag = Gensokyo_Lunar
+	FRA_lunar_post_split_cleanup_and_depression_relief = yes
+	FRA_lunar_init_mechanisms = yes
+	every_country = {
+		limit = { is_Gensokyo_tag = yes }
+		FRA_refresh_gensokyo_war_map = yes
+	}
+	if = {
+		limit = { country_exists = LIB }
+		transfer_navy = {
+			target = LIB
+		}
+		LIB = {
+			end_puppet_this = yes
+			set_cosmetic_tag = FRA_Navy_LIB
+			if = {
+				limit = { country_exists = COG }
+				puppet = COG
+			}
+		}
+	}
+}
+
+##########################################################################
+# 月都线核心机制：禁直接造核 / 清污压人口 / 移民造核 / 净化区傀儡 / 核心度
+##########################################################################
+
+# 进入月都内战后为月人将领授予月都波长专属特质（幂等）
+FRA_lunar_grant_general_wavelength_traits = {
+	if = {
+		limit = { has_character = FRA_Watatsuki_no_Toyohime }
+		FRA_Watatsuki_no_Toyohime = {
+			if = {
+				limit = { NOT = { has_trait = FRA_lunar_trait_mountain_sea_command } }
+				add_unit_leader_trait = FRA_lunar_trait_mountain_sea_command
+			}
+		}
+	}
+	if = {
+		limit = { has_character = FRA_Watatsuki_no_Yorihime }
+		FRA_Watatsuki_no_Yorihime = {
+			if = {
+				limit = { NOT = { has_trait = FRA_lunar_trait_divine_blade_wave } }
+				add_unit_leader_trait = FRA_lunar_trait_divine_blade_wave
+			}
+		}
+	}
+	if = {
+		limit = { has_character = FRA_Eirin_Yagokoro }
+		FRA_Eirin_Yagokoro = {
+			if = {
+				limit = { NOT = { has_trait = FRA_lunar_trait_wavelength_vanguard } }
+				add_unit_leader_trait = FRA_lunar_trait_wavelength_vanguard
+			}
+		}
+	}
+}
+
+# 月都线征服各区域后触发合作者处置/招纳事件（仅限合理合作者，严禁纳入天子等违和人物）
+FRA_lunar_check_conquest_character_events = {
+	if = {
+		limit = {
+			tag = FRA
+			has_cosmetic_tag = Gensokyo_Lunar
+			has_global_flag = FRA_civil_war
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_MEI_event_fired }
+				OR = {
+					MEI = { exists = no }
+					MEI = { is_subject_of = ROOT }
+				}
+				OR = {
+					owns_state = 19
+					any_subject_country = { owns_state = 19 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_MEI_event_fired
+			country_event = { id = FRA_Gensokyo.248 days = 2 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_GOS_event_fired }
+				OR = {
+					GOS = { exists = no }
+					GOS = { is_subject_of = ROOT }
+				}
+				OR = {
+					owns_state = 25
+					any_subject_country = { owns_state = 25 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_GOS_event_fired
+			country_event = { id = FRA_Gensokyo.249 days = 2 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_GNS_event_fired }
+				OR = {
+					GNS = { exists = no }
+					GNS = { is_subject_of = ROOT }
+				}
+				OR = {
+					owns_state = 17
+					any_subject_country = { owns_state = 17 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_GNS_event_fired
+			country_event = { id = FRA_Gensokyo.250 days = 2 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_NOS_event_fired }
+				OR = {
+					NOS = { exists = no }
+					NOS = { is_subject_of = ROOT }
+				}
+				OR = {
+					owns_state = 16
+					any_subject_country = { owns_state = 16 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_NOS_event_fired
+			country_event = { id = FRA_Gensokyo.251 days = 2 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_PES_event_fired }
+				OR = {
+					PES = { exists = no }
+					PES = { is_subject_of = ROOT }
+				}
+				OR = {
+					owns_state = 23
+					any_subject_country = { owns_state = 23 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_PES_event_fired
+			country_event = { id = FRA_Gensokyo.252 days = 2 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_MRY_event_fired }
+				OR = {
+					MRY = { exists = no }
+					MRY = { is_subject_of = ROOT }
+				}
+				OR = {
+					owns_state = 763
+					any_subject_country = { owns_state = 763 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_MRY_event_fired
+			country_event = { id = FRA_Gensokyo.253 days = 2 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_conquer_LIB_event_fired }
+				LIB = { exists = no }
+				OR = {
+					owns_state = 459
+					any_subject_country = { owns_state = 459 }
+				}
+			}
+			set_country_flag = FRA_lunar_conquer_LIB_event_fired
+			country_event = { id = FRA_Gensokyo.254 days = 2 }
+		}
+	}
+}
+
+# 统一幻想乡后，将月之都所有第一阶段未完成国策耗时减少 7 天
+FRA_lunar_reduce_phase1_focus_cost_7d = {
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_military_discipline } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_military_discipline
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_wavelength_corps } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_wavelength_corps
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_rabbit_anti_impurity_tactics } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_rabbit_anti_impurity_tactics
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_standard_madness_optics } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_standard_madness_optics
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_rekindle_kanayamahiko_furnace } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_rekindle_kanayamahiko_furnace
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_dustless_corps } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_dustless_corps
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_hagoromo_air_corps } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_hagoromo_air_corps
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_hagoromo_weaving_office } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_hagoromo_weaving_office
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_unified_air_land } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_unified_air_land
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_tranquility_and_europe_lessons } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_tranquility_and_europe_lessons
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_study_mortal_art_of_war } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_study_mortal_art_of_war
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_revive_yagokoro_formula } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_revive_yagokoro_formula
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_promote_rabbit_officers } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_promote_rabbit_officers
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_diluted_ultramarine_elixir } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_diluted_ultramarine_elixir
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_unseal_farside_arsenal } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_unseal_farside_arsenal
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_millennial_gulf } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_millennial_gulf
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_elite_over_earth_swarms } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_elite_over_earth_swarms
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_shut_doors_sweep_dust } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_shut_doors_sweep_dust
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_what_right_gensokyo } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_what_right_gensokyo
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_build_earthly_guanghan } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_build_earthly_guanghan
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_proclaim_jade_capital_code } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_proclaim_jade_capital_code
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_reaffirm_pure_impure_order } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_reaffirm_pure_impure_order
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_establish_purification_domains } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_establish_purification_domains
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_silence_earthly_cicadas } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_silence_earthly_cicadas
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_tranquility_above_milky_way } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_tranquility_above_milky_way
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_codename_taketori } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_codename_taketori
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_rabbits_forge_day_and_night } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_rabbits_forge_day_and_night
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_ration_immortal_peaches } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_ration_immortal_peaches
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_bureau_industrial_control } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_bureau_industrial_control
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_buy_magocracy_crude_steel } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_buy_magocracy_crude_steel
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_lunar_tech_for_iron } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_lunar_tech_for_iron
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_flawless_full_moon } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_flawless_full_moon
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_step_beyond_pure_barrier } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_step_beyond_pure_barrier
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_lunar_fan_points_west } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_lunar_fan_points_west
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_pure_land_south } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_pure_land_south
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_gaze_north_turbid_world } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_gaze_north_turbid_world
+			cost = 7
+		}
+	}
+	if = {
+		limit = { NOT = { has_completed_focus = FRA_lunar_full_moon_reigns_gensokyo } }
+		reduce_focus_completion_cost = {
+			focus = FRA_lunar_full_moon_reigns_gensokyo
+			cost = 7
+		}
+	}
+}
+
+# 国家作用域：月都线裂开后初始化（仅保留 32 月都 / 20 月面 / 26 永远亭 / 27 迷途竹林四核心，禁用顺从度造核，激活核心度与净化体系）
+# 注：后续月都外交开门国策落地后，可将 set_country_flag = FRA_lunar_purification_coring_unlocked 移入该国策的 completion_reward
+# 国家作用域（FRA）：彻底清除月之都对红魔馆及全图省份的顺从度整合变量与 XXA 整合抵抗
+FRA_lunar_purge_all_compliance_integration = {
+	hidden_effect = {
+		every_state = {
+			limit = {
+				OR = {
+					has_variable = can_integrate_@FRA
+					has_variable = can_integrate_@ROOT
+					is_core_of = KMK
+					has_state_flag = KMK_orgin_core_state
+				}
+			}
+			clear_variable = can_integrate_@FRA
+			clear_variable = can_integrate_@ROOT
+			if = {
+				limit = { is_controlled_by = FRA }
+				clear_state_integration_resistance = yes
+			}
+		}
+		force_update_map_mode = { mapmode = cores_claims_map_mode }
+	}
+}
+
+FRA_lunar_init_mechanisms = {
+	FRA_lunar_grant_general_wavelength_traits = yes
+	if = {
+		limit = { has_idea = race_youkai }
+		swap_ideas = {
+			remove_idea = race_youkai
+			add_idea = race_lunarian
+		}
+	}
+	else_if = {
+		limit = { has_idea = race_mankind }
+		swap_ideas = {
+			remove_idea = race_mankind
+			add_idea = race_lunarian
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_idea = race_lunarian } }
+		add_ideas = race_lunarian
+	}
+	if = {
+		limit = { has_idea = mofa }
+		swap_ideas = {
+			remove_idea = mofa
+			add_idea = keyan_jingfei_0
+		}
+	}
+	else_if = {
+		limit = { has_idea = magic_dominates }
+		swap_ideas = {
+			remove_idea = magic_dominates
+			add_idea = keyan_jingfei_0
+		}
+	}
+	if = {
+		limit = {
+			has_dlc = "La Resistance"
+		}
+		create_intelligence_agency = {
+			name = "月都监察局"
+			icon = GFX_intelligence_agency_logo_FRA_Lunar
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_focus_tree = FRA_lunar_focus_tree }
+		}
+		load_focus_tree = {
+			tree = FRA_lunar_focus_tree
+			keep_completed = no
+		}
+	}
+	if = {
+		limit = {
+			has_focus_tree = FRA_lunar_focus_tree
+			NOT = { has_completed_focus = FRA_lunar_watatsuki_regency }
+		}
+		unlock_national_focus = FRA_lunar_watatsuki_regency
+	}
+	hidden_effect = {
+		every_core_state = {
+			limit = {
+				NOT = { state = 32 }
+				NOT = { state = 20 }
+				NOT = { state = 26 }
+				NOT = { state = 27 }
+			}
+			remove_core_of = ROOT
+		}
+		every_state = {
+			limit = { is_claimed_by = ROOT }
+			remove_claim_by = ROOT
+		}
+		FRA_lunar_purge_all_compliance_integration = yes
+		set_variable = { FRA_lunar_purity_cap = 0.70 }
+		set_country_leader_description = {
+			ideology = fascism
+			desc = FRA_Watatsuki_no_Toyohime_desc_3
+		}
+		set_party_name = {
+			ideology = fascism
+			name = Gensokyo_Lunar_fascism_party
+			long_name = Gensokyo_Lunar_fascism_party_long
+		}
+		if = {
+			limit = { NOT = { has_country_flag = FRA_lunar_mnr_popularity_boosted } }
+			set_country_flag = FRA_lunar_mnr_popularity_boosted
+			add_to_variable = { support_of_MNR = 250 }
+			FRA_change_to_hoi_pie_chart = yes
+		}
+		remove_ideas = {
+			FRA_Watatsuki_no_Yorihime_idea
+			FRA_Watatsuki_no_Yorihime_1
+			FRA_Watatsuki_no_Yorihime_2
+		}
+		if = {
+			limit = { NOT = { has_idea = FRA_Watatsuki_no_Yorihime_3 } }
+			add_ideas = FRA_Watatsuki_no_Yorihime_3
+		}
+		set_variable = { deputy_country_leader_var = token:FRA_Watatsuki_no_Yorihime_3 }
+		FRA_lunar_recalculate_core_purity = yes
+		FRA_lunar_refresh_ideal_city_map = yes
+		# 裂开后触发圣杯夺取幻想乡海外殖民地小岛事件链（延迟 5 天，位于正常裂开第 22 天八云紫带走舰队之后；一键裂开 Debug 同走此入口）
+		if = {
+			limit = {
+				NOT = { has_global_flag = FRA_lunar_eng_colonial_seizure_fired }
+				country_exists = ENG
+				ENG = {
+					has_capitulated = no
+					is_subject = no
+					NOT = { is_in_faction_with = ROOT }
+					NOT = { has_war_with = ROOT }
+				}
+				any_owned_state = {
+					OR = {
+						state = 1314
+						state = 1315
+						state = 1316
+						state = 1317
+						state = 1318
+						state = 1323
+						state = 1332
+						state = 1363
+					}
+				}
+			}
+			ENG = {
+				country_event = {
+					id = ENG_event_wj.15
+					days = 5
+				}
+			}
+		}
+	}
+}
+
+# 国家作用域：重算月都核心度（已拥有核心人口 / 已拥有总人口；真实 50% 阈值规则 + 41 帧月相）
+# 防溢出策略：逐地块取 state_population_k / 100（单位=十万，3位小数精度=100人，上限2147亿人，绝不触发32位定点溢出）
+FRA_lunar_recalculate_core_purity = {
+	hidden_effect = {
+		set_variable = { FRA_lunar_core_pop_100k = 0 }
+		set_variable = { FRA_lunar_total_pop_100k = 0 }
+		every_owned_state = {
+			set_temp_variable = { _st_pop_100k = state_population_k }
+			divide_temp_variable = { _st_pop_100k = 100 }
+			add_to_variable = { PREV.FRA_lunar_total_pop_100k = _st_pop_100k }
+			if = {
+				limit = { is_core_of = PREV }
+				add_to_variable = { PREV.FRA_lunar_core_pop_100k = _st_pop_100k }
+			}
+		}
+		# 换算为百万（M）用于界面直观显示
+		set_variable = { FRA_lunar_core_pop_m = FRA_lunar_core_pop_100k }
+		divide_variable = { FRA_lunar_core_pop_m = 10 }
+		set_variable = { FRA_lunar_total_pop_m = FRA_lunar_total_pop_100k }
+		divide_variable = { FRA_lunar_total_pop_m = 10 }
+		if = {
+			limit = { check_variable = { FRA_lunar_total_pop_100k > 0 } }
+			set_variable = { FRA_lunar_purity_ratio = FRA_lunar_core_pop_100k }
+			divide_variable = { FRA_lunar_purity_ratio = FRA_lunar_total_pop_100k }
+		}
+		else = {
+			set_variable = { FRA_lunar_purity_ratio = 0 }
+		}
+		clamp_variable = { var = FRA_lunar_purity_ratio min = 0 max = 1 }
+		if = {
+			limit = { NOT = { check_variable = { FRA_lunar_purity_cap > 0 } } }
+			set_variable = { FRA_lunar_purity_cap = 0.70 }
+		}
+		set_variable = { FRA_lunar_purity_cap_pct = FRA_lunar_purity_cap }
+		multiply_variable = { FRA_lunar_purity_cap_pct = 100 }
+		if = {
+			limit = {
+				NOT = { has_country_flag = FRA_lunar_purity_debug_override }
+				check_variable = { FRA_lunar_purity_ratio > FRA_lunar_purity_cap }
+			}
+			set_variable = { FRA_lunar_purity_ratio = FRA_lunar_purity_cap }
+		}
+		# Debug 核心度档位覆写（用于预览 0% / 25% / 50% / 75% / 100% 盈亏与修正）
+		if = {
+			limit = { has_country_flag = FRA_lunar_purity_debug_override }
+			set_variable = { FRA_lunar_purity_ratio = FRA_lunar_purity_debug_override_var }
+			clamp_variable = { var = FRA_lunar_purity_ratio min = 0 max = 1 }
+		}
+		# 百分比与 41 帧月相编号（严格 1..41，绝不为 0）
+		set_variable = { FRA_lunar_purity_pct = FRA_lunar_purity_ratio }
+		multiply_variable = { FRA_lunar_purity_pct = 100 }
+		set_variable = { FRA_lunar_moon_phase_frame = FRA_lunar_purity_ratio }
+		multiply_variable = { FRA_lunar_moon_phase_frame = 40 }
+		round_variable = FRA_lunar_moon_phase_frame
+		add_to_variable = { FRA_lunar_moon_phase_frame = 1 }
+		clamp_variable = { var = FRA_lunar_moon_phase_frame min = 1 max = 41 }
+		# 0%至100%全正向线性增益计算（无负向惩罚）
+		set_temp_variable = { _pos = FRA_lunar_purity_ratio }
+		clamp_temp_variable = { var = _pos min = 0 max = 1 }
+
+		set_variable = { FRA_lunar_purity_reinforce_var = _pos }
+		multiply_variable = { FRA_lunar_purity_reinforce_var = 0.20 }
+		set_variable = { FRA_lunar_purity_army_speed_var = _pos }
+		multiply_variable = { FRA_lunar_purity_army_speed_var = 0.50 }
+		set_variable = { FRA_lunar_purity_max_eff_var = _pos }
+		multiply_variable = { FRA_lunar_purity_max_eff_var = 0.25 }
+		set_variable = { FRA_lunar_purity_pp_var = _pos }
+		multiply_variable = { FRA_lunar_purity_pp_var = 0.25 }
+		set_variable = { FRA_lunar_purity_stability_var = 0 }
+		set_variable = { FRA_lunar_purity_war_support_var = 0 }
+		# 百分比镜像变量（×100，供界面直接 |1 展示）
+		set_variable = { FRA_lunar_purity_reinforce_pct = FRA_lunar_purity_reinforce_var }
+		multiply_variable = { FRA_lunar_purity_reinforce_pct = 100 }
+		set_variable = { FRA_lunar_purity_army_speed_pct = FRA_lunar_purity_army_speed_var }
+		multiply_variable = { FRA_lunar_purity_army_speed_pct = 100 }
+		set_variable = { FRA_lunar_purity_max_eff_pct = FRA_lunar_purity_max_eff_var }
+		multiply_variable = { FRA_lunar_purity_max_eff_pct = 100 }
+		set_variable = { FRA_lunar_purity_pp_pct = FRA_lunar_purity_pp_var }
+		multiply_variable = { FRA_lunar_purity_pp_pct = 100 }
+		set_variable = { FRA_lunar_purity_stability_pct = FRA_lunar_purity_stability_var }
+		multiply_variable = { FRA_lunar_purity_stability_pct = 100 }
+		set_variable = { FRA_lunar_purity_war_support_pct = FRA_lunar_purity_war_support_var }
+		multiply_variable = { FRA_lunar_purity_war_support_pct = 100 }
+	}
+}
+
+# 地块作用域：无溢出阶梯式压降人口至 1000 以下（保底留在 500~999 人区间，兼容海外数千万级人口大州，绝不溢出、绝不归零）
+FRA_lunar_reduce_state_pop_below_1000 = {
+	hidden_effect = {
+		set_temp_variable = { _purge_steps = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 2000 }
+				check_variable = { _purge_steps < 500 }
+			}
+			add_manpower = -2000000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 1000 }
+				check_variable = { _purge_steps < 520 }
+			}
+			add_manpower = -1000000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 100 }
+				check_variable = { _purge_steps < 540 }
+			}
+			add_manpower = -100000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 10 }
+				check_variable = { _purge_steps < 560 }
+			}
+			add_manpower = -10000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		while_loop_effect = {
+			limit = {
+				check_variable = { state_population_k > 1 }
+				check_variable = { _purge_steps < 580 }
+			}
+			add_manpower = -1000
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+		if = {
+			limit = { NOT = { check_variable = { state_population_k < 1 } } }
+			add_manpower = -500
+			add_to_temp_variable = { _purge_steps = 1 }
+		}
+	}
+}
+
+# 傀儡国家作用域（PREV = FRA 宗主）：净化区释放后统一配置自治度、执政党、科技并刷新宗主核心度
+FRA_lunar_setup_purification_zone_subject = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_autonomy_state = autonomy_Lunar_purification_zone } }
+			FRA = {
+				set_autonomy = {
+					target = PREV
+					autonomous_state = autonomy_Lunar_purification_zone
+					freedom_level = 0.0
+				}
+			}
+		}
+		set_politics = {
+			ruling_party = fascism
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = fascism
+			popularity = 0.6
+		}
+		if = {
+			limit = { NOT = { has_country_flag = FRA_lunar_pz_leader_assigned } }
+			set_country_flag = FRA_lunar_pz_leader_assigned
+			if = {
+				limit = { tag = GNS }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_04"
+					desc = "FRA_lunar_rabbit_04_desc"
+					picture = "GFX_FRA_lunar_rabbit_04"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = GOS }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_05"
+					desc = "FRA_lunar_rabbit_05_desc"
+					picture = "GFX_FRA_lunar_rabbit_05"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = BRI }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_06"
+					desc = "FRA_lunar_rabbit_06_desc"
+					picture = "GFX_FRA_lunar_rabbit_06"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = PES }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_07"
+					desc = "FRA_lunar_rabbit_07_desc"
+					picture = "GFX_FRA_lunar_rabbit_07"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = MYO }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_11"
+					desc = "FRA_lunar_rabbit_11_desc"
+					picture = "GFX_FRA_lunar_rabbit_11"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = KNM }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_12"
+					desc = "FRA_lunar_rabbit_12_desc"
+					picture = "GFX_FRA_lunar_rabbit_12"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = MEI }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_14"
+					desc = "FRA_lunar_rabbit_14_desc"
+					picture = "GFX_FRA_lunar_rabbit_14"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = HKR }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_17"
+					desc = "FRA_lunar_rabbit_17_desc"
+					picture = "GFX_FRA_lunar_rabbit_17"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = MRY }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_18"
+					desc = "FRA_lunar_rabbit_18_desc"
+					picture = "GFX_FRA_lunar_rabbit_18"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = NOS }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_19"
+					desc = "FRA_lunar_rabbit_19_desc"
+					picture = "GFX_FRA_lunar_rabbit_19"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+			else_if = {
+				limit = { tag = KMK }
+				create_country_leader = {
+					name = "FRA_lunar_rabbit_20"
+					desc = "FRA_lunar_rabbit_20_desc"
+					picture = "GFX_FRA_lunar_rabbit_20"
+					expire = "1985.1.1"
+					ideology = Lunar_purification_subideology
+					traits = {}
+				}
+			}
+		}
+		inherit_technology = FRA
+		set_country_flag = FRA_is_lunar_purification_zone
+		if = {
+			limit = { any_owned_state = { NOT = { is_core_of = FRA } } }
+			clr_country_flag = FRA_lunar_pz_ready_for_integration
+			clr_country_flag = FRA_lunar_pz_integration_unlocked
+		}
+		FRA = {
+			FRA_lunar_recalculate_core_purity = yes
+			FRA_lunar_refresh_ideal_city_map = yes
+		}
+	}
+}
+
+# 傀儡国家作用域（PREV = FRA 宗主）：全球外域净化区释放后统一配置自治度、执政党、科技，并启用自主净化造核
+FRA_lunar_setup_global_purification_zone_subject = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_autonomy_state = autonomy_Lunar_purification_zone } }
+			FRA = {
+				set_autonomy = {
+					target = PREV
+					autonomous_state = autonomy_Lunar_purification_zone
+					freedom_level = 0.0
+				}
+			}
+		}
+		set_politics = {
+			ruling_party = fascism
+			elections_allowed = no
+		}
+		add_popularity = {
+			ideology = fascism
+			popularity = 0.6
+		}
+		inherit_technology = FRA
+		set_country_flag = FRA_is_lunar_global_purification_zone
+		every_owned_state = {
+			limit = {
+				NOT = { is_core_of = PREV }
+				NOT = { is_claimed_by = PREV }
+			}
+			add_claim_by = PREV
+		}
+		if = {
+			limit = { any_owned_state = { NOT = { is_core_of = FRA } } }
+			clr_country_flag = FRA_lunar_pz_ready_for_integration
+			clr_country_flag = FRA_lunar_pz_integration_unlocked
+		}
+		FRA = {
+			FRA_lunar_recalculate_core_purity = yes
+		}
+	}
+}
+
+##########################################################################
+# 月都二阶段：精兵动态修正整合与探女北非起义
+##########################################################################
+
+# 国家作用域：将一阶段左线全部军制民族精神整合进 FRA_Lunar_Army_Dynamic_Modifier
+FRA_lunar_consolidate_army_modifier_effect = {
+	hidden_effect = {
+		set_variable = { FRA_la_land_mastery_gain_factor = 0 }
+		set_variable = { FRA_la_land_doctrine_cost_factor = 0 }
+		set_variable = { FRA_la_experience_gain_army = 0 }
+		set_variable = { FRA_la_army_infantry_attack_factor = 0 }
+		set_variable = { FRA_la_army_infantry_defence_factor = 0 }
+		set_variable = { FRA_la_army_artillery_attack_factor = 0 }
+		set_variable = { FRA_la_army_artillery_defence_factor = 0 }
+		set_variable = { FRA_la_mechanized_attack_factor = 0 }
+		set_variable = { FRA_la_mechanized_defence_factor = 0 }
+		set_variable = { FRA_la_experience_gain_air = 0 }
+		set_variable = { FRA_la_air_mastery_gain_factor = 0 }
+		set_variable = { FRA_la_para_attack_factor = 0 }
+		set_variable = { FRA_la_para_defence_factor = 0 }
+		set_variable = { FRA_la_airborne_tank_attack_factor = 0 }
+		set_variable = { FRA_la_airborne_tank_defence_factor = 0 }
+		set_variable = { FRA_la_extra_paratrooper_supply_grace = 0 }
+		set_variable = { FRA_la_paradrop_organization_factor = 0 }
+		set_variable = { FRA_la_planning_speed = 0 }
+		set_variable = { FRA_la_max_planning_factor = 0 }
+		set_variable = { FRA_la_org_loss_when_moving = 0 }
+		set_variable = { FRA_la_supply_consumption_factor = 0 }
+		set_variable = { FRA_la_experience_loss_factor = 0 }
+		set_variable = { FRA_la_army_org_regain = 0 }
+		set_variable = { FRA_la_leader_start_attack = 0 }
+		set_variable = { FRA_la_leader_start_planning = 0 }
+		set_variable = { FRA_la_military_leader_cost_factor = 0 }
+		set_variable = { FRA_la_promote_cost_factor = 0 }
+		set_variable = { FRA_la_army_attack_factor = 0 }
+		set_variable = { FRA_la_army_defence_factor = 0 }
+		set_variable = { FRA_la_breakthrough_factor = 0 }
+		set_variable = { FRA_la_army_org_factor = 0 }
+		set_variable = { FRA_la_research_speed_factor = 0 }
+		set_variable = { FRA_la_special_project_speed_factor = 0 }
+		set_variable = { FRA_la_sp_tag_rocket_speed_factor = 0 }
+		set_variable = { FRA_la_army_attack_against_major_factor = 0 }
+		set_variable = { FRA_la_army_defence_against_major_factor = 0 }
+		set_variable = { FRA_la_army_attack_against_minor_factor = 0 }
+		set_variable = { FRA_la_army_defence_against_minor_factor = 0 }
+		set_variable = { FRA_la_attrition = 0 }
+		set_variable = { FRA_la_industrial_capacity_factory = 0 }
+		set_variable = { FRA_la_production_factory_max_efficiency_factor = 0 }
+		set_variable = { FRA_la_production_factory_efficiency_gain_factor = 0 }
+		set_variable = { FRA_la_line_change_production_efficiency_factor = 0 }
+		set_variable = { FRA_la_conscription = 0 }
+		set_variable = { FRA_la_conscription_factor = 0 }
+		set_variable = { FRA_la_mobilization_speed = 0 }
+		set_variable = { FRA_la_weekly_manpower = 0 }
+
+		if = {
+			limit = { has_idea = FRA_lunar_military_discipline_idea }
+			add_to_variable = { FRA_la_land_mastery_gain_factor = 0.15 }
+			add_to_variable = { FRA_la_land_doctrine_cost_factor = -0.10 }
+			add_to_variable = { FRA_la_experience_gain_army = 0.05 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_rabbit_infantry_artillery_idea }
+			add_to_variable = { FRA_la_army_infantry_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_army_infantry_defence_factor = 0.10 }
+			add_to_variable = { FRA_la_army_artillery_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_army_artillery_defence_factor = 0.10 }
+		}
+		else_if = {
+			limit = { has_idea = FRA_lunar_rabbit_anti_impurity_idea }
+			add_to_variable = { FRA_la_army_infantry_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_army_infantry_defence_factor = 0.10 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_dustless_armor_mech_idea }
+			add_to_variable = { FRA_la_mechanized_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_mechanized_defence_factor = 0.10 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_hagoromo_air_corps_idea }
+			add_to_variable = { FRA_la_experience_gain_air = 0.30 }
+			add_to_variable = { FRA_la_air_mastery_gain_factor = 0.15 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_unified_air_land_idea }
+			add_to_variable = { FRA_la_para_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_para_defence_factor = 0.10 }
+			add_to_variable = { FRA_la_airborne_tank_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_airborne_tank_defence_factor = 0.10 }
+			add_to_variable = { FRA_la_extra_paratrooper_supply_grace = 36 }
+			add_to_variable = { FRA_la_paradrop_organization_factor = 0.15 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_yagokoro_medical_doctrine_idea }
+			add_to_variable = { FRA_la_planning_speed = 0.15 }
+			add_to_variable = { FRA_la_max_planning_factor = 0.10 }
+			add_to_variable = { FRA_la_org_loss_when_moving = -0.10 }
+			add_to_variable = { FRA_la_supply_consumption_factor = -0.10 }
+			add_to_variable = { FRA_la_experience_loss_factor = -0.15 }
+			add_to_variable = { FRA_la_army_org_regain = 0.10 }
+		}
+		else_if = {
+			limit = { has_idea = FRA_lunar_mortal_art_of_war_idea }
+			add_to_variable = { FRA_la_planning_speed = 0.15 }
+			add_to_variable = { FRA_la_max_planning_factor = 0.10 }
+			add_to_variable = { FRA_la_org_loss_when_moving = -0.10 }
+			add_to_variable = { FRA_la_supply_consumption_factor = -0.10 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_ultramarine_elixir_idea }
+			add_to_variable = { FRA_la_leader_start_attack = 1 }
+			add_to_variable = { FRA_la_leader_start_planning = 1 }
+			add_to_variable = { FRA_la_military_leader_cost_factor = -0.25 }
+			add_to_variable = { FRA_la_promote_cost_factor = -0.25 }
+			add_to_variable = { FRA_la_army_attack_factor = 0.10 }
+			add_to_variable = { FRA_la_army_defence_factor = 0.10 }
+			add_to_variable = { FRA_la_breakthrough_factor = 0.10 }
+			add_to_variable = { FRA_la_army_org_factor = 0.05 }
+		}
+		else_if = {
+			limit = { has_idea = FRA_lunar_rabbit_officers_idea }
+			add_to_variable = { FRA_la_leader_start_attack = 1 }
+			add_to_variable = { FRA_la_leader_start_planning = 1 }
+			add_to_variable = { FRA_la_military_leader_cost_factor = -0.25 }
+			add_to_variable = { FRA_la_promote_cost_factor = -0.25 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_millennial_gulf_idea }
+			add_to_variable = { FRA_la_research_speed_factor = 0.10 }
+			add_to_variable = { FRA_la_special_project_speed_factor = 0.10 }
+		}
+		if = {
+			limit = { has_idea = FRA_lunar_elite_over_earth_swarms_idea }
+			add_to_variable = { FRA_la_army_attack_against_major_factor = 0.10 }
+			add_to_variable = { FRA_la_army_defence_against_major_factor = 0.10 }
+			add_to_variable = { FRA_la_army_attack_against_minor_factor = 0.10 }
+			add_to_variable = { FRA_la_army_defence_against_minor_factor = 0.10 }
+		}
+
+		if = {
+			limit = {
+				OR = {
+					has_idea = FRA_lunar_rabbit_infantry_artillery_idea
+					has_idea = FRA_lunar_armor_foundry_idea
+					has_idea = FRA_lunar_dustless_armor_mech_idea
+				}
+				NOT = { has_idea = FRA_lunar_army_equipment_bonus_hidden }
+			}
+			add_ideas = FRA_lunar_army_equipment_bonus_hidden
+		}
+
+		remove_ideas = {
+			FRA_lunar_military_discipline_idea
+			FRA_lunar_rabbit_anti_impurity_idea
+			FRA_lunar_rabbit_infantry_artillery_idea
+			FRA_lunar_armor_foundry_idea
+			FRA_lunar_dustless_armor_mech_idea
+			FRA_lunar_hagoromo_air_corps_idea
+			FRA_lunar_unified_air_land_idea
+			FRA_lunar_mortal_art_of_war_idea
+			FRA_lunar_yagokoro_medical_doctrine_idea
+			FRA_lunar_rabbit_officers_idea
+			FRA_lunar_ultramarine_elixir_idea
+			FRA_lunar_millennial_gulf_idea
+			FRA_lunar_elite_over_earth_swarms_idea
+		}
+
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Army_Dynamic_Modifier } } }
+			add_dynamic_modifier = { modifier = FRA_Lunar_Army_Dynamic_Modifier }
+		}
+	}
+}
+
+# 国家作用域：稀神探女北非沿海起义军响应
+FRA_lunar_spawn_sagume_north_africa_uprising = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = FRA_lunar_sagume_uprising_fired }
+			LIB = { exists = yes }
+		}
+		set_country_flag = FRA_lunar_sagume_uprising_fired
+		hidden_effect = {
+			set_temp_variable = { _lna_transferred = 0 }
+			if = {
+				limit = {
+					check_variable = { _lna_transferred < 3 }
+					459 = { is_owned_by = LIB }
+				}
+				459 = {
+					transfer_state_to = LNA
+					add_core_of = LNA
+				}
+				add_to_temp_variable = { _lna_transferred = 1 }
+			}
+			if = {
+				limit = {
+					check_variable = { _lna_transferred < 3 }
+					460 = { is_owned_by = LIB }
+				}
+				460 = {
+					transfer_state_to = LNA
+					add_core_of = LNA
+				}
+				add_to_temp_variable = { _lna_transferred = 1 }
+			}
+			if = {
+				limit = {
+					check_variable = { _lna_transferred < 3 }
+					458 = { is_owned_by = LIB }
+				}
+				458 = {
+					transfer_state_to = LNA
+					add_core_of = LNA
+				}
+				add_to_temp_variable = { _lna_transferred = 1 }
+			}
+			while_loop_effect = {
+				limit = {
+					check_variable = { _lna_transferred < 3 }
+					LIB = {
+						any_owned_state = {
+							is_coastal = yes
+						}
+					}
+				}
+				LIB = {
+					random_owned_state = {
+						limit = { is_coastal = yes }
+						transfer_state_to = LNA
+						add_core_of = LNA
+					}
+				}
+				add_to_temp_variable = { _lna_transferred = 1 }
+			}
+			if = {
+				limit = { check_variable = { _lna_transferred > 0 } }
+				LNA = {
+					if = {
+						limit = { NOT = { has_country_flag = FRA_is_lunar_global_purification_zone } }
+						if = {
+							limit = { owns_state = 459 }
+							set_capital = { state = 459 }
+						}
+						FRA_lunar_setup_global_purification_zone_subject = yes
+					}
+					if = {
+						limit = { NOT = { has_tech = infantry_weapons } }
+						set_technology = { infantry_weapons = 1 popup = no }
+					}
+					if = {
+						limit = { NOT = { has_tech = gw_artillery } }
+						set_technology = { gw_artillery = 1 popup = no }
+					}
+					if = {
+						limit = { NOT = { has_tech = FRA_lunar_wavelength_core_equip_tech_1 } }
+						set_technology = { FRA_lunar_wavelength_core_equip_tech_1 = 1 popup = no }
+					}
+					if = {
+						limit = { NOT = { has_tech = FRA_lunar_wavelength_core_tech_1 } }
+						set_technology = { FRA_lunar_wavelength_core_tech_1 = 1 popup = no }
+					}
+					add_equipment_to_stockpile = {
+						type = infantry_equipment_0
+						amount = 4000
+						producer = FRA
+					}
+					add_equipment_to_stockpile = {
+						type = artillery_equipment_1
+						amount = 300
+						producer = FRA
+					}
+					add_equipment_to_stockpile = {
+						type = FRA_lunar_wavelength_core_equipment_1
+						amount = 300
+						producer = FRA
+					}
+					if = {
+						limit = {
+							OR = {
+								is_subject_of = FRA
+								is_in_faction_with = FRA
+							}
+							NOT = { has_war_with = LIB }
+						}
+						add_to_war = {
+							targeted_alliance = FRA
+							enemy = LIB
+							hostility_reason = asked_to_join
+						}
+					}
+					division_template = {
+						name = "月面先遣起义旅"
+						regiments = {
+							FRA_lunar_wavelength_infantry = { x = 0 y = 0 }
+							FRA_lunar_wavelength_infantry = { x = 0 y = 1 }
+							FRA_lunar_wavelength_infantry = { x = 0 y = 2 }
+							FRA_lunar_wavelength_infantry = { x = 1 y = 0 }
+							FRA_lunar_wavelength_infantry = { x = 1 y = 1 }
+							FRA_lunar_wavelength_artillery = { x = 2 y = 0 }
+						}
+					}
+					capital_scope = {
+						create_unit = {
+							division = "name = \"月面先遣起义第1旅\" division_template = \"月面先遣起义旅\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = LNA
+						}
+						create_unit = {
+							division = "name = \"月面先遣起义第2旅\" division_template = \"月面先遣起义旅\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = LNA
+						}
+						create_unit = {
+							division = "name = \"月面先遣起义第3旅\" division_template = \"月面先遣起义旅\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = LNA
+						}
+						create_unit = {
+							division = "name = \"月面先遣起义第4旅\" division_template = \"月面先遣起义旅\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = LNA
+						}
+						create_unit = {
+							division = "name = \"月面先遣起义第5旅\" division_template = \"月面先遣起义旅\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = LNA
+						}
+						create_unit = {
+							division = "name = \"月面先遣起义第6旅\" division_template = \"月面先遣起义旅\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+							owner = LNA
+						}
+					}
+				}
+				country_event = { id = FRA_Gensokyo.285 }
+			}
+		}
+	}
+}
+
+##########################################################################
+# 月都线：理想城计划 43 省双模式地图刷新、状态检视与工程推进
+##########################################################################
+
+# 省份作用域：计算单个幻想乡州的双模式地图帧号（1..16，无统计副作用）
+FRA_lunar_compute_state_map_frame = {
+	if = {
+		limit = { FRA = { check_variable = { FRA_lunar_ic_map_mode = 2 } } }
+		# 模式 2：净化区隔离视图
+		if = {
+			limit = {
+				is_owned_by = FRA
+				has_state_flag = FRA_lunar_ideal_city_built
+			}
+			set_variable = { FRA_lunar_map_frame = 1 }
+		}
+		else_if = {
+			limit = {
+				is_owned_by = FRA
+				is_core_of = FRA
+			}
+			set_variable = { FRA_lunar_map_frame = 3 }
+		}
+		else_if = {
+			limit = {
+				is_owned_by = FRA
+				has_state_flag = FRA_lunar_purging_in_progress
+			}
+			set_temp_variable = { _purge_pct = 0.5 }
+			if = {
+				limit = { check_variable = { FRA_lunar_purge_total_days > 0 } }
+				set_temp_variable = { _purge_rem = FRA_lunar_purge_days_left }
+				divide_temp_variable = { _purge_rem = FRA_lunar_purge_total_days }
+				set_temp_variable = { _purge_pct = 1 }
+				subtract_from_temp_variable = { _purge_pct = _purge_rem }
+			}
+			if = {
+				limit = { check_variable = { _purge_pct < 0.2 } }
+				set_variable = { FRA_lunar_map_frame = 11 }
+			}
+			else_if = {
+				limit = { check_variable = { _purge_pct < 0.4 } }
+				set_variable = { FRA_lunar_map_frame = 12 }
+			}
+			else_if = {
+				limit = { check_variable = { _purge_pct < 0.6 } }
+				set_variable = { FRA_lunar_map_frame = 13 }
+			}
+			else_if = {
+				limit = { check_variable = { _purge_pct < 0.8 } }
+				set_variable = { FRA_lunar_map_frame = 14 }
+			}
+			else = {
+				set_variable = { FRA_lunar_map_frame = 15 }
+			}
+		}
+		else_if = {
+			limit = {
+				is_owned_and_controlled_by = FRA
+				NOT = { is_core_of = FRA }
+				check_variable = { state_population_k < 1 }
+			}
+			set_variable = { FRA_lunar_map_frame = 16 }
+		}
+		else_if = {
+			limit = { is_owned_by = FRA }
+			set_variable = { FRA_lunar_map_frame = 4 }
+		}
+		else_if = {
+			limit = {
+				owner = {
+					is_subject_of = FRA
+					OR = {
+						tag = MRY
+						tag = HKR
+						tag = GNS
+					}
+				}
+			}
+			set_variable = { FRA_lunar_map_frame = 7 }
+		}
+		else_if = {
+			limit = {
+				owner = {
+					is_subject_of = FRA
+					OR = {
+						tag = GOS
+						tag = MYO
+						tag = PES
+					}
+				}
+			}
+			set_variable = { FRA_lunar_map_frame = 8 }
+		}
+		else_if = {
+			limit = {
+				owner = {
+					is_subject_of = FRA
+					OR = {
+						tag = KMK
+						tag = KNM
+					}
+				}
+			}
+			set_variable = { FRA_lunar_map_frame = 9 }
+		}
+		else_if = {
+			limit = { owner = { is_subject_of = FRA } }
+			set_variable = { FRA_lunar_map_frame = 10 }
+		}
+		else = {
+			set_variable = { FRA_lunar_map_frame = 6 }
+		}
+	}
+	else = {
+		# 模式 1：理想城总览
+		if = {
+			limit = {
+				is_owned_by = FRA
+				has_state_flag = FRA_lunar_ideal_city_built
+			}
+			set_variable = { FRA_lunar_map_frame = 1 }
+		}
+		else_if = {
+			limit = {
+				is_owned_by = FRA
+				has_state_flag = FRA_lunar_ideal_city_in_progress
+			}
+			set_variable = { FRA_lunar_map_frame = 2 }
+		}
+		else_if = {
+			limit = {
+				is_owned_by = FRA
+				is_core_of = FRA
+			}
+			set_variable = { FRA_lunar_map_frame = 3 }
+		}
+		else_if = {
+			limit = {
+				is_owned_by = FRA
+				has_state_flag = FRA_lunar_purging_in_progress
+			}
+			set_temp_variable = { _purge_pct = 0.5 }
+			if = {
+				limit = { check_variable = { FRA_lunar_purge_total_days > 0 } }
+				set_temp_variable = { _purge_rem = FRA_lunar_purge_days_left }
+				divide_temp_variable = { _purge_rem = FRA_lunar_purge_total_days }
+				set_temp_variable = { _purge_pct = 1 }
+				subtract_from_temp_variable = { _purge_pct = _purge_rem }
+			}
+			if = {
+				limit = { check_variable = { _purge_pct < 0.2 } }
+				set_variable = { FRA_lunar_map_frame = 11 }
+			}
+			else_if = {
+				limit = { check_variable = { _purge_pct < 0.4 } }
+				set_variable = { FRA_lunar_map_frame = 12 }
+			}
+			else_if = {
+				limit = { check_variable = { _purge_pct < 0.6 } }
+				set_variable = { FRA_lunar_map_frame = 13 }
+			}
+			else_if = {
+				limit = { check_variable = { _purge_pct < 0.8 } }
+				set_variable = { FRA_lunar_map_frame = 14 }
+			}
+			else = {
+				set_variable = { FRA_lunar_map_frame = 15 }
+			}
+		}
+		else_if = {
+			limit = {
+				is_owned_and_controlled_by = FRA
+				NOT = { is_core_of = FRA }
+				check_variable = { state_population_k < 1 }
+			}
+			set_variable = { FRA_lunar_map_frame = 16 }
+		}
+		else_if = {
+			limit = { is_owned_by = FRA }
+			set_variable = { FRA_lunar_map_frame = 4 }
+		}
+		else_if = {
+			limit = { owner = { is_subject_of = FRA } }
+			set_variable = { FRA_lunar_map_frame = 5 }
+		}
+		else = {
+			set_variable = { FRA_lunar_map_frame = 6 }
+		}
+	}
+	clamp_variable = { var = FRA_lunar_map_frame min = 1 max = 16 }
+}
+
+# 地块作用域：按 FRA 当前地图模式刷新单州状态帧（1..16，绝不为 0）并累计统计
+FRA_lunar_update_single_state_map_frame = {
+	if = {
+		limit = {
+			check_variable = { FRA_lunar_purge_days_left > 0 }
+			OR = {
+				NOT = { is_owned_and_controlled_by = FRA }
+				is_core_of = FRA
+			}
+		}
+		clr_state_flag = FRA_lunar_purging_in_progress
+		clear_variable = FRA_lunar_purge_days_left
+	}
+	if = {
+		limit = {
+			is_owned_by = FRA
+			has_state_flag = FRA_lunar_ideal_city_built
+		}
+		FRA = { add_to_variable = { FRA_lunar_ic_built_count = 1 } }
+	}
+	if = {
+		limit = { owner = { is_subject_of = FRA } }
+		FRA = { add_to_variable = { FRA_lunar_ic_pz_state_count = 1 } }
+	}
+	FRA_lunar_compute_state_map_frame = yes
+}
+
+# 国家作用域：刷新 43 个幻想乡本体州双模式地图帧、页签帧与统计
+FRA_lunar_refresh_ideal_city_map = {
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = { check_variable = { FRA_lunar_ic_map_mode = 1 } }
+				NOT = { check_variable = { FRA_lunar_ic_map_mode = 2 } }
+			}
+			set_variable = { FRA_lunar_ic_map_mode = 1 }
+		}
+		if = {
+			limit = { check_variable = { FRA_lunar_ic_map_mode = 2 } }
+			set_variable = { FRA_lunar_ic_tab_overview_frame = 1 }
+			set_variable = { FRA_lunar_ic_tab_pz_frame = 2 }
+		}
+		else = {
+			set_variable = { FRA_lunar_ic_tab_overview_frame = 2 }
+			set_variable = { FRA_lunar_ic_tab_pz_frame = 1 }
+		}
+		if = {
+			limit = { NOT = { check_variable = { FRA_lunar_ic_selected_state > 0 } } }
+			set_variable = { FRA_lunar_ic_selected_state = 32 }
+		}
+		set_variable = { FRA_lunar_ic_built_count = 0 }
+		set_variable = { FRA_lunar_ic_pz_state_count = 0 }
+		1 = { FRA_lunar_update_single_state_map_frame = yes }
+		6 = { FRA_lunar_update_single_state_map_frame = yes }
+		7 = { FRA_lunar_update_single_state_map_frame = yes }
+		8 = { FRA_lunar_update_single_state_map_frame = yes }
+		14 = { FRA_lunar_update_single_state_map_frame = yes }
+		15 = { FRA_lunar_update_single_state_map_frame = yes }
+		16 = { FRA_lunar_update_single_state_map_frame = yes }
+		17 = { FRA_lunar_update_single_state_map_frame = yes }
+		18 = { FRA_lunar_update_single_state_map_frame = yes }
+		19 = { FRA_lunar_update_single_state_map_frame = yes }
+		20 = { FRA_lunar_update_single_state_map_frame = yes }
+		21 = { FRA_lunar_update_single_state_map_frame = yes }
+		22 = { FRA_lunar_update_single_state_map_frame = yes }
+		23 = { FRA_lunar_update_single_state_map_frame = yes }
+		24 = { FRA_lunar_update_single_state_map_frame = yes }
+		25 = { FRA_lunar_update_single_state_map_frame = yes }
+		26 = { FRA_lunar_update_single_state_map_frame = yes }
+		27 = { FRA_lunar_update_single_state_map_frame = yes }
+		28 = { FRA_lunar_update_single_state_map_frame = yes }
+		29 = { FRA_lunar_update_single_state_map_frame = yes }
+		30 = { FRA_lunar_update_single_state_map_frame = yes }
+		31 = { FRA_lunar_update_single_state_map_frame = yes }
+		32 = { FRA_lunar_update_single_state_map_frame = yes }
+		33 = { FRA_lunar_update_single_state_map_frame = yes }
+		34 = { FRA_lunar_update_single_state_map_frame = yes }
+		35 = { FRA_lunar_update_single_state_map_frame = yes }
+		36 = { FRA_lunar_update_single_state_map_frame = yes }
+		735 = { FRA_lunar_update_single_state_map_frame = yes }
+		741 = { FRA_lunar_update_single_state_map_frame = yes }
+		762 = { FRA_lunar_update_single_state_map_frame = yes }
+		763 = { FRA_lunar_update_single_state_map_frame = yes }
+		779 = { FRA_lunar_update_single_state_map_frame = yes }
+		785 = { FRA_lunar_update_single_state_map_frame = yes }
+		817 = { FRA_lunar_update_single_state_map_frame = yes }
+		866 = { FRA_lunar_update_single_state_map_frame = yes }
+		925 = { FRA_lunar_update_single_state_map_frame = yes }
+		943 = { FRA_lunar_update_single_state_map_frame = yes }
+		948 = { FRA_lunar_update_single_state_map_frame = yes }
+		978 = { FRA_lunar_update_single_state_map_frame = yes }
+		979 = { FRA_lunar_update_single_state_map_frame = yes }
+		980 = { FRA_lunar_update_single_state_map_frame = yes }
+		983 = { FRA_lunar_update_single_state_map_frame = yes }
+		984 = { FRA_lunar_update_single_state_map_frame = yes }
+		FRA_lunar_sync_selected_state_stats = yes
+	}
+}
+
+# 国家作用域：同步右侧检视面板所需选中州数据（人口/进度/进度条帧1..21/状态码1..6/净化区编号0..12）
+FRA_lunar_sync_selected_state_stats = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { check_variable = { FRA_lunar_ic_selected_state > 0 } } }
+			set_variable = { FRA_lunar_ic_selected_state = 32 }
+		}
+		if = {
+			limit = { check_variable = { FRA_lunar_ic_selected_state > 0 } }
+			var:FRA_lunar_ic_selected_state = {
+				FRA = {
+					set_variable = { FRA_lunar_ic_sel_pop_k = PREV.state_population_k }
+					set_variable = { FRA_lunar_ic_sel_pop_m = PREV.state_population_k }
+					divide_variable = { FRA_lunar_ic_sel_pop_m = 1000 }
+				}
+				if = {
+					limit = { has_state_flag = FRA_lunar_ideal_city_built }
+					set_variable = { FRA_ideal_city_progress = 100 }
+				}
+				else_if = {
+					limit = { NOT = { has_state_flag = FRA_lunar_ideal_city_in_progress } }
+					set_variable = { FRA_ideal_city_progress = 0 }
+				}
+				clamp_variable = { var = FRA_ideal_city_progress min = 0 max = 100 }
+				FRA = {
+					set_variable = { FRA_lunar_ic_sel_progress = PREV.FRA_ideal_city_progress }
+					set_variable = { FRA_lunar_ic_sel_progress_frame = PREV.FRA_ideal_city_progress }
+					divide_variable = { FRA_lunar_ic_sel_progress_frame = 5 }
+					round_variable = FRA_lunar_ic_sel_progress_frame
+					add_to_variable = { FRA_lunar_ic_sel_progress_frame = 1 }
+					clamp_variable = { var = FRA_lunar_ic_sel_progress_frame min = 1 max = 21 }
+				}
+				# 状态码 1..6
+				if = {
+					limit = {
+						is_owned_by = FRA
+						has_state_flag = FRA_lunar_ideal_city_built
+					}
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 1 } }
+				}
+				else_if = {
+					limit = {
+						is_owned_by = FRA
+						has_state_flag = FRA_lunar_ideal_city_in_progress
+					}
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 2 } }
+				}
+				else_if = {
+					limit = {
+						is_owned_by = FRA
+						is_core_of = FRA
+					}
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 3 } }
+				}
+				else_if = {
+					limit = { is_owned_by = FRA }
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 4 } }
+				}
+				else_if = {
+					limit = { owner = { is_subject_of = FRA } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 5 } }
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_status_code = 6 } }
+				}
+				# 净化区归属编号 0..12
+				if = {
+					limit = { owner = { is_subject_of = FRA } }
+					if = {
+						limit = { owner = { tag = MRY } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 1 } }
+					}
+					else_if = {
+						limit = { owner = { tag = HKR } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 2 } }
+					}
+					else_if = {
+						limit = { owner = { tag = GNS } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 3 } }
+					}
+					else_if = {
+						limit = { owner = { tag = GOS } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 4 } }
+					}
+					else_if = {
+						limit = { owner = { tag = PES } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 5 } }
+					}
+					else_if = {
+						limit = { owner = { tag = MYO } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 6 } }
+					}
+					else_if = {
+						limit = { owner = { tag = MEI } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 7 } }
+					}
+					else_if = {
+						limit = { owner = { tag = BRI } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 8 } }
+					}
+					else_if = {
+						limit = { owner = { tag = NOS } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 9 } }
+					}
+					else_if = {
+						limit = { owner = { tag = KMK } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 10 } }
+					}
+					else_if = {
+						limit = { owner = { tag = KNM } }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 11 } }
+					}
+					else = {
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 12 } }
+					}
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_pz_group = 0 } }
+				}
+				# 清污状态与剩余天数、人口分档（1..5）同步
+				if = {
+					limit = {
+						check_variable = { FRA_lunar_purge_days_left > 0 }
+						OR = {
+							NOT = { is_owned_and_controlled_by = FRA }
+							is_core_of = FRA
+						}
+					}
+					clr_state_flag = FRA_lunar_purging_in_progress
+					clear_variable = FRA_lunar_purge_days_left
+				}
+				if = {
+					limit = {
+						has_state_flag = FRA_lunar_purging_in_progress
+						check_variable = { FRA_lunar_purge_days_left > 0 }
+					}
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = PREV.FRA_lunar_purge_days_left }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 1 }
+					}
+				}
+				else_if = {
+					limit = { has_state_flag = FRA_lunar_purging_in_progress }
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 2 }
+					}
+				}
+				else_if = {
+					limit = {
+						is_owned_and_controlled_by = FRA
+						NOT = { is_core_of = FRA }
+						check_variable = { state_population_k < 1 }
+					}
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 3 }
+					}
+				}
+				else_if = {
+					limit = {
+						is_owned_and_controlled_by = FRA
+						NOT = { is_core_of = FRA }
+					}
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 4 }
+					}
+				}
+				else = {
+					FRA = {
+						set_variable = { FRA_lunar_ic_sel_purge_days = 0 }
+						set_variable = { FRA_lunar_ic_sel_purge_state = 0 }
+					}
+				}
+				if = {
+					limit = { FRA = { check_variable = { FRA_lunar_ic_sel_purge_state = 3 } } }
+					FRA = { set_variable = { FRA_lunar_ic_migrate_btn_frame = 2 } }
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_migrate_btn_frame = 1 } }
+				}
+				if = {
+					limit = { check_variable = { state_population_k < 200 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 1 } }
+				}
+				else_if = {
+					limit = { check_variable = { state_population_k < 800 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 2 } }
+				}
+				else_if = {
+					limit = { check_variable = { state_population_k < 1800 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 3 } }
+				}
+				else_if = {
+					limit = { check_variable = { state_population_k < 3500 } }
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 4 } }
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_purge_tier = 5 } }
+				}
+				# 净化区附庸自主造核状态（0排队 / 1自主造核中 / 2已完成月都核心化）同步
+				if = {
+					limit = { owner = { is_subject_of = FRA } }
+					if = {
+						limit = {
+							OR = {
+								is_core_of = FRA
+								has_state_flag = FRA_pz_auto_cored_done
+							}
+						}
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 2 } }
+					}
+					else_if = {
+						limit = { has_state_flag = FRA_pz_auto_coring_active }
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 1 } }
+					}
+					else = {
+						FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 0 } }
+					}
+				}
+				else = {
+					FRA = { set_variable = { FRA_lunar_ic_sel_pz_core_state = 0 } }
+				}
+				# 动态同步清污净化 / 净化区造核进度条与剩余天数（其余情况维持理想城进度）
+				FRA = {
+					set_variable = { FRA_lunar_ic_sel_pz_days = 0 }
+					if = {
+						limit = {
+							check_variable = { FRA_lunar_ic_sel_status_code = 4 }
+							check_variable = { FRA_lunar_ic_sel_purge_state = 1 }
+							PREV = { check_variable = { FRA_lunar_purge_total_days > 0 } }
+						}
+						set_temp_variable = { _lp_elapsed = PREV.FRA_lunar_purge_total_days }
+						subtract_from_temp_variable = { _lp_elapsed = PREV.FRA_lunar_purge_days_left }
+						multiply_temp_variable = { _lp_elapsed = 100 }
+						divide_temp_variable = { _lp_elapsed = PREV.FRA_lunar_purge_total_days }
+						clamp_temp_variable = { var = _lp_elapsed min = 0 max = 100 }
+						round_temp_variable = _lp_elapsed
+						set_variable = { FRA_lunar_ic_sel_progress = _lp_elapsed }
+						set_variable = { FRA_lunar_ic_sel_progress_frame = _lp_elapsed }
+						divide_variable = { FRA_lunar_ic_sel_progress_frame = 5 }
+						round_variable = FRA_lunar_ic_sel_progress_frame
+						add_to_variable = { FRA_lunar_ic_sel_progress_frame = 1 }
+						clamp_variable = { var = FRA_lunar_ic_sel_progress_frame min = 1 max = 21 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { FRA_lunar_ic_sel_status_code = 4 }
+							check_variable = { FRA_lunar_ic_sel_purge_state = 3 }
+						}
+						set_variable = { FRA_lunar_ic_sel_progress = 100 }
+						set_variable = { FRA_lunar_ic_sel_progress_frame = 21 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { FRA_lunar_ic_sel_status_code = 5 }
+							check_variable = { FRA_lunar_ic_sel_pz_core_state = 1 }
+						}
+						set_variable = { FRA_lunar_ic_sel_pz_days = PREV.FRA_lunar_pz_core_days_left }
+						set_temp_variable = { _lp_pz_elapsed = 210 }
+						subtract_from_temp_variable = { _lp_pz_elapsed = PREV.FRA_lunar_pz_core_days_left }
+						multiply_temp_variable = { _lp_pz_elapsed = 100 }
+						divide_temp_variable = { _lp_pz_elapsed = 210 }
+						clamp_temp_variable = { var = _lp_pz_elapsed min = 0 max = 100 }
+						round_temp_variable = _lp_pz_elapsed
+						set_variable = { FRA_lunar_ic_sel_progress = _lp_pz_elapsed }
+						set_variable = { FRA_lunar_ic_sel_progress_frame = _lp_pz_elapsed }
+						divide_variable = { FRA_lunar_ic_sel_progress_frame = 5 }
+						round_variable = FRA_lunar_ic_sel_progress_frame
+						add_to_variable = { FRA_lunar_ic_sel_progress_frame = 1 }
+						clamp_variable = { var = FRA_lunar_ic_sel_progress_frame min = 1 max = 21 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { FRA_lunar_ic_sel_status_code = 5 }
+							check_variable = { FRA_lunar_ic_sel_pz_core_state = 2 }
+						}
+						set_variable = { FRA_lunar_ic_sel_progress = 100 }
+						set_variable = { FRA_lunar_ic_sel_progress_frame = 21 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { FRA_lunar_ic_sel_status_code = 5 }
+							check_variable = { FRA_lunar_ic_sel_pz_core_state = 0 }
+						}
+						set_variable = { FRA_lunar_ic_sel_progress = 0 }
+						set_variable = { FRA_lunar_ic_sel_progress_frame = 1 }
+					}
+				}
+			}
+		}
+	}
+}
+
+# 地块作用域：落成一座月都理想城（施加永久地块动态修正、补满基建、确立月之民文化并刷新全图与核心度）
+# 理想城施工里程碑奖励（25%给1建筑槽+1军工；75%给1建筑槽+1民工）
+FRA_lunar_check_ideal_city_milestones = {
+	if = {
+		limit = {
+			NOT = { has_state_flag = FRA_lunar_ic_milestone_25_granted }
+			NOT = { check_variable = { FRA_ideal_city_progress < 25 } }
+		}
+		set_state_flag = FRA_lunar_ic_milestone_25_granted
+		add_extra_state_shared_building_slots = 1
+		add_building_construction = {
+			type = arms_factory
+			level = 1
+			instant_build = yes
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_state_flag = FRA_lunar_ic_milestone_75_granted }
+			NOT = { check_variable = { FRA_ideal_city_progress < 75 } }
+		}
+		set_state_flag = FRA_lunar_ic_milestone_75_granted
+		add_extra_state_shared_building_slots = 1
+		add_building_construction = {
+			type = industrial_complex
+			level = 1
+			instant_build = yes
+		}
+	}
+}
+FRA_lunar_complete_ideal_city_in_state = {
+	clr_state_flag = FRA_lunar_ideal_city_in_progress
+	set_state_flag = FRA_lunar_ideal_city_built
+	set_variable = { FRA_ideal_city_progress = 100 }
+	FRA_lunar_check_ideal_city_milestones = yes
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = FRA_Lunar_Ideal_City_Modifier } } }
+		add_dynamic_modifier = { modifier = FRA_Lunar_Ideal_City_Modifier }
+	}
+	if = {
+		limit = { infrastructure < 5 }
+		set_building_level = {
+			type = infrastructure
+			level = 5
+			instant_build = yes
+		}
+	}
+	set_variable = { state_culture = token:culture_Lunarian_Noble }
+	FRA_apply_state_culture_modifier = yes
+	FRA = {
+		FRA_lunar_recalculate_core_purity = yes
+		FRA_lunar_refresh_ideal_city_map = yes
+	}
+}
+
+# 国家作用域：对当前选中州启动理想城工程（扣 50 PP，初始进度 20%）
+FRA_lunar_start_ideal_city_selected = {
+	if = {
+		limit = {
+			check_variable = { FRA_lunar_ic_selected_state > 0 }
+			has_political_power > 49
+			OR = {
+				has_country_flag = FRA_lunar_ui_debug_force_show
+				AND = {
+					has_country_flag = FRA_lunar_ideal_city_capital_unlocked
+					check_variable = { FRA_lunar_ic_selected_state = 32 }
+				}
+				AND = {
+					has_country_flag = FRA_lunar_ideal_city_all_unlocked
+					32 = { has_state_flag = FRA_lunar_ideal_city_built }
+				}
+			}
+			var:FRA_lunar_ic_selected_state = {
+				is_owned_by = FRA
+				is_core_of = FRA
+				NOT = { has_state_flag = FRA_lunar_ideal_city_built }
+				NOT = { has_state_flag = FRA_lunar_ideal_city_in_progress }
+			}
+		}
+		add_political_power = -50
+		var:FRA_lunar_ic_selected_state = {
+			set_state_flag = FRA_lunar_ideal_city_in_progress
+			set_variable = { FRA_ideal_city_progress = 20 }
+		}
+		FRA_lunar_refresh_ideal_city_map = yes
+	}
+}
+
+# 国家作用域：推进当前选中州理想城工程（扣 35 PP & 15 CP，进度 +25%，> 99 自动落成）
+FRA_lunar_advance_ideal_city_selected = {
+	if = {
+		limit = {
+			check_variable = { FRA_lunar_ic_selected_state > 0 }
+			has_political_power > 34
+			var:FRA_lunar_ic_selected_state = {
+				is_owned_by = FRA
+				has_state_flag = FRA_lunar_ideal_city_in_progress
+				NOT = { has_state_flag = FRA_lunar_ideal_city_built }
+			}
+		}
+		add_political_power = -35
+		var:FRA_lunar_ic_selected_state = {
+			add_to_variable = { FRA_ideal_city_progress = 25 }
+			clamp_variable = { var = FRA_ideal_city_progress min = 0 max = 100 }
+			FRA_lunar_check_ideal_city_milestones = yes
+			if = {
+				limit = { check_variable = { FRA_ideal_city_progress > 99 } }
+				FRA_lunar_complete_ideal_city_in_state = yes
+			}
+			else = {
+				FRA = { FRA_lunar_refresh_ideal_city_map = yes }
+			}
+		}
+	}
+}
+
+##########################################################################
+# 月都线：理想城 UI 清洗人口 / 移民造核 与 净化区自主缓慢造核
+##########################################################################
+
+# 国家作用域：理想城 UI 按钮「清洗人口」（严格对齐 FRA_lunar_purge_state_t1..t5 分档消耗与天数）
+FRA_lunar_start_purge_selected_state = {
+	if = {
+		limit = {
+			check_variable = { FRA_lunar_ic_selected_state > 0 }
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			var:FRA_lunar_ic_selected_state = {
+				is_owned_and_controlled_by = FRA
+				NOT = { is_core_of = FRA }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { check_variable = { state_population_k < 1 } }
+			}
+		}
+		if = {
+			limit = {
+				var:FRA_lunar_ic_selected_state = { check_variable = { state_population_k < 200 } }
+				has_political_power > 11.9
+				command_power > 1.9
+				has_equipment = { infantry_equipment > 99 }
+			}
+			add_political_power = -12
+			add_command_power = -2
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -100
+			}
+			var:FRA_lunar_ic_selected_state = {
+				set_state_flag = FRA_lunar_purging_in_progress
+				set_variable = { FRA_lunar_purge_days_left = 30 }
+				set_variable = { FRA_lunar_purge_total_days = 30 }
+				FRA_lunar_compute_state_map_frame = yes
+				FRA = {
+					activate_targeted_decision = {
+						target = PREV
+						decision = FRA_lunar_gui_purge_mission_t1
+					}
+				}
+			}
+			FRA_lunar_sync_selected_state_stats = yes
+		}
+		else_if = {
+			limit = {
+				var:FRA_lunar_ic_selected_state = {
+					NOT = { check_variable = { state_population_k < 200 } }
+					check_variable = { state_population_k < 800 }
+				}
+				has_political_power > 21.9
+				command_power > 4.9
+				has_equipment = { infantry_equipment > 249 }
+			}
+			add_political_power = -22
+			add_command_power = -5
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -250
+			}
+			var:FRA_lunar_ic_selected_state = {
+				set_state_flag = FRA_lunar_purging_in_progress
+				set_variable = { FRA_lunar_purge_days_left = 50 }
+				set_variable = { FRA_lunar_purge_total_days = 50 }
+				FRA_lunar_compute_state_map_frame = yes
+				FRA = {
+					activate_targeted_decision = {
+						target = PREV
+						decision = FRA_lunar_gui_purge_mission_t2
+					}
+				}
+			}
+			FRA_lunar_sync_selected_state_stats = yes
+		}
+		else_if = {
+			limit = {
+				var:FRA_lunar_ic_selected_state = {
+					NOT = { check_variable = { state_population_k < 800 } }
+					check_variable = { state_population_k < 1800 }
+				}
+				has_political_power > 34.9
+				command_power > 6.9
+				has_equipment = { infantry_equipment > 499 }
+			}
+			add_political_power = -35
+			add_command_power = -7
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -500
+			}
+			var:FRA_lunar_ic_selected_state = {
+				set_state_flag = FRA_lunar_purging_in_progress
+				set_variable = { FRA_lunar_purge_days_left = 75 }
+				set_variable = { FRA_lunar_purge_total_days = 75 }
+				FRA_lunar_compute_state_map_frame = yes
+				FRA = {
+					activate_targeted_decision = {
+						target = PREV
+						decision = FRA_lunar_gui_purge_mission_t3
+					}
+				}
+			}
+			FRA_lunar_sync_selected_state_stats = yes
+		}
+		else_if = {
+			limit = {
+				var:FRA_lunar_ic_selected_state = {
+					NOT = { check_variable = { state_population_k < 1800 } }
+					check_variable = { state_population_k < 3500 }
+				}
+				has_political_power > 49.9
+				command_power > 10.9
+				has_equipment = { infantry_equipment > 899 }
+			}
+			add_political_power = -50
+			add_command_power = -11
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -900
+			}
+			var:FRA_lunar_ic_selected_state = {
+				set_state_flag = FRA_lunar_purging_in_progress
+				set_variable = { FRA_lunar_purge_days_left = 100 }
+				set_variable = { FRA_lunar_purge_total_days = 100 }
+				FRA_lunar_compute_state_map_frame = yes
+				FRA = {
+					activate_targeted_decision = {
+						target = PREV
+						decision = FRA_lunar_gui_purge_mission_t4
+					}
+				}
+			}
+			FRA_lunar_sync_selected_state_stats = yes
+		}
+		else_if = {
+			limit = {
+				var:FRA_lunar_ic_selected_state = {
+					NOT = { check_variable = { state_population_k < 3500 } }
+				}
+				has_political_power > 69.9
+				command_power > 14.9
+				has_equipment = { infantry_equipment > 1499 }
+			}
+			add_political_power = -70
+			add_command_power = -15
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -1500
+			}
+			var:FRA_lunar_ic_selected_state = {
+				set_state_flag = FRA_lunar_purging_in_progress
+				set_variable = { FRA_lunar_purge_days_left = 135 }
+				set_variable = { FRA_lunar_purge_total_days = 135 }
+				FRA_lunar_compute_state_map_frame = yes
+				FRA = {
+					activate_targeted_decision = {
+						target = PREV
+						decision = FRA_lunar_gui_purge_mission_t5
+					}
+				}
+			}
+			FRA_lunar_sync_selected_state_stats = yes
+		}
+	}
+}
+
+# 国家作用域：on_daily_FRA 推进理想城 UI 清洗人口与净化区造核每日倒计时（无任务时前置守卫零开销）
+FRA_lunar_daily_purge_tick = {
+	hidden_effect = {
+		if = {
+			limit = {
+				OR = {
+					any_owned_state = { has_state_flag = FRA_lunar_purging_in_progress }
+					any_subject_country = {
+						OR = {
+							has_country_flag = FRA_is_lunar_purification_zone
+							has_country_flag = FRA_is_lunar_global_purification_zone
+						}
+					}
+				}
+				OR = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_ui_debug_force_show
+				}
+			}
+			set_temp_variable = { _lunar_purge_completed = 0 }
+			set_temp_variable = { _lunar_purge_ticked = 0 }
+			every_owned_state = {
+				limit = { check_variable = { FRA_lunar_purge_days_left > 0 } }
+				if = {
+					limit = {
+						OR = {
+							NOT = { is_controlled_by = FRA }
+							is_core_of = FRA
+						}
+					}
+					clr_state_flag = FRA_lunar_purging_in_progress
+					clear_variable = FRA_lunar_purge_days_left
+					clear_variable = FRA_lunar_purge_total_days
+					set_temp_variable = { _lunar_purge_ticked = 1 }
+				}
+				else = {
+					add_to_variable = { FRA_lunar_purge_days_left = -1 }
+					if = {
+						limit = { check_variable = { FRA_lunar_purge_days_left < 1 } }
+						clr_state_flag = FRA_lunar_purging_in_progress
+						clear_variable = FRA_lunar_purge_days_left
+						clear_variable = FRA_lunar_purge_total_days
+						FRA_lunar_reduce_state_pop_below_1000 = yes
+						set_temp_variable = { _lunar_purge_completed = 1 }
+					}
+					else = {
+						set_temp_variable = { _lunar_purge_ticked = 1 }
+						if = {
+							limit = { FRA = { has_country_flag = FRA_lunar_ideal_city_window_open } }
+							FRA_lunar_compute_state_map_frame = yes
+						}
+					}
+				}
+			}
+			every_subject_country = {
+				limit = {
+					OR = {
+						has_country_flag = FRA_is_lunar_purification_zone
+						has_country_flag = FRA_is_lunar_global_purification_zone
+					}
+				}
+				every_owned_state = {
+					limit = {
+						has_state_flag = FRA_pz_auto_coring_active
+						check_variable = { FRA_lunar_pz_core_days_left > 0 }
+					}
+					add_to_variable = { FRA_lunar_pz_core_days_left = -1 }
+					FRA = { set_temp_variable = { _lunar_purge_ticked = 1 } }
+				}
+			}
+			if = {
+				limit = { check_variable = { _lunar_purge_completed > 0 } }
+				FRA_lunar_recalculate_core_purity = yes
+				FRA_lunar_refresh_ideal_city_map = yes
+			}
+			else_if = {
+				limit = {
+					check_variable = { _lunar_purge_ticked > 0 }
+					has_country_flag = FRA_lunar_ideal_city_window_open
+				}
+				FRA_lunar_sync_selected_state_stats = yes
+			}
+		}
+	}
+}
+
+# 国家作用域：理想城 UI 按钮「移民造核」（扣 25 PP，迁入 1000 核心月民，确立核心与月之民文化）
+FRA_lunar_migrate_core_selected_state = {
+	if = {
+		limit = {
+			check_variable = { FRA_lunar_ic_selected_state > 0 }
+			has_political_power > 24.9
+			OR = {
+				AND = {
+					has_cosmetic_tag = Gensokyo_Lunar
+					has_country_flag = FRA_lunar_purification_coring_unlocked
+				}
+				has_country_flag = FRA_lunar_ui_debug_force_show
+			}
+			var:FRA_lunar_ic_selected_state = {
+				is_owned_and_controlled_by = FRA
+				NOT = { is_core_of = FRA }
+				NOT = { has_state_flag = FRA_lunar_purging_in_progress }
+				NOT = { has_state_flag = FRA_lunar_migrating_in_progress }
+				check_variable = { state_population_k < 1 }
+			}
+			any_owned_state = {
+				is_core_of = FRA
+				is_controlled_by = FRA
+				check_variable = { state_population_k > 10 }
+			}
+		}
+		add_political_power = -25
+		random_owned_controlled_state = {
+			limit = {
+				is_core_of = ROOT
+				check_variable = { state_population_k > 10 }
+			}
+			add_manpower = -1000
+		}
+		var:FRA_lunar_ic_selected_state = {
+			add_manpower = 1000
+			add_core_of = ROOT
+			set_variable = { state_culture = token:culture_Lunarian_Noble }
+			FRA_apply_state_culture_modifier = yes
+		}
+		FRA_lunar_recalculate_core_purity = yes
+		FRA_lunar_refresh_ideal_city_map = yes
+	}
+}
+
+# 地块作用域：净化区附庸单州自主造核完成收尾（降人口、迁月民、加 FRA 核心、切月民文化、刷新全图，若全境收官则经隐藏中继弹出 FRA_Gensokyo.242）
+FRA_lunar_pz_complete_state_coring = {
+	clr_state_flag = FRA_pz_auto_coring_active
+	clear_variable = FRA_lunar_pz_core_days_left
+	set_state_flag = FRA_pz_auto_cored_done
+	FRA_lunar_reduce_state_pop_below_1000 = yes
+	add_manpower = 1000
+	add_core_of = FRA
+	set_variable = { state_culture = token:culture_Lunarian_Noble }
+	FRA_apply_state_culture_modifier = yes
+	owner = {
+		clr_country_flag = FRA_pz_auto_coring_busy
+		PREV = {
+			if = {
+				limit = { is_claimed_by = PREV }
+				remove_claim_by = PREV
+			}
+			if = {
+				limit = { NOT = { is_core_of = PREV } }
+				add_core_of = PREV
+			}
+		}
+		if = {
+			limit = {
+				is_subject_of = FRA
+				OR = {
+					has_autonomy_state = autonomy_Lunar_purification_zone
+					has_country_flag = FRA_is_lunar_purification_zone
+					has_country_flag = FRA_is_lunar_global_purification_zone
+				}
+				NOT = { has_country_flag = FRA_lunar_pz_ready_for_integration }
+				NOT = { any_owned_state = { NOT = { is_core_of = FRA } } }
+			}
+			set_country_flag = FRA_lunar_pz_ready_for_integration
+			country_event = { id = FRA_Gensokyo.243 }
+		}
+	}
+	FRA = {
+		FRA_lunar_recalculate_core_purity = yes
+		FRA_lunar_refresh_ideal_city_map = yes
+	}
+}
+
+##########################################################################
+# 幻想乡内战决议地图（NOS_war_map）12 区分层实时刷新
+##########################################################################
+
+# 州作用域：评估单个地区主州对应的国旗帧(1..13；傀儡区显示宗主国旗)、描边帧(1..13实线 / 14..26宗主虚线)、斜线帧(1透明/2非核黄斜线/3傀儡青蓝反斜线/4傀儡非核双斜线)、金光帧(1/2)与控制状态(1未控/2已控/3傀儡/4非核)
+# 调用约定：THIS = 地区主州，PREV = 查看地图的国家 ROOT
+FRA_gensokyo_war_map_eval_key_state = {
+	owner = {
+		if = {
+			limit = { is_subject = yes }
+			OVERLORD = {
+				if = { limit = { tag = GNS } set_temp_variable = { _map_flag = 1 } set_temp_variable = { _map_border = 14 } }
+				else_if = { limit = { tag = KMK } set_temp_variable = { _map_flag = 2 } set_temp_variable = { _map_border = 15 } }
+				else_if = { limit = { tag = KNM } set_temp_variable = { _map_flag = 3 } set_temp_variable = { _map_border = 16 } }
+				else_if = { limit = { tag = MYO } set_temp_variable = { _map_flag = 4 } set_temp_variable = { _map_border = 17 } }
+				else_if = { limit = { tag = NOS } set_temp_variable = { _map_flag = 5 } set_temp_variable = { _map_border = 18 } }
+				else_if = { limit = { tag = HKR } set_temp_variable = { _map_flag = 6 } set_temp_variable = { _map_border = 19 } }
+				else_if = { limit = { tag = BRI } set_temp_variable = { _map_flag = 7 } set_temp_variable = { _map_border = 20 } }
+				else_if = { limit = { tag = PES } set_temp_variable = { _map_flag = 8 } set_temp_variable = { _map_border = 21 } }
+				else_if = { limit = { tag = GOS } set_temp_variable = { _map_flag = 9 } set_temp_variable = { _map_border = 22 } }
+				else_if = { limit = { tag = FRA } set_temp_variable = { _map_flag = 10 } set_temp_variable = { _map_border = 23 } }
+				else_if = { limit = { tag = MEI } set_temp_variable = { _map_flag = 11 } set_temp_variable = { _map_border = 24 } }
+				else_if = { limit = { tag = MRY } set_temp_variable = { _map_flag = 12 } set_temp_variable = { _map_border = 25 } }
+				else = { set_temp_variable = { _map_flag = 13 } set_temp_variable = { _map_border = 26 } }
+			}
+		}
+		else = {
+			if = { limit = { tag = GNS } set_temp_variable = { _map_flag = 1 } }
+			else_if = { limit = { tag = KMK } set_temp_variable = { _map_flag = 2 } }
+			else_if = { limit = { tag = KNM } set_temp_variable = { _map_flag = 3 } }
+			else_if = { limit = { tag = MYO } set_temp_variable = { _map_flag = 4 } }
+			else_if = { limit = { tag = NOS } set_temp_variable = { _map_flag = 5 } }
+			else_if = { limit = { tag = HKR } set_temp_variable = { _map_flag = 6 } }
+			else_if = { limit = { tag = BRI } set_temp_variable = { _map_flag = 7 } }
+			else_if = { limit = { tag = PES } set_temp_variable = { _map_flag = 8 } }
+			else_if = { limit = { tag = GOS } set_temp_variable = { _map_flag = 9 } }
+			else_if = { limit = { tag = FRA } set_temp_variable = { _map_flag = 10 } }
+			else_if = { limit = { tag = MEI } set_temp_variable = { _map_flag = 11 } }
+			else_if = { limit = { tag = MRY } set_temp_variable = { _map_flag = 12 } }
+			else = { set_temp_variable = { _map_flag = 13 } }
+			set_temp_variable = { _map_border = _map_flag }
+		}
+	}
+	if = {
+		limit = { is_owned_by = PREV }
+		set_temp_variable = { _map_glow = 2 }
+	}
+	else = {
+		set_temp_variable = { _map_glow = 1 }
+	}
+	if = {
+		limit = { owner = { is_subject = yes } }
+		if = {
+			limit = { NOT = { is_core_of = THIS.owner } }
+			set_temp_variable = { _map_hatch = 4 }
+		}
+		else = {
+			set_temp_variable = { _map_hatch = 3 }
+		}
+	}
+	else_if = {
+		limit = { NOT = { is_core_of = THIS.owner } }
+		set_temp_variable = { _map_hatch = 2 }
+	}
+	else = {
+		set_temp_variable = { _map_hatch = 1 }
+	}
+	if = {
+		limit = { is_owned_by = PREV }
+		if = {
+			limit = { is_core_of = PREV }
+			set_temp_variable = { _map_status = 2 }
+		}
+		else = {
+			set_temp_variable = { _map_status = 4 }
+		}
+	}
+	else_if = {
+		limit = { owner = { is_subject_of = PREV.PREV } }
+		set_temp_variable = { _map_status = 3 }
+	}
+	else = {
+		set_temp_variable = { _map_status = 1 }
+	}
+}
+
+# 国家作用域：刷新本国视角下全部 12 个内战区域的 GUI 显示变量
+FRA_refresh_gensokyo_war_map = {
+	hidden_effect = {
+		# 1. 玄武川 (GNS): 17, 29, 980
+		980 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					17 = { NOT = { is_core_of = THIS.owner } }
+					29 = { NOT = { is_core_of = THIS.owner } }
+					980 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_1_var = _map_status }
+		set_variable = { NOS_state_1_flag_var = _map_flag }
+		set_variable = { NOS_state_1_border_var = _map_border }
+		set_variable = { NOS_state_1_hatch_var = _map_hatch }
+		set_variable = { NOS_state_1_glow_var = _map_glow }
+
+		# 2. 红魔馆 (KMK): 6, 8, 34, 741, 925, 948, 979
+		925 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					6 = { NOT = { is_core_of = THIS.owner } }
+					8 = { NOT = { is_core_of = THIS.owner } }
+					34 = { NOT = { is_core_of = THIS.owner } }
+					741 = { NOT = { is_core_of = THIS.owner } }
+					925 = { NOT = { is_core_of = THIS.owner } }
+					948 = { NOT = { is_core_of = THIS.owner } }
+					979 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_2_var = _map_status }
+		set_variable = { NOS_state_2_flag_var = _map_flag }
+		set_variable = { NOS_state_2_border_var = _map_border }
+		set_variable = { NOS_state_2_hatch_var = _map_hatch }
+		set_variable = { NOS_state_2_glow_var = _map_glow }
+
+		# 3. 雾之湖 (KNM): 7, 35, 36, 866, 978
+		7 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					7 = { NOT = { is_core_of = THIS.owner } }
+					35 = { NOT = { is_core_of = THIS.owner } }
+					36 = { NOT = { is_core_of = THIS.owner } }
+					866 = { NOT = { is_core_of = THIS.owner } }
+					978 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_3_var = _map_status }
+		set_variable = { NOS_state_3_flag_var = _map_flag }
+		set_variable = { NOS_state_3_border_var = _map_border }
+		set_variable = { NOS_state_3_hatch_var = _map_hatch }
+		set_variable = { NOS_state_3_glow_var = _map_glow }
+
+		# 4. 命莲寺 (MYO): 15
+		15 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		set_variable = { NOS_state_4_var = _map_status }
+		set_variable = { NOS_state_4_flag_var = _map_flag }
+		set_variable = { NOS_state_4_border_var = _map_border }
+		set_variable = { NOS_state_4_hatch_var = _map_hatch }
+		set_variable = { NOS_state_4_glow_var = _map_glow }
+
+		# 5. 人间之里 (NOS): 16, 18, 24
+		16 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					16 = { NOT = { is_core_of = THIS.owner } }
+					18 = { NOT = { is_core_of = THIS.owner } }
+					24 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_5_var = _map_status }
+		set_variable = { NOS_state_5_flag_var = _map_flag }
+		set_variable = { NOS_state_5_border_var = _map_border }
+		set_variable = { NOS_state_5_hatch_var = _map_hatch }
+		set_variable = { NOS_state_5_glow_var = _map_glow }
+
+		# 6. 博丽神社 (HKR): 28, 785
+		785 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					28 = { NOT = { is_core_of = THIS.owner } }
+					785 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_6_var = _map_status }
+		set_variable = { NOS_state_6_flag_var = _map_flag }
+		set_variable = { NOS_state_6_border_var = _map_border }
+		set_variable = { NOS_state_6_hatch_var = _map_hatch }
+		set_variable = { NOS_state_6_glow_var = _map_glow }
+
+		# 7. 冥界 (BRI): 14, 983
+		983 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					14 = { NOT = { is_core_of = THIS.owner } }
+					983 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_7_var = _map_status }
+		set_variable = { NOS_state_7_flag_var = _map_flag }
+		set_variable = { NOS_state_7_border_var = _map_border }
+		set_variable = { NOS_state_7_hatch_var = _map_hatch }
+		set_variable = { NOS_state_7_glow_var = _map_glow }
+
+		# 8. 旧地狱 (PES): 23, 30
+		23 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					23 = { NOT = { is_core_of = THIS.owner } }
+					30 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_8_var = _map_status }
+		set_variable = { NOS_state_8_flag_var = _map_flag }
+		set_variable = { NOS_state_8_border_var = _map_border }
+		set_variable = { NOS_state_8_hatch_var = _map_hatch }
+		set_variable = { NOS_state_8_glow_var = _map_glow }
+
+		# 9. 魔法之森 (GOS): 25, 33
+		25 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					25 = { NOT = { is_core_of = THIS.owner } }
+					33 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_9_var = _map_status }
+		set_variable = { NOS_state_9_flag_var = _map_flag }
+		set_variable = { NOS_state_9_border_var = _map_border }
+		set_variable = { NOS_state_9_hatch_var = _map_hatch }
+		set_variable = { NOS_state_9_glow_var = _map_glow }
+
+		# 10. 月之都 (FRA): 20, 26, 27, 32
+		32 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					20 = { NOT = { is_core_of = THIS.owner } }
+					26 = { NOT = { is_core_of = THIS.owner } }
+					27 = { NOT = { is_core_of = THIS.owner } }
+					32 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_10_var = _map_status }
+		set_variable = { NOS_state_10_flag_var = _map_flag }
+		set_variable = { NOS_state_10_border_var = _map_border }
+		set_variable = { NOS_state_10_hatch_var = _map_hatch }
+		set_variable = { NOS_state_10_glow_var = _map_glow }
+
+		# 11. 天界 (MEI): 1, 19, 22, 31, 779, 817, 984
+		19 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					1 = { NOT = { is_core_of = THIS.owner } }
+					19 = { NOT = { is_core_of = THIS.owner } }
+					22 = { NOT = { is_core_of = THIS.owner } }
+					31 = { NOT = { is_core_of = THIS.owner } }
+					779 = { NOT = { is_core_of = THIS.owner } }
+					817 = { NOT = { is_core_of = THIS.owner } }
+					984 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_11_var = _map_status }
+		set_variable = { NOS_state_11_flag_var = _map_flag }
+		set_variable = { NOS_state_11_border_var = _map_border }
+		set_variable = { NOS_state_11_hatch_var = _map_hatch }
+		set_variable = { NOS_state_11_glow_var = _map_glow }
+
+		# 12. 妖怪之山 (MRY): 21, 735, 763, 943
+		763 = { FRA_gensokyo_war_map_eval_key_state = yes }
+		if = {
+			limit = {
+				OR = {
+					21 = { NOT = { is_core_of = THIS.owner } }
+					735 = { NOT = { is_core_of = THIS.owner } }
+					763 = { NOT = { is_core_of = THIS.owner } }
+					943 = { NOT = { is_core_of = THIS.owner } }
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						check_variable = { _map_hatch = 3 }
+						check_variable = { _map_hatch = 4 }
+					}
+				}
+				set_temp_variable = { _map_hatch = 4 }
+			}
+			else = {
+				set_temp_variable = { _map_hatch = 2 }
+			}
+			if = { limit = { check_variable = { _map_status = 2 } } set_temp_variable = { _map_status = 4 } }
+		}
+		set_variable = { NOS_state_12_var = _map_status }
+		set_variable = { NOS_state_12_flag_var = _map_flag }
+		set_variable = { NOS_state_12_border_var = _map_border }
+		set_variable = { NOS_state_12_hatch_var = _map_hatch }
+		set_variable = { NOS_state_12_glow_var = _map_glow }
+	}
+}
