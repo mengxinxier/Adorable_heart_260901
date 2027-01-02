@@ -998,6 +998,7 @@ country_event = {
     fire_only_once = yes
     immediate = {
         hidden_effect = {
+            set_country_flag = PAO_19_queued
             scoped_play_song = "雨"
         }
     }
@@ -1008,6 +1009,14 @@ country_event = {
         }
         PAO = {
             set_country_flag = paogmsl
+            if = {
+                limit = {
+                    NOT = { has_government = neutrality }
+                }
+                set_politics = {
+                    ruling_party = neutrality
+                }
+            }
             PAO_lili = {
                 add_country_leader_role = {
                     country_leader = {
@@ -1026,18 +1035,33 @@ country_event = {
                 PAO_lili = { AH_SA_char_unlock_default_PAO_lili = yes }
             }
             PAM = {
-                retire_character = PAM_wldn
+                if = {
+                    limit = { has_character = PAM_wldn }
+                    retire_character = PAM_wldn
+                }
                 clr_country_flag = cannot_call_ally
             }
             remove_ideas = PAO_anxi5
             remove_ideas = PAO_bdsm3
             remove_ideas = PAO_lxag
-            remove_dynamic_modifier = {
-                modifier = PAO_rlbl
+            if = {
+                limit = {
+                    has_dynamic_modifier = {
+                        modifier = PAO_rlbl
+                    }
+                }
+                remove_dynamic_modifier = {
+                    modifier = PAO_rlbl
+                }
             }
-            annex_country = {
-                target = PAM
-                transfer_troops = yes
+            if = {
+                limit = {
+                    PAM = { exists = yes }
+                }
+                annex_country = {
+                    target = PAM
+                    transfer_troops = yes
+                }
             }
             custom_effect_tooltip = jiesuoguoce
             set_country_flag = gmcg
@@ -5910,6 +5934,22 @@ country_event = {
     option = {
         name = PAO.136_p1_next
         country_event = {
+            id = PAO.8927
+        }
+    }
+}
+
+country_event = {
+    id = PAO.8927
+    title = PAO.8927.t
+    desc = PAO.8927.d
+    major = no
+    picture = GFX_event_PAO_yeying
+    is_triggered_only = yes
+    fire_only_once = no
+    option = {
+        name = PAO.8927_p2_next
+        country_event = {
             id = PAO.8901
         }
     }
@@ -6405,6 +6445,12 @@ country_event = {
         custom_effect_tooltip = PAO_yy_vassal_setup_tt
         add_ideas = PAO_yy_vanguard_pact
         hidden_effect = {
+            if = {
+                limit = {
+                    has_idea = LHS_zdwl
+                }
+                remove_ideas = LHS_zdwl
+            }
             #北段原莉兰迪亚13州归夜莺之国直辖核心（定向遍历13州，避免全图every_state）
             845 = { add_to_temp_array = { pao_yy_north_states = THIS } }
             302 = { add_to_temp_array = { pao_yy_north_states = THIS } }
@@ -6607,12 +6653,12 @@ country_event = {
                         set_character_name = PAO_yy_lxly_name
                         set_portraits = {
                             army = {
-                                large = "gfx/leaders/PAM/lxly4.png"
-                                small = "gfx/leaders/PAM/small/lxly4_small.png"
+                                large = "gfx/leaders/PAO/PAO_yy_lxly.png"
+                                small = "gfx/leaders/PAO/small/PAO_yy_lxly_small.png"
                             }
                             civilian = {
-                                large = "gfx/leaders/PAM/lxly4.png"
-                                small = "gfx/leaders/PAM/small/lxly4_small.png"
+                                large = "gfx/leaders/PAO/PAO_yy_lxly.png"
+                                small = "gfx/leaders/PAO/small/PAO_yy_lxly_small.png"
                             }
                         }
                         if = {
@@ -7477,10 +7523,8 @@ news_event = {
     option = {
         name = PAO_news.2.a
         trigger = {
-            NOT = {TAG = QYJ}
-            NOT = {
-                is_in_faction_with = PAO
-            }
+            NOT = { TAG = QYJ }
+            NOT = { TAG = PAO }
         }
         hidden_effect = {
             set_variable = { adorable_heart_super_event_var = 134 }
@@ -7496,9 +7540,47 @@ news_event = {
                 TAG = PAO
             }
         }
-        declare_war_on = {
-            target = PAM
-            type = annex_everything
+        if = {
+            limit = {
+                PAM = { exists = yes }
+                NOT = { has_war_with = PAM }
+            }
+            if = {
+                limit = {
+                    tag = PAO
+                    QYJ = {
+                        exists = yes
+                        is_in_faction_with = PAO
+                        has_war_with = PAM
+                    }
+                }
+                add_to_war = {
+                    targeted_alliance = QYJ
+                    enemy = PAM
+                    hostility_reason = asked_to_join
+                }
+            }
+            else_if = {
+                limit = {
+                    tag = QYJ
+                    PAO = {
+                        exists = yes
+                        is_in_faction_with = QYJ
+                        has_war_with = PAM
+                    }
+                }
+                add_to_war = {
+                    targeted_alliance = PAO
+                    enemy = PAM
+                    hostility_reason = asked_to_join
+                }
+            }
+            else = {
+                declare_war_on = {
+                    target = PAM
+                    type = annex_everything
+                }
+            }
         }
         hidden_effect = {
             set_variable = { adorable_heart_super_event_var = 134 }
@@ -7507,6 +7589,25 @@ news_event = {
             if = {
                 limit = {
                     tag = PAO
+                }
+                clr_country_flag = PAO_zhzl_news_wait
+                if = {
+                    limit = {
+                        PAM = { exists = yes }
+                        has_war_with = PAM
+                        QYJ = {
+                            exists = yes
+                            is_in_faction_with = PAO
+                            NOT = { has_war_with = PAM }
+                        }
+                    }
+                    QYJ = {
+                        add_to_war = {
+                            targeted_alliance = PAO
+                            enemy = PAM
+                            hostility_reason = asked_to_join
+                        }
+                    }
                 }
                 set_politics = {
                     ruling_party = neutrality
