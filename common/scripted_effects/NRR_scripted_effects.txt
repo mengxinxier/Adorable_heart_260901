@@ -4700,3 +4700,447 @@ NRR_end_election_countdown = {
 	clr_country_flag = NRR_election_active
 	set_variable = { NRR_election_days_left = 0 }
 }
+
+# ========================================================
+#  拉伯克蓝线 · 「真正的民主国家联盟」阵营票盘与战后决算引擎
+#  - 调试开启：set_country_flag NRR_true_allies_gui_active
+#  - 票权：ENG = 3票；独立盟友（含 NRR）= 2票；附庸国 = 1票
+#  - NRR 附庸国强制锁定 NRR_allies_stance = 3（倾向独立），免疫伦敦反制
+#  - 供未来蓝线外交国策直接调用的批量钩子：
+#    NRR_ta_shift_all_subjects_up / NRR_ta_shift_all_independents_up
+#    NRR_ta_shift_random_subject_up / NRR_ta_shift_random_independent_up
+#    NRR_ta_add_suspicion（需先设 t_delta）
+# ========================================================
+# 供国策/事件与控制台调试一键启用（无每日轮询，改为每月刷新 + 事件/国策按需重算）
+# 调试命令：effect NRR_ta_activate_system = yes
+NRR_ta_activate_system = {
+	set_country_flag = NRR_true_allies_gui_active
+	NRR_ta_refresh_all = yes
+}
+
+NRR_ta_refresh_all = {
+	NRR = {
+		set_country_flag = NRR_ta_initialized
+		if = {
+			limit = { NOT = { has_variable = NRR_ta_suspicion } }
+			set_variable = { NRR_ta_suspicion = 0 }
+		}
+		clamp_variable = { var = NRR_ta_suspicion min = 0 max = 100 }
+
+		clear_array = NRR_ta_members_array
+		# 基础票：圣杯（ENG）锁定 3 票，南亚（NRR）锁定 2 票归独立派
+		set_variable = { NRR_ta_indep_votes = 2 }
+		set_variable = { NRR_ta_neutral_votes = 0 }
+		set_variable = { NRR_ta_eng_votes = 3 }
+		set_variable = { NRR_ta_indep_count = 0 }
+		set_variable = { NRR_ta_member_count = 0 }
+	}
+
+	# 预处理所有符合条件的成员国初始态度，并将 NRR 附庸锁定为倾向独立（3）
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			OR = {
+				is_in_faction_with = ENG
+				is_subject_of = ENG
+				is_subject_of = NRR
+			}
+		}
+		if = {
+			limit = { is_subject_of = NRR }
+			set_variable = { NRR_allies_stance = 3 }
+		}
+		else_if = {
+			limit = { NOT = { has_variable = NRR_allies_stance } }
+			set_variable = { NRR_allies_stance = 1 }
+		}
+		clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+	}
+
+	# 按权重分层填入单一滚动清单：1. 独立盟友(2票) -> 2. 南亚附庸(1票锁定) -> 3. 其他附庸(1票)
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			is_subject = no
+			is_in_faction_with = ENG
+		}
+		add_to_array = { NRR.NRR_ta_members_array = THIS }
+	}
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			is_subject_of = NRR
+		}
+		add_to_array = { NRR.NRR_ta_members_array = THIS }
+	}
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			is_subject = yes
+			NOT = { is_subject_of = NRR }
+			OR = {
+				is_in_faction_with = ENG
+				is_subject_of = ENG
+			}
+		}
+		add_to_array = { NRR.NRR_ta_members_array = THIS }
+	}
+
+	NRR = {
+		for_each_scope_loop = {
+			array = NRR_ta_members_array
+			set_temp_variable = { t_weight = 1 }
+			if = {
+				limit = { is_subject = no }
+				set_temp_variable = { t_weight = 2 }
+			}
+			add_to_variable = { NRR.NRR_ta_member_count = 1 }
+			if = {
+				limit = { check_variable = { NRR_allies_stance = 3 } }
+				add_to_variable = { NRR.NRR_ta_indep_votes = t_weight }
+				add_to_variable = { NRR.NRR_ta_indep_count = 1 }
+			}
+			else_if = {
+				limit = { check_variable = { NRR_allies_stance = 2 } }
+				add_to_variable = { NRR.NRR_ta_neutral_votes = t_weight }
+			}
+			else = {
+				add_to_variable = { NRR.NRR_ta_eng_votes = t_weight }
+			}
+		}
+
+		set_variable = { NRR_ta_total_votes = NRR_ta_indep_votes }
+		add_to_variable = { NRR_ta_total_votes = NRR_ta_neutral_votes }
+		add_to_variable = { NRR_ta_total_votes = NRR_ta_eng_votes }
+
+		if = {
+			limit = { check_variable = { NRR_ta_total_votes > 0 } }
+			set_variable = { NRR_ta_indep_pct = NRR_ta_indep_votes }
+			divide_variable = { NRR_ta_indep_pct = NRR_ta_total_votes }
+			multiply_variable = { NRR_ta_indep_pct = 100 }
+			round_variable = NRR_ta_indep_pct
+		}
+		else = {
+			set_variable = { NRR_ta_indep_pct = 0 }
+		}
+
+		set_variable = { NRR_ta_half_votes = NRR_ta_total_votes }
+		multiply_variable = { NRR_ta_half_votes = 0.5 }
+		set_variable = { NRR_ta_need_a_votes = NRR_ta_total_votes }
+		multiply_variable = { NRR_ta_need_a_votes = 0.35 }
+
+		add_to_variable = { NRR_ta_gui_dirty = 1 }
+	}
+}
+
+# 输入临时变量 t_delta；若 ENG 正在与 DVL 交战，正向警惕增速减半（至少 +1）
+NRR_ta_add_suspicion = {
+	NRR = {
+		if = {
+			limit = {
+				check_variable = { t_delta > 0 }
+				ENG = { has_war_with = DVL }
+			}
+			multiply_temp_variable = { t_delta = 0.5 }
+			round_temp_variable = t_delta
+			if = {
+				limit = { check_variable = { t_delta < 1 } }
+				set_temp_variable = { t_delta = 1 }
+			}
+		}
+		add_to_variable = { NRR_ta_suspicion = t_delta }
+		clamp_variable = { var = NRR_ta_suspicion min = 0 max = 100 }
+		add_to_variable = { NRR_ta_gui_dirty = 1 }
+	}
+}
+
+# 随机推动 1 个非南亚附庸国态度 +1 档（优先选择已处于「暧昧不清」者）
+NRR_ta_shift_random_subject_up = {
+	if = {
+		limit = {
+			any_country = {
+				exists = yes
+				is_subject = yes
+				NOT = { is_subject_of = NRR }
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				OR = {
+					is_in_faction_with = ENG
+					is_subject_of = ENG
+				}
+				check_variable = { NRR_allies_stance = 2 }
+			}
+		}
+		random_country = {
+			limit = {
+				exists = yes
+				is_subject = yes
+				NOT = { is_subject_of = NRR }
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				OR = {
+					is_in_faction_with = ENG
+					is_subject_of = ENG
+				}
+				check_variable = { NRR_allies_stance = 2 }
+			}
+			add_to_variable = { NRR_allies_stance = 1 }
+			clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+		}
+	}
+	else = {
+		random_country = {
+			limit = {
+				exists = yes
+				is_subject = yes
+				NOT = { is_subject_of = NRR }
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				OR = {
+					is_in_faction_with = ENG
+					is_subject_of = ENG
+				}
+				check_variable = { NRR_allies_stance < 3 }
+			}
+			add_to_variable = { NRR_allies_stance = 1 }
+			clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+		}
+	}
+	NRR_ta_refresh_all = yes
+}
+
+# 随机推动 1 个非附庸独立盟友态度 +1 档（优先选择已处于「暧昧不清」者）
+NRR_ta_shift_random_independent_up = {
+	if = {
+		limit = {
+			any_country = {
+				exists = yes
+				is_subject = no
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				is_in_faction_with = ENG
+				check_variable = { NRR_allies_stance = 2 }
+			}
+		}
+		random_country = {
+			limit = {
+				exists = yes
+				is_subject = no
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				is_in_faction_with = ENG
+				check_variable = { NRR_allies_stance = 2 }
+			}
+			add_to_variable = { NRR_allies_stance = 1 }
+			clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+		}
+	}
+	else = {
+		random_country = {
+			limit = {
+				exists = yes
+				is_subject = no
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				is_in_faction_with = ENG
+				check_variable = { NRR_allies_stance < 3 }
+			}
+			add_to_variable = { NRR_allies_stance = 1 }
+			clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+		}
+	}
+	NRR_ta_refresh_all = yes
+}
+
+# 蓝线外交国策复用接口：全体非南亚附庸态度 +1 档
+NRR_ta_shift_all_subjects_up = {
+	every_country = {
+		limit = {
+			exists = yes
+			is_subject = yes
+			NOT = { is_subject_of = NRR }
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			OR = {
+				is_in_faction_with = ENG
+				is_subject_of = ENG
+			}
+			check_variable = { NRR_allies_stance < 3 }
+		}
+		add_to_variable = { NRR_allies_stance = 1 }
+		clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+	}
+	NRR_ta_refresh_all = yes
+}
+
+# 蓝线外交国策复用接口：全体独立盟友态度 +1 档
+NRR_ta_shift_all_independents_up = {
+	every_country = {
+		limit = {
+			exists = yes
+			is_subject = no
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			is_in_faction_with = ENG
+			check_variable = { NRR_allies_stance < 3 }
+		}
+		add_to_variable = { NRR_allies_stance = 1 }
+		clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+	}
+	NRR_ta_refresh_all = yes
+}
+
+# 伦敦自动反制：拉回 1 个非南亚附庸成员态度 -1 档（优先圣杯直辖附庸）
+NRR_ta_eng_counter_pullback = {
+	if = {
+		limit = {
+			any_country = {
+				exists = yes
+				is_subject_of = ENG
+				NOT = { is_subject_of = NRR }
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				check_variable = { NRR_allies_stance > 1 }
+			}
+		}
+		random_country = {
+			limit = {
+				exists = yes
+				is_subject_of = ENG
+				NOT = { is_subject_of = NRR }
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				check_variable = { NRR_allies_stance > 1 }
+			}
+			add_to_variable = { NRR_allies_stance = -1 }
+			clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+		}
+	}
+	else = {
+		random_country = {
+			limit = {
+				exists = yes
+				NOT = { is_subject_of = NRR }
+				NOT = { tag = ENG }
+				NOT = { tag = NRR }
+				OR = {
+					is_in_faction_with = ENG
+					is_subject_of = ENG
+				}
+				check_variable = { NRR_allies_stance > 1 }
+			}
+			add_to_variable = { NRR_allies_stance = -1 }
+			clamp_variable = { var = NRR_allies_stance min = 1 max = 3 }
+		}
+	}
+	NRR_ta_refresh_all = yes
+}
+
+# 结局 A：《新民主宪章》—— 独立派集体解附庸退群，由南亚另立新盟
+NRR_ta_execute_ending_a = {
+	NRR_ta_refresh_all = yes
+	NRR = {
+		set_country_flag = NRR_true_allies_resolved
+		clear_array = NRR_ta_defecting_array
+	}
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			check_variable = { NRR_allies_stance = 3 }
+			OR = {
+				is_in_faction_with = ENG
+				is_subject_of = ENG
+				is_subject_of = NRR
+			}
+		}
+		add_to_array = { NRR.NRR_ta_defecting_array = THIS }
+	}
+	NRR = {
+		for_each_scope_loop = {
+			array = NRR_ta_defecting_array
+			if = {
+				limit = {
+					is_subject = yes
+					NOT = { is_subject_of = NRR }
+				}
+				overlord = {
+					set_autonomy = {
+						target = PREV
+						autonomous_state = autonomy_free
+					}
+				}
+			}
+			if = {
+				limit = { is_in_faction = yes }
+				leave_faction = yes
+			}
+		}
+		if = {
+			limit = { is_in_faction = yes }
+			leave_faction = yes
+		}
+		create_faction = NRR_true_democratic_league
+		for_each_scope_loop = {
+			array = NRR_ta_defecting_array
+			NRR = { add_to_faction = PREV }
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				is_subject_of = NRR
+				NOT = { is_in_faction_with = NRR }
+			}
+			NRR = { add_to_faction = PREV }
+		}
+		clear_array = NRR_ta_defecting_array
+		add_to_variable = { NRR_ta_gui_dirty = 1 }
+	}
+}
+
+# 结局 B：联盟改组大会 —— 解放独立派附庸，NRR 直接接掌盟主皇冠
+NRR_ta_execute_ending_b = {
+	NRR_ta_refresh_all = yes
+	NRR = {
+		set_country_flag = NRR_true_allies_resolved
+	}
+	every_country = {
+		limit = {
+			exists = yes
+			is_subject = yes
+			NOT = { is_subject_of = NRR }
+			NOT = { tag = ENG }
+			NOT = { tag = NRR }
+			check_variable = { NRR_allies_stance = 3 }
+			OR = {
+				is_in_faction_with = ENG
+				is_subject_of = ENG
+			}
+		}
+		overlord = {
+			set_autonomy = {
+				target = PREV
+				autonomous_state = autonomy_free
+			}
+		}
+	}
+	NRR = {
+		if = {
+			limit = { is_in_faction_with = ENG }
+			set_faction_leader = yes
+		}
+		add_to_variable = { NRR_ta_gui_dirty = 1 }
+	}
+	ENG = {
+		country_event = { id = NRR.event.145 days = 1 }
+	}
+}
